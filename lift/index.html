@@ -1839,6 +1839,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-hero + p { margin: 6px 0 0; font-size: 15px; font-weight: 600; }
 
 .lf-pick-h { padding: 14px 2px 2px; }
+.lf-pm { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 26px 0 8px; } .lf-pm:first-child { padding-top: 4px; } .lf-pm b { font-size: 19px; font-weight: 600; letter-spacing: -.02em; } .lf-pm span { font-size: 13px; color: var(--dim); }
 .lf-ch-o { margin-top: 12px; }
 .lf-vs-h { display: flex; align-items: flex-end; gap: 10px; }
 .lf-vs-h .lf-hero { font-size: 52px; line-height: 1; }
@@ -14047,9 +14048,14 @@ function lfProgressSheet() {
 }
 /* A LIST OF WORKOUTS FOLLOWS THE RECORD. One deleted from the sheet over it stayed in the list, and opening that ghost and saving it said Workout saved while saving nothing. Each open list is drawn again when a workout is saved, deleted or put back. */
 var lfWoLists = [];
-function lfWoList(ws, none) {
+function lfWoList(ws, none, byM) {
   var box = el('<div></div>'), draw = function () {
-    box.textContent = ''; var a = ws(); a.forEach(function (w) { box.appendChild(lfWoRow(w)); });
+    box.textContent = ''; var a = ws(), m = '';
+    /* BY THE MONTH in Previous workouts, with how many there were: it was one list for ever, so finding March was reading dates */
+    a.forEach(function (w) {
+      if (byM && w.d.slice(0, 7) !== m) { m = w.d.slice(0, 7); var h = el('<div class="lf-pm"><b></b><span class="lf-num"></span></div>'), n = a.filter(function (x) { return x.d.slice(0, 7) === m; }).length; $('b', h).textContent = MON[+m.slice(5) - 1] + (+m.slice(0, 4) === today().getFullYear() ? '' : ' ' + m.slice(0, 4)); $('span', h).textContent = n + (n === 1 ? ' workout' : ' workouts'); box.appendChild(h); }
+      box.appendChild(lfWoRow(w));
+    });
     if (!a.length && none) box.appendChild(el(none));
   };
   draw(); lfWoLists.push({ el: box, draw: draw });
@@ -14059,7 +14065,7 @@ function lfWoList(ws, none) {
 }
 function lfWoMoved() { lfWoLists = lfWoLists.filter(function (q) { return q.el.isConnected; }); lfWoLists.forEach(function (q) { q.draw(); }); }
 function lfPrevSheet() {
-  var b = el('<div class="lf-card" style="padding:4px 16px"></div>'), lst = lfWoList(function () { return S.wo.slice().sort(function (a, c) { return a.d === c.d ? c.s - a.s : (a.d < c.d ? 1 : -1); }); }, '<div class="lf-empty"><b>No workouts yet</b>Finish one and it lands here.</div>');
+  var b = el('<div class="lf-card" style="padding:4px 16px"></div>'), lst = lfWoList(function () { return S.wo.slice().sort(function (a, c) { return a.d === c.d ? c.s - a.s : (a.d < c.d ? 1 : -1); }); }, '<div class="lf-empty"><b>No workouts yet</b>Finish one and it lands here.</div>', true);
   lst.className = 'lf-list'; b.appendChild(lst);
   if (!S.wo.length) b = el('<div class="lf-empty"><b>No workouts yet</b>Finish one and it lands here.</div>');
   lfSheet({ title: 'Previous workouts', body: b, key: 'prev' });

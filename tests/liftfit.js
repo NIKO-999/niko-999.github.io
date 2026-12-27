@@ -4408,8 +4408,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const { c, page } = await open({ wo, wkOver: '9999-12-31' }); await page.addStyleTag({ content: '.lf-gol, .lf-ul { display: none !important; }' });
     const cd = await c.newCDPSession(page); await cd.send('Performance.enable');
     const nodes = async () => { for (let i = 0; i < 2; i++) { await cd.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(150); } return (await cd.send('Performance.getMetrics')).metrics.find((x) => x.name === 'Nodes').value; };
-    const oc = async () => { await page.evaluate(() => document.querySelector('#lfPrevOpen').click()); await page.waitForTimeout(500); const n = await page.locator('.lf-sheet .lf-li').count(); await page.keyboard.press('Escape'); await page.waitForTimeout(600); return n; };
     await page.evaluate(() => document.querySelector('.lf-bar [data-v="lib"]').click()); await settle(page);
+    await page.evaluate(() => document.querySelector('#lfPrevOpen').click()); await page.waitForTimeout(500);
+    const mo = await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(), all = JSON.parse(localStorage.getItem('lift.v1')).wo, l = [...s.querySelectorAll('.lf-pm, .lf-li')]; let n = 0, ok = true, want = 0; l.forEach((x) => { if (x.classList.contains('lf-pm')) { if (n !== want) ok = false; want = parseInt(x.querySelector('span').textContent, 10); n = 0; } else n++; }); return { heads: s.querySelectorAll('.lf-pm').length, months: new Set(all.map((w) => w.d.slice(0, 7))).size, ok: ok && n === want, first: l[0].className }; });
+    ok('Previous workouts goes by the month, one heading each saying how many are under it', mo.heads === mo.months && mo.ok && mo.first === 'lf-pm', mo); await page.keyboard.press('Escape'); await settle(page);
+    const oc = async () => { await page.evaluate(() => document.querySelector('#lfPrevOpen').click()); await page.waitForTimeout(500); const n = await page.locator('.lf-sheet .lf-li').count(); await page.keyboard.press('Escape'); await page.waitForTimeout(600); return n; };
     const n = await oc(), a = await nodes(); for (let i = 0; i < 8; i++) await oc(); const b = await nodes();
     ok('eight more opens of Previous workouts leave nothing behind', n === 200 && b - a < 1200, [n, a, b]);
     await c.close();
