@@ -5,7 +5,7 @@ if (SHOT) root.classList.add('shot');
 
 /* WHAT YOU WOULD FEEL. In the app each of these is the iPhone's own haptic; here Android buzzes, and an iPhone taps on a press where Safari allows it */
 const lab = document.createElement('label'); lab.style.cssText = 'position:fixed;left:-99px;opacity:0'; lab.setAttribute('aria-hidden', 'true'); lab.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(lab);
-const FEEL = { tick: 6, press: 12, step: 18, lock: [16, 40, 34], c3: [30], c2: [42], c1: [58], go: [30, 40, 30, 40, 110] };
+const FEEL = { tick: 6, soft: 4, press: 12, step: 20, wall: [34, 30, 12], thud: [48, 26, 90], lock: [16, 40, 34], c3: [30], c2: [42], c1: [58], go: [30, 40, 30, 40, 110] };
 const feel = (k) => { try { if (navigator.vibrate) navigator.vibrate(FEEL[k]); else lab.click(); } catch (e) {} };
 
 /* always 402 wide and tall enough, scaled to whatever it is shown on */
@@ -78,6 +78,51 @@ void main(){
 })();
 const fire = { t0: -1 };
 
+/* THE COLOURS BEHIND THE MOVES. Deep and low for one day, through the colour itself, to gold and pale for seven; and for the plan being made, from cool to hot as it comes together. All worked out from the app colour, so violet goes from blue to pink. It leans with your finger */
+const hsl = (h, s, l) => { h = ((h % 360) + 360) % 360 / 360; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)]; };
+const hue = () => { const [r, g, b] = AC.map((v) => v / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; return [d ? (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 : 0, Math.min(1, (M ? d / M : 0) * 1.25)]; };
+const au = { on: 0, go: 0, h: 0, th: 0, m: 0, lean: 0 };
+const AU = (() => {
+  const c = $('#au'), g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); c.width = 134; c.height = 291; if (!g) return () => {};
+  const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; }, p = g.createProgram();
+  g.attachShader(p, sh(g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+  g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;varying vec2 v;uniform float t,h,m,l,on;uniform vec3 A,B,C;
+float b(vec2 p,vec2 c,vec2 r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
+float s(float a,float z,float x){return smoothstep(a,z,x);}
+void main(){
+  vec2 p=vec2(v.x,(1.-v.y)*2.174);p+=.035*vec2(sin(p.y*3.+t*.7),cos(p.x*4.-t*.55));p.x+=l*(.10+.10*p.y);vec3 c;
+  if(m<.5){vec2 o=vec2(.04*sin(t*.5),.03*cos(t*.43));
+    c=A*b(p,vec2(.5,1.02)+o,vec2(.40+.34*h,.40+.36*h))*(.62+.5*h);
+    c+=A*b(p,vec2(.12,1.35)-o,vec2(.42,.5))*.55*s(.35,1.,h);
+    c+=B*b(p,vec2(.86-.10*h,.84)+o*1.6,vec2(.34+.26*h,.34+.30*h))*s(.22,1.,h)*1.05;
+    c+=C*b(p,vec2(.78,1.46)-o*1.5,vec2(.44,.19+.07*h))*s(.55,1.,h)*.60;
+    c*=1.-.40*b(p,vec2(.5,1.10),vec2(.26,.34))*s(.5,1.,h);
+    c*=s(.30,.80,p.y);c*=1.-.72*s(1.62,2.1,p.y);}
+  else{float a=.10+.05*sin(t*.6);vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*(p-vec2(.5,2.02));
+    c=A*b(p,vec2(.10+.15*sin(t*.4),2.25),vec2(.72,.62))*1.1+B*b(p,vec2(.95-.12*sin(t*.5),2.2),vec2(.6,.52));
+    c+=C*exp(-pow(q.x/.42,2.)-pow(q.y/.035,2.))*(.22+.2*sin(t*.9));}
+  c=(1.-exp(-c*1.25))*.94;
+  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23))+t)*43758.5)-.5)*.012;
+  c=max(c,0.)*on;gl_FragColor=vec4(c,1.-(1.-clamp(max(c.r,max(c.g,c.b)),0.,1.))*(1.-0.));}`));
+  g.linkProgram(p); g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0); g.viewport(0, 0, 134, 291); const U = (n) => g.getUniformLocation(p, n), u = Object.fromEntries(['t', 'h', 'm', 'l', 'on', 'A', 'B', 'C'].map((n) => [n, U(n)])); let was = 1;
+  return (T, dt) => { const e = SHOT ? 1 : 1 - Math.exp(-dt * 5); au.on += (au.go - au.on) * e; au.h += (au.th - au.h) * e; if (au.on < .004) { if (was) { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); was = 0; } return; } was = 1;
+    const [H, S] = hue(), k = au.h; let A, B, C; if (au.m) { const w = H - 144 * (1 - k); const z = 1 - .22 * Math.sin(Math.PI * k); A = hsl(w, S * .88 * z, (.33 + .09 * k) * z); B = hsl(w + 20, S * .86 * z, (.27 + .09 * k) * z); C = hsl(w + 16, S * .7, .66); } else { A = hsl(H - 22 + 12 * k, S * .97, .16 + .22 * k); B = hsl(H - 8 + 26 * k, S * .95, .28 + .11 * k); C = hsl(H + 2, S * .72, .60); }
+    g.uniform1f(u.t, SHOT ? 3 : T % 900); g.uniform1f(u.h, k); g.uniform1f(u.m, au.m); g.uniform1f(u.l, au.lean); g.uniform1f(u.on, au.on); g.uniform3fv(u.A, A); g.uniform3fv(u.B, B); g.uniform3fv(u.C, C); g.drawArrays(g.TRIANGLES, 0, 3); };
+})();
+
+/* SOMETHING WITH WEIGHT TO IT. It follows a finger a little behind, carries on when let go, settles with a small rock, and pushes back at its ends. Every notch that goes by is a tap, harder the faster it goes, and landing on a new one is a harder tap again */
+function Roll(o) {
+  const r = { p: o.at, v: 0, t: o.at, f: null, n: Math.round(o.at * o.notch), w: Math.round(o.at), kick: 0, kv: 0 }; const lim = (x) => x < o.min ? o.min - (1 - Math.exp(-(o.min - x) * 1.6)) * .34 : x > o.max ? o.max + (1 - Math.exp(-(x - o.max) * 1.6)) * .34 : x; let g0 = 0, p0 = 0, far = 0, hit = 0, hist = [];
+  r.set = (n) => { r.p = r.t = n; r.v = 0; r.n = Math.round(n * o.notch); r.w = n; o.step(n, 1); }; r.to = (n) => { r.t = clamp(n, o.min, o.max); if (n !== r.t) feel('wall'); };
+  const e = o.el, q = (ev) => (o.y ? ev.clientY : ev.clientX) / K; e.addEventListener('pointerdown', (ev) => { g0 = q(ev); p0 = r.p; r.f = r.p; far = 0; hist = [[ev.timeStamp, g0]]; e.setPointerCapture(ev.pointerId); feel('soft'); }); e.addEventListener('pointermove', (ev) => { if (r.f === null) return; const d = q(ev) - g0; far = Math.max(far, Math.abs(d)); r.f = lim(p0 - d / o.px); hist.push([ev.timeStamp, q(ev)]); if (hist.length > 6) hist.shift(); });
+  const up = (ev) => { if (r.f === null) return; const a = hist[0], b = hist[hist.length - 1], v = b[0] > a[0] ? -(b[1] - a[1]) / (b[0] - a[0]) * 1000 / o.px : 0; if (far < 7 && ev.type === 'pointerup') { const m = e.getBoundingClientRect(), x = o.y ? (ev.clientY - m.y) / m.height - .5 : (ev.clientX - m.x) / m.width - .5; r.f = null; r.to(Math.round(r.p) + (x > o.side ? 1 : x < -o.side ? -1 : 0)); return; } r.f = null; r.v = v; r.t = clamp(Math.round(r.p + v * .16), o.min, o.max); }; e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+  e.addEventListener('keydown', (ev) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); r.to(Math.round(r.t) + d); } });
+  r.tick = (dt) => { const b = r.p; if (r.f !== null) { r.p += (r.f - r.p) * (1 - Math.exp(-dt * 20)); r.v = (r.p - b) / Math.max(dt, .001); } else { for (let i = 0; i < 2; i++) { r.v += ((r.t - r.p) * 150 - r.v * 17) * dt / 2; r.p += r.v * dt / 2; } }
+    const n = Math.round(r.p * o.notch); if (n !== r.n) { r.kv += Math.sign(n - r.n) * Math.min(26, 10 + Math.abs(r.v) * 3); r.n = n; const w = clamp(Math.round(r.p), o.min, o.max); if (w !== r.w) { r.w = w; o.step(w); feel('step'); } else feel(Math.abs(r.v) > 3 ? 'tick' : 'soft'); }
+    const over = r.p < o.min - .16 || r.p > o.max + .16; if (over && !hit) feel('wall'); hit = over; r.kv += (-r.kick * 420 - r.kv * 17) * dt; r.kick += r.kv * dt; if (Math.abs(r.v) < .002 && Math.abs(r.t - r.p) < .0006 && r.f === null) { r.p = r.t; r.v = 0; } };
+  return r;
+}
+
 /* A WORD IN ASH, with some depth. A finger blows it about and they come back */
 function grains(ch, px, W, H, max, deep) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.font = `700 ${px}px Inter`; if ('letterSpacing' in g) g.letterSpacing = -.05 * px + 'px'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(ch, W / 2, H / 2 + px * .365);
@@ -113,6 +158,8 @@ function wear(k, keep) { skin = k; const h = SKN[k][1]; AC = [1, 3, 5].map((i) =
 const D = [['Mon', 'Push', 'Chest, shoulders, triceps', 24], ['Tue', 'Pull', 'Back, rear delts, biceps', 25], ['Wed', 'Strength & Conditioning', 'Quads, calves, abs', 21], ['Thu', 'Push', 'Chest, shoulders, triceps', 24], ['Fri', 'Pull', 'Back, rear delts, biceps', 25], ['Sat', 'Strength & Conditioning', 'Hamstrings, glutes, abs', 21], ['Sun', 'Rest', '', 0]], L7 = 'MTWTFSS';
 const esc = (s) => s.replace(/&/g, '&amp;'), CH = '<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>', TK = '<svg class="i" viewBox="0 0 24 24" aria-label="Done"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const strip = (el, d) => { el.innerHTML = [...L7].map((c, i) => `<i class="${i < d ? 'd' : i === 6 ? 'r' : ''} ${i === 2 ? 't' : ''}">${c}</i>`).join(''); };
+const ask = (el, L) => { el.innerHTML = L.map((o, i) => `<button class="op" aria-pressed="false" style="--i:${i + 1}"><span><b>${o[0]}</b><small>${o[1]}</small></span><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#f5f5f6"/><path d="M8 13.500l3.500 3.500L18 9.800" fill="none" stroke="#000" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join(''); };
+ask($('#wo'), [['A gym', 'Racks, machines and cables'], ['At home', 'Dumbbells and a bench'], ['Anywhere', 'Just your own weight']]);
 $('#yo').innerHTML = [['Under 2 years', 'Still learning the big lifts'], ['2 to 3 years', 'You know your numbers'], ['More than 3 years', 'Progress comes slower now']].map((o, i) => `<button class="op" aria-pressed="false" style="--i:${i + 1}"><span><b>${o[0]}</b><small>${o[1]}</small></span><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#f5f5f6"/><path d="M8 13.500l3.500 3.500L18 9.800" fill="none" stroke="#000" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('');
 let done = false;
 /* what each muscle has had this week, before today and after it, against its target */
@@ -130,22 +177,50 @@ function home() {
 }
 
 /* the screens, and where the light stands on each */
-const S = { wel: { l: { top: 1.02 }, p: 0 }, yrs: { p: 16 }, hea: { p: 34 }, days: { p: 56 }, say: { p: 78 }, plan: { p: 100 }, homeA: { l: { top: .84 }, tab: 1 }, week: { tab: 1 }, month: { l: { top: .46 }, tab: 1 }, act: { l: { top: .62 }, tab: 1 }, fr: { tab: 1 }, you: { l: { top: .74 }, tab: 1 }, log: { l: { bot: .12 } }, cnt: { l: { bot: .1 } } };
-const FLOW = ['wel', 'yrs', 'hea', 'days', 'say', 'plan', 'homeA']; let at = '', run = 0, want = 4;
+const S = { wel: { l: { top: 1.02 }, p: 0 }, yrs: { p: 14 }, whr: { p: 28 }, hea: { p: 40 }, min: { p: 54 }, days: { p: 70 }, say: { p: 86 }, mk: {}, plan: { p: 100 }, homeA: { l: { top: .84 }, tab: 1 }, week: { tab: 1 }, month: { l: { top: .46 }, tab: 1 }, act: { l: { top: .62 }, tab: 1 }, fr: { tab: 1 }, you: { l: { top: .74 }, tab: 1 }, log: { l: { bot: .12 } }, cnt: { l: { bot: .1 } } };
+const FLOW = ['wel', 'yrs', 'whr', 'hea', 'min', 'days', 'say', 'mk', 'plan', 'homeA']; let at = '', run = 0, want = 4;
 /* which days it falls on, spread so a rest sits between them for as long as it can */
-const ON = [[], [0], [0, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]], SPL = ['', 'Full body', 'Full body, twice', 'Push, pull, legs', 'Upper, lower, twice', 'Push, pull, legs, upper, lower', 'Push, pull, legs, twice', 'No rest day'];
-$('#dn').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) => `<b class="n" data-n="${n}">${n}</b>`).join(''); $('#dw').innerHTML = [...L7].map((c) => `<i>${c}</i>`).join('');
-function days(n, quiet) { if (n !== want && !quiet) feel('step'); want = n; $$('#dn b').forEach((b) => { const o = b.dataset.n - n; b.style.transform = `translateX(${o * 126}px) scale(${o ? .24 : 1})`; b.style.opacity = o ? (Math.abs(o) > 1 ? 0 : .36) : 1; }); $('#dn').setAttribute('aria-valuenow', n); $('#dl').innerHTML = (n === 1 ? 'day a week' : 'days a week') + `<small>${SPL[n]}</small>`; $$('#dw i').forEach((x, i) => x.classList.toggle('on', ON[n].includes(i))); $('#sl em').textContent = 'Slide to set ' + n + (n === 1 ? ' day' : ' days'); light({ bot: .16 + n * .085 }); }
+const ON = [[], [0], [0, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]], SPL = ['', 'First step', 'Finding rhythm', 'Locked in', 'On a mission', 'No excuses', 'All in', 'Unstoppable'];
+$('#dn').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) => `<b class="n" data-n="${n}">${n}</b>`).join('');
+function days(n) { want = n; $('#dn').setAttribute('aria-valuenow', n); $('#dl').innerHTML = (n === 1 ? 'day a week' : 'days a week') + `<b>${SPL[n]}</b>`; $('#sl em').textContent = 'Slide to set ' + n + (n === 1 ? ' day' : ' days'); au.th = (n - 1) / 6; }
+const dial = Roll({ el: $('#dn'), at: 4, min: 1, max: 7, notch: 6, px: 168, side: .2, step: days }), kx = $('#dk').getContext('2d'), DB = $$('#dn b');
+function drawDial() {
+  const TH = .367, p = dial.p; DB.forEach((b, i) => { const o = i + 1 - p, a = o * TH, m = Math.min(1, Math.abs(o)), sc = 1 - .30 * m; if (Math.abs(o) > 1.9) { b.style.opacity = 0; return; } b.style.transform = `translate(${(Math.sin(a) * 482).toFixed(2)}px,${((1 - Math.cos(a)) * 482).toFixed(2)}px) rotate(${(a * .55).toFixed(4)}rad) scale(${sc.toFixed(4)})`; b.style.opacity = (1 - .84 * Math.pow(m, .8)).toFixed(3); const bl = Math.min(5, Math.abs(dial.v) * .34); b.style.filter = bl > .3 ? `blur(${bl.toFixed(1)}px)` : ''; });
+  kx.setTransform(3, 0, 0, 3, 0, 0); kx.clearRect(0, 0, 402, 180); const R0 = 330, cx = 201, cy = 34 + R0, f = (a) => Math.pow(clamp(1 - Math.abs(a) / .62), 1.3); kx.lineCap = 'round';
+  for (let i = -44; i < 44; i++) { const a = i * .0145; kx.strokeStyle = `rgba(255,255,255,${(f(a) * .5).toFixed(3)})`; kx.lineWidth = 1; kx.beginPath(); kx.arc(cx, cy, R0, a - Math.PI / 2, a + .0150 - Math.PI / 2); kx.stroke(); }
+  for (let n = 6; n <= 42; n++) { const a = (n / 6 - p) * TH, big = n % 6 === 0; if (Math.abs(a) > .62) continue; const l = big ? 13 : 6, near = Math.exp(-a * a * 260); kx.strokeStyle = `rgba(255,255,255,${(f(a) * (big ? .85 : .42) * (1 - .0 * near)).toFixed(3)})`; kx.lineWidth = big ? 1.600 : 1; const s = Math.sin(a), c = -Math.cos(a); kx.beginPath(); kx.moveTo(cx + s * (R0 - 7), cy + c * (R0 - 7)); kx.lineTo(cx + s * (R0 - 7 - l), cy + c * (R0 - 7 - l)); kx.stroke(); }
+  /* the arrow, knocked by each notch as it goes under */
+  kx.save(); kx.translate(cx, 34.500); kx.rotate(-dial.kick * .32); kx.fillStyle = '#fff'; kx.beginPath(); kx.moveTo(-12, .5); kx.quadraticCurveTo(-4.500, -1.500, -1.800, -9); kx.quadraticCurveTo(0, -12.500, 1.800, -9); kx.quadraticCurveTo(4.500, -1.500, 12, .5); kx.closePath(); kx.fill(); kx.restore();
+}
+/* how long: the same weight, standing up */
+const mins = (v) => { const m = v * 5, e = Math.max(3, Math.round(m / 8.6)); $('#mw').setAttribute('aria-valuenow', m); $('#mn').textContent = `About ${e} exercises, ${e * 3} sets`; };
+const wheel = Roll({ el: $('#mw'), at: 12, min: 4, max: 24, notch: 5, px: 56, side: .16, y: 1, step: mins }), wx = $('#mw canvas').getContext('2d');
+function drawWheel() {
+  const g = wx, p = wheel.p; g.setTransform(3, 0, 0, 3, 0, 0); g.clearRect(0, 0, 402, 340); g.fillStyle = 'rgba(255,255,255,.045)'; g.beginPath(); g.roundRect(26, 170 - 33, 350, 66, 20); g.fill(); g.textBaseline = 'middle'; g.textAlign = 'center';
+  for (let n = 4; n <= 24; n++) { const o = n - p; if (Math.abs(o) > 3.4) continue; const a = o * .42, y = 170 + Math.sin(a) * 146, m = Math.min(1, Math.abs(o)), z = Math.cos(a); g.save(); g.translate(201, y); g.scale(1 - .34 * m, (1 - .34 * m) * Math.max(.2, z)); g.font = '640 46px Inter'; if ('letterSpacing' in g) g.letterSpacing = '-2.4px'; g.fillStyle = `rgba(245,245,246,${(Math.pow(clamp(1 - Math.abs(o) / 3.3), 1.6) * (1 - .62 * m) + 0).toFixed(3)})`; g.fillText(n * 5, -1, 2); g.restore(); }
+  if ('letterSpacing' in g) g.letterSpacing = '0px'; g.font = '500 14px Inter'; g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('min', 252, 176); g.lineCap = 'round';
+  for (let k = 20; k <= 120; k++) { const o = k / 5 - p, a = o * .42; if (Math.abs(a) > 1.35) continue; const y = 170 + Math.sin(a) * 146, big = k % 5 === 0, l = big ? 16 : 8, al = Math.pow(Math.cos(a), 1.7) * (big ? .62 : .26); g.strokeStyle = `rgba(255,255,255,${al.toFixed(3)})`; g.lineWidth = big ? 1.500 : 1; for (const s of [-1, 1]) { const x = 201 + s * 158; g.beginPath(); g.moveTo(x, y); g.lineTo(x - s * l, y); g.stroke(); } }
+  for (const s of [-1, 1]) { g.save(); g.translate(201 + s * 172, 170); g.rotate((s < 0 ? 0 : Math.PI) + wheel.kick * .3 * s); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -5); g.quadraticCurveTo(1.500, -1, 8, 0); g.quadraticCurveTo(1.500, 1, 0, 5); g.closePath(); g.fill(); g.restore(); }
+}
+/* the plan being made: what it is doing, and the light going from cool to hot as it comes together */
+const MAKE = [['Reading', 'what you told us'], ['Choosing', '29 exercises'], ['Balancing', '140 sets'], ['Laying out', 'six days']];
+async function making(me, o) {
+  const v = $('#mv'), q = $('#ms2'), put = (i) => { v.textContent = MAKE[i][0]; q.textContent = MAKE[i][1]; [v, q].forEach((e) => { e.classList.remove('sw', 'aw'); void e.offsetWidth; if (!SHOT) e.classList.add('sw'); }); }; au.m = 1; au.go = 1;
+  if (o.i !== undefined) { au.th = o.i / 3; put(o.i); du.at = 1; puff(201, AH - 40, 1.7); return; } au.h = au.th = 0; v.textContent = q.textContent = ''; await wait(260);
+  for (let i = 0; i < 4; i++) { if (me !== run) return; put(i); au.th = i / 3; puff(201, AH + 10, 1.7); feel('step'); for (let k = 0; k < 7; k++) { await wait(118 - i * 12); if (me !== run) return; feel(k > 4 - i ? 'tick' : 'soft'); } [v, q].forEach((e) => e.classList.add('aw')); await wait(210); }
+  if (me !== run) return; feel('thud'); open('plan');
+}
 async function open(n, o = {}) {
   if (!S[n]) return; const me = ++run, s = S[n]; at = n; app.dataset.at = n;
-  $$('section').forEach((x) => { x.classList.toggle('on', x.id === n); x.inert = x.id !== n; }); light(s.l || {}); $('#ltT').classList.toggle('slow', n === 'wel'); $('#ltT').classList.toggle('rt', n === 'wel' || n === 'yrs'); if (n !== 'wel' && n !== 'hea') du.on = 0; $('#ltT').style.translate = '';
-  const f = FLOW.indexOf(n); $('#hd').hidden = !(f > 0 && f < 6); $('#hd').style.setProperty('--p', (s.p || 0) + '%'); $('#tab').classList.toggle('on', !!s.tab); $('#fade').hidden = !s.tab; $('#fade').style.opacity = 1; $('#cap').classList.toggle('on', n === 'homeA' && (o.y || 0) > 60); $$('#tab button').forEach((b) => { if (b.dataset.go === n || (n === 'month' && b.dataset.go === 'week')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); $$('#nav button').forEach((b) => { if (b.dataset.k === n + (n === 'homeA' && done ? '-done' : '')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $$('section').forEach((x) => { x.classList.toggle('on', x.id === n); x.inert = x.id !== n; }); light(s.l || {}); $('#ltT').classList.toggle('slow', n === 'wel'); $('#ltT').classList.toggle('rt', n === 'wel' || n === 'yrs'); if (n !== 'wel' && n !== 'hea' && n !== 'mk') du.on = 0; $('#ltT').style.translate = '';
+  const f = FLOW.indexOf(n); $('#hd').hidden = !(f > 0 && S[n].p); $('#hd').style.setProperty('--p', (s.p || 0) + '%'); $('#tab').classList.toggle('on', !!s.tab); $('#fade').hidden = !s.tab; $('#fade').style.opacity = 1; $('#cap').classList.toggle('on', n === 'homeA' && (o.y || 0) > 60); $$('#tab button').forEach((b) => { if (b.dataset.go === n || (n === 'month' && b.dataset.go === 'week')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); $$('#nav button').forEach((b) => { if (b.dataset.k === n + (n === 'homeA' && done ? '-done' : '')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (!SHOT) try { history.replaceState(null, '', '#' + n); } catch (e) {}
   $('#hd').classList.toggle('q0', n === 'hea');
   if (n === 'wel') { done = false; du.at = o.at || 1.15; puff(316, 96, 2.2); await wait(1350); if (me === run) feel('tick'); }
-  if (n === 'yrs') $$('.op').forEach((x, i) => x.setAttribute('aria-pressed', !!o.pick && i === 1));
+  if (n === 'yrs' || n === 'whr') $$('#' + n + ' .op').forEach((x, i) => x.setAttribute('aria-pressed', !!o.pick && i === 1));
   if (n === 'hea') { const h = $('#hp'); h.className = ''; $('#hea').classList.toggle('now', !!o.now); du.at = 1.3; fire.t0 = -1; if (o.now) { puff(201, 427, 1.12); h.className = 's1 s2 s3'; fire.t0 = 0; return; } await wait(200); if (me !== run) return; puff(201, 427, 1.12); await wait(240); if (me !== run) return; h.classList.add('s1'); feel('tick'); await wait(760); if (me !== run) return; h.classList.add('s2'); feel('tick'); await wait(620); if (me !== run) return; h.classList.add('s3'); feel('lock'); await wait(170); if (me !== run) return; fire.t0 = performance.now() / 1000; du.beat = fire.t0 + .1; }
-  if (n === 'days') { days(o.want || 4, 1); sl(0); }
+  if (n === 'days') { dial.set(o.want || want || 4); au.m = 0; au.go = 1; if (SHOT) au.h = au.th; sl(0); } else if (n !== 'mk') au.go = 0;
+  if (n === 'min') wheel.set(o.min ? o.min / 5 : Math.round(wheel.t)); if (n === 'mk') making(me, o);
   if (n === 'say') { const T = 'Push pull legs, 6 days a week, full growth', y = $('#sy'), c = $$('#fc span'); c.forEach((x) => x.classList.remove('on')); if (o.now) { y.textContent = T; c.forEach((x) => x.classList.add('on')); return; } y.textContent = ''; await wait(560); for (let i = 1; i <= T.length; i++) { if (me !== run) return; y.textContent = T.slice(0, i); if (T[i - 1] === ' ') feel('tick'); if (i === 14) c[1].classList.add('on'); if (i === 29) c[0].classList.add('on'); await wait(34 + R() * 30); } c[2].classList.add('on'); }
   if (n === 'plan') { $('#pr').innerHTML = D.map((d) => `<div class="dy ${d[3] ? '' : 'off'} ${o.now ? '' : 'wait'}"><em>${d[0]}</em><div><b>${esc(d[1])}</b></div><span class="n">${d[3] ? d[3] + ' sets' : ''}</span></div>`).join(''); if (!o.now) { await wait(420); for (const d of $$('#pr .dy')) { if (me !== run) return; d.classList.remove('wait'); feel('tick'); await wait(120); } } }
   if (n === 'homeA') { home(); if (done) light({ top: 1.22 }); const kg = done ? '240,840' : '229,600'; if (gk0 !== kg) { gk0 = kg; G = grains(kg, 64, 402, 100, 5200, 5); fc.setAttribute('aria-label', kg + ' kilograms lifted in December'); if (!F.length) field(); } sA.scrollTop = o.y || 0; gather(); if (SHOT) { gv = gt; drawSand(0); } $('#ltT').style.translate = '0 ' + -sA.scrollTop + 'px'; }
@@ -195,14 +270,13 @@ $('#rk').addEventListener('click', () => { rest = 0; resting(); }); $('#lf').add
 
 /* every press answers */
 app.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; feel('press'); if (b.dataset.say) say(b.dataset.say); if (b.dataset.go) open(b.dataset.go); });
-$$('.op').forEach((b) => b.addEventListener('click', () => { $$('.op').forEach((x) => x.setAttribute('aria-pressed', x === b)); setTimeout(() => { if (at === 'yrs') open('hea'); }, 420); }));
+$$('.op').forEach((b) => b.addEventListener('click', () => { const s = b.closest('section').id; $$('#' + s + ' .op').forEach((x) => x.setAttribute('aria-pressed', x === b)); setTimeout(() => { if (at === s) open(s === 'yrs' ? 'whr' : 'hea'); }, 420); }));
 $('#hs').addEventListener('click', () => { if (done) say('Opens the summary, as it is today'); else open('cnt'); }); $('#ck').addEventListener('click', () => open('log'));
 $('#hd .bk').addEventListener('click', () => open(FLOW[FLOW.indexOf(at) - 1])); $('#hd .sk').addEventListener('click', () => { done = false; open('homeA'); });
-{ const g = $('#dn'); let x0 = null, n0 = 0, far = 0; g.addEventListener('pointerdown', (e) => { x0 = e.clientX; n0 = want; far = 0; g.setPointerCapture(e.pointerId); }); g.addEventListener('pointermove', (e) => { if (x0 === null) return; const d = (e.clientX - x0) / K; far = Math.max(far, Math.abs(d)); const n = clamp(n0 - Math.round(d / 58), 1, 7); if (n !== want) days(n); }); g.addEventListener('pointerup', (e) => { if (x0 !== null && far < 8) { const r = g.getBoundingClientRect(), x = (e.clientX - r.x) / K; if (x < 130) days(clamp(want - 1, 1, 7)); else if (x > 272) days(clamp(want + 1, 1, 7)); } x0 = null; }); g.addEventListener('pointercancel', () => { x0 = null; }); g.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); days(clamp(want + d, 1, 7)); } }); }
 const sl = (v) => { const w = $('#sl').clientWidth - 56; $('#sl button').style.transform = `translateX(${v * w}px)`; $('#sl .f').style.width = 46 + v * w + 'px'; $('#sl em').style.opacity = 1 - v * 1.7; };
-{ const b = $('#sl button'); let x0 = null, v = 0, n = 0; const lock = () => { sl(1); feel('lock'); v = 0; setTimeout(() => { if (at === 'days') open('say'); }, 380); }; b.addEventListener('pointerdown', (e) => { x0 = e.clientX; b.setPointerCapture(e.pointerId); }); b.addEventListener('pointermove', (e) => { if (x0 === null) return; v = clamp((e.clientX - x0) / K / ($('#sl').clientWidth - 56)); sl(v); const m = Math.floor(v * 12); if (m !== n) { n = m; feel('tick'); } }); const end = () => { if (x0 === null) return; x0 = null; if (v > .84) lock(); else { sl(0); v = 0; } }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); lock(); } }); }
+{ const b = $('#sl button'); let x0 = null, v = 0, n = 0; const lock = () => { sl(1); feel('thud'); v = 0; au.lean = 0; $('#sl').classList.add('th'); setTimeout(() => $('#sl').classList.remove('th'), 160); setTimeout(() => { if (at === 'days') open('say'); }, 380); }; b.addEventListener('pointerdown', (e) => { x0 = e.clientX; b.setPointerCapture(e.pointerId); }); b.addEventListener('pointermove', (e) => { if (x0 === null) return; v = clamp((e.clientX - x0) / K / ($('#sl').clientWidth - 56)); sl(v); const m = Math.floor(v * 14); if (m !== n) { n = m; feel(v > .7 ? 'step' : v > .35 ? 'tick' : 'soft'); } au.lean = -v * .5; }); const end = () => { if (x0 === null) return; x0 = null; if (v > .84) lock(); else { au.lean = 0; $('#sl').animate ? $('#sl button').animate([{ transform: `translateX(${v * ($('#sl').clientWidth - 56)}px)` }, { transform: 'translateX(-3px)', offset: .7 }, { transform: 'translateX(0)' }], { duration: 340, easing: 'cubic-bezier(.4,0,.3,1)' }).onfinish = () => feel('step') : 0; sl(0); v = 0; } }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); lock(); } }); }
 
-const NAV = [['wel', 'First open'], ['yrs', 'One question'], ['hea', 'Apple Health'], ['days', 'How often'], ['say', 'Say how you train'], ['plan', 'The week'], ['homeA', 'Home'], ['homeA-done', 'Home, after'], ['cnt', 'Three, two, one'], ['log', 'Logging a set'], ['week', 'Calendar, week'], ['month', 'Calendar, month'], ['act', 'Quick actions'], ['fr', 'Friends'], ['you', 'You']];
+const NAV = [['wel', 'First open'], ['yrs', 'One question'], ['whr', 'Where'], ['hea', 'Apple Health'], ['min', 'How long'], ['days', 'How often'], ['say', 'Say how you train'], ['mk', 'It being made'], ['plan', 'The week'], ['homeA', 'Home'], ['homeA-done', 'Home, after'], ['cnt', 'Three, two, one'], ['log', 'Logging a set'], ['week', 'Calendar, week'], ['month', 'Calendar, month'], ['act', 'Quick actions'], ['fr', 'Friends'], ['you', 'You']];
 $('#nav').innerHTML = NAV.map((x) => `<button data-k="${x[0]}">${x[1]}</button>`).join(''); $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; done = k === 'homeA-done' || (done && k !== 'homeA' && k !== 'log' && k !== 'cnt'); open(k.replace('-done', '')); });
 
 const T0 = performance.now(); let last = T0;
@@ -210,6 +284,7 @@ function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000), T = (t - T0) / 1000; last = t;
   if (!SHOT) { if (at === 'week') drawNum(T); if (at === 'homeA' && (gt > 0 || gv > .001)) { gv += (gt - gv) * Math.min(1, dt * 7); drawSand(T); }
   }
+  AU(t / 1000, dt); if (at === 'days') { if (!SHOT) dial.tick(dt); if (!$('#sl button').matches(':active')) au.lean += (clamp(dial.v * .10, -.9, .9) - au.lean) * Math.min(1, dt * 8); drawDial(); } if (at === 'min') { if (!SHOT) wheel.tick(dt); drawWheel(); }
   drawDust(t / 1000, dt);
   { const s = t / 1000 - fire.t0, on = at !== 'hea' || fire.t0 < 0 ? 0 : SHOT ? 1 : clamp(s / .45); FL(SHOT ? 7.3 : calm ? 7.3 : t / 1000, on * (2 - on)); }
   requestAnimationFrame(frame);

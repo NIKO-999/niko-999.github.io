@@ -12,7 +12,7 @@
 <nav id="nav" aria-label="Screens"></nav>
 <div id="fit"><main id="app">
   <div class="lt" id="ltT"></div><div class="lt" id="ltB"></div><div id="gr"></div>
-  <canvas id="dust" aria-hidden="true"></canvas>
+  <canvas id="au" aria-hidden="true"></canvas><canvas id="dust" aria-hidden="true"></canvas>
   <div id="sb" aria-hidden="true"><svg viewBox="0 0 402 54"><text x="66" y="37" text-anchor="middle" fill="#fff" font-family="Inter" font-size="17" font-weight="600" letter-spacing="-.3">6:40</text><g fill="#fff"><rect x="296" y="30" width="3.2" height="5" rx="1"/><rect x="301" y="27.500" width="3.2" height="7.500" rx="1"/><rect x="306" y="25" width="3.2" height="10" rx="1"/><rect x="311" y="22.500" width="3.2" height="12.500" rx="1"/><path d="M329 23c3.100 0 6 1.200 8.200 3.300l-1.700 1.800a9.300 9.300 0 0 0-13 0l-1.700-1.800A11.800 11.800 0 0 1 329 23zm0 4.300c2 0 3.800.8 5.100 2l-1.700 1.900a5 5 0 0 0-6.800 0l-1.700-1.900a7.500 7.500 0 0 1 5.100-2zm0 4.200c.9 0 1.700.3 2.300.9l-2.300 2.500-2.300-2.500c.6-.6 1.400-.9 2.300-.9z"/><rect x="346.500" y="24.500" width="18.500" height="9" rx="2.300"/><path d="M369 27v4.200c.9-.3 1.500-1.200 1.500-2.100s-.6-1.800-1.500-2.100z" opacity=".5"/></g><rect x="344.500" y="22.500" width="22.600" height="13" rx="4" fill="none" stroke="#fff" stroke-opacity=".4"/></svg></div>
 
   <section id="wel"><div class="c"><img src="icon.webp" alt=""><b><span>Solva</span></b></div>
@@ -20,15 +20,22 @@
 
   <section id="yrs"><div class="q in"><h1>How long have you been lifting?</h1><div class="ops in" id="yo" style="--i:1"></div></div></section>
 
+  <section id="whr"><div class="q in"><h1>Where do you train?</h1><div class="ops in" id="wo" style="--i:1"></div></div></section>
+
   <section id="hea"><div class="q in"><h1>Link Apple Health</h1><p class="sub" style="--i:1">Solva saves your workouts there and reads your weight, sleep and steps.</p></div>
     <div id="hp" aria-hidden="true"><div class="a"><svg viewBox="0 0 112 112"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff66b3"/><stop offset="1" stop-color="#ff2a3d"/></linearGradient></defs><rect width="112" height="112" fill="#fff"/><path d="M71 60C56.500 51.500 50 43.500 50 35.200 50 29 54.800 24.700 60.500 24.700c4.300 0 8 2.200 10.500 5.900 2.500-3.700 6.200-5.900 10.500-5.900C87.200 24.700 92 29 92 35.200 92 43.500 85.500 51.500 71 60z" fill="url(#hg)"/></svg></div><div class="b"><img src="icon.webp" alt=""></div><canvas id="fl" width="600" height="600"></canvas><div class="l"><svg class="i" viewBox="0 0 24 24"><path d="M10 13.500a4.500 4.500 0 0 0 6.700.5l2.700-2.700a4.500 4.500 0 0 0-6.400-6.400l-1.500 1.500"/><path d="M14 10.500a4.500 4.500 0 0 0-6.700-.5l-2.700 2.700a4.500 4.500 0 0 0 6.400 6.400l1.500-1.500"/></svg></div></div>
-    <div class="foot in"><p class="pv" style="--i:2"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg>Nothing it reads goes to friends</p><button class="go" style="--i:3" data-go="days">Continue</button><button class="lk" style="--i:4" data-go="days">Not now</button></div></section>
+    <div class="foot in"><p class="pv" style="--i:2"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg>Nothing it reads goes to friends</p><button class="go" style="--i:3" data-go="min">Continue</button><button class="lk" style="--i:4" data-go="min">Not now</button></div></section>
 
-  <section id="days"><div class="q in"><h1>How often will you train?</h1></div><div id="dn" role="slider" tabindex="0" aria-label="Days a week" aria-valuemin="1" aria-valuemax="7"></div><div id="dl"></div><div class="wk" id="dw" aria-hidden="true"></div>
+  <section id="min"><div class="q in"><h1>How long is a workout?</h1></div><div id="mw" class="in" role="slider" tabindex="0" aria-label="Minutes" aria-valuemin="20" aria-valuemax="120"><canvas width="1206" height="1020" style="--i:1"></canvas></div><p id="mn"></p>
+    <div class="foot in"><button class="go" style="--i:3" data-go="days">Continue</button></div></section>
+
+  <section id="days"><div class="q in"><h1>How often will you train?</h1></div><div id="dn" role="slider" tabindex="0" aria-label="Days a week" aria-valuemin="1" aria-valuemax="7"></div><div id="dl"></div><canvas id="dk" width="1206" height="540" aria-hidden="true"></canvas>
     <div class="foot"><div class="sl" id="sl"><em></em><div class="f"></div><button aria-label="Set it"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></section>
 
   <section id="say"><div class="q in"><p class="sub" style="margin:0">Say how you train</p><div class="bx" style="--i:1"><span id="sy"></span><u></u></div><div class="fc" id="fc" style="--i:2"><span>6 days</span><span>Push pull legs</span><span>Growth</span></div>
-</div><div class="foot in"><button class="go" style="--i:3" data-go="plan">Build my week</button><button class="lk" style="--i:4" data-say="Paste, pick or build by hand, as it is today">Paste, pick or build it instead</button></div></section>
+</div><div class="foot in"><button class="go" style="--i:3" data-go="mk">Build my week</button><button class="lk" style="--i:4" data-say="Paste, pick or build by hand, as it is today">Paste, pick or build it instead</button></div></section>
+
+  <section id="mk" aria-live="polite"><div class="mt"><h1 id="mv"></h1><p id="ms2"></p></div></section>
 
   <section id="plan"><div class="q"><div class="in"><h1>Your week is ready.</h1><p class="sub" style="--i:1">140 sets across six days.</p></div><div id="pr" style="margin-top:30px"></div></div><div class="foot in"><button class="go" style="--i:9" data-go="homeA">Use this week</button></div></section>
 

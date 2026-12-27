@@ -8,7 +8,9 @@ It is made of three things: **one light in the app colour, big type, and ash.** 
 |---|---|
 | First open | Ash blows in, the light comes up through it, the icon and the name, then the words and Sign in with Apple or Google |
 | Apple Health | Our icon comes out of the ash, Health slides out from behind it, and a chain link closes the two at their foot |
-| How often | Swipe the number. The light grows with it. Slide to set it |
+| Where, how long | Two more questions, and none about a goal, on request. How long is a wheel |
+| How often | A dial with a small arrow its notches knock as they pass, a word for each number, and colour from deep to gold. Slide to set it |
+| It being made | Four short steps, the light going from cool to hot as the plan comes together |
 | Home | Today's workout, one white button, the week, then **Weekly set targets**. The light is fuller once you are done |
 | Three, two, one | The light climbs with each count, each with a stronger tap, into the workout |
 | Logging a set | Tick it and the light comes up from the foot and goes down with your rest |
@@ -26,6 +28,8 @@ What was asked for, so it is not undone:
 - **It all follows the app colour** (`wear()`): the light, the ash, the glow, the icon. Orange until somebody picks.
 - **"Know what to lift, every set" is gone** from the first screen, and so is "First up" under Start workout.
 - **Sign in is on the first screen on request.** The app has no accounts today, so in the app it needs something to sign in to, terms, and a way to delete the account.
+
+- **Every move has weight** (`Roll()`): it trails the finger a little, carries on, settles with a small rock and pushes back at its ends. A light tap a notch, a harder one on a new number, a thud when the slide locks.
 
 The record is invented and its figures agree from screen to screen. `feel()` names the taps, and every button gives one. On 27 December 2026 the app's own five tabs and Week/Month gave none.
 
