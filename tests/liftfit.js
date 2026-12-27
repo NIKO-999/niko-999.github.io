@@ -2206,9 +2206,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('snow comes down from above the top of the screen: eighteen flakes, fixed, taking no press, under the tab bar', snow && snow.n === 18 && snow.pos === 'fixed' && snow.pe === 'none' && snow.z < snow.bz && snow.name === 'lf-xm-fall' && parseFloat(snow.top) < 0 && snow.parentIsBody, snow);
     const decked = pr.tops;
     await on.page.click('.lf-bar [data-v="you"]'); await on.page.waitForTimeout(500);
-    await on.page.locator('#lfTheme').click(); await on.page.waitForTimeout(700);
+    await on.page.locator('#lfSet').click(); await on.page.waitForTimeout(700);
     const sw = on.page.locator('button[aria-label="Christmas decorations"]');
-    ok('Appearance has a Christmas decorations switch while it is December, on', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
+    ok('Settings has a Christmas decorations switch while it is December, on', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
     await sw.click(); await on.page.waitForTimeout(600);
     await on.page.keyboard.press('Escape'); await on.page.waitForTimeout(400);
     await on.page.click('.lf-bar [data-v="home"]'); await on.page.waitForTimeout(600);
