@@ -31,7 +31,7 @@ Single-file apps that share a design system:
   day off uses `CY_OFF`, a day with nothing logged `CY_CALM`. No phase names.
   ITS COLOUR IS THE APP'S, on request (`lfCyTok`), where it was a rose and a teal: the
   period is the app colour gone darker, lighter as it ends, ovulation the lightest. Only
-  Friends has colours that are really different. Solvas keeps its own clay and leaf.
+  Friends has colours that are really different. Solvas's is its green.
   On request it never mentions pads, tampons or seeing a doctor. Home logs in
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
@@ -66,6 +66,12 @@ Single-file apps that share a design system:
   stronger one. A finished exercise goes to the bottom in the same movement that
   brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
+  TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
+  middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
+  An icon on You opens twelve icons (Cycle in Calendar's place while the cycle is tracked), and each is two or
+  three steps on a card of exactly the same size: the app's own buttons on a small screen, a ring round the one
+  to press, a finger pressing it, one line saying it, and Try it at the end, which goes there. They are made with
+  the app's own classes and words, so a button that is moved or renamed is changed here too.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
@@ -95,7 +101,7 @@ Single-file apps that share a design system:
   `day: 1` to the same route and `aiDayOf` turns the muscles into one day,
   built by `aiBuild` like a split's; Paste is what follows.
   What either makes is drawn as the website draws it, on request (`aiDays`): a
-  bar in the app colour (a leaf in Solvas), the day over what it trains, the
+  bar in the app colour, the day over what it trains, the
   weekday on the right, days off quiet, every day shut at first. A list that is
   PASTED opens there too; typed, it keeps the box. Placeholders are a few plain
   words ("Type something", "Paste it here"), never a worked example.
@@ -114,13 +120,17 @@ Single-file apps that share a design system:
   (`#lfCredit`): the licence asks for it, so it is never taken out. 3D gym
   kit was drawn and turned down for it.
   The Solvas theme (built as Bali: `lfBali`, `lift.look.v1`) is a whole look picked in Appearance, not an
-  accent: paper and rice terraces by day, black and charcoal with dark green
-  hills by night, never green behind a card. Its sheet is built in the head
+  accent: IT IS THE CLASSIC APP IN FRONT OF A DIFFERENT PLACE, on request ("everything to be the same as the
+  original, only the background"). It brings the scenery (rice terraces and a sun by day, black with dark green
+  hills and a moon by night, a palm in the corner), the paper or black behind it, and its own green, the cycle's
+  included. Every ring, letter, bar, card and calendar is Classic's: petals on the friends ring, leaves, bamboo,
+  wreaths, clay beads and Lexend were all built and all asked for to go. `tests/lift.js` holds every element of
+  every tab to the same shape, size and letter in both, so a rule added to its sheet is a colour or the scenery.
+  Its sheet is built in the head
   only while it is on, from one light palette that `NIGHT` swaps. Changing the
   look fades to black and reloads; turning it ON sets a one-shot flag and
-  the next open is a welcome (`lbHi`), never an ordinary open. Badges stay the
-  app's own on request. The stories (a finished workout, the week,
-  the month) follow it through `lfShPal`; stickers do not.
+  the next open is a welcome (`lbHi`), never an ordinary open. The stories (a finished workout, the week,
+  the month) have its page and colours through `lfShPal`; stickers do not.
   ITS WIDGETS ARE ITS OWN, on request, and both apps' and the Watch's come from one
   folder, `ios-wrapper/native/Solvas`, copied into every target by the two
   `add-widgets.rb`: `SolvasArt.swift` is the app's terraces, frond, petals and leaf said
@@ -166,7 +176,14 @@ Single-file apps that share a design system:
   it, sliding out from behind the icon in one piece where it has an entrance, as the site's
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
-  engraved it has no light. Never SOLVA, and Inter in the Solvas look too.
+  engraved it has no light. Never SOLVA.
+  THE BEST FEATURES ARE FIVE, IN ORDER, on request ("When I ask for show the best
+  features, these are the best features right here"): READ `docs/BEST-FEATURES.md` FIRST,
+  before anything that shows Solva off. Training (logging sets), splits (describing one),
+  the cycle (the coach adapts to symptoms), progress (progressive overload), friends
+  (training now, and joining them). In a video or on a website each one moves and every
+  change between them is smooth. Everything else comes beneath them. The ending is not a
+  feature: whatever is shown ALWAYS finishes clean, into the icon.
   ANY IPHONE SHOWN, in a video, an ad, the site, a mock-up or a store picture, is the
   gold standard one, on request ("make this the golden standard"): READ
   `docs/IPHONE-GOLD-STANDARD.md` FIRST. `tools/iphone/phone3d.js` is the phone and
@@ -265,7 +282,9 @@ Single-file apps that share a design system:
   each version, so an old one goes on showing its own.
   THE CARDS ARE THE FIRST TAB OF SHARING A WORKOUT, on request (`LF_CD`, `lfCdDraw`): a sheet
   of dark or pale glass with the photo showing through it, to lay on a picture of yourself.
-  Five layouts, each dark and light. SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE
+  Fifteen layouts, one switch for dark or light: the first five were called "so clean" and
+  ten more were asked for in the same hand (`LF_CDW` has their widths). One with nothing to say
+  about a workout is not offered for it (`lfCdNames`). SOLVA IS ALWAYS ON THE LEFT AND THE WORKOUT'S NAME ON THE
   RIGHT, with "Today's work" over it on the day and the date on any other. Quiet on purpose:
   six in holographic foil and rainbow were drawn first and were "terrible". The app's colour is
   only on that line, a bar a set and a record.
@@ -298,7 +317,16 @@ Single-file apps that share a design system:
   THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was "way too much".
-  ITS SITE IS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
+  ITS SITE IS GLOW (`solva/index.html` with `site.js`, `site.css`, `data.js`, `words.js`,
+  `month.js`), live on solvas.app since 26 December 2026, on request: a black page that
+  scrolls, one ember light behind the part being read, ashes, and every feature a small
+  thing to press made of the app's own screens and words. No anatomy, no little figures, no
+  part pinned and played like a video, never a page full of orange, no icon over a heading.
+  In the cycle part the symptoms go round the ring as the app's own icons, and the one
+  tapped comes to the front as a card, on request. A photo tried under a share card is drawn
+  on the page and sent nowhere. The Earth below was the site before: its files are still
+  here, `tools/instagram` and the ads use some of them, and nothing links to it.
+  THE SITE BEFORE WAS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
   through, where the phone comes apart and goes back together, turns into a shooting star,
   and the app's parts come out of it one by one; it ends on the icon in a ring of light with
   Solva sliding out. It opens in ember, on request, as the app does. On a phone it has a

@@ -57,7 +57,7 @@ const APPS = [
   /* cadence/about/ is the app's site: a static page, its own :root. */
   ['cadence/about/index.html'],
   ['fuel2/about/index.html'],
-  ['solva/index.html'],
+  ['solva/index.html', 'solva/site.css', 'solva/site.js'],
   ['solva/world.html', 'solva/kit.js', 'solva/kit.css', 'solva/stage.css'],
   /* natal/ joined the day it shipped: the birth-chart PWA. Standalone,
      not a shell consumer; its tokens live in natal/css/style.css. */
@@ -816,7 +816,7 @@ for (const app of APPS) {
   {
     const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); return i < 0 || j < 0 ? '' : s.slice(i, j).trim(); };
     const lf = read('lift/index.html'), fu = read('fuel2/index.html');
-    const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', '/* a frangipani'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
+    const t1 = cut(lf, 'function terraces(w,h,o={})', '/* a palm frond'), f1 = cut(lf, 'function frond(L,n,on,c,off,sw=1)', 'var NIGHT'), n1 = cut(lf, 'var NIGHT = {', 'var night = ');
     ok('fuel2: the Solvas art is Lift\'s own terraces, frond and night map, not a copy that has drifted', t1.length > 400 && f1.length > 300 && n1.length > 400 && fu.indexOf(t1) > 0 && fu.indexOf(f1) > 0 && fu.indexOf(n1) > 0, [t1.length, f1.length, n1.length, fu.indexOf(t1), fu.indexOf(f1), fu.indexOf(n1)]);
   }
   /* the colours are OPTIONAL fields, so a snapshot written before them still decodes and draws as it did */
