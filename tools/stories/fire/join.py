@@ -34,6 +34,13 @@ NX = X0 + IC + GAP; CSX, CSY = {'l': (NX + 5, 74), 'n': (NX + nw / 2 - NJ['cs'][
 def scale(t):
     a = np.log(416.); b = np.log(196.); c = np.log(IC / 3.2)
     return float(np.exp(a + (b - a) * ez((t - 11.15) / 1.75) + (c - b) * ez((t - 13.05) / 1.35)))
+BX = sorted((int(n), b) for n, b in json.load(open('box.json')).items())
+def edge_fade(f):
+    """only the lit part was drawn: its edges fade away, or there is a faint straight line in the dark"""
+    B = [np.interp(f, [n for n, _ in BX], [b[i] for _, b in BX]) for i in range(4)]; x, y = X / W, 1 - Y / H; q = np.ones((H, W), np.float32)
+    for d, on in ((x - B[0], B[0] > .004), (B[1] - x, B[1] < .996), ((y - B[2]) * 1.78, B[2] > .004), ((B[3] - y) * 1.78, B[3] < .996)):
+        q = q * (ss(d / .17) if on else 1)
+    return q[..., None].astype(np.float32)
 def frame(f):
     t = f / 30
     if f < 300:
@@ -41,6 +48,7 @@ def frame(f):
         if not os.path.exists(fn): return np.zeros((H, W, 3), np.float32)
         m = rd(fn)
         if m.shape[1] != W: m = cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA if m.shape[1] > W else cv2.INTER_CUBIC)
+        m = m * edge_fade(f)
         b = sum(k * cv2.GaussianBlur(m, (0, 0), q * k_) for k, q in ((.35, 6), (.22, 22), (.12, 70))); y = 1 - np.exp(-1.25 * np.maximum(0, m + b)); return enc(y.mean(-1, keepdims=True) * np.array([1, 1, 1], np.float32)) * (1 - ss((t - 9.62) / .2))
     S = scale(t) * k_; out = ez((t - 13.15) / 1.35); cx = (540 + (X0 + IC / 2 - 540) * out) * k_; cy = (960 + (CY - 960) * ez((t - 11.15) / 3.2)) * k_
     u, v = (X - cx) / S, (cy - Y) / S
