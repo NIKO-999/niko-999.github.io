@@ -68,10 +68,14 @@ Single-file apps that share a design system:
   How long is one row: 20, 30, 45, 60 and Other.
   TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
   middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
-  An icon on You opens twelve icons (Cycle in Calendar's place while the cycle is tracked), and each is two or
-  three steps on a card of exactly the same size: the app's own buttons on a small screen, a ring round the one
+  An icon on You opens twelve icons, and for a woman a row of three more on the cycle, on request (find your way
+  round it, the period, symptoms), and each is two to five steps on a card of exactly the same size: the app's own buttons on a small screen, a ring round the one
   to press, a finger pressing it, one line saying it, and Try it at the end, which goes there. They are made with
   the app's own classes and words, so a button that is moved or renamed is changed here too.
+  NOTHING IN ONE EVER GOES EMPTY, on report ("it's quite glitchy"): each loop and each page went by way of
+  black. A take is a layer that fades in whole over the last one (`play`), a page leaving fades off the one
+  under it, the ring and the finger are laid over the screen and never part of a button, and the finger comes
+  up beside what it presses and leaves. A new step says what happens and never how long it lasts.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
@@ -147,6 +151,14 @@ Single-file apps that share a design system:
   week as seven bars in their colour. The thirty days and the weeks you have both
   kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
+  NOTHING INSIDE THE RING MOVES ONCE IT HAS SWEPT IN, on report ("kind of laggy"): the
+  glow on whoever was in front pulsed, and a loop inside the svg redraws the whole card
+  sixty times a second for as long as the tab is open (182 redraws in three seconds, 6
+  now). The light at the tip of somebody training (`.fr-rg-p`) sits over the svg and
+  moves by transform and opacity alone. The glow is a picture of its own over the rings
+  (`.fr-rg-gl`), drawn once and faded in as they land, never a blur on an arc that is
+  sweeping. And your medals for friends are worked out once a record (`frBgAll`): opening
+  the tab went through every set ever logged, twice, before it drew anything.
   A HOLD, AN ASSISTED LIFT AND A BADGE'S UNIT, on report. Reps stop at 50 and a
   hold's seconds at 600 (`lfRepMax`, by id or by name, since a stored set says
   nothing else); past 50 they add nothing to reps or volume. On an assisted lift
@@ -930,7 +942,9 @@ Single-file apps that share a design system:
   `fuMacBars`). THE RING IS A PRESS, on request: it opens a card in the middle
   (`fuCalSheet`, figures from `fuCalFigs`) with Eaten, Food goal, Training and
   the cheat day, an icon each; the figures go to the diary, the goals and Solva,
-  and the slice lights. An arrow under the ring that dropped the same four down
+  and the slice lights. PAST THE GOAL IT SAYS WHAT WAS EATEN, on request ("the actual
+  calories consumed"), where it said how far over; up to it, what is left. The widgets
+  say the same. An arrow under the ring that dropped the same four down
   the page was built first and replaced by it. The week is seven letters with a mark each, a dash under the
   day shown, and the day's own name (`#fuDates`) turns them into their dates
   with the weeks before behind an arrow; the day arrows went. The streak is a

@@ -2733,16 +2733,19 @@ function fuRenderToday() {
      own: in kJ, rounding each separately read one off on about two days in
      five. leftS and goalS are in kcal so fuE prints exactly that */
   var leftS = fuLeftS(tg, t), frac = tg ? Math.min(1, t.k / Math.max(1, tg.k)) : 0, over = !!tg && leftS < 0;
-  /* over is a fact about the day, not a verdict: no red, the word says it */
-  $('.fu-mid small', sum).textContent = fuEU() + (tg ? over ? ' over' : ' left' : ' eaten');
+  /* PAST THE GOAL IT IS WHAT YOU ATE, on request, where it was how far over: "2,387 over" is a
+     sum somebody still has to do. The widgets already said it this way (fuWidgetDay), so the two
+     agree. No red: the full ring says the goal is behind you, and the goal is a press away */
+  var isLeft = !!tg && !over, fig = isLeft ? leftS : t.k;
+  $('.fu-mid small', sum).textContent = fuEU() + (isLeft ? ' left' : ' eaten');
   sum.appendChild(fuMacFigs(t, tg));
   /* WHAT MADE THE FIGURE IS A PRESS AWAY, in a card of its own, and the cheat day with it */
   var co = $('#fuCalOpen', sum);
-  co.setAttribute('aria-label', fuE(tg ? Math.abs(leftS) : t.k) + ' ' + $('.fu-mid small', sum).textContent + (ch ? ', cheat day' : '') + '. Details');
+  co.setAttribute('aria-label', fuE(fig) + ' ' + $('.fu-mid small', sum).textContent + (ch ? ', cheat day' : '') + '. Details');
   co.addEventListener('click', function () { fuCalSheet(k); });
   /* the arc and the figure in it are drawn by fuRingTo:
      at what is on screen now, moving to what the day says */
-  fuRingTo(sum, k, { off: FU_CIRC * (1 - frac), n: tg ? Math.abs(leftS) : t.k, lbl: tg ? over ? 'o' : 'l' : 'e' });
+  fuRingTo(sum, k, { off: FU_CIRC * (1 - frac), n: fig, lbl: isLeft ? 'l' : 'e' });
   /* WHILE LIFT IS BEING ASKED, THE SUMMARY SAYS SO: a training line already
      here may still move, and the figure beside it with it */
   if (fuLiftBusy && isT) sum.setAttribute('aria-busy', 'true');
