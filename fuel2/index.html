@@ -442,6 +442,16 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-qmn { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-qmk { font-size: 13px; color: var(--dim); }
 .fu-qmc .fu-ic { width: 18px; height: 18px; color: var(--log-ink); }
+/* a meal typed whole: one row over what was found */
+.fu-type { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-top: 14px; padding: 12px 16px; border-radius: 18px; background: color-mix(in srgb, var(--log) 16%, var(--card)); color: var(--ink); text-align: left; }
+.fu-type .fu-t { flex: 1; min-width: 0; } .fu-type b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; } .fu-type small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
+.fu-type svg { flex: none; width: 18px; height: 18px; color: var(--log-ink); }
+.fu-felt { display: grid; grid-template-columns: 44px 1fr 18px; gap: 12px; align-items: center; width: 100%; text-align: left; color: var(--ink); }
+.fu-felt > i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--card2); color: var(--log-ink); } .fu-felt > i svg { width: 20px; height: 20px; }
+.fu-felt > span { font-size: 15px; font-weight: 600; line-height: 1.35; } .fu-felt em { font-style: normal; color: var(--log-ink); } .fu-felt > svg { width: 16px; height: 16px; color: var(--quiet); }
+.fu-fts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 8px; padding: 6px 0 2px; } .fu-fts.is-3 { grid-template-columns: repeat(3, 1fr); }
+.fu-fts > div { display: grid; justify-items: center; } .fu-fts i { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 18px; background: var(--card2); color: var(--log-ink); } .fu-fts i svg { width: 22px; height: 22px; }
+.fu-fts b { font-size: 19px; font-weight: 700; } .fu-fts span { font-size: 13px; color: var(--dim); } .fu-ftn { margin: 18px 0 0; font-size: 13px; line-height: 1.35; color: var(--dim); text-align: center; }
 .fu-trvs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fu-trvs > div { background: var(--card2); border-radius: 16px; padding: 10px 12px; }
 .fu-trvs small { display: block; font-size: 11.5px; color: var(--dim); }
@@ -1856,7 +1866,7 @@ function fuClean(o) {
     var days = {};
     if (o.lift.days && typeof o.lift.days === 'object') Object.keys(o.lift.days).forEach(function (k) {
       var x = o.lift.days[k];
-      if (/^\d{4}-\d\d-\d\d$/.test(k) && x) days[k] = { n: Math.round(+x.n) || 0, m: Math.round(+x.m) || 0, s: Math.round(+x.s) || 0 };
+      if (/^\d{4}-\d\d-\d\d$/.test(k) && x) { days[k] = { n: Math.round(+x.n) || 0, m: Math.round(+x.m) || 0, s: Math.round(+x.s) || 0 }; if (x.f === 1 || x.f === 2) days[k].f = x.f; }
     });
     var bw = o.lift.bw && /^\d{4}-\d\d-\d\d$/.test(o.lift.bw.d) && fin(o.lift.bw.kg, 20, 400) !== null ? { d: o.lift.bw.d, kg: +o.lift.bw.kg } : null;
     var LC = /^[A-HJ-NP-Z2-9]{8}$/;
@@ -3284,7 +3294,8 @@ function fuWaterAdd(k, ml, after) {
   fuToast('Added ' + fuW(ml) + ' of water', function () { var d = fuDayW(k), i = d.w.lastIndexOf(ml); if (i >= 0) d.w.splice(i, 1); fuTidy(k); fuSave(); fuRender(); if (after) after(); });
 }
 /* a bottle reads the way the bottle says: 600 ml, not 0.6 L */
-function fuWaterBump(ml) { return '+' + (S.un.w === 'L' && ml < 1000 ? fmtN(ml) + ' ml' : fuW(ml)); }
+function fuWaterSay(ml) { return S.un.w === 'L' && ml < 1000 ? fmtN(ml) + ' ml' : fuW(ml); }
+function fuWaterBump(ml) { return '+' + fuWaterSay(ml); }
 /* THE WATER IS ONE BODY, DRAWN IN TWO PLACES: the sheet Today's card
    opens, and the add page's Water tab. Built once and handed to both, so
    the figure, the fill, the amount box and the list with its take-off
@@ -3857,6 +3868,56 @@ function fuSayFind(q) {
   if (!out.length) { var q3 = q.split(' ').filter(function (x) { return !SAY_SZ.test(x); }).join(' '); if (q3 && q3 !== q) out = fuSayFind(q3); }
   return out;
 }
+/* ═══════════ A WORD SPELT WRONG ═══════════
+   On request, with typing a whole meal: "chiken brest" found nothing on the phone. ONLY WHAT IS
+   TYPED IS EVER CORRECTED, since the phone's reader spells what it heard, and there a word off by a
+   letter is a different word. The words it can be are the ones food is made of here: the built-in
+   list's, your own foods', and TYPO_X, the ones neither has. The first letter is always right. One
+   letter out in five or more is sure. One out in four (milo is one from milk), or two in eight
+   (cheezels is two from cheese), is a guess: the closest match, and never ticked. NOTHING IS CHANGED IN
+   THE BOX and nothing is searched online under a corrected word without what was typed first */
+var TYPO_X = ('spaghetti lasagne lasagna bolognese schnitzel parmigiana burrito quesadilla enchilada nachos taco kebab souvlaki sandwich sausage bacon omelette pancake waffle croissant muffin doughnut biscuit chocolate vanilla caramel strawberry raspberry blueberry blackberry cherry peach apricot nectarine mandarin pineapple watermelon rockmelon passionfruit avocado broccoli cauliflower zucchini cucumber capsicum mushroom asparagus spinach lettuce cabbage eggplant pumpkin parsley coriander beetroot radish celery garlic ginger onion leek chilli jalapeno lentils chickpeas kidney edamame tofu tempeh hummus guacamole tzatziki mayonnaise mustard ketchup barbecue vinegar vinaigrette mozzarella parmesan cheddar feta ricotta haloumi camembert cottage yoghurt yogurt custard cappuccino espresso macchiato latte mocha coffee smoothie milkshake lemonade cordial kombucha almond cashew walnut pistachio macadamia hazelnut peanut pecan granola muesli porridge oatmeal cereal quinoa couscous risotto noodles ramen laksa dumplings gyoza sushi sashimi teriyaki curry butter margarine chicken turkey lamb beef mince steak brisket salmon tuna prawns calamari oysters mussels barramundi snapper toast bread bagel tortilla crumpet cracker popcorn pretzel gravy pesto protein breast thigh drumstick fillet grilled roasted boiled scrambled poached').split(' ');
+var typoV = null, typoK = '';
+function fuTypoWords() {
+  var key = S.recent.length + '|' + S.mine.length + '|' + (S.recent[0] ? S.recent[0].n : '') + '|' + (S.mine[0] ? S.mine[0].n : '');
+  if (typoV && typoK === key) return typoV;
+  var v = {}, add = function (n) { fuSayPlain(n).replace(/['\u2018\u2019]/g, '').split(/[^a-z]+/).forEach(function (w) { if (w.length >= 4) v[w] = 1; }); };
+  BASE.forEach(function (x) { add(fuBaseFood(x).n); }); TYPO_X.forEach(function (w) { v[w] = 1; });
+  S.recent.concat(S.mine).forEach(function (fd) { add(fd.n + ' ' + (fd.br || '')); });
+  typoK = key; return (typoV = Object.keys(v));
+}
+/* how many letters out, a pair swapped round being one, and no further than max */
+function fuTypoFar(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  var p2 = [], p1 = [], c, i, j;
+  for (j = 0; j <= b.length; j++) p1[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    c = [i]; var low = i;
+    for (j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p1[j] + 1, c[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1);
+      if (c[j] < low) low = c[j];
+    }
+    if (low > max) return max + 1;
+    p2 = p1; p1 = c;
+  }
+  return p1[b.length];
+}
+/* the words with the misspelt ones put right, and whether that is sure; null when there is nothing to put right */
+function fuTypo(q) {
+  var V = fuTypoWords(), did = false, sure = true;
+  var out = fuSayPlain(q).replace(/['\u2018\u2019]/g, '').split(/\s+/).map(function (w) {
+    if (!/^[a-z]{4,}$/.test(w) || fuSayHas(SAY_W, w) || fuSayHas(SAY_U, fuSayOne(w)) || /^(calor|kilo)/.test(w)) return w;
+    /* a word that is one of them, or the start of one still being typed, is right */
+    var one = fuSayOne(w); if (V.some(function (x) { return x === one || x.indexOf(w) === 0; })) return w;
+    var max = w.length >= 8 ? 2 : 1, best = '', bd = max + 1;
+    V.forEach(function (x) { if (x[0] !== w[0]) return; var d = Math.min(fuTypoFar(w, x, max), one !== w ? fuTypoFar(one, x, max) : 9); if (d < bd) { bd = d; best = x; } });
+    if (!best) return w;
+    did = true; if (w.length < 5 || bd > 1) sure = false;
+    return best;
+  }).join(' ');
+  return did ? { q: out, sure: sure } : null;
+}
 /* how a food comes, which does not make it another food */
 var SAY_FORM = /^(fillet|piece|slice|sliced|strip|chunk|cube|diced|mince|minced|shredded|grated|chopped|mashed|whole|half|raw|cooked|grilled|baked|roasted|roast|steamed|boiled|poached|fried|smoked|fresh|frozen|dried|canned|tinned|drained|plain|natural|original|classic|regular|lite|light|skim|skinny|trim|full|cream|fat|low|reduced|free|range|organic|wholemeal|wholegrain|brown|large|small|medium|big|mini|lean|extra|skinless|boneless|unsalted|salted|unsweetened|homemade|home|my|the|and|with|in|of|a)$/;
 var SAY_DISH = /^(roll|bowl|burger|sandwich|sanga|sambo|wrap|pizza|pie|salad|soup|curry|rice|pasta|noodle|toastie|jaffle|burrito|taco|kebab|sushi|omelette|omelet|casserole|stew|bake|stir|fry|parma|parmi|parmigiana|schnitzel|sub|bagel|muffin|quiche|lasagne|lasagna|risotto|slice|cake|smoothie|shake|platter|box|meal|dinner|lunch|breakfast|mix|dish)$/;
@@ -3979,13 +4040,28 @@ function fuSayAndRe(run, whole) {
   var wre = run.map(function (x) { return x.w.split(' ').map(fuSayOne).map(function (y) { return y.replace(/[^a-z0-9]/g, ''); }).filter(Boolean).join('[a-z]* '); });
   return new RegExp('(^|[^a-z0-9])' + wre.slice(0, -1).join('[a-z]*,? (?:(?:and|&|n) )?') + '[a-z]*,? (?:and|&|n) ' + wre[wre.length - 1] + (whole ? '[a-z]*($|,| \\()' : ''));
 }
-function fuSayItems(text) {
+/* WATER IS WATER, NOT A FOOD, on request: "500 ml of water" found nothing. It goes on the day's
+   water, at the amount said; a glass or a cup is 250 ml, and water with no amount is a glass of it.
+   Coconut water, tonic water and the rest that carry calories are foods and stay foods */
+var SAY_WATER = /^(?:(?:plain|still|sparkling|mineral|soda|tap|cold|chilled|iced|ice|warm|hot|filtered|spring) )*water$/;
+var SAY_WML = { glass: 250, cup: 250, mug: 250, serve: 250, serving: 250, bottle: 600, can: 375, tin: 375, jug: 1000, pint: 570, schooner: 425, middy: 285, shot: 30, tablespoon: 20, tbsp: 20, teaspoon: 5, tsp: 5, mouthful: 30 };
+function fuSayWater(p) {
+  if (!p || p.qk || p.nf || !SAY_WATER.test(p.w)) return null;
+  var ml = p.g != null ? p.g : (p.n != null ? p.n : 1) * (p.u ? SAY_WML[p.u] || 250 : 250);
+  /* "water 500" is 500 ml, never 500 glasses; and past ten litres it was heard wrong */
+  if (p.g == null && !p.u && p.n > 20) ml = p.n;
+  ml = Math.round(ml * 10) / 10;
+  return { said: 'water', water: ml, on: ml > 0 && ml <= 10000, cands: [] };
+}
+/* typed: said in letters, so a word that finds nothing is tried as it was meant */
+function fuSayItems(text, typed) {
   var ps = fuSayParse(text), out = [];
   out.cut = ps.cut || 0;
   function plain(p) { return p && !p.qk && !p.nf && p.g == null && p.n == null; }
   function row(p, said, cands) { if (p.g != null) cands = cands.filter(function (fd) { return fd.per.g; }).concat(cands.filter(function (fd) { return !fd.per.g; })); return { said: said, g: p.g, n: p.n, u: p.u, sz: p.sz, a: p.a, cands: cands }; }
   for (var i = 0; i < ps.length; i++) {
-    var p = ps[i], nx = ps[i + 1];
+    var p = ps[i], nx = ps[i + 1], wt = fuSayWater(p);
+    if (wt) { out.push(wt); continue; }
     if (p.qk) { out.push({ said: 'quick add', quick: p.qk, qm: p.mp != null || p.mc != null || p.mf != null ? { p: p.mp || 0, c: p.mc || 0, f: p.mf || 0 } : null, cands: [] }); continue; }
     /* ONE DISH SAID WITH ITS CALORIES: "mac and cheese 500 calories", "fish and chips 900 calories".
        The names joined by "and" with no amount and no "a" between them are the one food the figure
@@ -4025,13 +4101,37 @@ function fuSayItems(text) {
     out.push(row(p, p.w, fuSayFind(p.w)));
   }
   out.forEach(function (it) {
+    if (it.water != null) return;
+    if (typed && !it.newFd && !it.quick && !it.cands.length) {
+      var fx = fuTypo(it.said), fc = fx ? fuSayFind(fx.q) : [];
+      if (fc.length && fx.sure) { it.cands = fc; it.said = fx.q; } else if (fx) it.alt = { q: fx.q, cands: fc };
+    }
     /* the Quick add tile's own food: calories and nothing else, with no name of its own */
     if (it.newFd) { it.fd = it.newFd; it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; it.nf = true; return; }
     if (it.quick) { it.fd = fuCleanFood({ id: fuId(), n: 'Quick add', per: { g: 0, p: it.qm ? it.qm.p : 0, c: it.qm ? it.qm.c : 0, f: it.qm ? it.qm.f : 0, k: it.quick }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }); it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 }; it.on = true; return; }
     it.fd = it.cands[0] || null; it.ent = it.fd ? fuSayEnt(it.fd, it) : null; it.on = !!it.fd;
+    if (!it.fd && !S.off) fuSayAlt(it);
     fuSayBig(it);
   });
   return out;
+}
+/* a guess at a short word is the closest match, shown and not ticked: what stands when nothing better was found */
+function fuSayAlt(it) {
+  if (it.fd || !it.alt || !it.alt.cands.length) return false;
+  it.fd = it.alt.cands[0]; it.ent = fuSayEnt(it.fd, it); it.on = false; it.near = true; return true;
+}
+/* WHAT IS TYPED IN THE SEARCH BOX IS A MEAL, NOT A NAME, where it holds more than one thing or an
+   amount: "2 eggs and toast", "chicken breast 200g", "500 ml water". It is offered as one row over
+   the results and never in place of them, since "ben and jerrys" is two words and one food. go: Enter
+   means the meal and not a search: an amount was typed, or every food in it is on this phone */
+function fuTypeMeal(q) {
+  if (q.length < 4 || fuSayRm(q) || !/[a-z]/i.test(q) || (!/\s|\d/.test(q) && !SAY_WATER.test(q.toLowerCase()))) return null;
+  var ps = fuSayParse(q); if (!ps.length) return null;
+  var amt = ps.some(function (p) { return p.g != null || p.qk || p.nf || (p.n != null && p.u); });
+  if (ps.length < 2 && !amt && ps[0].n == null && !fuSayWater(ps[0])) return null;
+  var it = fuSayItems(q, true), hit = it.filter(function (x) { return x.water != null || (x.fd && !x.near); }).length;
+  if (!it.length || (!hit && !amt)) return null;
+  return { items: it, go: amt || hit === it.length };
 }
 /* WHAT IT HEARD: the sentence, a row a food with its amount and figures,
    and one button for the lot. A row opens the food's own amount page, which
@@ -4112,6 +4212,8 @@ function fuAiItems(f, text) {
     var nm = fuSayPlain(x.name).replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim(), br = fuSayPlain(x.brand).replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!nm) return;
     var u = x.unit ? fuSayOne(String(x.unit).toLowerCase()) : '';
+    var aw = fuSayWater({ w: nm, g: x.grams > 0 ? +x.grams : null, n: x.count > 0 ? +x.count : null, u: u && fuSayHas(SAY_WML, u) ? u : null });
+    if (aw && !br) { out.push(aw); return; }
     var it = { said: (br ? br + ' ' : '') + nm, g: x.grams > 0 ? Math.min(5000, +x.grams) : null, n: x.grams > 0 ? null : x.count > 0 ? Math.min(100, +x.count) : null, u: u && fuSayHas(SAY_U, u) ? u : null, ai: true };
     if (said(x.kcal, 'e')) {
       it.fd = fuSayNewFood(fuSayCap(nm), x.brand, it.g, +x.kcal, said(x.protein, 'p') ? x.protein : 0, said(x.carbs, 'c') ? x.carbs : 0, said(x.fat, 'f') ? x.fat : 0);
@@ -4303,14 +4405,19 @@ function fuSayBest(q, list) {
 function fuSayLook(items) {
   if (!S.off) return;
   items.forEach(function (it) {
-    if (it.fd || it.quick || it.look) return;
+    if (it.fd || it.quick || it.water != null || it.look) return;
     it.look = 'busy';
+    function land(q, l) {
+      var hit = fuSayBest(q, l); if (!hit) return false;
+      it.fd = hit.fd; it.ent = fuSayEnt(hit.fd, it); it.on = hit.all; it.near = !hit.all; it.look = 'done'; return hit.all;
+    }
     fuOffSearch(it.said).then(function (l) {
       /* a row chosen by hand while this was out is left as chosen */
-      if (it.fd) return;
-      var hit = fuSayBest(it.said, l);
-      if (hit) { it.fd = hit.fd; it.ent = fuSayEnt(hit.fd, it); it.on = hit.all; it.near = !hit.all; it.look = 'done'; } else it.look = 'none';
-    }).catch(function () { if (!it.fd) it.look = 'fail'; }).then(function () { if (items.paint) items.paint(); });
+      if (it.fd || land(it.said, l)) return;
+      /* typed, and nothing carries every word: asked once more as it was meant */
+      if (it.alt) { var was = it.fd; return fuOffSearch(it.alt.q).then(function (l2) { if (it.fd !== was) return; var nearer = fuSayBest(it.alt.q, l2); if (nearer && (nearer.all || !was)) land(it.alt.q, l2); }, function () {}).then(function () { if (!it.fd && !fuSayAlt(it)) it.look = 'none'; }); }
+      if (!it.fd) it.look = 'none';
+    }).catch(function () { if (!it.fd && !fuSayAlt(it)) it.look = 'fail'; }).then(function () { if (items.paint) items.paint(); });
   });
 }
 /* THE DAY SAID IS THE DAY IT GOES TO: "two eggs yesterday" went to today with nothing said. The
@@ -4326,17 +4433,17 @@ function fuSayDay(text, k) { return /\byesterday\b/.test(fuSayPlain(text).replac
 function fuSayWhen(k) { return k !== tk() && k === ymd(addDays(today(), -1)) ? 'yesterday\u2019s ' : ''; }
 function fuSaySheet(meal, k, text, o) {
   o = o || {};
-  var items = o.items || fuSayItems(text), b = el('<div id="fuSayBody"></div>'), sh;
+  var items = o.items || fuSayItems(text, o.typed), b = el('<div id="fuSayBody"></div>'), sh;
   function again() { return fuSaySheet(meal, k, text, Object.assign({}, o, { items: items })); }
-  var said = el('<p class="fu-said" id="fuSaid"></p>'); said.textContent = 'You said \u201c' + text + '\u201d'; b.appendChild(said);
-  if (fuSayMeals(text).length > 1) { var two = el('<p class="fu-note" id="fuSayTwo"></p>'); two.textContent = 'More than one meal was said. All of this goes to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase() + '. Untick what belongs to another meal and say that one by itself.'; b.appendChild(two); }
+  var said = el('<p class="fu-said" id="fuSaid"></p>'); said.textContent = (o.typed ? 'You typed \u201c' : 'You said \u201c') + text + '\u201d'; b.appendChild(said);
+  if (fuSayMeals(text).length > 1) { var two = el('<p class="fu-note" id="fuSayTwo"></p>'); two.textContent = 'More than one meal was ' + (o.typed ? 'typed' : 'said') + '. All of this goes to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase() + '. Untick what belongs to another meal and ' + (o.typed ? 'type' : 'say') + ' that one by itself.'; b.appendChild(two); }
   var list = el('<div class="fu-list" id="fuSayList"></div>'); b.appendChild(list);
   /* the one line about the AI: offered, asking, or why it could not */
   var aiLine = el('<div id="fuSayAi" hidden></div>'); b.appendChild(aiLine);
   var go = el('<button type="button" class="fu-btn is-log" id="fuSayGo"></button>');
   function ent(it) { return { fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }; }
   /* the rules were left with something: nothing at all, or a food not on this phone */
-  function stuck() { return !items.length || items.some(function (it) { return !it.fd && !it.quick; }); }
+  function stuck() { return !items.length || items.some(function (it) { return !it.fd && !it.quick && it.water == null; }); }
   function aiPaint() {
     var st = items.ai || '';
     aiLine.textContent = '';
@@ -4352,7 +4459,7 @@ function fuSaySheet(meal, k, text, o) {
   function aiTake(f) {
     /* it says they were taking something off: that is the other page */
     if (f.act === 'remove' && f.foods.length && !items.touched && sh && b.isConnected) { items.ai = 'done'; fuSwap(sh, function () { return fuSayRmSheet(meal, k, text, { back: o.back, done: o.done, names: f.foods.map(function (x) { return x.name; }) }); }); return; }
-    var mine = fuAiItems(f, text), had = items.filter(function (it) { return it.fd; }).length, has = mine.filter(function (it) { return it.fd; }).length;
+    var placed = function (it) { return it.fd || it.water != null; }, mine = fuAiItems(f, text), had = items.filter(placed).length, has = mine.filter(placed).length;
     /* ITS READING REPLACES THE RULES' ONLY WHERE IT PLACES AT LEAST AS MANY FOODS, and never a
        list you have already changed by hand */
     if (!mine.length || items.touched || has < had || (has === had && mine.length === items.length && mine.every(function (it, i) { return items[i] && it.said === items[i].said; }))) { items.ai = mine.length ? 'same' : 'none'; }
@@ -4371,9 +4478,15 @@ function fuSaySheet(meal, k, text, o) {
     }, function (e) { items.ai = e && (e.why === 'day' || e.why === 'you') ? e.why : 'fail'; }).then(function () { if (items.paint) items.paint(); });
   }
   function picked() { return items.filter(function (it) { return it.fd && it.on; }); }
+  function wet() { return items.reduce(function (a, it) { return a + (it.water != null && it.on ? it.water : 0); }, 0); }
   function paintGo() {
-    var p = picked(), t = fuSum(p.map(ent));
-    go.disabled = !p.length;
+    var p = picked(), t = fuSum(p.map(ent)), ml = wet();
+    go.disabled = !p.length && !ml;
+    if (ml) {
+      go.textContent = p.length ? 'Log ' + (p.length === 1 ? '1 food' : p.length + ' foods') + ' and ' + fuWaterSay(ml) + ' \u00b7 ' + fuE(t.k) + ' ' + fuEU() : 'Log ' + fuWaterSay(ml) + ' of water';
+      go.setAttribute('aria-label', p.length ? 'Log ' + p.length + (p.length === 1 ? ' food' : ' foods') + ' to ' + fuMealName(meal).toLowerCase() + ' and ' + fuWaterSay(ml) + ' of water, ' + fuE(t.k) + ' ' + fuEU() : 'Log ' + fuWaterSay(ml) + ' of water');
+      return;
+    }
     var allQ = p.length > 0 && p.every(function (it) { return it.quick; });
     go.textContent = allQ ? 'Log ' + fuE(t.k) + ' ' + fuEU() : p.length ? 'Log ' + (p.length === 1 ? '1 food' : p.length === 2 && items.length === 2 ? 'both' : p.length + ' foods') + ' \u00b7 ' + fuE(t.k) + ' ' + fuEU() : 'Nothing to log';
     go.setAttribute('aria-label', p.length ? 'Log ' + p.length + (p.length === 1 ? ' food' : ' foods') + ' to ' + fuMealName(meal).toLowerCase() + ', ' + fuE(t.k) + ' ' + fuEU() : 'Nothing to log');
@@ -4392,9 +4505,18 @@ function fuSaySheet(meal, k, text, o) {
   list.textContent = '';
   items.forEach(function (it, i) {
     var w;
+    if (it.water != null) {
+      /* no amount page to open: like a quick add, the row is its tick */
+      w = el('<div class="fu-frw is-water"><button type="button" class="fu-row"><div class="fu-t"><b>Water</b><small></small></div></button><button type="button" class="fu-plus fu-saytick"></button></div>');
+      $('small', w).textContent = fuWaterSay(it.water) + (it.water > 10000 ? '. Is that right?' : '');
+      var wtk = $('.fu-saytick', w), wp = function () { wtk.classList.toggle('is-done', it.on); wtk.innerHTML = it.on ? IC.check : IC.plus; wtk.setAttribute('aria-pressed', it.on ? 'true' : 'false'); wtk.setAttribute('aria-label', (it.on ? 'Leave out ' : 'Put back ') + 'water'); w.classList.toggle('is-out', !it.on); };
+      $('.fu-row', w).setAttribute('aria-label', 'Water, ' + fuWaterSay(it.water));
+      $$('button', w).forEach(function (bt) { bt.addEventListener('click', function () { it.on = !it.on; items.touched = true; wp(); paintGo(); }); });
+      wp(); list.appendChild(w); return;
+    }
     if (!it.fd) {
       w = el('<div class="fu-frw is-none"><button type="button" class="fu-row"><div class="fu-t"><b></b><small></small></div></button><button type="button" class="fu-plus fu-saysay">' + IC.mic + '</button><button type="button" class="fu-plus fu-sayfind">' + IC.search + '</button></div>');
-      $('small', w).textContent = it.look === 'busy' ? 'Searching\u2026' : it.look === 'none' ? 'No match found. Say its calories, or search' : it.look === 'fail' ? 'Could not search. Say its calories, or try again' : 'No match on your phone. Tap to search';
+      $('small', w).textContent = it.look === 'busy' ? 'Searching\u2026' : it.look === 'none' ? (fuSayCan() ? 'No match found. Say its calories, or search' : 'No match found. Tap to search again') : it.look === 'fail' ? (fuSayCan() ? 'Could not search. Say its calories, or try again' : 'Could not search. Tap to try again') : 'No match on your phone. Tap to search';
       /* NOTHING HAS IT, SO IT IS SAID OFF THE PACKET: the microphone on the row opens Enter
          macros with the name already in and listening, and what is added there comes back
          here as this row, at the amount said */
@@ -4431,8 +4553,8 @@ function fuSaySheet(meal, k, text, o) {
     tk.addEventListener('click', function () { it.on = !it.on; items.touched = true; paintTick(); paintGo(); });
     paintTick(); list.appendChild(w);
   });
-  if (items.cut > 0) { var cutn = el('<p class="fu-note" id="fuSayCut"></p>'); cutn.textContent = 'That is the first 12. Say the other ' + (items.cut === 1 ? 'one' : items.cut) + ' after these.'; list.appendChild(cutn); }
-  if (!items.length) list.appendChild(el('<p class="fu-note">No food in that. Say the food and how much, like chicken 200 grams.</p>'));
+  if (items.cut > 0) { var cutn = el('<p class="fu-note" id="fuSayCut"></p>'); cutn.textContent = 'That is the first 12. ' + (o.typed ? 'Type' : 'Say') + ' the other ' + (items.cut === 1 ? 'one' : items.cut) + ' after these.'; list.appendChild(cutn); }
+  if (!items.length) list.appendChild(el('<p class="fu-note">No food in that. ' + (o.typed ? 'Type' : 'Say') + ' the food and how much, like chicken 200 grams.</p>'));
   }
   /* asked before the first draw, so a row being looked up says Searching from the start */
   fuSayLook(items);
@@ -4448,22 +4570,24 @@ function fuSaySheet(meal, k, text, o) {
   var gone = false;
   go.addEventListener('click', function () {
     /* pressed once: a second press landing on the way out logged the lot again */
-    var p = picked(); if (!p.length || gone) return; gone = true;
-    var d = fuDayW(k), now = Date.now(), put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); if (!it.quick) fuRemember(it.fd); if (it.nf && S.mine.indexOf(it.fd) < 0) S.mine.unshift(it.fd); return x; });
+    var p = picked(), ml = wet(); if ((!p.length && !ml) || gone) return; gone = true;
+    var d = fuDayW(k), now = Date.now(); if (ml) d.w.push(ml);
+    var put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); if (!it.quick) fuRemember(it.fd); if (it.nf && S.mine.indexOf(it.fd) < 0) S.mine.unshift(it.fd); return x; });
     fuSave();
     if (o.done) fuSwap(sh, o.done); else sh.close();
     fuRender();
-    var msg = 'Added ' + (put.length === 1 ? put[0].fd.n : put.length + ' foods') + ' to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase();
-    fuToast(msg, function () { var dd = fuDayW(k); put.forEach(function (x) { var i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); }); fuTidy(k); fuSave(); fuRender(); }, msg);
+    var msg = put.length ? 'Added ' + (put.length === 1 ? put[0].fd.n : put.length + ' foods') + ' to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase() + (ml ? ', and ' + fuWaterSay(ml) + ' of water' : '') : 'Added ' + fuWaterSay(ml) + ' of water' + (fuSayWhen(k) ? ' to yesterday' : '');
+    fuToast(msg, function () { var dd = fuDayW(k); if (ml) { var wi = dd.w.lastIndexOf(ml); if (wi >= 0) dd.w.splice(wi, 1); } put.forEach(function (x) { var i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); }); fuTidy(k); fuSave(); fuRender(); }, msg);
   });
   var foot = [go];
-  if (fuSayCan()) {
+  /* typed, the way to change it is back to the box, with the words still in it */
+  if (fuSayCan() && !o.typed) {
     var rt = el('<button type="button" class="fu-btn" id="fuSayAgain" style="width:auto;flex:none;padding:0 18px">Try again</button>');
     rt.addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(meal, k, { back: o.done, hear: true }); }); });
     foot.unshift(rt);
   }
   paintGo();
-  sh = fuSheet({ title: 'Add to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase(), body: b, foot: foot, id: 'fuSay', page: true, back: o.back || null });
+  sh = fuSheet({ title: items.length && items.every(function (it) { return it.water != null; }) ? 'Add water' : 'Add to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase(), body: b, foot: foot, id: 'fuSay', page: true, back: o.back || null });
   return sh;
 }
 /* WHERE THE BUTTONS ARE IS WHERE PEOPLE'S THUMBS ALREADY GO. Most people
@@ -4823,6 +4947,22 @@ function fuAddSheet(meal, k, o) {
     x.addEventListener('click', function () { fuSwap(sh, function () { return fuOwnSheet(meal, k, null, { part: { n: q }, pick: pk || undefined, back: again, done: pk ? o.back : undefined }); }); });
     res.appendChild(x);
   }
+  /* A WHOLE MEAL TYPED IS ONE ROW, at the top of what was found: what it was read as, how much
+     that comes to, and one press to the same list the microphone makes, where it is checked */
+  function typeGo(tm, q) {
+    inp.blur();
+    fuSwap(sh, function () { return fuSaySheet(fuSayMeal(q) || meal, fuSayDay(q, k), q, { typed: true, items: tm.items, back: again, done: o.back }); });
+  }
+  function typeRow(tm, q) {
+    var it = tm.items, f = it.filter(function (x) { return x.fd && x.on; }), ml = it.reduce(function (a, x) { return a + (x.water != null && x.on ? x.water : 0); }, 0);
+    var kk = fuSum(f.map(function (x) { return { fd: x.fd, sn: x.ent.sn, sm: x.ent.sm, q: x.ent.q }; })).k, nf = it.filter(function (x) { return x.water == null; }).length;
+    var w = el('<button type="button" class="fu-type fu-num" id="fuTypeGo"><span class="fu-t"><b></b><small></small></span>' + IC.right + '</button>');
+    $('b', w).textContent = it.map(function (x) { return x.water != null ? 'Water' : x.quick ? 'Quick add' : x.fd ? x.fd.n.split(',')[0] : fuSayCap(x.said); }).join(', ');
+    $('small', w).textContent = [nf > 1 ? nf + ' foods' : nf === 1 && f.length && !f[0].quick ? fuAmt({ fd: f[0].fd, sn: f[0].ent.sn, sm: f[0].ent.sm, q: f[0].ent.q }) : '', ml ? fuWaterSay(ml) + (nf ? ' water' : '') : '', kk ? fuE(kk) + ' ' + fuEU() : ''].filter(Boolean).join(' \u00b7 ') || 'Check and add';
+    w.setAttribute('aria-label', 'Add what you typed: ' + $('b', w).textContent + ', ' + $('small', w).textContent);
+    w.addEventListener('click', function () { typeGo(tm, q); });
+    return w;
+  }
   function empty(t) { var n = el('<p class="fu-note fu-anone"></p>'); n.textContent = t; res.appendChild(n); }
   /* EVERY TAB'S LIST IS HEADED BY ITS NAME, at the size of a title, as
      a diary's usually are: the tab is a control and the heading is what the
@@ -4850,6 +4990,8 @@ function fuAddSheet(meal, k, o) {
       if (!S.recent.length) section('Common foods', BASE.slice(0, 12).map(fuBaseFood), 'fuCommon');
       return;
     }
+    var tm = pk ? null : fuTypeMeal(q), lc = fuLocalMatch(q);
+    if (tm) res.appendChild(typeRow(tm, q));
     if (!pk) {
       mealSection(S.meals.filter(has(ql)));
       recipeSection(S.recipes.filter(has(ql)));
@@ -4858,11 +5000,15 @@ function fuAddSheet(meal, k, o) {
        hit is the Best match and everything under it More results, what
        is on the phone first and Open Food Facts after once it is in */
     if (pk) {
-      var lm = fuLocalMatch(q), offIn = offQ === q && offState === 'done' && offRes && offRes.length, hits = lm.concat(offIn ? offRes : []);
+      var lm = lc, offIn = offQ === q && offState === 'done' && offRes && offRes.length, hits = lm.concat(offIn ? offRes : []);
       section('Best match', hits.slice(0, 1), 'fuBest');
       section('More results', hits.slice(1), 'fuMore');
       if (offIn) return;
-    } else section('On this phone', fuLocalMatch(q), 'fuLocal');
+    } else section('On this phone', lc, 'fuLocal');
+    /* SPELT WRONG, IT IS OFFERED AS IT WAS MEANT, under a line that says so: the box keeps your letters
+       and so does the search under it, since a brand is a word no list here has */
+    var fx = !lc.length && !tm ? fuTypo(q) : null, fl = fx ? fuLocalMatch(fx.q) : [];
+    if (fl.length) section('Did you mean \u201c' + fx.q + '\u201d?', fl, 'fuMeant');
     /* THE SEARCH LEAVES THE PHONE ONLY ON A PRESS. Typing matches what is
        already here; asking Open Food Facts is a button saying exactly
        what it will do, so a word typed is never a request made. */
@@ -4894,7 +5040,12 @@ function fuAddSheet(meal, k, o) {
       ownBtn(offQ);
       return;
     }
-    if (!offRes || !offRes.length) { res.appendChild(el('<p class="fu-note">Nothing found for that.</p>')); ownBtn(offQ); return; }
+    if (!offRes || !offRes.length) {
+      res.appendChild(el('<p class="fu-note">Nothing found for that.</p>'));
+      var f2 = fuTypo(offQ);
+      if (f2) { var fb = el('<button type="button" class="fu-more" id="fuOffFix"></button>'); fb.textContent = 'Search for \u201c' + f2.q + '\u201d'; fb.addEventListener('click', function () { inp.value = f2.q; runOff(f2.q); }); res.appendChild(fb); }
+      ownBtn(offQ); return;
+    }
     var l = el('<div class="fu-list" id="fuOffList"></div>');
     offRes.forEach(function (fd) { l.appendChild(fuFoodRow(fd, pick, quick)); });
     res.appendChild(l);
@@ -4912,7 +5063,7 @@ function fuAddSheet(meal, k, o) {
       .catch(function () { if (n !== offN) return; offState = 'fail'; if (b.isConnected) paint(); });
   }
   inp.addEventListener('input', function () { if (tab === 'w') tab = 'h'; paint(); });
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(); if (tab === 'h' && q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(), tm = tab === 'h' && !pk ? fuTypeMeal(q) : null; if (tm && tm.go) typeGo(tm, q); else if (tab === 'h' && q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
   sh = fuSheet({ title: pk ? 'Add ' + pw.one : 'Add to ' + fuMealName(meal).toLowerCase(), body: b, page: true, id: 'fuAdd', back: o.back, onClose: function () { if (hearing) { hearing = false; hearStop(); if (hearH && hearH.remove) { try { hearH.remove(); } catch (e) {} } hearH = null; } } });
   /* o.go: opened by a press that MEANT search (a thing said that is on no
@@ -8061,6 +8212,61 @@ function fuTrainVs(days) {
   return c;
 }
 
+/* HOW THE SESSION FELT AGAINST WHAT YOU ATE THE DAY BEFORE IT, on request, chosen off four pictures:
+   one line with the finding and a press for the rest. The day before, because that is the food a
+   session runs on. Solva sends one mark a day (d.f, 1 strong, 2 weak or fatigued) and only once it
+   may; what you ate never leaves this phone. NOTHING UNTIL THERE ARE FIVE OF EACH with a day's food
+   logged before them, and what it names has to be a tenth apart AND stand clear of how much your
+   days differ anyway (twice the standard error), or two bad days would be a finding. Where nothing
+   does, it says the same, which is an answer too. A day whose calories are mostly bare figures has
+   no macros to compare, so it is left out */
+var FELT_MIN = 5;
+function fuFelt() {
+  if (!S.lift) return null;
+  var g = { 1: [], 2: [] };
+  Object.keys(S.lift.days).forEach(function (k) {
+    var f = S.lift.days[k].f; if (f !== 1 && f !== 2) return;
+    var y = ymd(addDays(parseYmd(k), -1)); if (!fuHasLog(y)) return;
+    var t = fuDayTot(y); if (!(t.k > 0) || kc(t.p, t.c, t.f) < t.k * .5) return;
+    g[f].push({ k: t.k, c: t.c, p: t.p, w: fuWaterOf(y) });
+  });
+  if (g[1].length < FELT_MIN || g[2].length < FELT_MIN) return null;
+  function st(l, m) { var v = l.map(function (x) { return x[m]; }); if (m === 'w') v = v.filter(function (x) { return x > 0; }); var n = v.length, a = v.reduce(function (s2, x) { return s2 + x; }, 0) / (n || 1), sd = v.reduce(function (s2, x) { return s2 + (x - a) * (x - a); }, 0) / Math.max(1, n - 1); return { n: n, a: a, v: sd }; }
+  var out = { s: g[1].length, w: g[2].length, m: {}, top: null }, best = 0;
+  /* near enough even, the carbs are named before the calories they are part of */
+  ['c', 'k', 'p', 'w'].forEach(function (m) {
+    var a = st(g[1], m), b = st(g[2], m); if (a.n < FELT_MIN || b.n < FELT_MIN || !(b.a > 0) || !(a.a > 0)) return;
+    var d = a.a - b.a, rel = Math.abs(d) / b.a, se = Math.sqrt(a.v / a.n + b.v / b.n), clear = rel >= .1 && Math.abs(d) >= 2 * se;
+    out.m[m] = { a: a.a, b: b.a, d: d };
+    if (clear && rel > best + .02) { best = rel; out.top = m; }
+  });
+  return out.m.k ? out : null;
+}
+function fuFeltFig(m, v) { v = Math.abs(v); return m === 'k' ? fuEFull(v) : m === 'w' ? fuWaterSay(Math.round(v / 10) * 10) : Math.round(v) + ' g'; }
+function fuFeltCard() {
+  var f = fuFelt(); if (!f) return null;
+  var N = { k: '', c: ' carbs', p: ' protein', w: ' water' }, c = el('<button type="button" class="fu-card fu-felt" id="fuFelt"><i>' + IC.dumb + '</i><span></span>' + IC.right + '</button>'), t = $('span', c);
+  if (!f.top) t.textContent = 'You ate about the same before strong and weak sessions';
+  else {
+    var q = f.m[f.top], e = el('<em></em>'), up = q.d > 0;
+    e.textContent = fuFeltFig(f.top, q.d) + (up ? ' more' : f.top === 'c' ? ' fewer' : ' less') + N[f.top];
+    t.appendChild(document.createTextNode(f.top === 'w' ? 'You drank ' : 'You ate ')); t.appendChild(e); t.appendChild(document.createTextNode(' the day before strong sessions'));
+  }
+  c.addEventListener('click', function () { fuFeltSheet(f); });
+  return c;
+}
+/* the rest of it, in the middle as Calories is: a drawing, how far apart, and what it is */
+function fuFeltSheet(f) {
+  var T = [['k', 'Calories', IC.flame], ['c', 'Carbs', IC.target], ['p', 'Protein', IC.bolt], ['w', 'Water', IC.drop]].filter(function (x) { return f.m[x[0]]; });
+  var b = el('<div class="fu-num"><div class="fu-fts' + (T.length === 3 ? ' is-3' : '') + '"></div><p class="fu-ftn"></p></div>'), g = $('.fu-fts', b);
+  T.forEach(function (x) {
+    var q = f.m[x[0]], z = fuFeltFig(x[0], q.d), same = /^0\b/.test(z), d = el('<div><i>' + x[2] + '</i><b></b><span></span></div>');
+    $('b', d).textContent = same ? 'Same' : (q.d > 0 ? '+' : '\u2212') + z.replace(/ (kcal|kJ)$/, ''); $('span', d).textContent = x[1]; g.appendChild(d);
+  });
+  $('.fu-ftn', b).textContent = 'The day before ' + f.s + ' strong sessions, against ' + f.w + ' weak or fatigued ones. Sleep and stress count too.';
+  fuSheet({ title: 'Before strong sessions', body: b, id: 'fuFeltSh', mid: true });
+}
+
 /* ═══════════ PROGRESS ═══════════
    progV is which of the six the chart is showing, and like the range it is for the visit */
 var progN = 30, progV = 'k';
@@ -8143,13 +8349,13 @@ function fuRenderProg() {
   if (youOpen) youOpen();
   function say() { $$('.fu-it', g).forEach(function (b) { var x = O[b.dataset.v]; $('em', b).textContent = x.st; b.setAttribute('aria-label', x.n + ', ' + x.st); b.setAttribute('aria-pressed', String(b.dataset.v === progV)); }); }
   /* what training has to say beyond its chart goes under the icons, so they stay where they are */
-  function foot() { more.textContent = ''; var t = progV === 't' && S.lift ? fuTrainVs(days) : null; if (t) more.appendChild(t); return t; }
+  function foot() { more.textContent = ''; var t = progV === 't' && S.lift ? [fuFeltCard(), fuTrainVs(days)].filter(Boolean) : []; t.forEach(function (q) { more.appendChild(q); }); return t; }
   function turn() {
     var o = $('#fuPg'), n = fuProgHero(O[progV], days), t = foot(); o.replaceWith(n);
     if (fuReduced() || !n.animate) return;
     var gh = el('<div class="fu-pgo" aria-hidden="true"></div>'), kids = [].slice.call(n.children); gh.inert = true; $$('[id]', o).forEach(function (q) { q.removeAttribute('id'); });
     while (o.firstChild) gh.appendChild(o.firstChild); n.appendChild(gh);
-    kids.concat(t || []).forEach(function (q) { q.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 60, fill: 'backwards', easing: 'ease' }); });
+    kids.concat(t).forEach(function (q) { q.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 60, fill: 'backwards', easing: 'ease' }); });
     gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards', easing: 'ease' }).onfinish = function () { gh.remove(); };
   }
 }
@@ -8297,8 +8503,8 @@ function fuYouSet(root) {
   more('fuRowUnits', IC.ruler, 'Units', fuEU() + ' · ' + fuBU(), 'Units', 'fuYouUnits', fuYouUnits);
   if (fuRmPlug()) more('fuRowRemind', IC.bell, 'Reminders', S.rm.on ? fuClock(S.rm.t) : 'Off', 'Reminders', 'fuYouRemind', fuYouRemind).classList.toggle('is-lit', !!S.rm.on);
   sw('fuSetOff', IC.search, 'Food search', 'Food lookups online', S.off, function (v) { S.off = v; }, 'Foods can be looked up online');
-  /* the AI is the voice's, so it is offered where the voice is: in the app */
-  if (fuSayCan()) sw('fuSetAi', IC.spark, 'Voice AI', 'AI for what you say', S.ai, function (v) { S.ai = v; }, 'An AI can read what you say');
+  /* the AI reads what is said or typed: in the app from the start, and on the website once it has been allowed there, since this is where it is taken back */
+  if (fuSayCan() || S.ai) sw('fuSetAi', IC.spark, 'AI', 'AI for what you say or type', S.ai, function (v) { S.ai = v; }, 'An AI can read what you say or type');
   more('fuRowData', IC.box, 'Backup', 'By hand', 'Backup', 'fuYouData', fuYouData);
   /* MYFITNESSPAL: its export, read here, on the phone. Nothing about it is
      sent anywhere, and the file never leaves the phone */

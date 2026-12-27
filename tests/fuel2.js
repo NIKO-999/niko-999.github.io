@@ -995,7 +995,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Solva sends nothing to FUEL2 until you connect', workerReq.filter((u) => /\/v1\/fuel\//.test(u)).length === 0);
     await lp.click('.lf-bar button:nth-child(5)'); await lp.waitForTimeout(500);
     await lp.click('#lfFuelRow'); await lp.waitForTimeout(500);
-    ok('Solva asks first, and says exactly what goes', /how many workouts, how many minutes and how many sets/.test(await txt(lp, '.lf-sheet')) && /No exercise names, weights or notes/.test(await txt(lp, '.lf-sheet')));
+    ok('Solva asks first, and says exactly what goes', /how many workouts, how many minutes and how many sets/.test(await txt(lp, '.lf-sheet')) && /whether they felt strong, or weak or fatigued/.test(await txt(lp, '.lf-sheet')) && /No exercise names, weights or notes/.test(await txt(lp, '.lf-sheet')));
     await lp.click('#lfFuelGo'); await lp.waitForTimeout(1200);
     const shown = await txt(lp, '#lfFuelCode');
     ok('Solva shows the pairing code', /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(shown), shown);
@@ -4927,7 +4927,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.evaluate(() => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await settle(page);
         const swAt = () => page.evaluate(() => { const r = document.getElementById('fuSetAi'); return r ? { said: r.getAttribute('aria-label'), on: r.getAttribute('aria-checked'), t: r.textContent, S: S.ai, off: document.getElementById('fuSetOff').getAttribute('aria-checked'), foc: document.activeElement === r } : null; });
         const row = await swAt(); await page.click('#fuSetAi'); await settle(page); const row1 = await swAt(); await page.click('#fuSetAi'); await settle(page); const row2 = await swAt();
-        ok('Settings has an icon for it beside the one for online lookups: lit and On while it is allowed, a press each way, and it keeps the focus', !!row && row.said === 'AI for what you say' && row.on === 'true' && /On$/.test(row.t) && row.S === true && row1.on === 'false' && /Off$/.test(row1.t) && row1.S === false && row1.foc && row1.off === row.off && row2.on === 'true' && row2.S === true, { row, row1, row2 });
+        ok('Settings has an icon for it beside the one for online lookups: lit and On while it is allowed, a press each way, and it keeps the focus', !!row && row.said === 'AI for what you say or type' && row.on === 'true' && /On$/.test(row.t) && row.S === true && row1.on === 'false' && /Off$/.test(row1.t) && row1.S === false && row1.foc && row1.off === row.off && row2.on === 'true' && row2.S === true, { row, row1, row2 });
         await page.evaluate(() => { S.ai = false; fuSave(); }); bodies.length = 0;
         await open(T); await page.waitForTimeout(600); const off = await rd();
         ok('turned off, nothing is sent again and the line is an offer once more', bodies.length === 0 && off.btn && off.rows.length === 3 && /^is-none:/.test(off.rows[0]) && /^is-none:/.test(off.rows[2]), { off, bodies });
@@ -5548,6 +5548,112 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('said, a supplement needs its maker: chocolate alone is never a whey', !r.choc.some((x) => /whey|protein|gainer/i.test(x)) && r.mus[0] === 'Protein Wafer', { choc: r.choc, mus: r.mus });
     ok('nothing threw with them', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
+  }
+
+  /* ── A MEAL TYPED WHOLE, on request, with its spelling put right, and water said or typed as
+     water. The box offers one row over the results, which opens the list the microphone makes ── */
+  {
+    console.log('\n  a meal typed whole');
+    const { c, page } = await ctx({ v: 1, seen: true, off: false, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } }), e0 = errors.length;
+    const out = []; page.on('request', (r) => { if (!r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url())) out.push(r.url()); });
+    const open = async () => { await page.evaluate(() => { fuCloseAll(); }); await settle(page); await page.evaluate(() => fuAddSheet('l', tk())); await settle(page); };
+    const day = () => page.evaluate(() => ({ e: fuDayOf(tk()).e.map((x) => [x.m, x.fd.n.split(',')[0], Math.round(x.sm * x.q * 100)]), w: fuDayOf(tk()).w }));
+    await open(); await page.fill('#fuQ', '2 eggs, toast and a glass of water'); await page.waitForTimeout(150);
+    const row = await page.evaluate(() => { const r = document.querySelector('#fuTypeGo'), b = r.getBoundingClientRect(); return { t: r.innerText.split('\n').filter(Boolean), h: Math.round(b.height), first: document.querySelector('#fuRes').firstElementChild === r, go: !!document.querySelector('#fuOffGo'), tag: r.tagName }; });
+    ok('a meal typed in the box is one row at the top, saying what it was read as, with the search still under it', /^Egg, .*bread, Water$/i.test(row.t[0]) && /^2 foods · 250 ml water · \d+ kcal$/.test(row.t[1]) && row.first && row.go && row.h >= 44 && row.tag === 'BUTTON', row);
+    ok('and nothing is logged by typing it', (await day()).e.length === 0 && (await day()).w.length === 0);
+    await page.press('#fuQ', 'Enter'); await settle(page); await page.waitForTimeout(250);
+    const li = await page.evaluate(() => ({ said: document.querySelector('#fuSaid').textContent, rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((x) => x.querySelector('b').textContent.split(',')[0] + (x.querySelector('.fu-saytick').getAttribute('aria-pressed') === 'true' ? '' : ' off')), go: document.querySelector('#fuSayGo').textContent, mic: document.querySelectorAll('#fuSayAgain, .fu-saysay').length }));
+    ok('Enter opens the list to check, headed by what was typed, with no microphone where there is none', /^You typed/.test(li.said) && li.rows.length === 3 && li.rows[2] === 'Water' && /^Log 2 foods and 250 ml · \d+ kcal$/.test(li.go) && li.mic === 0, li);
+    await page.click('#fuSayList .is-water .fu-row'); ok('a press on the water row leaves it out, and the button says so', /^Log both · /.test(await txt(page, '#fuSayGo')) || /^Log 2 foods · /.test(await txt(page, '#fuSayGo')), await txt(page, '#fuSayGo')); await page.click('#fuSayList .is-water .fu-row');
+    await page.click('#fuSayGo'); await settle(page); const d1 = await day();
+    ok('one press logs the foods to the meal and the water to the day', d1.e.length === 2 && d1.e.every((x) => x[0] === 'l') && d1.w.join() === '250', d1);
+    await page.evaluate(() => [...document.querySelectorAll('.fu-toast button')].find((x) => x.textContent === 'Undo').click()); await settle(page); const d2 = await day();
+    ok('and one Undo takes all of it back', d2.e.length === 0 && d2.w.length === 0, d2);
+    /* the way back keeps the words */
+    await open(); await page.fill('#fuQ', 'chicken breast 200g'); await page.click('#fuTypeGo'); await settle(page); await page.click('.fu-sheet .fu-hbk, .fu-sheet .fu-x'); await settle(page);
+    ok('the way back is the box with the words still in it', await page.inputValue('#fuQ') === 'chicken breast 200g');
+    const rd = (l) => page.evaluate((l) => l.map((q) => { const t = fuTypeMeal(q); return [q, t ? (t.go ? 'go ' : 'row ') + t.items.map((x) => x.water != null ? 'water ' + x.water : x.quick ? 'cal ' + x.quick : x.fd ? x.fd.n.split(',')[0] + (x.on ? '' : ' off') : '?').join('+') : '']; }), l);
+    const R1 = await rd(['chiken brest 200g', 'brocoli and sweet potatoe', '2 bannanas', 'eggs for breakfast and a cofee', '300 cals', '500ml water', '1.5 litres water', 'a bottle of water', 'water', 'water 750']);
+    ok('misspelt foods are read as they were meant, and a figure and water with them', JSON.stringify(R1.map((x) => x[1])) === JSON.stringify(['go Chicken breast', 'go Broccoli+Sweet potato', 'go Banana', 'go Egg+Black coffee', 'go cal 300', 'go water 500', 'go water 1500', 'go water 600', 'go water 250', 'go water 750']), R1);
+    const R2 = await rd(['chicken breast', 'eggs', 'ben and jerrys', '2 minute noodles', '7 up', 'coke zero', 'mac and cheese', 'fish and chips', 'coconut water', 'tonic water', 'watermelon', 'remove the banana', '600 ml', '12 inch pizza', 'ab']);
+    ok('a name is still a search: one food, a brand with an "and" or a number in it, and the waters with calories', R2.every((x) => x[1] === ''), R2.filter((x) => x[1]));
+    /* a brand one letter from a food is never that food, ticked */
+    const R3 = await page.evaluate(() => ['milo', 'cheezels', 'shapes', 'vegemite', 'nutella', 'smiths', 'twisties', 'powerade'].map((b) => { const f = fuTypo(b), i = fuSayItems(b + ' and a banana', true)[0]; return [b, f ? f.q + (f.sure ? '!' : '?') : '', !!i.fd && i.on]; }));
+    ok('a brand is never turned into a food and ticked: milo is not milk, cheezels are not cheese', R3.every((x) => !/!$/.test(x[1])) && R3.filter((x) => x[2] && !/vegemite/.test(x[0])).length === 0, R3);
+    ok('only what is TYPED is corrected: the phone spells what it hears', await page.evaluate(() => !fuSayItems('chiken')[0].fd && !!fuSayItems('chiken', true)[0].fd));
+    await open(); await page.fill('#fuQ', 'chiken brest'); await page.waitForTimeout(150);
+    const dy = await page.evaluate(() => ({ cap: [...document.querySelectorAll('#fuRes .fu-cap')].map((x) => x.textContent), n: [...document.querySelectorAll('#fuMeant .fu-row b')].map((x) => x.textContent), box: document.querySelector('#fuQ').value, go: document.querySelector('#fuOffGo').textContent }));
+    ok('one food spelt wrong is offered under Did you mean, with your letters left in the box and in the search', dy.cap[0] === 'Did you mean “chicken breast”?' && dy.n.length >= 1 && dy.n.every((x) => /^Chicken breast/.test(x)) && dy.box === 'chiken brest' && /chiken brest/.test(dy.go), dy);
+    ok('typing asked nothing of anybody', out.length === 0, out);
+    ok('it is quick enough for every letter', await page.evaluate(() => { const t = performance.now(); for (let i = 0; i < 20; i++) { fuTypeMeal('scrambled eggs with toast and coffee and a bannana'); fuTypo('chiken brest'); } return (performance.now() - t) / 20; }) < 16);
+    /* an ingredient is one food: its box makes no meal */
+    await page.evaluate(() => { fuCloseAll(); }); await settle(page); await page.evaluate(() => { const pk = () => () => {}; fuAddSheet('l', tk(), { pick: pk }); }); await settle(page); await page.fill('#fuQ', '2 eggs and toast'); await page.waitForTimeout(150);
+    ok('finding an ingredient is one food, so nothing is offered whole there', await page.locator('#fuTypeGo').count() === 0);
+    /* the AI, once allowed here, can be taken back here */
+    ok('the AI switch is on the website only once it has been allowed there', await page.evaluate(() => { const has = () => { const r = document.createElement('div'); fuYouSet(r); return !!r.querySelector('#fuSetAi'); }; const a = has(); S.ai = true; const b = has(); S.ai = false; return !a && b; }));
+    ok('nothing threw over a typed meal', errors.slice(e0).length === 0, errors.slice(e0));
+    await c.close();
+  }
+
+  /* ── HOW A SESSION FELT AGAINST THE DAY BEFORE IT, on request, chosen off four pictures: one
+     line, and a press for the rest. Solva sends one mark a day and only once it may ── */
+  {
+    console.log('\n  how it felt against what you ate');
+    const { c, page } = await ctx({ v: 1, seen: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 }, lift: { code: 'ABCDEFGH', at: Date.now(), days: {} } }), e0 = errors.length;
+    await page.route(WORKER + '/v1/fuel/**', (r) => r.abort());
+    const set = (o) => page.evaluate((o) => {
+      const fd = fuCleanFood({ id: 'zz1', n: 'Test food', per: { g: 100, p: 20, c: 60, f: 10 }, sv: [{ n: '1 g', m: .01 }], src: 'mine' }), qa = fuCleanFood({ id: 'zz2', n: 'Quick add', per: { g: 0, p: 0, c: 0, f: 0, k: 2000 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' });
+      const days = {}; S.log = {}; let i = 0;
+      for (let n = 1; n < 45 && i < o.s + o.w; n += 3, i++) { const k = ymd(addDays(today(), -n)), w = i < o.w, y = ymd(addDays(parseYmd(k), -1)); days[k] = { n: 1, m: 60, s: 18, f: w ? 2 : 1 };
+        S.log[y] = { e: [o.qa ? { id: 'q' + i, m: 'l', fd: qa, sn: '1 serving', sm: 1, q: 1, t: 1 } : { id: 'q' + i, m: 'l', fd, sn: '1 g', sm: .01, q: (w ? o.wg : o.sg) + (i % 4) * o.sp, t: 1 }], w: o.dry ? [] : [w ? o.ww || 2500 : 2500] }; }
+      S.lift = fuClean({ lift: { code: 'ABCDEFGH', days, at: Date.now() } }).lift; progV = 't'; view = 'prog'; fuRender();
+      const f = document.querySelector('#fuFelt'); return { t: f ? f.innerText.trim() : '', f: fuFelt() };
+    }, o);
+    await page.click('.fu-bar [data-v="prog"]'); await settle(page); await page.click('.fu-ig [data-v="t"]'); await settle(page);
+    ok('four of one kind is not a pattern: nothing is shown', (await set({ s: 9, w: 4, sg: 330, wg: 240, sp: 8 })).t === '');
+    const y1 = await set({ s: 9, w: 5, sg: 330, wg: 240, sp: 8, ww: 2000 });
+    ok('five of each, and the line names the difference in the food of the day before', /^You ate \d+ g more carbs the day before strong sessions$/.test(y1.t) && y1.f.s === 9 && y1.f.w === 5 && Math.abs(y1.f.m.c.d - (y1.f.m.c.a - y1.f.m.c.b)) < 1e-9, y1);
+    ok('eaten less before the strong ones, it says that', /fewer carbs/.test((await set({ s: 6, w: 6, sg: 240, wg: 330, sp: 8 })).t));
+    ok('much the same before both is said to be the same', (await set({ s: 9, w: 5, sg: 330, wg: 330, sp: 8 })).t === 'You ate about the same before strong and weak sessions');
+    ok('and so is a gap smaller than the days differ anyway', (await set({ s: 5, w: 5, sg: 260, wg: 220, sp: 70 })).t === 'You ate about the same before strong and weak sessions');
+    ok('days that are only a calorie figure have no macros to compare, and are left out', (await set({ s: 9, w: 5, sg: 1, wg: 1, sp: 0, qa: true })).t === '');
+    const pop = async () => { await page.click('#fuFelt'); await settle(page); const r = await page.evaluate(() => { const s = document.querySelector('.fu-sheet:has(.fu-fts)'); const b = s.getBoundingClientRect(); return { t: [...s.querySelectorAll('.fu-fts > div')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()), n: s.querySelector('.fu-ftn').textContent, mid: s.classList.contains('is-mid'), in: b.top >= 0 && b.bottom <= innerHeight, cols: getComputedStyle(s.querySelector('.fu-fts')).gridTemplateColumns.split(' ').length }; }); await page.keyboard.press('Escape'); await settle(page); return r; };
+    await set({ s: 9, w: 5, sg: 330, wg: 240, sp: 8, ww: 2000 }); const p4 = await pop();
+    ok('a press opens the rest in the middle: four drawings, signed, and how many sessions it rests on', p4.mid && p4.in && p4.t.length === 4 && p4.cols === 2 && p4.t.every((x) => /^\+/.test(x)) && /^\+500 ml Water$/.test(p4.t[3]) && /9 strong sessions, against 5 weak or fatigued/.test(p4.n), p4);
+    await set({ s: 9, w: 5, sg: 330, wg: 240, sp: 8, dry: true }); const p3 = await pop();
+    ok('with no water logged it is three in a row, never a hole', p3.t.length === 3 && p3.cols === 3, p3);
+    ok('it is there under Training alone', await page.evaluate(() => { document.querySelector('.fu-ig [data-v="k"]').click(); const a = !!document.querySelector('#fuPgM #fuFelt'); document.querySelector('.fu-ig [data-v="t"]').click(); return !a && !!document.querySelector('#fuPgM #fuFelt'); }));
+    ok('a mark that is not one of the two is nothing', await page.evaluate(() => { const l = fuClean({ lift: { code: 'ABCDEFGH', at: 1, days: { '2026-01-01': { n: 1, m: 5, s: 1, f: 3 }, '2026-01-02': { n: 1, m: 5, s: 1, f: 'strong' }, '2026-01-03': { n: 1, m: 5, s: 1, f: 2 } } } }).lift.days; return !('f' in l['2026-01-01']) && !('f' in l['2026-01-02']) && l['2026-01-03'].f === 2; }));
+    ok('nothing threw over it', errors.slice(e0).length === 0, errors.slice(e0));
+    await c.close();
+    /* SOLVA'S SIDE, on a phone connected from before: asked once, where there is something to send */
+    const lc = await browser.newContext(PHONE), puts = [], now = Date.now(), dd = new Date(), td = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0');
+    await lc.route((u) => !u.href.startsWith(BASE) && !/^(data|blob):/.test(u.href), (r) => { const m = r.request().method(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }; if (m === 'PUT') puts.push(r.request().postData()); return r.fulfill({ status: 200, headers: h, body: '{}' }); });
+    const ls = { unit: 'kg', tour: true, setup: true, sex: 'm', cyQ: 2, cyAsk: 1, wo: [{ id: 'w1', d: td, s: now - 3600e3, e: now, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 100, r: 5 }] }] }] };
+    await lc.addInitScript(`window.__lfNoIntro = 1; if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(ls))}); localStorage.setItem('lift.fuel.v1', '{"on":true,"code":"ABCDEFGH","key":"0123456789abcdef0123456789abcdef","at":1}'); }`);
+    const lp = await lc.newPage(), e1 = errors.length; lp.setDefaultTimeout(8000); lp.on('pageerror', (e) => errors.push('lift: ' + String(e)));
+    await lp.goto(`${BASE}/lift/`); await lp.waitForTimeout(1500);
+    await lp.click('.lf-bar button:nth-child(2)'); await lp.waitForTimeout(500);
+    await lp.evaluate((td) => document.querySelector('[data-d="' + td + '"]').click(), td); await lp.waitForTimeout(800);
+    await lp.evaluate(() => { if (!document.querySelector('.lf-feel')) [...document.querySelectorAll('.lf-sheet .lf-li')].find((q) => /Push/.test(q.textContent)).click(); }); await lp.waitForTimeout(800);
+    const vis = () => lp.evaluate(() => { const a = document.querySelector('#lfFeelAsk'); return !!a && a.offsetHeight > 0; }), press = (q) => lp.click('.lf-feel-b[data-q="' + q + '"]');
+    const v = [await vis()]; await press('std'); v.push(await vis()); await press('strong'); v.push(await vis()); await lp.waitForTimeout(700);
+    ok('Solva asks only once there is a strong or a weak to send, and sends none before the answer', v.join() === 'false,false,true' && puts.length > 0 && !/"f":/.test(puts.join('')), { v, puts });
+    await lp.click('#lfFeelAsk'); await lp.waitForTimeout(600);
+    ok('it says what would go', /one mark a day: strong, or weak or fatigued/.test(await lp.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().textContent)));
+    await lp.evaluate(() => [...document.querySelectorAll('.lf-sheet button')].find((x) => x.textContent === 'Turn on').click()); await lp.waitForTimeout(900);
+    const y = puts[puts.length - 1];
+    ok('yes sends that one mark and not the words pressed, and is not asked again', JSON.parse(y).days[td].f === 1 && !/strong|std|Push|bench/i.test(y) && !(await vis()), y);
+    await press('fast'); await lp.waitForTimeout(700);
+    ok('strong and fatigued both is neither', !('f' in JSON.parse(puts[puts.length - 1]).days[td]), puts[puts.length - 1]);
+    await press('strong'); await lp.waitForTimeout(700); ok('fatigued alone is the other mark', JSON.parse(puts[puts.length - 1]).days[td].f === 2, puts[puts.length - 1]);
+    for (let q = 0; q < 3; q++) { await lp.evaluate(() => { const x = [...document.querySelectorAll('.lf-sheet .lf-x[aria-label="Close"]')].pop(); if (x) x.click(); }); await lp.waitForTimeout(350); }
+    await lp.click('.lf-bar button:nth-child(5)'); await lp.waitForTimeout(500); await lp.click('#lfFuelRow'); await lp.waitForTimeout(600);
+    const on = await lp.getAttribute('#lfFuelFelt', 'aria-checked'); await lp.click('#lfFuelFelt'); await lp.waitForTimeout(800);
+    ok('the switch under Solva Food takes it back, and the next summary has no mark in it', on === 'true' && await lp.getAttribute('#lfFuelFelt', 'aria-checked') === 'false' && !/"f":/.test(puts[puts.length - 1]) && await lp.evaluate(() => JSON.parse(localStorage.getItem('lift.fuel.v1')).f === false), puts[puts.length - 1]);
+    ok('nothing threw in Solva over it', errors.slice(e1).length === 0, errors.slice(e1));
+    await lc.close();
   }
 
   await browser.close();

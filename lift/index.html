@@ -1659,6 +1659,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 @media (max-width: 350px) { .lf-feel-b { font-size: 10px; letter-spacing: -.02em; } .lf-feel-b i { width: 42px !important; height: 42px !important; } }
 .lf-feel-b i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--card2); transition: background .2s, color .2s; }
 .lf-feel-b svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lf-feel-ask { display: block; min-height: 44px; margin: 6px auto 0; padding: 0 14px; border: 0; background: none; color: var(--log-g, var(--log)); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; } .lf-feel-ask[hidden] { display: none; }
 .lf-feel-b[aria-pressed="true"] { color: var(--ink); } .lf-feel-b[aria-pressed="true"] i { background: var(--log-g, var(--log)); color: var(--on-log); }
 .lf-ftl { display: inline-flex; gap: 5px; color: var(--dim); vertical-align: middle; } .lf-ftl svg, .lf-a-ft svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-ftr { flex: none; display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; } .lf-ftr b { font-weight: 600; }
@@ -12378,7 +12379,7 @@ function lfCyMore(ln) {
   b.hidden = !b.childNodes.length; return b;
 }
 /* HOW THE SESSION FELT, asked once it is logged, for someone tracking: kept with the cycle on this phone and never on the workout, because a workout can be shared. It is read back as a pattern, and a session that felt weak or tired you out early is never taken as your new normal, or as a plateau. */
-/* HOW A WORKOUT FELT is asked of everyone and kept on this phone, by the workout's id and never on the workout itself, so nothing that is sent to anybody carries it. */
+/* HOW A WORKOUT FELT is asked of everyone and kept on this phone, by the workout's id and never on the workout itself, so nothing that is sent to anybody carries it. Solva Food is the one exception, and only once you have said yes: one mark a day, strong or weak-or-fatigued (fuFelt). */
 function lfFelt(w) { return S.ft && S.ft[w.id] || []; }
 function lfFeltLabs(w) { return LF_FT.filter(function (q) { return lfFelt(w).indexOf(q[0]) >= 0; }).map(function (q) { return q[1]; }); }
 function lfFtSkip(w, id) { var f = lfFelt(w); return !!(lfEzDay(w.d) || lfCyDo(w.d, id) || f.indexOf('weak') >= 0 || f.indexOf('fast') >= 0); }
@@ -12396,7 +12397,15 @@ function lfFeel(w, then) {
     });
     g.appendChild(b);
   });
-  function paint() { $$('.lf-feel-b', g).forEach(function (b) { b.setAttribute('aria-pressed', lfFelt(w).indexOf(b.dataset.q) >= 0 ? 'true' : 'false'); }); }
+  /* CONNECTED TO SOLVA FOOD FROM BEFORE IT COULD USE THIS, it is asked here, where there is something to send,
+     and once: either answer is kept, and the switch is under You, Solva Food */
+  var ask = el('<button type="button" class="lf-feel-ask" id="lfFeelAsk" hidden>Compare with what you ate</button>');
+  ask.addEventListener('click', function () {
+    lfAsk('Compare with your food?', 'Solva Food can show what you ate before strong sessions and weak ones. Solva would send it one mark a day: strong, or weak or fatigued.', 'Turn on', function () { FU.f = true; fuSave(); fuQueue(); paint(); lfToast('Solva Food will compare them'); }, 'No thanks', function () { FU.f = false; fuSave(); paint(); });
+  });
+  c.appendChild(ask);
+  function paint() {
+    ask.hidden = !(FU.on && FU.f === undefined && fuFelt(w)); $$('.lf-feel-b', g).forEach(function (b) { b.setAttribute('aria-pressed', lfFelt(w).indexOf(b.dataset.q) >= 0 ? 'true' : 'false'); }); }
   paint(); return c;
 }
 /* AT THE TOP OF A WORKOUT: how you feel, one press from the bar, because that is where you find out. */
@@ -13673,17 +13682,24 @@ function lfWoEdit(w) {
    OFF UNTIL YOU CONNECT, and what goes is the least a target needs:
    per date, how many workouts, minutes and sets — never an exercise, a
    weight or a note — and your latest bodyweight. The code reads; a key
-   only this phone holds writes. Disconnecting deletes the record. */
+   only this phone holds writes. Disconnecting deletes the record.
+   HOW A WORKOUT FELT GOES TOO, on request, so Solva Food can say what you
+   ate before the strong ones: one mark a day, strong or weak-or-fatigued,
+   and nothing else you pressed. FU.f is the yes to that. A new connection
+   is told of it before it connects; a phone connected from before is asked
+   once, under the buttons, and sends none until it says yes. */
 var FUK = 'lift.fuel.v1';
 function fuLoad() {
   try {
     var o = JSON.parse(localStorage.getItem(FUK));
-    if (o && o.on === true && /^[A-HJ-NP-Z2-9]{8}$/.test(o.code) && /^[0-9a-f]{32}$/.test(o.key)) return { on: true, code: o.code, key: o.key, at: +o.at || 0 };
+    if (o && o.on === true && /^[A-HJ-NP-Z2-9]{8}$/.test(o.code) && /^[0-9a-f]{32}$/.test(o.key)) return { on: true, code: o.code, key: o.key, at: +o.at || 0, f: o.f === true ? true : o.f === false ? false : undefined };
   } catch (e) {}
   return { on: false, code: '', key: '', at: 0 };
 }
 var FU = fuLoad();
 function fuSave() { try { if (FU.on) localStorage.setItem(FUK, JSON.stringify(FU)); else localStorage.removeItem(FUK); } catch (e) {} }
+/* 1 strong, 2 weak or fatigued, 3 both, 0 neither said */
+function fuFelt(w) { var a = lfFelt(w); return (a.indexOf('strong') >= 0 ? 1 : 0) | (a.indexOf('weak') >= 0 || a.indexOf('fast') >= 0 ? 2 : 0); }
 /* counts per date for the last 45 days, worked out from the record, never stored as a second copy */
 function fuBody() {
   var from = ymd(addDays(today(), -45)), days = {};
@@ -13693,7 +13709,10 @@ function fuBody() {
     d.n++;
     d.m += Math.max(0, Math.round(((+w.e || 0) - (+w.s || 0)) / 60000));
     (w.x || []).forEach(function (e) { d.s += (e.sets || []).length; });
+    if (FU.f === true) d.f |= fuFelt(w);
   });
+  /* a day that was both, over one workout or two, was neither */
+  Object.keys(days).forEach(function (k) { if (days[k].f !== 1 && days[k].f !== 2) delete days[k].f; });
   var bw = null;
   (S.bw || []).forEach(function (b) { if (!bw || b.d >= bw.d) bw = { d: b.d, kg: +b.kg }; });
   /* your Lift friends as codes, so FUEL2 can offer to add the ones who use it too */
@@ -13716,12 +13735,12 @@ function lfFuelSheet() {
   if (!FU.on) {
     /* THE MOMENT OF CONSENT, said in full once, here: nothing from this phone has left it for this before */
     b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva Food is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
-    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
+    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and whether they felt strong, or weak or fatigued. It also sends your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
     var no = el('<button type="button" class="lf-btn">Not now</button>'), go = el('<button type="button" class="lf-btn is-log" id="lfFuelGo">Connect</button>');
     no.addEventListener('click', function () { sh.close(); });
     go.addEventListener('click', function () {
       go.disabled = true; go.textContent = 'Connecting…';
-      FU = { on: true, code: frRand(8, FR_ABC), key: frRand(16), at: 0 };
+      FU = { on: true, code: frRand(8, FR_ABC), key: frRand(16), at: 0, f: true };
       fuPush().then(function (ok) {
         if (!ok) { FU = { on: false, code: '', key: '', at: 0 }; go.disabled = false; go.textContent = 'Connect'; lfToast('Could not reach the server. Try again with a signal'); return; }
         fuSave(); sh.close(true); lfRender(); lfFuelSheet();
@@ -13736,6 +13755,10 @@ function lfFuelSheet() {
   var when = el('<p class="lf-num" style="margin:0 0 6px;text-align:center;color:var(--dim);font-size:13px"></p>');
   when.textContent = FU.at ? 'Last sent ' + new Date(FU.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Not sent yet';
   b.appendChild(when);
+  var fr = el('<div class="lf-bshow lf-fit-sw" style="margin-top:14px"><span>Send how workouts felt</span><button type="button" class="lf-tgl" role="switch" id="lfFuelFelt" aria-label="Send how workouts felt"><i></i></button></div>'), fb = $('button', fr);
+  fb.setAttribute('aria-checked', FU.f === true ? 'true' : 'false');
+  fb.addEventListener('click', function () { FU.f = FU.f !== true; fb.setAttribute('aria-checked', String(FU.f)); fuSave(); fuQueue(); });
+  b.appendChild(fr);
   var off = el('<button type="button" class="lf-btn" id="lfFuelOff">Disconnect</button>'), cp = el('<button type="button" class="lf-btn is-log">Copy code</button>');
   cp.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FU.code).then(function () { lfToast('Code copied'); }, function () { lfToast('Could not copy'); }); });
   off.addEventListener('click', function () {

@@ -607,7 +607,21 @@ Single-file apps that share a design system:
   (`items.touched`), and the line under the list says which happened: read by
   the AI, the same way, no food, spent, or unreachable. A removal it reads
   opens the remove page with the names handed over whole (`o.names`), never as
-  a sentence to split again. The switch is Voice AI, in Settings on You.
+  a sentence to split again. The switch is AI, in Settings on You: in the app always, on the
+  website once it has been allowed there.
+  A WHOLE MEAL CAN BE TYPED, on request, off another app's adverts ("Type it. Don't worry about
+  typos"): `fuTypeMeal` reads the search box with the voice's own reader, and where it holds more
+  than one thing or an amount one row (`#fuTypeGo`) goes over the results and opens the same list
+  (`fuSaySheet`, `o.typed`). It is offered and never in place of the search, since "ben and jerrys"
+  is one food; Enter takes it where an amount was typed or every food in it is known.
+  A WORD SPELT WRONG (`fuTypo`) IS PUT RIGHT ONLY WHERE IT WAS TYPED, never in what the phone heard,
+  whose words are spelt already. One letter out in five or more is sure; one in four or two in eight
+  is a guess, shown as the closest match and never ticked, or milo is milk and cheezels cheese. One
+  food misspelt is Did you mean over what is on the phone; the box and the online search keep the
+  letters typed, and the corrected words are searched only on a press.
+  WATER SAID OR TYPED IS WATER (`fuSayWater`): a row of its own on the list, a glass 250 ml, a
+  bottle 600, and logged to the day with the foods, one Undo for both. Coconut and tonic water are
+  foods.
   A NAME SAID WITH ITS CALORIES IS A FOOD, NOT A QUICK ADD, by the rules alone:
   "pizza 800 calories 30 protein" was logged as 800 with the pizza thrown away.
   It is a new food with exactly the figures said (`fuSayNewFood`), kept as one
@@ -861,7 +875,7 @@ Single-file apps that share a design system:
   `fuIcoSeg` for picking one of a few, lit where it stands. You is one card of
   them, four across, where it was fourteen rows in three cards. Settings is a
   card in the middle (`fuSheet` with `mid`, `fuYouSet`): Units, Reminders, Food
-  search, Voice AI, Backup, Import, with the policy, terms, contact and credits
+  search, AI, Backup, Import, with the policy, terms, contact and credits
   as four quiet words at its foot. A small card opened from it takes its place
   and gives it back (`youOpen` is handed down and back). Also icons: every menu
   (`fuPopMenu`, a card with a heading and a shade), which meal (`fuMealTap`,
@@ -879,6 +893,13 @@ Single-file apps that share a design system:
   nothing here showed it. Found by running the page in Playwright's WebKit, old versions
   included, from a throwaway workflow on GitHub's machines: the way to ask an iPhone from here.
   Solva's `.lf-sheet.is-mid` had the same rule and the same fault (build 300, on the App Store, has it) and takes the same line.
+  HOW A SESSION FELT AGAINST THE FOOD OF THE DAY BEFORE, on request, chosen off four pictures: under
+  Training on Progress, one line (`fuFeltCard`) and a press for the rest in the middle. Solva sends
+  ONE MARK A DAY, `f`, 1 strong or 2 weak or fatigued, both being neither, and only on `FU.f`: a new
+  connection is told before it connects, a phone connected from before is asked once under the feel
+  buttons, and the switch is under Solva Food on You. What was eaten never leaves the food app.
+  Nothing until five of each, and a difference is named only where it is a tenth and twice the
+  standard error; short of that it says they were about the same.
   PROGRESS IS ONE BIG CHART AND THE ICONS CHANGE IT, on request, chosen off three drawn over
   the real page (icons that open pop-ups, this, and six small charts). It was six cards of
   charts down two screens. `fuProgAll` works the six out for the range, `fuProgHero` draws the

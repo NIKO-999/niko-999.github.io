@@ -747,7 +747,9 @@ function fuelClean(b, now) {
     const n = Math.max(0, Math.min(20, Math.round(+d.n) || 0));
     const m = Math.max(0, Math.min(1440, Math.round(+d.m) || 0));
     const s = Math.max(0, Math.min(500, Math.round(+d.s) || 0));
-    if (n || m) days[k] = { n, m, s };
+    /* how it felt, where the phone has said it may send it: 1 strong, 2 weak or fatigued, and no other word */
+    const f = d.f === 1 || d.f === 2 ? d.f : 0;
+    if (n || m) days[k] = f ? { n, m, s, f } : { n, m, s };
   }
   let bw = null;
   if (b.bw && /^\d{4}-\d\d-\d\d$/.test(b.bw.d) && +b.bw.kg >= 20 && +b.bw.kg <= 400) bw = { d: b.bw.d, kg: Math.round(+b.bw.kg * 10) / 10 };
