@@ -893,6 +893,8 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
   .lf-cvb { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.4); backdrop-filter: blur(30px) saturate(1.4); }
 }
 .lf-scrim.is-up { opacity: 1; }
+/* a question over a sheet has its shade over that sheet: under it, the sheet stayed bright and a tap above the question pressed it */
+.lf-scrim.is-on { z-index: 41; }
 .lf-sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 560px; margin: 0 auto;
   max-height: calc(100dvh - var(--safe-t) - 40px); display: flex; flex-direction: column;
@@ -5159,6 +5161,7 @@ function lfSheet(o) {
   if (o.body) bd.appendChild(o.body);
   var ft = null;
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
+  if (o.over && stack.length) scrim.classList.add('is-on');
   document.body.appendChild(scrim); document.body.appendChild(sh);
   document.body.classList.add('lf-lock');
   var gone = false;
@@ -5209,7 +5212,7 @@ function lfAsk(title, text, yes, onYes, noLabel, onNo) {
   var b = el('<p style="margin:0 0 6px;color:var(--dim)"></p>'); b.textContent = text;
   var no = el('<button type="button" class="lf-btn"></button>'); no.textContent = noLabel || 'Keep it';
   var go = el('<button type="button" class="lf-btn is-log"></button>'); go.textContent = yes;
-  var s = lfSheet({ title: title, body: b, foot: [no, go] });
+  var s = lfSheet({ title: title, body: b, foot: [no, go], over: true });
   no.addEventListener('click', function () { s.close(); if (onNo) onNo(); });
   go.addEventListener('click', function () { s.close(true); onYes(); });
   return s;

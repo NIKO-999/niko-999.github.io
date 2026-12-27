@@ -5593,6 +5593,32 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       if (eds) { await page.fill('#fuRcN', 'Sunday soup'); await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
       const asks = await page.evaluate(() => /Leave without saving/.test(document.body.innerText));
       ok('a new recipe tapped twice is one editor, and it still asks before what you typed is lost', did && eds === 1 && asks, { did, eds, asks }); await shut();
+      /* BESIDE A SMALL MENU IS NOWHERE: a finger there puts the menu away and nothing under it is pressed. It logged the food */
+      const mside = [];
+      for (const [x, hold] of [[372, 0], [372, 320], [40, 0]]) {
+        await page.evaluate(() => { fuCloseAll(); fuFoodSheet(S.recent[0], { meal: 'l' }); }); await page.waitForTimeout(600); const n0 = await cnt(), page0 = await page.evaluate(() => stack.length);
+        await page.click('.fu-mealtap'); await page.waitForTimeout(400); const up = await page.locator('.fu-pop').count();
+        if (hold) { const cd = await page.context().newCDPSession(page); await cd.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 30 }] }); await page.waitForTimeout(hold); await cd.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await cd.detach(); } else await page.touchscreen.tap(x, 30);
+        await page.waitForTimeout(600); mside.push([up, await page.locator('.fu-pop, .fu-popx').count(), (await cnt()) - n0, (await page.evaluate(() => stack.length)) - page0].join('/')); await shut();
+      }
+      ok('a tap beside Which meal? puts it away and logs nothing, over Log, over the X, or held a moment', J(mside) === J(['1/0/0/0', '1/0/0/0', '1/0/0/0']), mside);
+      await page.evaluate(() => { fuCloseAll(); fuFoodSheet(S.recent[0], { meal: 'l' }); }); await page.waitForTimeout(500); await page.click('.fu-mealtap'); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      ok('Escape puts the menu away and leaves the page it is over', await page.evaluate(() => !document.querySelector('.fu-pop') && stack.length === 1)); await shut();
+      /* AND THE BAR UNDER THE SECOND TAP DOES NOT MOVE: Food goal tapped twice changed the macros with nothing said */
+      const tg0 = await page.evaluate(() => JSON.stringify(S.tg)), bal = [];
+      for (const g of [60, 90, 120, 200]) {
+        await page.evaluate(() => fuCloseAll());
+        await page.click('#fuCalOpen'); await page.waitForTimeout(500);
+        const at = await page.evaluate(() => { const b = document.querySelector('.fu-sheet #fuGoal'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+        if (at) { await page.touchscreen.tap(at.x, at.y); await page.waitForTimeout(g); await page.touchscreen.tap(at.x, at.y); await page.waitForTimeout(700); }
+        bal.push([!!at, await page.locator('#fuBal').count(), await page.evaluate(() => JSON.stringify(S.tg)) === tg0].join('/')); await shut();
+      }
+      ok('Food goal tapped twice opens the goals and changes none of them', J(bal) === J(['true/1/true', 'true/1/true', 'true/1/true', 'true/1/true']), bal);
+      /* and a press straight on the bar still moves it, right after another tap somewhere else */
+      await page.evaluate(() => fuCloseAll()); await page.click('#fuCalOpen'); await page.waitForTimeout(400); await page.evaluate(() => document.querySelector('.fu-sheet #fuGoal').click()); await page.waitForTimeout(700);
+      const br0 = await page.evaluate(() => { const e = document.getElementById('fuBal'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width * 0.12, y: r.y + r.height / 2 }; }); await page.touchscreen.tap(br0.x, br0.y); await page.waitForTimeout(300);
+      ok('the bar itself still answers a finger', await page.evaluate(() => JSON.stringify(S.tg)) !== tg0);
+      await page.evaluate((t) => { S.tg = JSON.parse(t); fuSave(); fuCloseAll(); fuRender(); }, tg0); await page.waitForTimeout(500);
       await page.emulateMedia({ reducedMotion: 'reduce' });
     }
     /* A LOOKUP THAT FAILS WITH THE CODE STILL IN FRONT OF THE CAMERA. The camera and the reading are stood in for; the scanner is the page's own */

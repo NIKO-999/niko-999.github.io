@@ -320,8 +320,8 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-row .fu-t b { display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-row .fu-t small { font-size: 12px; color: var(--dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fu-row .fu-k { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
-.fu-pfc { display: inline-flex; gap: 7px; font-size: 11.5px; color: var(--dim); }
-.fu-pfc em { font-style: normal; }
+.fu-pfc { display: inline-flex; gap: 7px; max-width: 100%; font-size: 11.5px; color: var(--dim); }
+.fu-pfc em { font-style: normal; flex: none; white-space: nowrap; } .fu-pfc em:not([class]) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* the macro shades run dark to light, so as TYPE each is taken toward the
    ink: on a white card the lightest would vanish and on a black one the
    darkest would. The bars and dots keep the shade itself */
@@ -415,7 +415,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-mdot .fu-ic { width: 20px; height: 20px; }
 .fu-pop { position: fixed; z-index: 70; left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; height: fit-content; max-width: 400px; padding: 18px 8px 16px; background: var(--sheet); border-radius: 30px; box-shadow: 0 24px 70px rgba(0, 0, 0, .4); opacity: 0; transform: scale(.93); transition: opacity .16s ease, transform .3s var(--ease); }
 .fu-pop h2 { margin: 0 14px 12px; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.fu-popx { position: fixed; inset: 0; z-index: 69; background: var(--shade); opacity: 0; transition: opacity .2s; } .fu-popx.is-up { opacity: 1; }
+.fu-popx { position: fixed; inset: 0; z-index: 69; touch-action: none; background: var(--shade); opacity: 0; transition: opacity .2s; } .fu-popx.is-up { opacity: 1; }
 .fu-pop.is-up { opacity: 1; transform: none; }
 .fu-pop.is-out { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .fu-pop, .fu-popx { transition: none; } }
@@ -722,7 +722,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-dmh small { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
 .fu-dmh small:empty { display: none; }
 .fu-dmh > span { font-size: 15px; font-weight: 700; white-space: nowrap; }
-.fu-dm .fu-mlist { margin: 8px -14px 0; padding: 0 14px; box-shadow: none; background: none; border-top: 1px solid var(--line); border-radius: 0; }
+.fu-dm .fu-mlist { margin: 8px -14px 0; padding: 0 14px; box-shadow: none; background: none; border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; }
 .fu-dmgo { display: block; margin: 8px 0 0 auto; min-height: 36px; padding: 0 16px; border-radius: 18px; background: var(--card2); color: var(--log-ink); font-size: 13px; font-weight: 600; position: relative; }
 .fu-dmgo::before { content: ''; position: absolute; inset: -4px 0; }
 .fu-dm:not(:has(.fu-mlist)) { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
@@ -1030,6 +1030,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
   .fu-two .fu-ic { width: 18px; height: 18px; }
   .fu-fv { width: 104px; }
   .fu-fvw.is-wide .fu-fv { width: 134px; }
+  .fu-dsm b { font-size: 14px; white-space: nowrap; }
   .fu-frow { font-size: 14px; }
   .fu-frow > label:first-child, .fu-frow > span:first-child { white-space: nowrap; }
   .fu-fv.fu-fvn { width: 150px; }
@@ -2268,6 +2269,7 @@ function fuAsk(title, text, yes, onYes, busy) {
 }
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
+  if (fuMenuEl) { e.preventDefault(); fuMenuClose(); return; }
   /* the top thing goes first: a question over the scanner before the scanner */
   if (scanApi && !(stack.length && stack[stack.length - 1].over)) { e.preventDefault(); scanApi.cancel(); return; }
   if (stack.length) { e.preventDefault(); var t = stack[stack.length - 1]; if (t.busy) return; if (t.back) t.back(); else t.close(); }
@@ -2449,7 +2451,7 @@ var fuTapAt = { t: 0, t0: 0, x: 0, y: 0, c: null, k: '' }, fuTouchT = 0;
 document.addEventListener('touchstart', function () { fuTouchT = Date.now(); }, { capture: true, passive: true });
 document.addEventListener('click', function (ev) {
   if (!ev.isTrusted || ev.detail === 0 || Date.now() - fuTouchT > 800) return;
-  var c = ev.target && ev.target.closest ? ev.target.closest('button, a, input, select, textarea, label, [role="button"], [role="switch"], .fu-row, .fu-scrim') : null;
+  var c = ev.target && ev.target.closest ? ev.target.closest('button, a, input, select, textarea, label, [role="button"], [role="switch"], .fu-row, .fu-scrim, .fu-popx') : null;
   var k = c ? (c.id || '') + '|' + (c.getAttribute('aria-label') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '', now = Date.now(), p = fuTapAt;
   if (p.c && now - p.t < 500 && now - p.t0 < 1200 && Math.abs(ev.clientX - p.x) < 26 && Math.abs(ev.clientY - p.y) < 26) {
     /* a label's own press goes on to its field, which is one tap and not two */
@@ -2458,6 +2460,13 @@ document.addEventListener('click', function (ev) {
     if (c !== p.c && k !== p.k) { p.t = now; ev.stopPropagation(); ev.preventDefault(); return; }
   }
   fuTapAt = { t: now, t0: now, x: ev.clientX, y: ev.clientY, c: c, k: k };
+}, true);
+/* AND A BAR THAT MOVES AS THE FINGER LANDS is not reached by it either: Food goal tapped twice put the second on
+   the Macro balance bar as the page rose, and changed the split with nothing said. A click comes too late to stop
+   that. The same button, or one drawn again with the same words, is left alone as ever */
+document.addEventListener('pointerdown', function (ev) {
+  var p = fuTapAt; if (!ev.isTrusted || ev.pointerType === 'mouse' || !p.c || p.c.contains(ev.target)) return;
+  if (Date.now() - p.t < 500 && Math.abs(ev.clientX - p.x) < 26 && Math.abs(ev.clientY - p.y) < 26 && ev.target.closest && ev.target.closest('.fu-bal, [role="slider"], input[type="range"]')) { ev.stopPropagation(); ev.preventDefault(); }
 }, true);
 $('#fuBarAdd').addEventListener('click', function () { fuAddSheet(fuMealNow(), view === 'today' ? fuDay : tk()); });
 /* A NUMBER BOX PUTS THE CARET AT THE END, wherever it was tapped: the
@@ -7164,8 +7173,7 @@ function fuMealAutoName(items) {
 /* ── THE MEAL'S ••• : copy from, copy to, save as a meal, delete ──
    A small menu over the card, closed by any press outside it */
 var fuMenuEl = null;
-function fuMenuClose() { if (fuMenuEl) { fuPopOut(fuMenuEl); fuMenuEl = null; document.removeEventListener('pointerdown', fuMenuOut, true); } }
-function fuMenuOut(ev) { if (fuMenuEl && !fuMenuEl.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); fuMenuClose(); } }
+function fuMenuClose() { if (fuMenuEl) { fuPopOut(fuMenuEl); fuMenuEl = null; } }
 function fuMealMenu(anchor, m, k) {
   var has = fuDayOf(k).e.some(function (x) { return x.m === m[0]; });
   fuPopMenu(anchor, 'fuMealMenu', [['fuMmfrom', IC.cin, 'Copy from', true, function () { fuCopyPick('from', m, k); }],
@@ -7210,7 +7218,10 @@ function fuPopMenu(anchor, id, items, title) {
   document.body.appendChild(sc); document.body.appendChild(mn); fuMenuEl = mn;
   requestAnimationFrame(function () { sc.classList.add('is-up'); });
   requestAnimationFrame(function () { mn.classList.add('is-up'); });
-  setTimeout(function () { document.addEventListener('pointerdown', fuMenuOut, true); }, 0);
+  /* A PRESS BESIDE IT PUTS IT AWAY AND DOES NOTHING ELSE. It went as the finger landed, so the shade was out of
+     the way by the time the finger lifted and the tap went on to whatever was there: beside Which meal? that was
+     Log, and the food was logged */
+  sc.addEventListener('click', fuMenuClose);
   var f = $('button:not(:disabled)', mn); if (f) f.focus({ preventScroll: true });
 }
 /* WHICH MEAL is four icons in a card, the one it is on lit, where it was the phone's wheel of four
@@ -7426,7 +7437,7 @@ function fuRecipeSheet(dr, o) {
      the same way, and one heading in small caps beside the other at title
      size made them read as two apps */
   b.appendChild(el('<div class="fu-cap fu-capt" id="fuRcCap"></div>'));
-  var l = el('<div class="fu-list" id="fuRcItems"></div>');
+  var l = el('<div class="fu-list fu-mlist" id="fuRcItems"></div>');
   dr.items.forEach(function (x, i) {
     var r = fuEntRow(x, fuDay, function () {
       fuSwap(sh, function () {

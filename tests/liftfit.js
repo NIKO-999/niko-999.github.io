@@ -3155,6 +3155,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await tab(dl.pg, 'you'); await dl.pg.click('#lfRowCycle'); await dl.pg.waitForTimeout(600);
     await dl.pg.click('#lfCyDel'); await dl.pg.waitForTimeout(500);
     const dk = await dl.pg.evaluate(() => ({ ask: /Delete cycle data/.test(document.body.textContent), kept: !!window.__cy.S.cy }));
+    /* the question's shade is over the sheet that asked it: under it the sheet stayed bright and still took a press */
+    const dks = await dl.pg.evaluate(() => { const b = document.querySelector('#lfCyDel').getBoundingClientRect(), up = [...document.querySelectorAll('.lf-sheet')].pop().getBoundingClientRect(), y = Math.min(b.y + 6, up.y - 10), t = document.elementFromPoint(innerWidth / 2, y); return [t && t.className, document.querySelectorAll('.lf-sheet').length]; });
+    ok('a question over a sheet dims that sheet and nothing on it can be pressed behind it', /lf-scrim/.test(dks[0]) && /is-on/.test(dks[0]) && dks[1] === 2, dks);
     await dl.pg.evaluate(() => [...document.querySelectorAll('.lf-btn')].filter((b) => /Keep it/.test(b.textContent)).pop().click()); await dl.pg.waitForTimeout(500);
     const dk2 = await dl.pg.evaluate(() => !!window.__cy.S.cy);
     await dl.pg.evaluate(() => document.querySelector('#lfCyDel').click()); await dl.pg.waitForTimeout(400);
