@@ -2952,7 +2952,7 @@ const freeze = (at) => `(() => {
     await last.locator('.lf-chk').click(); await page.waitForTimeout(800);
     ok('tick the last one and the bar is Finish workout, and the rest clock is gone', await page.locator('#lfFinishBar').isVisible() && await page.locator('#lfRest').isHidden() && (await page.textContent('#lfFinishBar')).trim() === 'Finish workout');
     ok('and no rest was left running behind it', JSON.parse(await page.evaluate(() => localStorage.getItem('lift.active.v1'))).rest === 0);
-    await page.locator('.lf-session .lf-ex').first().locator('.lf-ex-ft button').first().click(); await page.waitForTimeout(600);
+    await page.locator('.lf-session .lf-ex').first().locator('.lf-ex-ft button').first().click(); await page.waitForTimeout(1500); /* the clock looks once a second */
     ok('add a set and the rest clock comes back', await page.locator('#lfFinishBar').isHidden() && await page.locator('#lfRest').isVisible());
     await c.close();
   }
