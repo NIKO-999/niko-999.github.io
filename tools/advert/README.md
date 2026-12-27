@@ -127,33 +127,26 @@ In the record every lift's best set comes first, so the coach has a step up read
 
 Asked for on 27 December 2026: "a calisthenics ad ... at the park w the blurred background like race track one". The owner was asked four things first and chose: a park built here and not stock footage, all four of the app's parts (moving up a level, logging a set, the plan, friends), "All you need is a bar." to open on, and a slow start that turns fast. It is in `cali/`, 28 seconds, 120 beats a minute, made by the same `film.js` and `join.py`.
 
-**The park is a real scene, rendered** (`cali/park.py`, Blender), as the running track is. Its first light was a true evening, blue going to gold. Then: "I want it like orange background and black trees just like the race track one". So the sky is orange down to gold, near black only at the very top where the words are, and trees and ground are black. Nobody was in it, on purpose: a made-up person would look it.
+**What was asked for since, and holds:** an orange sky and black trees, "just like the race track one"; nothing green but Chris ("Instead of maya use Chris and use another accent colour maybe like green", for his); and then:
 
-**Then somebody was asked for**: "Can you do the out shadow of someone actually doing a pulling up". As a shadow he does not look made up. He is MakeHuman's own body (its mesh, bones and weights are CC0), dressed and moved by `cali/man.py`: his hands never leave the bar, and his elbows are worked out from where his shoulders are. `cali/reps.py` renders him alone, by the park's own camera and sun, so the park's pictures did not have to be made again, and `cali.js` lays him over them. He is black and the trees are still black: what sets him off them is a glow the shape of him. **His form is strict**, on request ("Make it looks like real pull up form"): his elbows had gone out to the sides. Now they are driven down and stay under his hands, his arms are straight at the bottom, his chin goes over the bar, and he is let down slower than he goes up. **Then "the guy doing the pull up looks off"**: he had a long neck, no hair, a pinched waist and two halves exactly alike, and he was too quick. He was made over: fit, with muscle, and in baggy track pants (both on request, `dress()` in `man.py`), a short haircut faded at the sides, his ankles crossed, a little sway, his shoulder blades drawn down before his arms bend, and one whole pull-up at the pace a strict one takes. The muscles of his back show in the last of the light: they are the poster's own, as a relief (`relief()` in `reps.py`, `BACK`).
+> "remove the character and just have just the bar, but also like go through the whole park and don't have it as strength and conditioning because it's calisthenics, so we want calisthenic names. And also just go through the whole park, like between the bars, between the dip bars, and any other things that are calisthenics, and throw it in, like all the, wherever we can fit our app in to make it look clean."
 
-**In to his back, and out of it the phone**, on request ("Have it zoom in to his back then the iPhone comes up like a smooth transition", then "I want the zoom in to be slow and a smooth transition into the plan it's like it should seamlessly transition"). The Calisthenics plan's own poster is a back with its muscles lit. So on his second pull-up the camera starts in, and it takes five beats; his back is lit from the spine outward as it comes, the park goes down as an evening does, and it goes out again from the same back on the phone's glass, three and a half beats of it. It is one picture of a back all the way through (`large` and `spine` in `cali.js`; `PWM`, `TOPV` and `TOPZ` in `him.py` are what lines the poster up with him), so there is no swap to see. `reps.py` takes him with the camera already going in (`push` in `him.py`), a picture for each frame, so he is as sharp up close as far off. The page round the back fades in once the phone has landed, and nothing knocks the picture on the way.
+So there is **nobody in it** (a man was made, in shadow, on request, twice over; he is in this folder's history and not to be brought back unasked), it is **one way through the park** with no cut in it, and **the days and workouts have calisthenics names**: Dips & Push-ups, Pull-ups & Rows, Pistol Squats, Full Body (`CAL` in `grab.js`; the plan as it ships says Push, Pull, Legs and Full body). Never Strength & Conditioning here, which is every other film's.
+
+**The park is live** (`park3d.js`): the same evening its first pictures were rendered with in Blender, now worked out by the page, so the camera can go anywhere in it and the app can stand behind one post and in front of the next. A frame is eight to fourteen pictures laid together as light, each a moment later and from another point of the lens. `trees.py` and `tex.py` make the few pictures it needs. `tour.js` is the way through (`WAY`) and what the app does on it.
 
 | Beat | |
 |---|---|
-| -6 | All you need / is a bar.: close to the bar, the sun behind. He jumps up and has it on -5, chin over it on -2, and is down again as the camera has drawn back square on. The bar is empty in the first picture, so the end still meets it |
-| .7 | The camera goes in as he goes up again, and his back lights up on 2 |
-| 5.7 | Nothing but his back; then it is on the phone, which goes back to where it stands on 9.5. And a plan.: 9.5 and 10 |
-| 12 | Its four days, one to a beat, off the poster; at 16.5 they close up into the one that is today |
-| 19 | Log every single rep.: four sets of pull-ups, one to a beat, 9 9 8 8 last time and 10 every time today |
-| 22.6 | The ring round L2 leaves the card, the camera goes along with it to a ladder of six bars |
-| 25 | Then move up a level.: a rung lights to a beat, knee push-ups to one-arm, which are the app's own six (`CAL_LAD`) |
-| 31.4 | The top rung is the button, Train with Chris now; it is pressed and the camera goes back |
-| 37 | Train together, set for set.: the two phones as `docs/BEST-FEATURES.md` has them |
-| 41 | They go in to the icon while the camera goes in to the bar. The last picture is the first |
+| 0 | All you need / is a bar.: close to the bar, the sun behind; back until it is square on |
+| 6.4 | The plan is a door in the bar's own frame, which is an iPhone's shape. It swings shut on 8. And a plan.: 8 and 9; its four days land on 10 to 13 |
+| 14.7 | The door opens and the camera goes through, past the parallettes (L-sit) and the box (Pistol squats) |
+| 19.4 | Log every single rep.: the dips stand on the dip bars. A set to a beat from 21, and the light goes along the bars |
+| 24.8 | The dips lie down on the bars for the camera to go over. The level leaves them and runs under the bars overhead, and each lights as it passes |
+| 28.2 | Then move up a level.: it climbs a ladder, a rung to a beat from 29, knee push-ups to one-arm, which are the app's own six (`CAL_LAD`) |
+| 34.3 | Over the top, to the rings. Train with Chris now is pressed on 37.5; the rings swing out and come back with a phone on each |
+| 39 | Train together, set for set.: whose turn it is, that ring is lit, orange or green (40.5, 42.5) |
+| 44.6 | The two phones go in to the icon while the camera goes all the way back out of the park. Solva: 48. The last picture is the first |
 
-**No green**, on request ("Don't have it green and have it the accent colour"). Calisthenics had a green of its own in the app (`--cal`); it is the app's own colour there now too, on request.
-
-**But the friend is green**, on request the same day: "Instead of maya use Chris and use another accent colour maybe like green", "For his". Chris has the app's own Green picked, so his phone, his dots and the ball his tick sends over are green and nothing else is. Yours stays Ember.
-
-    PYTHONPATH=lib python3 cali/park.py work/open/ 864 1536 16 0 .0333 .0667 ... 4      a picture for each thirtieth of a second. bpy==5.2.6, about 40 s each on four cores
-    SHOT=focus|rungs|whip ... cali/park.py work/hi/focus- ...                          the focus pull, the ladder with 0 to 6 lit, and the camera's way over to it. SCR=45 is the phone's light on the ground
-    MH=.../makehuman/data PYTHONPATH=lib python3 cali/reps.py work/him/ 864 1536 10 .2 .2333 ... 5.9333     him, over nothing, with BACK=work/img/back.png; MH is makehuman/data out of github.com/makehumancommunity/makehuman
-    python3 cali/him.py work/img work/him                                              his pictures at the film's size, and him.json
-    OUT=work/img node cali/grab.js                                                     the app's part, over a lift/ that has the plan
-    python3 cali/grade.py work/img work/open work/hi                                   the park's pictures at the film's size, and park.json
-    SITE=work OUT=work/f node film.js && python3 join.py work/f cali.mp4
+    python3 cali/trees.py site/img && python3 cali/tex.py site/img      the trees (bpy==5.2.6, Python 3.13), the ground, the bar and the clouds (numpy, scipy, Pillow)
+    OUT=site/img node cali/grab.js poster days work pair                 the app's part, over a lift/ that has the plan
+    SITE=site OUT=work/f JOBS=2 node film.js && CRF=16 python3 join.py work/f cali.mp4      site/ holds index.html, park3d.js, tour.js, phone3d.js (tools/iphone), three.min.js, Inter.woff2 and img, with the advert's icon.png, tile.png, bar.png and mark.json
