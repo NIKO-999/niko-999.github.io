@@ -398,12 +398,11 @@ const freeze = (at) => `(() => {
   const cell = await page.$eval('.lf-cell[data-d="2026-10-30"]', (e) => ({ on: e.classList.contains('is-on'), now: e.classList.contains('is-now'), dots: e.querySelectorAll('.lf-dots i').length }));
   ok('today is a trained day, ringed, with a bar under the number and no dot', cell.on && cell.now && cell.dots === 0, cell);
   await page.waitForTimeout(1600); /* the month lights up in turn when it opens */
-  /* a ring of ash round every day you trained, on request, where it was a lit bar; today is its number in the app colour */
-  ok('a day you trained has its ash drawn, its number brighter than a day off, and today a solid circle in the app colour', await page.evaluate(() => {
-    const now = document.querySelector('.lf-cell.is-now'), on = document.querySelector('.lf-cell.is-on:not(.is-now)'), off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad):not(.is-now)'), cv = document.querySelector('.lf-rgs'), c = (e) => getComputedStyle(e).color;
-    const d = cv && cv.width ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data : [], px = d.length ? d.filter((v, k) => k % 4 === 3 && v > 40).length : 0;
-    const t = document.createElement('i'); t.style.color = 'var(--log)'; document.body.appendChild(t); const lg = c(t), tb = getComputedStyle(now, '::before').backgroundColor; t.remove();
-    return px > 60 && c(on) !== c(off) && tb === lg && getComputedStyle(on).backgroundColor === getComputedStyle(off).backgroundColor;
+  /* a thin bar under every day you trained, on request, and nothing round the number; today is its number in a solid circle */
+  ok('a day you trained has a thin bar under it and nothing drawn round its number, brighter than a day off, and today is a solid circle in the app colour', await page.evaluate(() => {
+    const now = document.querySelector('.lf-cell.is-now'), on = document.querySelector('.lf-cell.is-on:not(.is-now)'), off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad):not(.is-now)'), c = (e) => getComputedStyle(e).color, R = (e) => e.getBoundingClientRect();
+    const t = document.createElement('i'); t.style.color = 'var(--log)'; document.body.appendChild(t); const lg = c(t), tb = getComputedStyle(now, '::before').backgroundColor; t.remove(); const b = on.querySelector('.lf-cb'), n = on.querySelector('.lf-num');
+    return !document.querySelector('#lfMonth canvas') && b.offsetWidth > 10 && b.offsetHeight <= 5 && R(b).top >= R(n).bottom - 4 && R(b).bottom <= R(on).bottom && getComputedStyle(b.firstChild).backgroundColor === lg && c(on) !== c(off) && tb === lg && getComputedStyle(on).backgroundColor === getComputedStyle(off).backgroundColor;
   }));
 
   /* a day left in THIS week can be pressed, because the week can be frozen from it; a day in a week that has not begun cannot */
