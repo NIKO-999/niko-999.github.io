@@ -41,11 +41,15 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// ONE SCREEN AT A TIME. A run of products (Scan my pantry) asks for the
     /// next camera while the last is still fading out, and iOS drops a screen
     /// put up during that, with nothing said and the page left waiting. So the
-    /// next waits for the last to be gone, two seconds at the most.
-    private func whenClear(_ tries: Int = 20, _ then: @escaping @MainActor () -> Void) {
+    /// next waits for the last to be gone, two seconds at the most. STILL UP
+    /// AFTER THAT, IT IS IN USE, and the call is answered as cancelled: put up
+    /// anyway, a second camera took the place of the first one's host, and
+    /// Save and Cancel on the one you could see did nothing.
+    private func whenClear(_ call: CAPPluginCall, _ tries: Int = 20, _ then: @escaping @MainActor () -> Void) {
         DispatchQueue.main.async {
-            guard tries > 0, self.scanHost != nil || self.bridge?.viewController?.presentedViewController != nil else { then(); return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.whenClear(tries - 1, then) }
+            guard self.scanHost != nil || self.bridge?.viewController?.presentedViewController != nil else { then(); return }
+            guard tries > 0 else { call.resolve(["cancelled": true]); return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.whenClear(call, tries - 1, then) }
         }
     }
 
@@ -153,7 +157,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// which sends the page back to a plain photo.
     @objc func scanLabel(_ call: CAPPluginCall) {
         #if canImport(VisionKit)
-        whenClear {
+        whenClear(call) {
             guard VNDocumentCameraViewController.isSupported, let top = self.bridge?.viewController else { call.reject("unavailable"); return }
             let host = FuelLabelHost(call: call) { [weak self] in self?.scanHost = nil }
             self.scanHost = host
@@ -178,7 +182,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(VisionKit)
         if #available(iOS 16.0, *) {
             AVCaptureDevice.requestAccess(for: .video) { granted in
-                self.whenClear {
+                self.whenClear(call) {
                     guard granted else { call.resolve(["denied": true]); return }
                     guard DataScannerViewController.isSupported, DataScannerViewController.isAvailable,
                           let top = self.bridge?.viewController else { call.reject("unavailable"); return }

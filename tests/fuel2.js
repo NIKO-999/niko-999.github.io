@@ -2223,6 +2223,36 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('its serving goes with it, so it can be logged by the serve', lbs && lbs.sv.length === 2 && lbs.sv[0].m === 0.25 && /25 g/.test(lbs.sv[0].n), lbs);
     await page.evaluate(() => { delete window.Capacitor; });
     await page.evaluate(() => { if (scanApi) scanApi.close(); fuCloseAll(); }); await page.waitForTimeout(300);
+    /* OPENS AND CLOSES CLEANLY, found by a check of its own: one question at a time with the card behind it out of
+       reach, the page back under the scanner before it goes, a weight that cannot be never called saved, one camera at once */
+    await page.evaluate(() => { S.pan = []; panNew = {}; fuPantry(); }); await page.waitForTimeout(900); await page.click('#fuPanGo'); await page.waitForTimeout(700);
+    const watch = () => page.evaluate(() => { window.__w = []; const t0 = performance.now(); (function g() { const sc = document.querySelector('.fu-scan'), pg = document.querySelector('.fu-sheet'), bd = pg && pg.querySelector('.fu-sh-bd'); __w.push({ s: sc ? +getComputedStyle(sc).opacity : 0, p: pg ? pg.getBoundingClientRect().bottom <= innerHeight + 1 && +getComputedStyle(bd).opacity === 1 : false }); if (performance.now() - t0 < 600) requestAnimationFrame(g); })(); });
+    const seen = () => page.evaluate(() => ({ n: __w.length, bare: __w.filter((x) => x.s < 1 && !x.p).length, going: __w.filter((x) => x.s > 0 && x.s < 1).length, left: document.querySelectorAll('.fu-scan').length }));
+    await watch(); await page.click('#fuScan .fu-x'); await page.waitForTimeout(700); const bk = await seen();
+    ok('back from the scanner the page is whole under it before it fades, never the screen behind', bk.n > 8 && bk.bare === 0 && bk.going > 0 && bk.left === 0 && await page.locator('#fuPan').count() === 1, bk);
+    await page.evaluate(() => { document.getElementById('fuPanGo').click(); setTimeout(() => document.querySelector('#fuScan .fu-x').click(), 80); }); await page.waitForTimeout(800);
+    ok('left before it had even covered the page, that page is still there, once', await page.evaluate(() => document.querySelectorAll('.fu-sheet').length === 1 && !!document.getElementById('fuPan') && !document.querySelector('.fu-scan')));
+    await page.click('#fuPanGo'); await page.waitForTimeout(500); await watch(); await scanIn('9300000555625'); const cd = await seen();
+    ok('and a new product is whole under it too, with no empty card first', cd.bare === 0 && cd.going > 0 && await page.locator('#fuPanC').count() === 1, cd);
+    await page.fill('#fuPanN', 'Heavy spread'); await page.evaluate(() => { const x = document.querySelector('#fuPanC .fu-hbk'); x.click(); setTimeout(() => x.click(), 90); setTimeout(() => x.click(), 200); }); await page.waitForTimeout(600);
+    const qs = await page.evaluate(() => { const n = document.getElementById('fuPanN').getBoundingClientRect(), t = document.elementFromPoint(n.x + 30, n.y + 8); return { up: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), over: !!t && t.classList.contains('fu-scrim') }; });
+    ok('asked about leaving twice over it is one question, and the card behind it is dimmed and cannot be pressed', qs.up === 'fuPanC,fuAskS' && qs.over, qs);
+    await page.click('#fuAskS .fu-btn:not(.is-log)'); await page.waitForTimeout(450);
+    await pset({ E: '600', p: '24.7', c: '12.3', f: '99' }); await page.click('#fuPanSave'); await page.waitForTimeout(400);
+    ok('136 g in 100 g is refused on the card, never saved and then taken back', await page.evaluate(() => !!document.getElementById('fuPanC') && !document.getElementById('fuScan') && S.pan.length === 0 && /more than 100 g/.test(document.getElementById('fuToast').textContent)));
+    /* one the server will not have, for whatever reason: said in the scanner, not counted, and scanned again it opens to be fixed */
+    await page.evaluate(() => { window.__sh = fuShareSend; fuShareSend = () => Promise.resolve('no'); }); await pset({ f: '51.1' }); await page.click('#fuPanSave'); await page.waitForTimeout(700);
+    const rf = await page.evaluate(() => ({ said: (document.querySelector('.fu-scan-ok') || {}).textContent, h: document.querySelector('#fuScan h2').textContent, no: S.pan[0].no }));
+    ok('one the server refuses is said in the scanner and not counted', /Heavy spread was not added/.test(rf.said) && rf.h === 'Scan my pantry' && rf.no === 1, rf);
+    await scanIn('9300000555625');
+    ok('and scanned again it opens to be put right', await page.evaluate(() => (document.querySelector('#fuPanC h2') || {}).textContent === 'Fix this product' && document.getElementById('fuPanN').value === 'Heavy spread'));
+    await page.evaluate(() => { fuShareSend = window.__sh; fuCloseAll(); window.__lc = 0; window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: [] }), scanLabel: () => { window.__lc++; return new Promise((r) => { window.__lr = r; }); }, setSnapshot: async () => {}, caps: async () => ({ group: false }) } } }; fuPanCard('9300000555625'); }); await page.waitForTimeout(150);
+    await page.click('#fuPanLabel'); await page.waitForTimeout(500); const l1 = await page.evaluate(() => window.__lc); await page.waitForTimeout(700);
+    const l2 = await page.textContent('#fuPanLabel'); await page.evaluate(() => window.__lr({ cancelled: true })); await page.waitForTimeout(80);
+    ok('Scan label tapped as the card opens it by itself asks for one camera, and says Reading while the phone reads', l1 === 1 && /Reading/.test(l2) && await page.textContent('#fuPanLabel') === 'Scan label', { l1, l2 });
+    await page.evaluate(() => { fuCloseAll(); fuOwnSheet('b'); }); await page.waitForTimeout(400); await page.click('#fuLabelGo'); await page.evaluate(() => { window.__fc = 0; document.getElementById('fuFrontIn').click = () => { window.__fc++; }; fuCloseAll(); window.__lr({ lines: window.__PL }); }); await page.waitForTimeout(900);
+    ok('Enter macros left while its label is being read opens no camera and says nothing', await page.evaluate(() => window.__fc === 0 && !document.getElementById('fuToast').classList.contains('is-up') && !document.querySelector('.fu-sheet')));
+    await page.evaluate(() => { delete window.Capacitor; if (scanApi) scanApi.close(); fuCloseAll(); }); await page.waitForTimeout(300);
     /* THE BRAND IS ITS OWN BOX, and a food entered with no barcode can scan
        one in, which is what puts it in the database at all */
     await page.evaluate(() => { window.__fuScan = fuScan; window.fuScan = (m, k, so) => { so.code('9300000555568'); }; fuOwnSheet('b'); }); await page.waitForTimeout(400);

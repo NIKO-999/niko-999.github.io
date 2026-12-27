@@ -609,6 +609,15 @@ Single-file apps that share a design system:
   opens the remove page with the names handed over whole (`o.names`), never as
   a sentence to split again. The switch is AI, in Settings on You: in the app always, on the
   website once it has been allowed there.
+  A SHEET OVER A SHEET HAS ITS SHADE OVER THE FIRST (`.fu-scrim.is-on`), and a question is asked once
+  (`fuAskS`), found by a check asked for as "opens, closes cleanly, nothing overlaps": Leave without
+  saving read as more of the card behind it, every button on that card still pressed, and a double tap
+  left a second one on the main screen. THE SCANNER FADES OFF WHAT IS ALREADY UNDER IT (`api.close`,
+  `api.cancel`, `fuScanOver`): the page goes back first, whole, or You showed through between. What the
+  server would refuse (over 105 g in 100 g) is refused on the card, never called saved and then taken
+  back under the camera; one it still refuses opens to be fixed when scanned again. ONE CAMERA AT A TIME:
+  a second Scan label took the first one's place in `scanHost`, and Save and Cancel on the one in view
+  did nothing, so `whenClear` answers cancelled rather than put a second one up.
   SCAN MY PANTRY (`fuPantry`, `fuPanCard`, `S.pan`), on request, built as drawn: Products on You is a
   page of its own, how many this phone has added, a list, and one button. It scans; one Solva Food or
   Open Food Facts has says so and the scanner stays; one nobody has opens the label camera, then the

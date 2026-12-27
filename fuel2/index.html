@@ -497,6 +497,9 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-scrim.is-now, .fu-sheet.is-now { transition: none; }
 /* a question asked while the scanner is up is asked over it: under it,
    nothing on it could be pressed and the scan waited for ever */
+/* A SHEET OVER A SHEET HAS ITS SHADE OVER THE FIRST. Under it, on report, the question about leaving read as
+   more of the card behind it: the same colour, not dimmed, and every button on that card still pressed */
+.fu-scrim.is-on { z-index: 51; }
 .fu-scrim.is-over { z-index: 61; }
 .fu-sheet.is-over { z-index: 62; }
 .fu-sheet.is-swap > .fu-sh-bd, .fu-sheet.is-swap > .fu-sh-hd, .fu-sheet.is-swap > .fu-sh-ft { animation: fu-swapin .22s ease both; }
@@ -807,17 +810,18 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 /* THE LABEL, read: one row above the figures, the button that takes the
    photo and, once read, what the label itself said the energy was, so the
    figures under it can be checked against the panel in your hand. */
-.fu-lbl { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; margin: 0 0 12px; background: var(--card); border-radius: 14px; font-size: 15px; font-weight: 600; text-align: left; }
+.fu-lbl { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 14px; margin: 0 0 12px; background: var(--card); border-radius: 14px; font-size: 15px; font-weight: 600; text-align: left; }
 .fu-lbl .fu-ic { width: 22px; height: 22px; color: var(--log-ink); flex: none; }
 .fu-lbl span { flex: 1; }
 .fu-lbl small { color: var(--dim); font-weight: 500; font-size: 13px; }
+.fu-lbl.is-sib span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .fu-lbl.is-sib small { flex: none; }
 .fu-lbl.is-busy { pointer-events: none; }
 .fu-lbl.is-busy .fu-ic { display: none; }
 .fu-lbl .fu-spin { display: none; }
 .fu-lbl.is-busy .fu-spin { display: inline-block; }
 /* the two photos share a row: half each, what one read said under its name */
 .fu-lbl2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
-.fu-lbl2 .fu-lbl { margin: 0; padding: 0 12px; }
+.fu-lbl2 .fu-lbl { margin: 0; padding: 6px 12px; }
 .fu-lbl2 .fu-lbl b { display: block; font-weight: 600; }
 .fu-lbl2 .fu-lbl small { display: block; font-size: 12px; }
 .fu-lbl2 .fu-lbl small:empty { display: none; }
@@ -897,7 +901,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-pnb { display: flex; align-items: baseline; gap: 8px; padding: 2px 2px 0; } .fu-pnb b { font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -.03em; } .fu-pnb span { font-size: 16px; color: var(--dim); }
 .fu-pnl { margin-top: 16px; padding: 4px 16px; } .fu-pnl button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 62px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--ink); text-align: left; } .fu-pnl button:first-child { border-top: 0; }
 .fu-pnl b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; } .fu-pnl small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); } .fu-pnl em { font-style: normal; font-size: 13px; color: var(--dim); } .fu-pnl em.is-new { color: var(--log-ink); font-weight: 600; }
-.fu-pnf { display: block; padding: 10px 14px 0; border-radius: 14px; background: var(--card2); } .fu-pnf + .fu-pnf { margin-top: 8px; } .fu-pnf span { display: block; font-size: 12px; color: var(--dim); } .fu-pnf input { width: 100%; min-height: 34px; padding: 0 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; outline: none; } .fu-pnf input::placeholder { color: var(--quiet); font-weight: 400; }
+.fu-pnf { display: block; padding: 10px 14px 0; border-radius: 14px; background: var(--card2); } .fu-pnf + .fu-pnf { margin-top: 8px; } .fu-pnf span { display: block; font-size: 12px; color: var(--dim); } .fu-pnf input { width: 100%; min-height: 34px; padding: 0 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; outline: none; text-overflow: ellipsis; } .fu-pnf input::placeholder { color: var(--quiet); font-weight: 400; }
 .fu-pnf:focus-within, .fu-png > div:focus-within { box-shadow: inset 0 0 0 1.5px var(--log-ink); }
 .fu-png { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; } .fu-png > div { padding: 6px 4px 0; border-radius: 16px; background: var(--card2); text-align: center; } .fu-png > div[data-chk] { outline: 1.5px dashed var(--dim); outline-offset: -3px; } .fu-png > div[data-bad] { outline: 1.5px solid var(--bad); outline-offset: -2px; }
 .fu-png input { width: 100%; min-height: 34px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 19px; font-weight: 700; text-align: center; outline: none; } .fu-png input::placeholder { color: var(--quiet); font-weight: 400; } .fu-png label, .fu-png button { display: block; width: 100%; height: 30px; padding: 0 0 8px; font-size: 12px; font-weight: 400; line-height: 22px; color: var(--dim); } .fu-png button { position: relative; color: var(--log-ink); font-weight: 600; } .fu-png button::before { content: ''; position: absolute; inset: -2px 0 -12px; }
@@ -1025,6 +1029,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
   .fu-two button { padding: 0 10px; gap: 7px; font-size: 13px; }
   .fu-two .fu-ic { width: 18px; height: 18px; }
   .fu-fv { width: 104px; }
+  .fu-fvw.is-wide .fu-fv { width: 134px; }
   .fu-frow { font-size: 14px; }
   .fu-frow > label:first-child, .fu-frow > span:first-child { white-space: nowrap; }
   .fu-fv.fu-fvn { width: 150px; }
@@ -1073,6 +1078,7 @@ a.fu-priv { display: flex; align-items: center; justify-content: center; width: 
 
 /* the toast */
 .fu-toast { position: fixed; left: 50%; bottom: calc(var(--safe-b) + 84px); transform: translate(-50%, 20px); opacity: 0; background: var(--toast); color: #fff; border-radius: 18px; padding: 0 6px 0 16px; min-height: 48px; display: flex; align-items: center; gap: 12px; font-size: 14px; z-index: 70; transition: opacity .25s, transform .25s var(--ease); width: max-content; max-width: calc(100% - 32px); pointer-events: none; }
+.fu-toast span { padding: 9px 0; }
 .fu-toast.is-up { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .fu-toast.is-bare { padding: 0 16px; }
 /* OVER A SHEET THE MESSAGE GOES ABOVE THE LIST. At the foot it sat on the
@@ -2143,7 +2149,7 @@ function fuSheet(o) {
   if (o.full) sh.classList.add('is-full');
   if (o.page) sh.classList.add('is-page');
   if (o.mid) { sh.classList.add('is-mid'); if (stack.length && stack[stack.length - 1].el.classList.contains('is-mid')) scrim.classList.add('is-clear'); }
-  if (o.over) { sh.classList.add('is-over'); scrim.classList.add('is-over'); }
+  if (o.over) { sh.classList.add('is-over'); scrim.classList.add('is-over'); } else if (stack.length) scrim.classList.add('is-on');
   if (o.id) sh.id = o.id;
   $('h2', sh).textContent = o.title || '';
   sh.setAttribute('aria-label', o.title || 'Sheet');
@@ -2174,7 +2180,9 @@ function fuSheet(o) {
   var swap = fuSwapNext; fuSwapNext = false;
   if (dup) return { el: sh, body: bd, foot: ft, over: !!o.over, close: function () {} };
   if (!stack.length && !swap) sheetY = window.scrollY;
-  if (swap) { scrim.classList.add('is-up', 'is-now'); sh.classList.add('is-up', 'is-now', 'is-swap'); }
+  /* opened under the scanner it is whole from the start: the scanner fades off it, and fading its words in
+     as well showed an empty page first */
+  if (swap) { scrim.classList.add('is-up', 'is-now'); sh.classList.add('is-up', 'is-now'); if (!scanApi) sh.classList.add('is-swap'); }
   document.body.appendChild(scrim); document.body.appendChild(sh);
   var gone = false;
   var api = { el: sh, body: bd, foot: ft, over: !!o.over, id: o.id || '', born: Date.now(),
@@ -2237,7 +2245,7 @@ function fuAsk(title, text, yes, onYes, busy) {
   if (m) { bd = el('<div></div>'); bd.appendChild(b); bd.appendChild(m); }
   var no = el('<button type="button" class="fu-btn">Keep it</button>'), go = el('<button type="button" class="fu-btn is-log"></button>');
   go.textContent = yes;
-  var s = fuSheet({ title: title, body: bd, foot: [no, go] });
+  var s = fuSheet({ title: title, body: bd, foot: [no, go], id: 'fuAskS' });
   /* THE REASON GLIDES IN. A line appearing over the buttons put the sheet's
      top 25 px higher in one frame; the sheet grows to it the way any other
      sheet here grows, and shrinks the same way when Try again clears it */
@@ -2477,7 +2485,8 @@ function fuKeepInView() {
      and scrolling cannot move it: taken for one 8 px short of the top, the
      add sheet's search crept up the list 8 px at every focus and resize */
   for (var p = t; p && p !== bd; p = p.parentElement) if (getComputedStyle(p).position === 'sticky') return;
-  var r = t.getBoundingClientRect(), b = bd.getBoundingClientRect(), pad = 12;
+  /* a box with its name in it is in view when both are */
+  var r = (t.closest('.fu-png > div, .fu-pnf') || t).getBoundingClientRect(), b = bd.getBoundingClientRect(), pad = 12;
   if (r.bottom > b.bottom - pad) bd.scrollTop += r.bottom - b.bottom + pad;
   else if (r.top < b.top + pad) bd.scrollTop -= b.top + pad - r.top;
 }
@@ -4791,7 +4800,7 @@ function fuAddSheet(meal, k, o) {
     var bt = el('<button type="button">' + ic + '<span></span></button>');
     bt.id = id; $('span', bt).textContent = word; bt.addEventListener('click', fn); two.appendChild(bt);
   }
-  function tScan() { fuScan(meal, k, pk ? { pick: pk, back: o.back } : null); setTimeout(function () { sh.close(true); }, 300); }
+  function tScan() { fuScanOver(sh, fuScan(meal, k, pk ? { pick: pk, back: o.back } : null)); }
   /* an ingredient is typed in whole, since it is one line of a list and has
      to be called something; a meal's Quick add is a figure and nothing else */
   function tOwn() { fuSwap(sh, function () { return pk ? fuOwnSheet(meal, k, null, { pick: pk, back: again, done: o.back }) : fuQuickSheet(meal, k); }); }
@@ -6472,17 +6481,21 @@ function fuOwnSheet(meal, k, bc, o) {
        squares it up and crops to it before anything is read, which is what
        a photo of a whole packet was missing. A phone without it, or a
        build without it, takes a plain photo as before */
-    var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function');
+    var NPL = fuNat('FuelWidgets'), docCam = !!(NPL && typeof NPL.scanLabel === 'function'), docT = 0;
     lbl.addEventListener('click', function () {
       if (held) { held = false; return; }
       if (!docCam) { lin.value = ''; lin.click(); return; }
       doc();
     });
     function doc() {
+      /* one camera at a time, and what it read is wanted only while this page is up */
+      if (docT) return;
+      docT = setTimeout(busy, 900);
+      var end = function () { clearTimeout(docT); docT = 0; say(lbl, LT); };
       NPL.scanLabel().then(function (r) {
-        if (!r || r.cancelled) return;
+        end(); if (!r || r.cancelled || !b.isConnected) return;
         busy(); got(Promise.resolve(fuLabelParse(r.lines)));
-      }, function () { docCam = false; lin.value = ''; lin.click(); });
+      }, function () { end(); docCam = false; if (!b.isConnected) return; lin.value = ''; lin.click(); });
     }
     function busy() {
       say(lbl, 'Reading\u2026');
@@ -6515,11 +6528,12 @@ function fuOwnSheet(meal, k, bc, o) {
     });
     b.appendChild(shotIn);
     function got(pr) {
+      /* left while it was being read, it lands nowhere: it opened the front camera over Today */
       pr.then(function (r) {
-        say(lbl, LT);
-        if (!r || r.n < 2) { say(lbl, LT, 'Could not read'); fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
+        say(lbl, LT); if (!b.isConnected) return;
+        if (!r || r.n < 2) { say(lbl, LT, 'Could not read'); fuToast('Go closer and hold it flat'); return; }
         fuLabelFill(r);
-      }).catch(function () { say(lbl, LT); fuToast('Could not read that label'); });
+      }).catch(function () { say(lbl, LT, 'Could not read'); if (b.isConnected) fuToast('Go closer and hold it flat'); });
     }
     /* THE SECOND PHOTO: the front, for the name and the brand. It follows
        the label by itself, since a product is the two together, and it is
@@ -6532,16 +6546,16 @@ function fuOwnSheet(meal, k, bc, o) {
       var f0 = frIn.files && frIn.files[0]; if (!f0) return;
       say(fr, 'Reading\u2026');
       fuReadLines(f0).then(fuFrontParse).then(function (r) {
-        say(fr, FT);
+        say(fr, FT); if (!b.isConnected) return;
         if (!r.n && !r.br) { say(fr, FT, 'Could not read'); fuToast('Could not read the front. Try again with the name filling the photo'); return; }
         if (r.n) $('#fuOwnN', b).value = r.n;
         if (r.br) setBr(r.br);
         say(fr, FT, 'Read');
         var nm1 = $('#fuOwnN', b); nm1.focus(); try { nm1.setSelectionRange(nm1.value.length, nm1.value.length); } catch (e) {}
-      }).catch(function () { say(fr, FT); fuToast('Could not read the front'); });
+      }).catch(function () { say(fr, FT); if (b.isConnected) fuToast('Could not read the front'); });
     });
     /* a sibling on offer is the name already, so the camera waits for a press */
-    frontNext = function () { if (!($('#fuOwnN', b).value || '').trim() && !(sibRow && sibRow.isConnected)) setTimeout(function () { fr.click(); }, 450); };
+    frontNext = function () { if (!($('#fuOwnN', b).value || '').trim() && !(sibRow && sibRow.isConnected)) setTimeout(function () { if (b.isConnected) fr.click(); }, 450); };
     var two = el('<div class="fu-lbl2"></div>'); two.appendChild(lbl); two.appendChild(fr);
     /* SAY IT: the third way to fill the page, beside the two cameras and only where the
        phone can listen on its own. The name, the brand, the calories and the macros said in
@@ -6593,7 +6607,7 @@ function fuOwnSheet(meal, k, bc, o) {
      row goes: it has said what it had to */
   var sib = bc && !o.fix ? fuSibling(bc) : null;
   if (sib) {
-    sibRow = el('<button type="button" class="fu-lbl" id="fuSibGo">' + IC.copy + '<span></span><small>Use its name</small></button>');
+    sibRow = el('<button type="button" class="fu-lbl is-sib" id="fuSibGo">' + IC.copy + '<span></span><small>Use its name</small></button>');
     $('span', sibRow).textContent = 'Like ' + sib.n + (sib.br ? ' \u00b7 ' + sib.br : '');
     sibRow.addEventListener('click', function () {
       var nm2 = $('#fuOwnN', b); nm2.value = sib.n;
@@ -7437,7 +7451,7 @@ function fuRecipeSheet(dr, o) {
   }
   var tiles = el('<div class="fu-tiles fu-tiles2 fu-rcadd"><button type="button" id="fuRcAdd">' + IC.search + '<span>Add ingredient</span></button><button type="button" id="fuRcScan">' + IC.scan + '<span>Barcode scan</span></button></div>');
   $('#fuRcAdd', tiles).addEventListener('click', function () { fuSwap(sh, function () { return fuAddSheet(fuMealNow(), fuDay, { pick: add, back: reopen }); }); });
-  $('#fuRcScan', tiles).addEventListener('click', function () { fuScan(fuMealNow(), fuDay, { pick: add, back: reopen }); setTimeout(function () { sh.close(true); }, 300); });
+  $('#fuRcScan', tiles).addEventListener('click', function () { fuScanOver(sh, fuScan(fuMealNow(), fuDay, { pick: add, back: reopen })); });
   b.appendChild(tiles);
   var was = dr.id ? fuRecipeById(dr.id) : null;
   if (was) {
@@ -7691,7 +7705,8 @@ function fuShareSend(code, body) {
   return fuFetch(FR_URL + '/v1/food/' + code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 8000)
     .then(function (r) { return r.ok ? 'ok' : r.status === 400 ? 'no' : 'later'; }, function () { return 'later'; });
 }
-function fuShare(code, fd) {
+/* quiet: the pantry says a no in its own scanner */
+function fuShare(code, fd, quiet) {
   if (!/^(\d{8}|\d{12,14})$/.test(String(code || '')) || !fd) return Promise.resolve('no');
   var body = JSON.stringify({ n: fd.n, br: fd.br || '', per: fd.per, sv: fd.sv });
   var q = fuShareQ().filter(function (x) { return x.c !== code; }); q.push({ c: code, b: body }); fuShareQSet(q);
@@ -7699,7 +7714,7 @@ function fuShare(code, fd) {
   try { pr = fuShareSend(code, body); } catch (e) { pr = Promise.resolve('later'); }
   return pr.then(function (r) {
     if (r !== 'later') { fuShareQSet(fuShareQ().filter(function (x) { return x.c !== code; })); if (r === 'ok') fuShareFlush(); }
-    if (r === 'no') setTimeout(function () { fuToast('Solva Food\'s database did not take that one. Check its name and figures'); }, 2600);
+    if (r === 'no' && !quiet) setTimeout(function () { fuToast('Solva Food\'s database did not take that one. Check its name and figures'); }, 2600);
     return r;
   });
 }
@@ -7804,9 +7819,9 @@ function fuGotCode(code, meal, k, after, o) {
 var panNew = {};
 function fuPanDay(d) { if (!d) return ''; var t = fuDayWord(d); return /^(Today|Yesterday)$/.test(t) ? t : t.replace(/^\w+, /, ''); }
 function fuPanScan(note, ok, skip) {
-  var n = Object.keys(panNew).length;
-  return fuScan(null, null, { seed: true, back: fuPantry, note: note, ok: ok, skip: skip, title: 'Scan my pantry' + (n ? ' \u00b7 ' + n : '') });
+  return fuScan(null, null, { seed: true, back: fuPantry, note: note, ok: ok, skip: skip, title: fuPanTitle() });
 }
+function fuPanTitle() { var n = Object.keys(panNew).length; return 'Scan my pantry' + (n ? ' \u00b7 ' + n : ''); }
 function fuPantry() {
   var n = S.pan.filter(function (x) { return !x.no; }).length, b = el('<div class="fu-num" id="fuPanBody"></div>'), sh, go = el('<button type="button" class="fu-btn is-log" id="fuPanGo"></button>');
   if (S.pan.length) {
@@ -7821,7 +7836,7 @@ function fuPantry() {
     });
   } else b.appendChild(el('<div class="fu-rcnone" id="fuPanEmpty">' + IC.scan + '<b>Scan what\u2019s in your kitchen</b><p>Anything we don\u2019t have gets added, so it scans next time.</p></div>'));
   go.textContent = n && Object.keys(panNew).length ? 'Scan more' : 'Scan my pantry';
-  go.addEventListener('click', function () { fuPanScan(); setTimeout(function () { sh.close(true); }, 300); });
+  go.addEventListener('click', function () { fuScanOver(sh, fuPanScan()); });
   sh = fuSheet({ title: 'Products', body: b, foot: [go], id: 'fuPan', page: true });
   return sh;
 }
@@ -7829,7 +7844,7 @@ function fuPantry() {
    because every panel here prints that column. was: one already added, being fixed */
 function fuPanCard(bc, was, part) {
   var b = el('<div class="fu-num" id="fuPanCard"></div>'), sh, go = el('<button type="button" class="fu-btn is-log" id="fuPanSave"></button>'), eu = S.un.e === 'kJ' ? 'kJ' : 'kcal', sq = was ? was.sq || 0 : 0, fib = 0, dis = [], read = false, chkOn = !!was, gone = false, ml = !!(was && was.ml), dirty = false, typed = false, euHand = false, was2 = '', euT = '', flipT = -1e9;
-  var can = fuLabelCan(), lb = null, fr = null, lin = null, fin2 = null;
+  var can = fuLabelCan(), lbT = 0, lb = null, fr = null, lin = null, fin2 = null;
   function say(bt, t, sm) { bt.classList.toggle('is-busy', /\u2026$/.test(t)); $('b', bt).textContent = t; $('small', bt).textContent = sm || ''; }
   if (can) {
     var two = el('<div class="fu-lbl2"></div>');
@@ -7852,12 +7867,17 @@ function fuPanCard(bc, was, part) {
   function label() {
     var P = fuNat('FuelWidgets');
     if (!P || typeof P.scanLabel !== 'function') { lin.value = ''; lin.click(); return; }
-    P.scanLabel().then(function (x) { if (x && !x.cancelled) got(Promise.resolve(fuLabelParse(x.lines))); }, function () { lin.value = ''; lin.click(); });
+    /* ONE CAMERA AT A TIME: this card opens it by itself, and a tap on Scan label in the same moment asked
+       for a second one over the first. Reading is said under the camera, for when it has gone */
+    if (lbT) return;
+    lbT = setTimeout(function () { say(lb, 'Reading\u2026'); }, 900);
+    var end = function () { clearTimeout(lbT); lbT = 0; say(lb, 'Scan label'); };
+    P.scanLabel().then(function (x) { end(); if (x && !x.cancelled && b.isConnected) got(Promise.resolve(fuLabelParse(x.lines))); }, function () { end(); if (!b.isConnected) return; lin.value = ''; lin.click(); });
   }
   function got(pr) {
     say(lb, 'Reading\u2026');
     pr.then(function (x) {
-      if (!x || x.n < 2) { say(lb, 'Scan label', 'Could not read'); if (b.isConnected) fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
+      if (!x || x.n < 2) { say(lb, 'Scan label', 'Could not read'); if (b.isConnected) fuToast('Go closer and hold it flat'); return; }
       ['p', 'c', 'f'].forEach(function (m) { $('#fuPan' + m, b).value = x[m] === null ? '' : String(r1(x[m])); });
       setE(x.e > 0 ? x.e / KJ : null); ml = !!x.ml; sq = x.sq || 0; dirty = true; was2 = ''; fib = x.b > 0 ? x.b : 0; dis = (x.dis || []).slice(); read = true; chkOn = true; say(lb, 'Scan label', 'Read'); paint();
       /* the front follows by itself where the name is still wanted: a product is the two together */
@@ -7921,12 +7941,18 @@ function fuPanCard(bc, was, part) {
     if (no3.length && no3.length < 3) { fuToast('Type its ' + no3.map(function (m) { return m[1]; }).join(' and ') + ' too'); $('#fuPan' + no3[0][0], g).focus(); return; }
     if (!(p + c + f > 0)) { fuToast(can ? 'Scan the label, or type its protein, carbs and fat' : 'Type its protein, carbs and fat'); return; }
     var fd = fuCleanFood({ id: fuId(), n: n, br: $('#fuPanBr', b).value.trim(), per: { g: 100, p: p, c: c, f: f, k: k > 0 ? k : null }, sv: (sq > 0 && sq !== 100 ? [{ n: '1 serving \u00b7 ' + Math.round(sq) + (ml ? ' ml' : ' g'), m: sq / 100 }] : []).concat([{ n: ml ? '100 ml' : '100 g', m: 1 }]), src: 'mine', bc: bc });
-    if (!fd) { fuToast('Protein, carbs and fat come to more than 100 g. Check them'); return; }
+    /* the server's own rule, said here: it was called saved, and the server's no came once the camera was up */
+    if (!fd || p + c + f > 105) { fuToast('That is more than 100 g of protein, carbs and fat. Check them'); return; }
     gone = true; S.told = true; if (!was) panNew[bc] = 1;
     var x = { bc: bc, n: n, br: fd.br || '', p: p, c: c, f: f, k: k > 0 ? Math.round(k * 10) / 10 : 0, sq: sq, no: 0, ml: ml ? 1 : 0, d: was ? was.d : tk() };
     /* fixed, it stays where it was in the list; new, it is the first */
     S.pan = was ? S.pan.map(function (y) { return y.bc === bc ? x : y; }) : [x].concat(S.pan.filter(function (y) { return y.bc !== bc; })).slice(0, 500);
-    fuSave(); fuShare(bc, fd).then(function (a) { if (a === 'no') { x.no = 1; fuSave(); } }); if (view === 'you') fuRender();
+    fuSave(); fuShare(bc, fd, !was).then(function (a) {
+      if (a !== 'no') return;
+      x.no = 1; delete panNew[bc]; fuSave();
+      if (!was && scanApi && scanApi.tell) { scanApi.name(fuPanTitle()); scanApi.tell(n + ' was not added. Scan it again to fix it', false); }
+    });
+    if (view === 'you') fuRender();
     if (was) { fuSwap(sh, fuPantry); fuToast('Fixed ' + n); return; }
     fuPanScan(n + ' saved. Scan the next one', true, bc); setTimeout(function () { sh.close(true); }, 300);
   });
@@ -7942,6 +7968,8 @@ function fuPanCard(bc, was, part) {
    whatever somebody had already added */
 function fuSeedCode(code, sc, stop) {
   var mine = S.pan.filter(function (x) { return x.bc === code; })[0];
+  /* one the server would not have opens to be put right */
+  if (mine && mine.no) { fuSwapNext = true; fuPanCard(code, mine); fuSwapNext = false; sc.close(); return; }
   if (mine) { sc.stay('You\u2019ve added ' + mine.n); return; }
   fuLookOut(code, stop, true).then(function (r) {
     if (stop && stop.aborted) return;
@@ -8146,6 +8174,8 @@ function fuDecodeCanvas(cv) {
   return best ? { code: best, n: seen[best] } : null;
 }
 var scanApi = null;
+/* the scanner has come up over a page: the page is put away once it is covered */
+function fuScanOver(sh, a) { a.from = sh; setTimeout(function () { if (!a.stayed) sh.close(true); }, 300); }
 function fuScan(meal, k, so) {
   k = k || fuDay; meal = meal || fuMealNow(); so = so || {};
   if (scanApi) scanApi.close();
@@ -8267,11 +8297,26 @@ function fuScan(meal, k, so) {
     stack.slice().forEach(function (q) { if (q.over) q.close(); });
     live = false; clearTimeout(timer);
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-    ov.remove(); scanApi = null;
+    if (scanApi === api) scanApi = null;
+    /* IT FADES OFF WHAT IS UNDER IT, where it was gone in one frame. Out of the way at once all the same:
+       nothing on it can be pressed or found while it goes */
+    if (fuReduced() || !ov.animate || !ov.isConnected) { ov.remove(); return; }
+    ov.removeAttribute('id'); ov.inert = true; ov.setAttribute('aria-hidden', 'true'); ov.style.pointerEvents = 'none';
+    ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease', fill: 'forwards' });
+    setTimeout(function () { ov.remove(); }, 180);
   } };
   /* BACK OUT OF A RECIPE'S SCAN IS BACK TO THE RECIPE, which the scan
-     took the place of; a food found closes the scanner with close alone */
-  api.cancel = function () { api.close(); if (so.back) { var r0 = so.back(); return r0; } };
+     took the place of; a food found closes the scanner with close alone.
+     It is put back UNDER the scanner first: opened after it had gone, the
+     screen behind showed for a moment and the page slid up over it. Left
+     before the page it came from had even been put away, that page stays */
+  api.cancel = function () {
+    if (api.from && stack.indexOf(api.from) >= 0) { api.stayed = true; api.close(); return; }
+    var r0; if (so.back) { fuSwapNext = true; r0 = so.back(); fuSwapNext = false; }
+    api.close(); return r0;
+  };
+  api.tell = tell;
+  api.name = function (t) { $('h2', ov).textContent = t; };
   scanApi = api;
   $('.fu-x', ov).addEventListener('click', function () { api.cancel(); });
   /* A REFUSED NUMBER IS REFUSED ONLY UNTIL YOU TYPE AGAIN: left up, it sat
