@@ -139,11 +139,13 @@ Asked for on 27 December 2026: "a calisthenics ad ... at the park w the blurred 
 | 19 | Log every single rep.: four sets of pull-ups, one to a beat, 9 9 8 8 last time and 10 every time today |
 | 22.6 | The ring round L2 leaves the card, the camera goes along with it to a ladder of six bars |
 | 25 | Then move up a level.: a rung lights to a beat, knee push-ups to one-arm, which are the app's own six (`CAL_LAD`) |
-| 31.4 | The top rung is the button, Train with Maya now; it is pressed and the camera goes back |
+| 31.4 | The top rung is the button, Train with Chris now; it is pressed and the camera goes back |
 | 37 | Train together, set for set.: the two phones as `docs/BEST-FEATURES.md` has them |
 | 41 | They go in to the icon while the camera goes in to the bar. The last picture is the first |
 
 **No green**, on request ("Don't have it green and have it the accent colour"). Calisthenics had a green of its own in the app (`--cal`); it is the app's own colour there now too, on request.
+
+**But the friend is green**, on request the same day: "Instead of maya use Chris and use another accent colour maybe like green", "For his". Chris has the app's own Green picked, so his phone, his dots and the ball his tick sends over are green and nothing else is. Yours stays Ember.
 
     PYTHONPATH=lib python3 cali/park.py work/open/ 864 1536 16 0 .0333 .0667 ... 4      a picture for each thirtieth of a second. bpy==5.2.6, about 40 s each on four cores
     SHOT=focus|rungs|whip ... cali/park.py work/hi/focus- ...                          the focus pull, the ladder with 0 to 6 lit, and the camera's way over to it. SCR=45 is the phone's light on the ground
