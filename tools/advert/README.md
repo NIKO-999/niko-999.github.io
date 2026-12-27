@@ -91,9 +91,9 @@ The two rings never go through each other: they turn as one thing (rotation orde
 
 ## The Google Play film
 
-Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 33.5 seconds at 120 beats a minute.
+Asked for on 26 December 2026: "a ad for coming soon to google play. Show the best features", which they named, in this order: logging sets, describing a split, the cycle with symptoms and the coach, progressive overload, and friends training now that you can join. Then a "clean fade out into the icon". It is in `play/`, on the same engine, light, type and rules as the two above. 35 seconds at 120 beats a minute.
 
-**The phone is a plain Android one**, never an iPhone: `play/android.js` makes it from the gold standard phone, which is not touched, with squarer corners, a round camera in the glass, its buttons on the right and Android's own strip along the top. No Google logo and no badge anywhere, only the words, at the end.
+**The phone is a plain Android one**, never an iPhone: `play/android.js` makes it from the gold standard phone, which is not touched, with squarer corners, a round camera in the glass, its buttons on the right and Android's own strip along the top. The Play Store's own icon is in the finish because the owner asked for it. Google has rules about its name and icon in ads and asks to see what uses them ([its brand page](https://developer.android.com/distribute/tools/promote/brand)), so it is the owner's to clear before money is spent on it; without it, the icon stays ours and the words are the same.
 
 **What runs through it is one card.** Each part is the same card with something else on it:
 
@@ -106,7 +106,7 @@ Asked for on 26 December 2026: "a ad for coming soon to google play. Show the be
 | 39.5 | See who's training.: the card closes to a friend's row, and the last dot of the graph is her "Training now". Pressed (42.6), her workout opens on the phone and the card is Train with Maya now. Join them.: pressed (45.4), hers comes in from the other side |
 | 47.7 | One set each. The two stand side by side, leaning as opposites; the one pressed swings back with its colour behind it, the set goes across as a ball of light, and the other wakes as it lands. The card under them says whose set it is |
 | 51.6 | The two phones ARE the mark: in one move inwards, smaller all the way, their outlines run into its two plates, the card into the bar between them, and the tile comes in behind |
-| 55.3 | Where the name normally comes out, "Coming soon" does, on request, over "to Google Play"; it goes back into the icon (59.9), and then Solva comes out |
+| 55.6 | On request: our icon is turned over and is the Play Store's. "Coming soon" comes out from behind it (56.7), over "to Google Play", and goes back in (61.2); it is turned over again and is ours (62.35), and then Solva comes out |
 
     node play/android.js work/plw/phone.js
     OUT=work/plw/img node play/grab.js      the workout, the split, the graph and the list. t-*.png, c-*.png and page.json are the cycle film's, a/, b/, pair.json and live-3.png the friends film's
