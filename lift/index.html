@@ -14063,7 +14063,7 @@ function lfPrevSheet() {
 function lfWoRow(w) {
   var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r lf-num"></span></button>');
   $('b', li).textContent = w.n; $('span', li).textContent = fmtDay(w.d) + ' · ' + (lfNoSets(w) ? lfOnlyMin(w) + ' min' + (w.cd && w.cd.km ? ' · ' + lfKm(w.cd.km) : '') : woSets(w) + (woSets(w) === 1 ? ' set' : ' sets') + (w.cd ? ' · ' + w.cd.m + ' min cardio' : ''));
-  $('.lf-li-r', li).textContent = w.src === 'garmin' ? 'From Garmin' : lfNoSets(w) ? !w.ac ? 'Cardio' : ACTS_N[w.ac.k] === w.n ? 'Class' : ACTS_N[w.ac.k] : fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
+  $('.lf-li-r', li).textContent = w.src === 'garmin' && lfGmOn() ? 'From Garmin' : lfNoSets(w) ? !w.ac ? 'Cardio' : ACTS_N[w.ac.k] === w.n ? 'Class' : ACTS_N[w.ac.k] : fmtBig(toDisp(woVol(w))) + ' ' + S.unit;
   li.addEventListener('click', function () { lfWoSheet(w, true); });
   return li;
 }
@@ -14116,7 +14116,7 @@ function lfDaySheet(k) {
 function lfWoSheet(w, editable) {
   var b = el('<div><p class="lf-lab" style="margin:0 0 10px"></p></div>');
   /* the day and the time it started */
-  $('p', b).textContent = fmtDay(w.d) + (w.s > 1e11 ? ' · ' + fmtAt(new Date(w.s)) : '') + (w.src === 'garmin' ? ' · From Garmin' : '');
+  $('p', b).textContent = fmtDay(w.d) + (w.s > 1e11 ? ' · ' + fmtAt(new Date(w.s)) : '') + (w.src === 'garmin' && lfGmOn() ? ' · From Garmin' : '');
   var dl = lfDlLine(w.d);
   if (dl) { var dp = el('<p class="lf-lab lf-dl-line" style="margin:-6px 0 10px"></p>'); dp.textContent = dl; b.appendChild(dp); }
   /* WHERE IN THE CYCLE IT WAS, so a lighter session has its reason beside it. Only for someone tracking, and never sent anywhere. */
@@ -15413,8 +15413,11 @@ function lfHealthSave(w) {
 }
 /* ── GARMIN, THROUGH HEALTH. Garmin Connect writes what your watch recorded into Health and lets no app write back, so this only ever reads. A run or a ride lands on its own day as cardio, the same as one you log yourself. Lifting is left out, because the sets are already here, and so are walks, which a watch records without being asked. Each is looked at once, by the minute it started: Garmin writes a session again when it is edited, and one you deleted stays deleted. */
 var LF_GK = { running: 'run', cycling: 'bike', rowing: 'row', elliptical: 'ellip', swimming: 'swim', hiking: 'hike', stairs: 'stairs' }, LF_GBACK = 14 * 864e5, lfGBusy = false;
+/* PUT AWAY FOR NOW, on request: nothing offers it, says it or reads from it. What it already brought in stays in the history, as cardio, and which watch somebody chose is kept for the day it comes back. lift.garmin.v1 set to 1 shows it on one phone, which is how the suite reaches it */
+function lfGmOn() { try { return localStorage.getItem('lift.garmin.v1') === '1'; } catch (e) { return false; } }
+function lfWatchIs() { return S.hkw === 'garmin' && !lfGmOn() ? '' : S.hkw; }
 function lfGarminIn(done) {
-  if (!LF_WGT || !LF_WGT.healthWorkouts || !lfCaps.health || S.hkw !== 'garmin' || !S.hkg || act || lfGBusy) return;
+  if (!LF_WGT || !LF_WGT.healthWorkouts || !lfCaps.health || lfWatchIs() !== 'garmin' || !S.hkg || act || lfGBusy) return;
   lfGBusy = true;
   LF_WGT.healthWorkouts({ since: Math.max(S.hkg - LF_GBACK, Date.now() - 30 * 864e5) }).then(function (r) {
     lfGBusy = false; if (!r || !Array.isArray(r.list) || act || !S.hkg) return;
@@ -15443,8 +15446,9 @@ var LF_WCI = { apple: '<rect x="7" y="6.500" width="10" height="11" rx="3"/><pat
 function lfWatchPick() {
   var b = el('<div class="lf-wcp"></div>'), s = lfSheet({ title: 'What do you wear?', body: b, key: 'hiw' });
   ['apple', 'garmin', 'phone'].forEach(function (k) {
+    if (k === 'garmin' && !lfGmOn()) return;
     var r = el('<button type="button" class="lf-wcb"><svg viewBox="0 0 24 24" aria-hidden="true">' + LF_WCI[k] + '</svg><b></b>' + IC.right + '</button>'); r.dataset.w = k; $('b', r).textContent = LF_WCN[k];
-    if (S.hkw === k) r.setAttribute('aria-current', 'true');
+    if (lfWatchIs() === k) r.setAttribute('aria-current', 'true');
     r.addEventListener('click', function () { s.close(true); if (k === 'garmin') return lfGarminSheet(); S.hkw = k; delete S.hkg; lfSave(); lfHealthSheet(); });
     b.appendChild(r);
   });
@@ -15484,8 +15488,8 @@ var HK_IC = {
 };
 function lfHealthSheet() {
   /* not connected and no watch said yet: that comes first */
-  if (!S.hkr && !S.hkw) return lfWatchPick();
-  if (!S.hkr && S.hkw === 'garmin') return lfGarminSheet();
+  if (!S.hkr && !lfWatchIs()) return lfWatchPick();
+  if (!S.hkr && lfWatchIs() === 'garmin') return lfGarminSheet();
   var b = el('<div id="lfHi"></div>'), s = lfSheet({ title: 'Health insights', body: b, key: 'hi' });
   function tile(lab, fig, unit, v, avg, up, ic) {
     /* NO READING, NO TILE: a figure Health has nothing for (no watch for sleep or heart rate, a zero with no history) is not drawn at all */
@@ -15521,9 +15525,9 @@ function lfHealthSheet() {
     g2.add(tile('Resting heart rate', r.rhr ? lfHkNum(r.rhr) : '--', r.rhr ? 'bpm' : '', r.rhr, r.rhrAvg, false, 'heart'));
     g2.add(tile('Heart rate variability', r.hrv ? lfHkNum(r.hrv) : '--', r.hrv ? 'ms' : '', r.hrv, r.hrvAvg, false, 'hrv'));
     /* WHOSE FIGURES THESE ARE, and how far they go: Garmin only sends while its own app is open, so an old time here is the reason a number looks low */
-    if (S.hkw === 'garmin') { var gt = +r.garmin > 1e11 ? Math.min(+r.garmin, Date.now()) : 0, gl = el('<p class="lf-hi-src" id="lfHiSrc"><i></i><span></span></p>'); gl.classList.toggle('is-off', !gt); $('span', gl).textContent = gt ? 'Garmin, up to ' + (ymd(new Date(gt)) === ymd(today()) ? '' : fmtDay(ymd(new Date(gt))) + ', ') + fmtAt(new Date(gt)) : 'Nothing from Garmin yet. Open Garmin Connect to send it'; b.appendChild(gl); }
+    if (lfWatchIs() === 'garmin') { var gt = +r.garmin > 1e11 ? Math.min(+r.garmin, Date.now()) : 0, gl = el('<p class="lf-hi-src" id="lfHiSrc"><i></i><span></span></p>'); gl.classList.toggle('is-off', !gt); $('span', gl).textContent = gt ? 'Garmin, up to ' + (ymd(new Date(gt)) === ymd(today()) ? '' : fmtDay(ymd(new Date(gt))) + ', ') + fmtAt(new Date(gt)) : 'Nothing from Garmin yet. Open Garmin Connect to send it'; b.appendChild(gl); }
     [['Scores', sc], ['Today\u2019s activity', g1], ['Recovery', g2]].forEach(function (x) { if (!x[1].children.length) return; var h = el('<span class="lf-flab"></span>'); h.textContent = x[0]; b.appendChild(h); b.appendChild(x[1]); });
-    var wr = el('<button type="button" class="lf-wcb is-foot" id="lfHiW"><b>Your watch</b><span></span>' + IC.right + '</button>'); $('span', wr).textContent = S.hkw ? S.hkw === 'phone' ? 'Phone only' : LF_WCN[S.hkw] : 'Choose';
+    var wr = el('<button type="button" class="lf-wcb is-foot" id="lfHiW"><b>Your watch</b><span></span>' + IC.right + '</button>'); $('span', wr).textContent = lfWatchIs() ? S.hkw === 'phone' ? 'Phone only' : LF_WCN[S.hkw] : 'Choose';
     wr.addEventListener('click', function () { s.close(true); lfWatchPick(); }); b.appendChild(wr);
   }
   function load() {

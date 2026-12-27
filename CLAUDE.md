@@ -21,7 +21,8 @@ Single-file apps that share a design system:
   plugin, sources whose bundle id starts `com.garmin`): runs, rides, swims,
   rows and hikes come in as cardio marked `src: 'garmin'`, keyed by the
   minute they started (`S.hki`) so a deleted one stays deleted. Walks and
-  lifting never. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
+  lifting never. PUT AWAY FOR NOW, on request: nothing offers, names or reads
+  Garmin; `lift.garmin.v1` = `1` shows it on one phone. A week is judged by the goal it HAD (`S.gh`, `lfGoalAt`).
   Cycle: spotting is its own map (`S.cy.sp`) that nothing counting periods
   can see; `S.cy.sv` is mild 1 / strong 2, and mild never holds a weight.
   Its advice (`lfCySay`) is put together from what was logged, so no two logs
