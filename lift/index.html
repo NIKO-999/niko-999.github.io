@@ -14060,8 +14060,8 @@ function lfPvOf(id) {
 function lfPvSpark(pts) {
   var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), sp = hi - lo || 1, n = pts.length;
   var d = pts.map(function (v, i) { return (n === 1 ? 32 : i / (n - 1) * 64).toFixed(1) + ',' + (22 - (hi === lo ? 11 : (v - lo) / sp * 20)).toFixed(1); }).join(' ');
-  var id = 'lfPs' + (lfPvSpark.n = (lfPvSpark.n || 0) + 1), e = d.split(' ').pop().split(','), at = '" cx="' + e[0] + '" cy="' + e[1] + '" r="';
-  return '<svg viewBox="0 -1 64 26" aria-hidden="true"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="0"><stop stop-color="currentColor" stop-opacity=".15"/><stop offset="1" stop-color="currentColor"/></linearGradient><radialGradient id="' + id + 'g"><stop stop-color="currentColor" stop-opacity=".7"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><polyline stroke="url(#' + id + ')" points="' + d + '"/><circle fill="url(#' + id + 'g)' + at + '7"/><circle fill="#fff' + at + '1.3"/></svg>';
+  var ps = 'lfPs' + (lfPvSpark.n = (lfPvSpark.n || 0) + 1), e = d.split(' ').pop().split(','), at = '" cx="' + e[0] + '" cy="' + e[1] + '" r="';
+  return '<svg viewBox="0 -1 64 26" aria-hidden="true"><defs><linearGradient id="' + ps + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="0"><stop stop-color="currentColor" stop-opacity=".15"/><stop offset="1" stop-color="currentColor"/></linearGradient><radialGradient id="' + ps + 'g"><stop stop-color="currentColor" stop-opacity=".7"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><polyline stroke="url(#' + ps + ')" points="' + d + '"/><circle fill="url(#' + ps + 'g)' + at + '7"/><circle fill="#fff' + at + '1.3"/></svg>';
 }
 function lfPvList() {
   var cut = ymd(new Date(Date.now() - 75 * 864e5)), seen = {}, list = [];
