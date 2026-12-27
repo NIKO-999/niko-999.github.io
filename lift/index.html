@@ -808,11 +808,14 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
    below the screen's edge and the overshoot never shows a gap */
 .lf-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 60px; background: var(--sheet); pointer-events: none; }
 /* A TAB ARRIVES from the side it sits on in the bar, a short slide and a fade */
-#lfMain > section.lf-in-r { animation: lf-in-r .32s var(--ease); }
-#lfMain > section.lf-in-l { animation: lf-in-l .32s var(--ease); }
+/* ONE PAGE GOES AS THE NEXT COMES, on request ("every transition should be smooth"): the old one used to vanish in a single frame. It is held where it was, fades and slides off the way you are going, and the new one comes in after it from the other side */
+#lfMain > section.lf-in-r { animation: lf-in-r .4s cubic-bezier(.22, .8, .24, 1) .05s both; }
+#lfMain > section.lf-in-l { animation: lf-in-l .4s cubic-bezier(.22, .8, .24, 1) .05s both; }
+#lfMain > section.lf-out { position: fixed; z-index: 0; margin: 0; pointer-events: none; animation: lf-gone-by .24s ease both; } @keyframes lf-gone-by { to { opacity: 0; transform: translateX(calc(var(--od, 1) * -18px)); } }
+.lf-ghost { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; animation: lf-gone-by .24s ease both; } .lf-xin > :not(.lf-ghost) { animation: lf-cross-in .36s cubic-bezier(.22, .8, .24, 1) .05s both; } @keyframes lf-cross-in { from { opacity: 0; transform: translateX(calc(var(--od, 1) * 18px)); } }
 @keyframes lf-in-r { from { opacity: 0; transform: translateX(22px); } }
 @keyframes lf-in-l { from { opacity: 0; transform: translateX(-22px); } }
-@media (prefers-reduced-motion: reduce) { #lfMain > section.lf-in-r, #lfMain > section.lf-in-l { animation: none; } .lf-sheet.is-up { transition-timing-function: var(--ease); } }
+@media (prefers-reduced-motion: reduce) { #lfMain > section.lf-in-r, #lfMain > section.lf-in-l, #lfMain > section.lf-out, .lf-ghost, .lf-xin > :not(.lf-ghost) { animation: none; } .lf-sheet.is-up { transition-timing-function: var(--ease); } }
 .lf-sheet.is-drag { transition: none; }
 .lf-sheet.is-full { height: calc(100dvh - var(--safe-t) - 10px); max-height: none; }
 .lf-grab { height: 26px; flex: none; display: grid; place-items: center; touch-action: none; cursor: grab; }
@@ -5305,7 +5308,7 @@ function lfSheet(o) {
   /* Pull down to put it away, from the grab bar or the head. */
   var y0 = null, dy = 0;
   function down(e) { if (e.target.closest('input, button:not(.lf-grab)')) return; y0 = e.clientY; dy = 0; sh.classList.add('is-drag'); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} }
-  function move(e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }
+  function move(e) { if (y0 === null) return; var was = dy > 90; dy = Math.max(0, e.clientY - y0); if (dy > 90 !== was) buzz(24); sh.style.transform = 'translateY(' + dy + 'px)'; }
   function up() { if (y0 === null) return; y0 = null; sh.classList.remove('is-drag'); sh.style.transform = ''; if (dy > 90) api.close(); }
   [$('.lf-grab', sh), $('.lf-sh-hd', sh)].forEach(function (h) {
     h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move);
@@ -5518,7 +5521,7 @@ function lfOb() {
     dx.globalAlpha = 1;
   }
   /* ── THE LIGHT ── one big soft light on a page, moving the way the light in the recording the owner sent does, on request: it comes up from the foot at a slant with a paler streak lying in it, tips slowly, swings round to a new angle for each question and climbs with the answer. Pools in the middle were "mushed"; four colours with a drawing of lines on each page were "too much". `n` is the angle it comes from, `z` how far in it has come, `h` how much of the second colour. The page a plan is made on has its own. `w` is which three. With no WebGL the page is plain black and everything still works */
-  var au = { on: 0, go: 0, h: 0, th: 0, m: 0, lean: 0, n: 0, tn: 0, z: 0, tz: .3, q: 0, r: 2.1, w: LF_OBW[skin] }, deep = function (k, f) { return lfRgb(LF_SKN[k].d).map(function (v) { return Math.pow(v / 255, 1.42) * (f || 1); }); }, gl = null;
+  var au = { on: 0, go: 0, h: 0, th: 0, m: 0, lean: 0, n: 0, tn: 0, z: 0, tz: .3, q: 0, r: 2.1, nm: 0, w: LF_OBW[skin] }, deep = function (k, f) { return lfRgb(LF_SKN[k].d).map(function (v) { return Math.pow(v / 255, 1.42) * (f || 1); }); }, gl = null;
   var drawAu = (function () {
     var c = $('.ob-au', o), g = null; try { g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); } catch (e) {} if (!g) return function () {}; gl = g;
     var sh = function (t, s) { var q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); return q; }, p = g.createProgram();
@@ -5534,7 +5537,7 @@ function lfOb() {
       + 'c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23))+t)*43758.5)-.5)*.012;c=clamp(c,0.,1.)*on;gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b)),0.,1.));}'));
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return function () {}; g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var a = g.getAttribLocation(p, 'a'), u = {}, was = 1; g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0); g.viewport(0, 0, 134, 291); ['t', 'h', 'm', 'l', 'on', 'n', 'z', 'q', 'g', 'A', 'B', 'C', 'D'].forEach(function (n) { u[n] = g.getUniformLocation(p, n); });
     return function (T, dt) {
-      var e = calm ? 1 : 1 - Math.exp(-dt * 5); var e2 = calm ? 1 : 1 - Math.exp(-dt * au.r); au.n += (au.tn - au.n) * e2; au.z += (au.tz - au.z) * e2; au.q += ((au.m ? 0 : 1) - au.q) * e2; au.on += (au.go - au.on) * e; au.h += (au.th - au.h) * e; if (au.on < .004) { if (was) { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); was = 0; } return; } was = 1;
+      var e = calm ? 1 : 1 - Math.exp(-dt * 5); var e2 = calm ? 1 : 1 - Math.exp(-dt * au.r); au.n += (au.tn - au.n) * e2; au.z += (au.tz - au.z) * e2; au.q += ((au.m ? 0 : 1) - au.q) * e2; if (au.m !== au.nm) { au.on -= calm ? 1 : dt * 3.6; if (au.on > 0) { au.on = Math.max(0, au.on); } else { au.on = 0; au.m = au.nm; au.h = 0; au.z = 0; } } else au.on += (au.go - au.on) * e; au.h += (au.th - au.h) * e; if (au.on < .004) { if (was) { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); was = 0; } return; } was = 1;
       var k = au.h, w = au.w, L; if (au.m) { var Q = [w[0], w[2], skin, w[1]].map(function (x) { return deep(x, .92); }), q = function (x) { x = clamp(x, 0, 3); var i = Math.min(2, x | 0); return lfAsh.mix(Q[i], Q[i + 1], x - i); }; L = [q(k * 3), q(k * 3 + .9 - (k > .7 ? (k - .7) * 6.3 : 0)), q(k * 3 - .8), [1, .94, .9]]; } else L = [deep(skin), deep(w[0], 1.15), deep(w[1]), deep(w[2])];
       g.uniform1f(u.t, calm ? 3 : T % 900); g.uniform1f(u.h, k); g.uniform1f(u.m, au.m); g.uniform1f(u.l, au.lean); g.uniform1f(u.on, au.on); g.uniform1f(u.n, au.n); g.uniform1f(u.z, au.z); g.uniform1f(u.q, au.q); g.uniform1f(u.g, 1); ['A', 'B', 'C', 'D'].forEach(function (n, i) { g.uniform3fv(u[n], L[i]); }); g.drawArrays(g.TRIANGLES, 0, 3);
     };
@@ -5560,7 +5563,7 @@ function lfOb() {
     /* slid to set, which is felt all the way across; a keyboard or a screen reader presses it */
     var S0 = $('.ob-s', pg), btn = $('button', S0), x0 = null, v = 0, nt = 0, wide = function () { return S0.clientWidth - 56; };
     function sl(q) { var w = wide(); btn.style.transform = 'translateX(' + q * w + 'px)'; $('u', S0).style.width = 46 + q * w + 'px'; $('em', S0).style.opacity = 1 - q * 1.7; }
-    function lock() { sl(1); buzz([40, 26, 60]); v = 0; au.lean = 0; S0.classList.add('is-th'); au.tz += .3; boom(201, H - 60, 70, .6, 1); set(r.w); setTimeout(function () { S0.classList.remove('is-th'); }, 160); go(1, 380); }
+    function lock() { sl(1); lfThump(); v = 0; au.lean = 0; S0.classList.add('is-th'); au.tz += .3; boom(201, H - 60, 70, .6, 1); set(r.w); setTimeout(function () { S0.classList.remove('is-th'); }, 160); go(1, 380); }
     btn.addEventListener('pointerdown', function (ev) { x0 = ev.clientX; try { btn.setPointerCapture(ev.pointerId); } catch (x) {} });
     btn.addEventListener('pointermove', function (ev) { if (x0 === null) return; v = clamp((ev.clientX - x0) / K / wide(), 0, 1); sl(v); var m = Math.floor(v * 14); if (m !== nt) { nt = m; buzz(v > .7 ? 24 : 6); } au.lean = -v * .5; });
     var end = function () { if (x0 === null) return; x0 = null; if (v > .8) { lock(); return; } au.lean = 0; if (btn.animate && !calm) btn.animate([{ transform: btn.style.transform || 'none' }, { transform: 'translateX(' + (v < .02 ? 16 : -3) + 'px)', offset: v < .02 ? .4 : .7 }, { transform: 'none' }], { duration: 320, easing: 'ease' }); v = 0; sl(0); }; btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end);
@@ -5575,7 +5578,7 @@ function lfOb() {
     var g = $('.ob-pk', P[k]), l = $$('button', g); P[k]._pk = function () { g.classList.remove('is-set'); l.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); };
     l.forEach(function (b) { b.addEventListener('click', function () {
       if (at !== k) return; var q = b.getBoundingClientRect(), a = A.getBoundingClientRect(), c = col[b.dataset.k]; g.classList.add('is-set'); l.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      au.w = c[0]; au.th = c[1]; lamp(c[2], c[3]); boom(201, (q.top + q.height / 2 - a.top) / K, 110, .5, 1); buzz([40, 26, 60]); set(b.dataset.k); lfSave(); go(1, calm ? 700 : 1150);
+      au.w = c[0]; au.th = c[1]; lamp(c[2], c[3]); boom(201, (q.top + q.height / 2 - a.top) / K, 110, .5, 1); lfThump(); set(b.dataset.k); lfSave(); go(1, calm ? 700 : 1150);
     }); });
   }
   var oth = function (l) { return l.map(function (k) { return k === skin ? 'gold' === k ? 'ember' : 'gold' : k; }); };
@@ -5587,7 +5590,7 @@ function lfOb() {
   function show(n, back) {
     var me = ++run, l = steps(), i = l.indexOf(n); at = n; Object.keys(P).forEach(function (k) { P[k].classList.toggle('is-on', k === n); P[k].inert = k !== n; });
     A.classList.toggle('is-lit', n === 'wel' && !!back); hd.classList.toggle('is-off', n === 'wel' || n === 'mk' || n === 'go'); $('i b', hd).style.width = (n === 'plan' ? 100 : i / l.length * 100) + '%'; $('.ob-no', hd).textContent = n === 'way' || n === 'plan' ? 'Later' : 'Skip';
-    au.m = 0; au.lean = 0; au.r = 2.1; au.go = n === 'wel' ? 0 : 1; if (n === 'wel') { au.z = 0; au.n = 0; } if (n === 'hea') { au.th = .2; lamp(0, .34); } if (n === 'plan') { au.th = .2; lamp(-.12, .2); } if (n === 'sex' || n === 'aim') { P[n]._pk(); au.th = .1; lamp(n === 'sex' ? 0 : .5, .36); } else if (n === 'way') { au.w = LF_OBW[skin]; au.th = .16; $('.ob-y', P.way).classList.remove('is-set'); lamp(-.55, .34); } else if (P[n]._r) { au.w = LF_OBW[skin]; P[n]._r.show(); }
+    au.nm = 0; au.lean = 0; au.r = 2.1; au.go = n === 'wel' ? 0 : 1; if (n === 'wel') { au.z = 0; au.n = 0; } if (n === 'hea') { au.th = .2; lamp(0, .34); } if (n === 'plan') { au.th = .2; lamp(-.12, .2); } if (n === 'sex' || n === 'aim') { P[n]._pk(); au.th = .1; lamp(n === 'sex' ? 0 : .5, .36); } else if (n === 'way') { au.w = LF_OBW[skin]; au.th = .16; $('.ob-y', P.way).classList.remove('is-set'); lamp(-.55, .34); } else if (P[n]._r) { au.w = LF_OBW[skin]; P[n]._r.show(); }
     if (n === 'wel') intro(me, back); if (n === 'hea') health(me); if (n === 'mk') making(me); if (n === 'plan') ready(me);
     var h = $('h1[tabindex]', P[n]); if (h && n !== 'wel') setTimeout(function () { if (me === run) h.focus({ preventScroll: true }); }, 60);
   }
@@ -5608,7 +5611,7 @@ function lfOb() {
   function health(me) { var h = $('.ob-hp', P.hea), s = function (ms, c, z) { setTimeout(function () { if (me === run) { h.classList.add(c); buzz(z); } }, calm ? 0 : ms); }; h.className = 'ob-hp'; void h.offsetWidth; setTimeout(function () { if (me === run) lamp(0, .62); }, calm ? 0 : 1820); s(440, 's1', 6); s(1200, 's2', 6); s(1820, 's3', 24); }
   function making(me) {
     week = lfObWeek(S.goal || 4); var h = $('h1', P.mk), p = $('p', P.mk), ex = week.reduce(function (a, d) { return a + d.ex.length; }, 0), M = [['Reading', 'your answers'], ['Choosing', ex + ' exercises'], ['Balancing', lfObSets(week) + ' sets'], ['Laying out', LF_OBN[week.length]]], q = Promise.resolve(), on = function () { return me === run && !dead; };
-    h.textContent = p.textContent = ''; au.w = LF_OBW[skin]; au.m = 1; au.go = 1; au.h = au.th = 0;
+    h.textContent = p.textContent = ''; au.w = LF_OBW[skin]; au.nm = 1; au.go = 1; au.th = 0;
     M.forEach(function (m, i) { q = q.then(function () { return wait(i ? 210 : 260); }).then(function () { if (!on()) return; h.textContent = m[0]; p.textContent = m[1]; [h, p].forEach(function (x) { x.className = ''; void x.offsetWidth; x.className = 'sw'; }); au.th = i / 3; boom(201, H + 10, 70, 1.1, 1); buzz(24); return wait(820 - i * 70); }).then(function () { if (on()) [h, p].forEach(function (x) { x.className = 'sw aw'; }); }); });
     q.then(function () { return wait(200); }).then(function () { if (on()) { buzz([40, 26, 60]); show('plan'); } });
   }
@@ -5620,7 +5623,7 @@ function lfOb() {
   function shut(fn) { if (dead) return; dead = 1; S.setup = true; lfSave(); main.forEach(function (x) { x.inert = false; }); window.removeEventListener('resize', size); lfGo('home'); lfRender(); o.classList.add('is-out'); setTimeout(function () { o.remove(); try { var x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {} }, o.classList.contains('is-in') ? 1500 : 460); if (fn) setTimeout(fn, 240); }
   /* GOING INTO THE APP, on request, moves as theirs does: the light comes up from the foot under a few words, the words go, it fills the screen, and Home comes up through it as it lifts away to the top, where Home's own light is */
   function enter() {
-    if (dead) return; if (calm) { shut(); return; } show('go'); var h = $('h1', P.go), me = run, ok = function (ms, f) { setTimeout(function () { if (me === run) f(); }, ms); }; h.className = 'sw'; au.w = LF_OBW[skin]; au.z = 0; au.n = -.16; au.th = .55; au.r = 1.25; lamp(-.30, 1.25);
+    if (dead) return; if (calm) { shut(); return; } show('go'); var h = $('h1', P.go), me = run, ok = function (ms, f) { setTimeout(function () { if (me === run) f(); }, ms); }; h.className = 'sw'; au.w = LF_OBW[skin]; au.th = .55; au.r = 1.25; lamp(-.30, 1.25);
     [500, 760, 1000, 1220, 1420, 1600, 1760, 1900].forEach(function (t, i) { ok(t, function () { buzz(6 + i * 2); }); });
     ok(1950, function () { h.className = 'sw aw'; au.r = 4.6; au.th = 0; lamp(-.42, 3.6); }); ok(2350, function () { buzz([40, 26, 90]); }); ok(3000, function () { /* full and one colour, so turning it to come from the top is not seen: it can only be seen to leave that way */ au.n = au.tn = 3.14159 - .22; au.r = 2.6; au.tz = .1; document.body.classList.add('ob-home'); setTimeout(function () { document.body.classList.remove('ob-home'); }, 1700); o.classList.add('is-in'); shut(); });
   }
@@ -5636,7 +5639,7 @@ function lfOb() {
   $('#lfObHk', o).addEventListener('click', function () { var b = this; b.disabled = true; LF_WGT.healthAuth({}).then(function (r) { b.disabled = false; if (!r || !r.ok) { lfToast('Allow Health in Settings to turn this on'); return; } S.hk = true; lfSave(); buzz([40, 26, 60]); if (at === 'hea') show('way'); }, function () { b.disabled = false; lfToast('Health is not available here'); }); });
   $('#lfObHn', o).addEventListener('click', function () { buzz(8); show('way'); });
   $$('[data-w]', o).forEach(function (b) { b.addEventListener('click', function () {
-    var k = b.dataset.w, y = $('.ob-y', P.way), a, me = run; if (at !== 'way' || y.classList.contains('is-set')) return; buzz(24);
+    var k = b.dataset.w, y = $('.ob-y', P.way), a, me = run; if (at !== 'way' || y.classList.contains('is-set')) return; lfThump();
     if (k !== 'plans') { y.classList.add('is-set'); $$('button', y).forEach(function (x) { x.classList.toggle('is-on', x === b); }); a = b.getBoundingClientRect(); boom(110, (a.top + a.height / 2 - A.getBoundingClientRect().top) / K, 70, .5, 1); au.th = .8; lamp(-.3, .95); }
     setTimeout(function () {
       if (me !== run) return; if (k === 'me') { show('mk'); return; }
@@ -5800,18 +5803,41 @@ function lfRing2() { window.lfRests2 = (window.lfRests2 || 0) + 1; buzz([220, 90
 /* IN THE IPHONE APP a buzz is a real haptic: a light tap for a tick, a success for a finished workout, a double for a rest being ready, a hard triple for one gone over. On the web it is the phone's vibration where there is one. */
 var lfBuzzN = 0;
 function buzz(ms) {
-  lfBuzzN++;
+  lfBuzzN++; if (lfFirm && typeof ms === 'number' && ms < 24) ms = 24;
   try {
     if (LF_WGT && LF_WGT.haptic) { var k = typeof ms === 'number' ? (ms <= 16 ? 'tick' : 'medium') : ms && ms[0] >= 200 ? 'over' : ms && ms[0] >= 70 ? 'ready' : 'success'; LF_WGT.haptic({ kind: k }); return; }
     if (navigator.vibrate) navigator.vibrate(ms || 12);
   } catch (e) {}
 }
 
-/* EVERY PRESS IS FELT, on request: the tabs, Week and Month and most of the small buttons gave nothing back. Anything that already gives a tap of its own keeps it, and is never given two. */
+/* A CHOICE LANDS: a firm press, then the answer to it a moment later. For the ones that are the point of a page */
+function lfThump() { buzz(24); setTimeout(function () { buzz([40, 26, 60]); }, 170); }
+
+/* EVERYTHING IS FELT, PRESSED OR SLID, on request ("everything should have a feel when you're either sliding it or clicking it"). It is asked here once, of whatever is under the finger, and never listed control by control, or the next one added would be the silent one. Anything that already gives a tap of its own keeps it and is never given two.
+   A PRESS is a light tap, and the one main button of a page a firmer one. A box to type in answers when it is tapped into. */
+var LF_FIRM = '.lf-btn.is-ink, .lf-btn.is-log, .lf-su-go, .ob-go, #lfGo', lfFirm = 0;
 document.addEventListener('click', function (e) {
-  var b = e.target && e.target.closest ? e.target.closest('button, [role="button"], [role="switch"], [role="radio"], summary') : null; if (!b || b.disabled || !e.isTrusted) return;
-  var n = lfBuzzN; setTimeout(function () { if (lfBuzzN === n) buzz(8); }, 0);
+  var t = e.target && e.target.closest ? e.target : null, b = t && t.closest('button, a[href], select, label, input, textarea, [role="button"], [role="switch"], [role="radio"], [role="slider"], summary'); if (!e.isTrusted || !t || b && b.disabled) return;
+  if (!b && getComputedStyle(t).cursor !== 'pointer') return; var n = lfBuzzN; lfFirm = b && b.matches(LF_FIRM) ? 1 : 0; setTimeout(function () { if (lfBuzzN === n) buzz(8); lfFirm = 0; }, 0);
 }, true);
+/* A SLIDE is a run of fine taps, one for every little way the finger goes, like a notched wheel: closer together the faster it moves, never more than one in 45 ms. What can be slid says so itself by keeping the finger from scrolling (touch-action), so a page being read is never felt. A row across is felt a card at a time. */
+(function () {
+  var P = null, last = 0, seen = 0;
+  function slides(t, across) { for (; t && t.nodeType === 1 && t !== document.body; t = t.parentNode) { if (t.id === 'lfOb') return false; var c = getComputedStyle(t).touchAction; if (c === 'none' || c.indexOf('pan-y') >= 0 && across) return true; } return false; }
+  function notch() { var n = performance.now(); if (lfBuzzN !== seen) { seen = lfBuzzN; last = n; return; } if (n - last < 45) return; last = n; buzz(5); seen = lfBuzzN; }
+  document.addEventListener('pointerdown', function (e) { P = e.isPrimary ? { t: e.target, x: e.clientX, y: e.clientY, d: 0 } : null; seen = lfBuzzN; }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!P || !e.isPrimary || e.pointerType === 'mouse' && !e.buttons) return; var dx = Math.abs(e.clientX - P.x), dy = Math.abs(e.clientY - P.y); P.x = e.clientX; P.y = e.clientY; P.d += Math.sqrt(dx * dx + dy * dy); if (P.d < 20) return; P.d = 0; if (slides(P.t, dx > dy)) notch();
+  }, true);
+  ['pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, function () { P = null; }, true); });
+  document.addEventListener('input', function (e) { if (e.target.type === 'range') notch(); }, true);
+  /* a row scrolled across by hand, which the browser moves and not the page */
+  var by = 0; ['touchmove', 'wheel'].forEach(function (k) { document.addEventListener(k, function () { by = performance.now(); }, { capture: true, passive: true }); });
+  document.addEventListener('scroll', function (e) {
+    var b = e.target; if (!b || b.nodeType !== 1 || b.scrollWidth <= b.clientWidth + 8 || performance.now() - by > 1400) return; var c = b.firstElementChild, w = getComputedStyle(b).scrollSnapType !== 'none' && c ? c.offsetWidth || 44 : 44, k = Math.round(b.scrollLeft / w);
+    if (b._nk === undefined) { b._nk = k; return; } if (k !== b._nk) { b._nk = k; notch(); }
+  }, true);
+})();
 
 /* ═══════════ ASH ═══════════
    What the look is made of, on request ("instead of sand pieces, have like ashes"): small torn flakes, mostly whitish, some a pale tint of the app's colour and only a few the colour itself, so it is never one bright colour. Sixteen shapes in five tones, drawn once for a colour and stamped from there. */
@@ -8537,7 +8563,7 @@ function lfSwipe(row, take, said) {
     if (pid !== ev.pointerId || dead) return;
     var mx = ev.clientX - x0, my = ev.clientY - y0;
     if (!on) { if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { dead = true; return; } if (mx < -12 && Math.abs(mx) > Math.abs(my) * 1.4) { on = true; row.classList.add('is-drag'); try { row.setPointerCapture(ev.pointerId); } catch (e) {} if (document.activeElement && row.contains(document.activeElement)) document.activeElement.blur(); } else return; }
-    dx = Math.min(0, mx); row.style.transform = 'translateX(' + dx + 'px)';
+    var far = Math.min(110, row.offsetWidth * .32), was = dx < -far; dx = Math.min(0, mx); if (dx < -far !== was) buzz(24); row.style.transform = 'translateX(' + dx + 'px)';
     row.style.setProperty('--sw', Math.min(1, -dx / 110).toFixed(3));
   });
   function end(ev) {
@@ -13623,8 +13649,8 @@ function lfRenderCal() {
   /* WITH THE CYCLE ON, the calendar goes two months ahead, or the period it says is coming could never be looked at */
   var cyA = lfCyOn() && lfCyStats().last && !lfCyStats().stale, tEnd = cyA ? addDays(t, 62) : t;
   bs[1].disabled = to >= tEnd;
-  bs[0].addEventListener('click', function () { calAt = calMode === 'month' ? new Date(calAt.getFullYear(), calAt.getMonth() - 1, 1) : addDays(calAt, -7); lfRenderCal(); });
-  bs[1].addEventListener('click', function () { if (to < tEnd) { calAt = calMode === 'month' ? new Date(calAt.getFullYear(), calAt.getMonth() + 1, 1) : addDays(calAt, 7); lfRenderCal(); } });
+  bs[0].addEventListener('click', function () { calAt = calMode === 'month' ? new Date(calAt.getFullYear(), calAt.getMonth() - 1, 1) : addDays(calAt, -7); lfCross(root, -1, lfRenderCal); });
+  bs[1].addEventListener('click', function () { if (to < tEnd) { calAt = calMode === 'month' ? new Date(calAt.getFullYear(), calAt.getMonth() + 1, 1) : addDays(calAt, 7); lfCross(root, 1, lfRenderCal); } });
   if (lfCyOn()) { var nb = $('b', nav); var nl = el('<span></span>'); nl.textContent = nb.textContent; nb.textContent = ''; nb.appendChild(nl); nb.appendChild(lfCySub()); nav.classList.add('has-cy'); }
   root.appendChild(nav);
   /* THE NAME AT THE TOP TURNS IT: the month becomes the week and back */
@@ -23794,6 +23820,19 @@ var view = 'home';
 try { var sv = localStorage.getItem(VIEWK); if (VIEWS.indexOf(sv) >= 0) view = sv; } catch (e) {}
 if (view === 'fr') frArrive = 1;
 var IDS = { home: 'lfHome', cal: 'lfCal', lib: 'lfLib', fr: 'lfFr', you: 'lfYou' };
+/* the page being left, held where it was on the screen until it has gone */
+var lfOutEnd = null;
+function lfOutGo(old, at, dir) {
+  old.hidden = false; old.inert = true; old.style.cssText += ';top:' + at.top + 'px;left:' + at.left + 'px;width:' + at.width + 'px;--od:' + dir; old.classList.add('lf-out');
+  var tm = setTimeout(function () { lfOutEnd(); }, 250);
+  lfOutEnd = function () { clearTimeout(tm); lfOutEnd = null; old.classList.remove('lf-out'); old.inert = false; ['top', 'left', 'width', '--od'].forEach(function (k) { old.style.removeProperty(k); }); old.hidden = old.id !== IDS[view]; };
+}
+/* the same inside a page that draws itself again, a month to the next: what was there goes as what is new comes */
+function lfCross(root, dir, go) {
+  if (lfReduced() || document.hidden || !root.offsetHeight) { go(); return; }
+  var g = el('<div class="lf-ghost" aria-hidden="true" inert></div>'), was = Array.prototype.slice.call(root.childNodes), top = root.getBoundingClientRect().top; go(); was.forEach(function (n) { if (!n.isConnected) g.appendChild(n); });
+  g.style.cssText = 'top:' + (top - root.getBoundingClientRect().top) + 'px'; root.style.position = 'relative'; root.style.setProperty('--od', dir); root.classList.add('lf-xin'); root.appendChild(g); setTimeout(function () { g.remove(); }, 250); clearTimeout(root._xi); root._xi = setTimeout(function () { root.classList.remove('lf-xin'); root.style.removeProperty('--od'); root.style.removeProperty('position'); }, 460);
+}
 function lfGo(v) {
   if (VIEWS.indexOf(v) < 0) v = 'home';
   if (v === 'cal' && view !== 'cal') { calAt = today(); calPlayed = ''; }
@@ -23802,7 +23841,9 @@ function lfGo(v) {
   if (v !== view) lfFolds = {};
   view = v;
   try { localStorage.setItem(VIEWK, v); } catch (e) {}
+  if (lfOutEnd) lfOutEnd(); var old = was !== v && !lfReduced() && !document.hidden && $('#' + IDS[was]), at = old && old.getBoundingClientRect();
   lfRender(); window.scrollTo(0, 0);
+  if (old && at.width) lfOutGo(old, at, VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 1 : -1);
   if (was !== v) {
     var sec = $('#' + IDS[v]); sec.classList.remove('lf-in-l', 'lf-in-r'); void sec.offsetWidth;
     sec.classList.add(VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 'lf-in-r' : 'lf-in-l');
