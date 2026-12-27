@@ -24,7 +24,7 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
   /* rec: null is a phone with nothing on it. cloud: what is already in iCloud */
   async function phone(rec, o) {
     o = o || {};
-    const c = await browser.newContext({ viewport: { width: o.w || 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1, isMobile: true, hasTouch: true, locale: 'en-GB', colorScheme: 'dark' });
+    const c = await browser.newContext({ viewport: { width: o.w || 390, height: 844 }, deviceScaleFactor: SHOT ? 2 : 1, isMobile: true, hasTouch: true, locale: 'en-GB', colorScheme: 'dark' }); await c.addInitScript('window.__lfCalm = 1');
     await c.addInitScript(`(() => { const F = new Date('2026-10-30T18:00:00').getTime(), R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [F])); } static now() { return F; } };
       window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__fire = {}; window.__puts = 0;
       const seed = (k, v) => { if (v !== null && localStorage.getItem(k) === null) localStorage.setItem(k, v); };

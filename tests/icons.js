@@ -10,7 +10,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
   const wo = Array.from({ length: 12 }, (_, i) => ({ id: 'w' + i, d: day(40 - i * 3), s: 1, e: 3600001, n: 'Push', rt: null, x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }] }] }));
   const rec = { unit: 'kg', goal: 4, sex: 'f', tour: true, setup: true, cyQ: 2, cyAsk: 1, prog: 'ppl', wkSum: '9999-12-31', wkDone: '9999-12-31', wo, cy: { on: 1, cl: 28, pl: 5, d: { '2026-10-08': 2, '2026-10-09': 2 }, sx: {} } };
   const open = async (o) => {
-    const c = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', colorScheme: 'dark' });
+    const c = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', colorScheme: 'dark' }); await c.addInitScript('window.__lfCalm = 1');
     await c.addInitScript(([r, app]) => {
       const R = Date, off = new R(2026, 9, 28, 18, 40).getTime() - R.now(); window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + off])); } static now() { return R.now() + off; } };
       window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__lfNoXmas = 1;

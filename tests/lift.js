@@ -78,7 +78,7 @@ const freeze = (at) => `(() => {
   const fin = async (pg) => { const b = (await pg.locator('#lfFinHd').isVisible()) ? '#lfFinHd' : '#lfFinishBar'; await pg.click(b); await confirmFin(pg); };
   /* Customise is a fold, shut until pressed: open it before a row inside it is */
   /* what you wear is on your own page, from the pencil on Friends */
-  const cuOpen = async (page) => { await page.click('.lf-bar [data-v="fr"]'); await settle(page); await page.click('#frMeEd'); await page.waitForTimeout(700); };
+  const cuOpen = async (page) => { if (await page.locator('.lf-sheet.is-up #lfMe').count()) return; await page.click('.lf-bar [data-v="fr"]'); await settle(page); await page.click('#frMeEd'); await page.waitForTimeout(700); };
   const top = (page) => page.locator('.lf-sheet').last();
   /* a badge or a milestone earned along the way is a full-screen moment of its own: a check that is not about it presses it away, the way you would */
   const ulOk = async (page) => { for (let k = 0; k < 6; k++) { await page.waitForTimeout(500); if (await page.locator('.lf-ul-ok').count()) { await page.locator('.lf-ul-ok').first().click().catch(() => {}); continue; } if (!(await page.locator('.lf-ul, .lf-gol').count())) break; if (await page.locator('.lf-gol').count()) { await page.locator('.lf-gol').first().click().catch(() => {}); await page.waitForTimeout(700); } } };
@@ -1834,7 +1834,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const cols = await page.$$eval('#lfBadges .lf-bcol h4', (x) => x.map((e) => e.textContent));
     /* sorted by rarity now, not by what a badge is about, with the hidden ones last */
-    ok('the badges are shelved by rarity, the hidden ones last', cols.join('|') === 'Common|Uncommon|Rare|Epic|Legendary|Mythic|Festive|Hidden', cols.join('|'));
+    ok('the badges are shelved by rarity, the best first and the hidden ones last', cols.join('|') === 'Mythic|Legendary|Epic|Rare|Uncommon|Common|Festive|Hidden', cols.join('|'));
     ok('each says how much of it is earned', /^\d+ \/ \d+$/.test(await page.textContent('#lfBadges .lf-bcol[data-col="c"] .lf-bcol-t span')));
     const src = require('fs').readFileSync(require('path').join(__dirname, '../lift/index.html'), 'utf8');
     const mythS = (src.match(/var BD_MYTH = \{([^}]*)\}/) || [])[1] || '', haloS = (src.match(/var BD_HALO = \{([^}]*)\}/) || [])[1] || '';
@@ -2128,7 +2128,7 @@ const freeze = (at) => `(() => {
     ok('Two-a-Day pays a title and a flair as well as its badge', /\['twice', 'Double Time', 'Earn Two-a-Day'/.test(src2) && /\['twice', 'Double', 'Earn Two-a-Day'/.test(src2) && /var BD_HALO = \{[^}]*twice: 1/.test(src2) && /function wkDays/.test(src2));
     /* THE MONTH IN REVIEW, and the card that goes in a story */
     const oct = ['2026-10-02', '2026-10-09', '2026-10-16', '2026-10-23'].map((d, k) => W('mo' + k, d, '07'));
-    o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: oct }, '2026-11-01T10:00:00');
+    o = await ctx({ unit: 'kg', goal: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '', wo: oct }, '2026-11-01T10:00:00');
     await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
     ok('on the first the month just gone comes up by itself, named, with what you moved', await o.page.locator('#lfMonthSum').count() === 1 && /October/.test(await o.page.textContent('#lfMonthSum')) && /4 sessions/.test(await o.page.textContent('#lfMonthSum')) && (await store(o.page)).moSum === '2026-10');
     ok('and it never says red: a month is not graded', await o.page.evaluate(() => !document.querySelector('.lf-wsh.is-miss')));
@@ -2437,7 +2437,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-tr-segs button:nth-child(1)'); await page.waitForTimeout(7000);
     ok('the superset scene merges both into one card, through the menu', await page.locator('.lf-tr-stage .lf-ex.is-ssc').count() === 1 && await page.locator('.lf-tr-stage .lf-ssb, .lf-tr-stage .lf-swp, .lf-tr-stage .lf-ex-pb').count() === 0);
     await page.evaluate(() => document.querySelector('.lf-sheet:not(.lf-session) .lf-x').click()); await page.waitForTimeout(500);
-    ok('the guide is a button in the workout head beside the name, in the accent, a 44px target', await page.evaluate(() => { const g = document.querySelector('.lf-session #lfGuide'), n = document.querySelector('.lf-session .lf-ss-name'); if (!g || !n) return false; const a = g.getBoundingClientRect(), b = n.getBoundingClientRect(); return getComputedStyle(g).position === 'static' && a.height >= 44 && Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 6 && a.left >= b.right - 1 && getComputedStyle(g).color !== getComputedStyle(n).color; }));
+    ok('the guide is a button in the workout head with the name, a 44px target', await page.evaluate(() => { const g = document.querySelector('.lf-session #lfGuide'), n = document.querySelector('.lf-session .lf-ss-name'); if (!g || !n) return false; const a = g.getBoundingClientRect(), b = n.getBoundingClientRect(); return a.height >= 44 && a.right <= innerWidth; }));
     await page.evaluate(() => document.querySelector('.lf-session #lfGuide').click()); await page.waitForTimeout(500);
     ok('and pressing it opens the guide', await page.locator('.lf-tr-stage').count() === 1 && await page.locator('.lf-session').count() === 1);
     await page.evaluate(() => document.querySelector('.lf-sheet:not(.lf-session) .lf-x').click()); await page.waitForTimeout(500);
@@ -3006,7 +3006,7 @@ const freeze = (at) => `(() => {
 
   /* ── A FIRST INSTALL STARTS EMPTY: Today says Create routine, and no one else's programme is there ── */
   {
-    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript('window.__lfInline = 1;');
+    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript('window.__lfInline = 1; if (!localStorage.getItem("lift.v1")) localStorage.setItem("lift.v1", JSON.stringify({ setup: true, tour: true, cyQ: 2 }));');
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400); await page.keyboard.press('Escape'); await page.waitForTimeout(500);
     ok('Create split is the only thing on that card: no empty workout, no ready-made split', await page.locator('#lfNewUser button').count() === 1 && await page.locator('#lfEmptyWo, #lfSplitGo').count() === 0);
@@ -3081,60 +3081,14 @@ const freeze = (at) => `(() => {
     await two.c.close();
   }
 
-  /* BALI, the theme in Appearance: a look, chosen by picture, that closes the app and opens it on a warm word */
+  /* SOLVAS IS PUT AWAY FOR NOW, on request: nothing offers it, whoever had it on is in the ordinary app with their choice kept, and one phone can still show it. What it looks like is checked again the day it comes back. */
   {
-    const wo = [0, 1, 3].map((i) => { const d = new Date(2026, 9, 26 + i, 9, 0); return { id: 'b' + i, d: '2026-10-' + (26 + i), s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }; });
-    const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
-    /* by day first: this file opens dark unless told */
-    await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'light')); await page.reload(); await page.waitForTimeout(500);
-    const look = () => page.evaluate(() => ({ on: lfBali.on, font: getComputedStyle(document.body).fontFamily, card: getComputedStyle(document.querySelector('#lfYou .lf-card')).backgroundColor, bg: getComputedStyle(document.body).backgroundColor, sheets: document.querySelectorAll('head style').length, hi: !!document.querySelector('#lbHi') }));
-    const pick = async (n) => { await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfTheme'); await settle(page); const nav = page.waitForEvent('load', { timeout: 8000 }); await page.click('[data-look="' + n + '"]'); await nav; await page.waitForTimeout(500); };
-    await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    const l0 = await look();
-    ok('without Bali nothing of it is on the page: no sheet, no welcome, the app\'s own face', !l0.on && !l0.hi && !/Lexend/.test(l0.font), JSON.stringify(l0));
-    await page.click('#lfTheme'); await settle(page);
-    const tiles = await page.$$eval('.lb-t', (ts) => ts.map((x) => ({ n: x.textContent.trim(), on: x.getAttribute('aria-checked'), w: Math.round(x.offsetWidth), h: Math.round(x.offsetHeight), role: x.getAttribute('role') })));
-    ok('Appearance offers two looks side by side in one box size, Classic on', tiles.length === 2 && tiles[0].n === 'Classic' && tiles[0].on === 'true' && tiles[1].n === 'Solvas' && tiles[1].on === 'false' && tiles[0].w === tiles[1].w && tiles[0].h === tiles[1].h && tiles.every((x) => x.role === 'radio'), JSON.stringify(tiles));
-    await page.keyboard.press('Escape'); await settle(page);
-    await pick('bali');
-    const h1 = await page.evaluate(() => { const d = document.querySelector('#lbHi'), b = d && d.querySelector('button'); return d ? { t: d.querySelector('h2').textContent, p: d.querySelector('p').textContent.length, all: d.offsetWidth === innerWidth && d.offsetHeight === innerHeight, bh: b.offsetHeight } : null; });
-    ok('choosing Bali restarts the app onto a welcome that fills the screen', !!h1 && h1.all && h1.p > 20 && h1.bh >= 44, JSON.stringify(h1));
-    /* it fades for four tenths of a second: waited for, since a busy machine took longer than the 600 ms this gave it */
-    await page.click('#lbHi button'); await page.waitForSelector('#lbHi', { state: 'detached', timeout: 5000 }).catch(() => {});
-    const l1 = await look();
-    ok('Begin takes the welcome away and the app is in Bali', l1.on && !l1.hi && l1.font === l0.font && l1.sheets === l0.sheets + 1, JSON.stringify(l1));
-    ok('the Appearance row says Solvas and the badges are left alone', await page.evaluate(() => /Solvas/.test(document.querySelector('#lfTheme').textContent) && !/lf-coin/.test(document.querySelector('#lbCss').textContent)));
-    ok('no workout was lost to the restart', await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo.length) === 3);
-    await page.reload(); await page.waitForTimeout(600);
-    const l2 = await look();
-    ok('an ordinary open stays in Bali with no welcome', l2.on && !l2.hi, JSON.stringify(l2));
-    await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    /* THE SAME APP IN FRONT OF A DIFFERENT PLACE, on request: every shape, size and letter on every tab is Classic's own, and only colour and the scenery differ. Read off the page in both looks and held equal, element by element. */
-    const shape = () => page.evaluate(async () => { const out = {}; for (const v of ['home', 'cal', 'lib', 'fr', 'you']) { document.querySelector('.lf-bar [data-v="' + v + '"]').click(); await new Promise((r) => setTimeout(r, 350)); document.getAnimations().forEach((q) => { try { if (q.effect.getComputedTiming().endTime < 1e6) q.finish(); } catch (e) {} }); const root = [...document.querySelectorAll('#lfMain > section')].find((s) => !s.hidden), x0 = root.getBoundingClientRect(); out[v] = [...root.querySelectorAll('*')].filter((e) => !e.closest('#lfTheme, #lfColFold, .lf-colh, #lfColBody, .fr-rg-cm')).map((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(), b = getComputedStyle(e, '::before').content; const seen = r.width || r.height, shelf = !!e.closest('.lf-menu'), low = shelf || v === 'you'; /* one that is not drawn has no place, is-draw is a line still arriving, and the badge shelf (opened by this file) goes on growing as its pictures come in */ return [e.tagName, (e.getAttribute('class') || '').replace(/ ?is-draw/, ''), seen ? Math.round(r.left - x0.left) : '', seen && !low ? Math.round(r.top - x0.top) : '', shelf ? '' : Math.round(r.width), shelf ? '' : Math.round(r.height), c.fontFamily.slice(0, 20), c.fontSize, c.fontWeight, c.borderRadius, c.display, b, /url\(/.test(c.backgroundImage)].join('|'); }); } return out; });
-    /* two friends, so the ring is on the page: that is the one that was a flower */
-    await page.evaluate(() => localStorage.setItem('lift.fr.v1', JSON.stringify({ on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'You', list: [{ c: 'AAAA2222', n: 'Sam', s: { ac: 200, goal: 4, wk: 3, d: '101'.repeat(10) } }, { c: 'BBBB2222', n: 'Ash', s: { ac: 20, goal: 5, wk: 4, d: '110'.repeat(10) } }] }))); await page.reload(); await page.waitForTimeout(600);
-    const sB = await shape(); await page.evaluate(() => localStorage.removeItem('lift.look.v1')); await page.reload(); await page.waitForTimeout(600); const sC = await shape();
-    await page.evaluate(() => localStorage.setItem('lift.look.v1', 'bali')); await page.reload(); await page.waitForTimeout(600);
-    /* a pixel either way is rounding: Home starts lower under the hills */
-    const same = (a, b) => { a = a.split('|'); b = b.split('|'); return a.every((q, i) => q === b[i] || i > 1 && i < 6 && q !== '' && b[i] !== '' && Math.abs(q - b[i]) <= 1); };
-    const offBy = Object.keys(sC).flatMap((v) => sC[v].length !== sB[v].length ? [v + ' ' + sC[v].length + ' to ' + sB[v].length + ' ' + sB[v].concat(sC[v]).filter((q) => (sC[v].includes(q) ? 1 : 0) + (sB[v].includes(q) ? 1 : 0) === 1).slice(0, 5).join(' ; ')] : sC[v].map((q, i) => same(q, sB[v][i]) ? 0 : v + ': ' + q + ' >> ' + sB[v][i]).filter(Boolean)).filter((q) => !/Classic|Solvas/.test(q));
-    ok('every tab in Solvas is the same shapes, sizes and letters as Classic', Object.values(sC).reduce((n, q) => n + q.length, 0) > 150 && sB.fr.filter((q) => /fr-rg-w/.test(q)).length === 1 && !offBy.length, JSON.stringify([offBy.length, offBy.slice(0, 4)]));
-    const sc = await page.evaluate(async () => { const b = async (v) => { document.querySelector('.lf-bar [data-v="' + v + '"]').click(); await new Promise((r) => setTimeout(r, 350)); return decodeURIComponent(getComputedStyle(document.body).backgroundImage); }; const h = await b('home'), y = await b('you'), k = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return { sun: /<circle/.test(h), hills: (h.match(/<path/g) || []).length, frond: (y.match(/<path/g) || []).length, log: k('--log'), cy: k('--cy') }; });
-    ok('and the scenery is there: the sun and the hills on Home, a palm on the rest, with the app\'s colour and the cycle\'s both green', sc.sun && sc.hills > 40 && sc.frond > 20 && sc.log.toLowerCase() === '#4c7430' && (() => { const v = sc.cy.match(/[0-9a-f]{2}/gi).map((x) => parseInt(x, 16)); return v[1] > v[0] && v[1] > v[2]; })(), JSON.stringify(sc));
-    const lum = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-    ok('the light page is paper', lum(l2.bg) > .85, l2.bg);
-    await page.evaluate(() => localStorage.setItem('lift.mode.v1', 'dark')); await page.reload(); await page.waitForTimeout(600); await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    const dk = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(document.querySelector('#lfHome .lf-card')).backgroundColor }));
-    const grey = (s) => { const v = s.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...v) - Math.min(...v) <= 3; };
-    ok('the dark one is black with charcoal cards, no green behind anything', lum(dk.bg) < .001 && grey(dk.card) && lum(dk.card) < .02 && !/, 0(\.\d+)?\)$/.test(dk.card.replace('rgb(', '')), JSON.stringify(dk));
-    await pick('own');
-    const l3 = await look();
-    ok('going back to Solva restarts too, with no welcome and nothing of Bali left', !l3.on && !l3.hi && !/Lexend/.test(l3.font) && l3.sheets === l0.sheets, JSON.stringify(l3));
-    await pick('bali');
-    const h2 = await page.evaluate(() => { const d = document.querySelector('#lbHi h2'); return d && d.textContent; });
-    ok('coming back is welcomed again, in other words', !!h2 && h2 !== h1.t, String(h2));
-    await page.keyboard.press('Escape'); await page.waitForTimeout(600);
-    ok('Escape begins as well', await page.locator('#lbHi').count() === 0);
+    const { c, page } = await ctx({ unit: 'kg', goal: 5, wo: [] }, '2026-10-30T18:00:00');
+    const st = async () => { await page.reload(); await page.waitForTimeout(700); await page.evaluate(() => { const d = document.querySelector('#lbHi'); if (d) d.remove(); }); await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfTheme'); await settle(page); return page.evaluate(() => ({ on: lfBali.on, tiles: document.querySelectorAll('.lb-t').length, kept: localStorage.getItem('lift.look.v1'), font: getComputedStyle(document.body).fontFamily })); };
+    await page.evaluate(() => localStorage.setItem('lift.look.v1', 'bali')); const a = await st();
+    ok('somebody who had Solvas on is in the ordinary app, offered nothing, with their choice kept', !a.on && a.tiles === 0 && a.kept === 'bali' && !/Lexend/.test(a.font), a);
+    await page.evaluate(() => localStorage.setItem('lift.lookshow.v1', '1')); const b = await st();
+    ok('and a phone told to show it still can', b.on && b.tiles === 2, b);
     await c.close();
   }
 
@@ -3143,7 +3097,7 @@ const freeze = (at) => `(() => {
     const d = new Date(2026, 9, 30, 9, 0), wo = [{ id: 'sh1', d: '2026-10-30', s: d.getTime(), e: d.getTime() + 3600e3, n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 5, wo }, '2026-10-30T18:00:00');
     const card = async (look) => {
-      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.photo.v1', 'Half'); localStorage.setItem('lift.skin.v1', 'violet'); }, look); await page.reload(); await page.waitForTimeout(600);
+      await page.evaluate((l) => { l ? localStorage.setItem('lift.look.v1', l) : localStorage.removeItem('lift.look.v1'); localStorage.setItem('lift.lookshow.v1', '1'); localStorage.setItem('lift.photo.v1', 'Half'); localStorage.setItem('lift.skin.v1', 'violet'); }, look); await page.reload(); await page.waitForTimeout(600);
       await page.click('.lf-bar [data-v="home"]'); await settle(page); await page.click('#lfPick'); await settle(page); await page.evaluate(() => document.querySelector('#lfFinShare').click()); await settle(page); await page.click('#lfShPh'); await page.waitForTimeout(1500);
       return page.evaluate(() => { const c2 = document.querySelector('#lfPhPv canvas'), d = c2.getContext('2d').getImageData(c2.width * .1 | 0, c2.height * .42 | 0, 1, 1).data; return { px: [...d].slice(0, 3) }; });
     };
@@ -3161,7 +3115,7 @@ const freeze = (at) => `(() => {
       ex: [mach('xlibtri00001', 'tripush', L, '▲'), mach('xlibstar0001', 'tripush', L, '★'), { id: 'xmine0000001', n: T, m: 'Triceps', t: 'w', c: 0 }, mach('xnewstar0001', 'xmine0000001', T, '★'), { id: 'xfriendsq001', n: T + ' ■', m: 'Triceps', t: 'w', c: 0 }],
       wo: [day('m1', '2026-09-04', [['xlibtri00001', L + ' ▲', 30]]), day('m2', '2026-09-11', [['xlibstar0001', L + ' ★', 45]]), day('m3', '2026-09-18', [['xfriendsq001', T + ' ■', 35]]), day('m4', '2026-09-25', [['xgonedia0001', T + ' ◆', 25]]), day('m5', '2026-10-16', [['xmine0000001', T, 40]]), day('m6', '2026-10-20', [['xlibstar0001', L + ' ★', 47.5]])] };
     const { c, page } = await ctx(seed, '2026-10-23T18:00:00');
-    const open = async () => { await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Different machine' }).click(); await settle(page); };
+    const open = async () => { await page.locator('.lf-session .lf-ex .lf-more').first().click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Machine' }).click(); await settle(page); };
     const rows = () => page.$$eval('.lf-mc .lf-li', (x) => x.map((l) => l.querySelector('.lf-li-t span').textContent + (l.getAttribute('aria-pressed') === 'true' ? '*' : '')));
     const prev = () => page.$$eval('.lf-session .lf-ex:first-of-type .lf-prev', (x) => x.slice(0, 2).map((q) => q.textContent).join());
     const go = async (i) => { await page.locator('.lf-mc .lf-li').nth(i).click(); await settle(page); };

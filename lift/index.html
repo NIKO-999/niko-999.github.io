@@ -3243,7 +3243,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .rk-o[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--log); }
 .rk-o.is-lock { opacity: .5; cursor: default; }
 .rk-set { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-.rk-set b { font-weight: 600; color: var(--dim); display: inline-flex; align-items: center; }
+.rk-set b { font-weight: 600; color: var(--dim); display: inline-flex; align-items: center; } #lfMe .lf-btn.rk-set { margin-top: 0; padding: 0 2px; min-height: 56px; border-radius: 0; background: none; border-bottom: 1px solid var(--line); box-shadow: none; }
 .rk-rows { margin-top: 6px; }
 
 @media (prefers-reduced-motion: reduce) { .lf-fl, .fr-ban-av::before, .fr-ban-av::after, .fm-em, .fm-em::after, .fm-em i, .tt-creator, .tt-creator em, .tt-creator::after, .fr-ti .tt *, .fr-ti .tt *::after, .fm-em svg path { animation: none !important; } }
@@ -3628,7 +3628,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 /* a tutorial is one size whatever is in it, so its words keep all of the room they had */
 .lf-sheet.is-mid.is-tut .lf-sh-hd h2 { font-size: 23px; white-space: nowrap; letter-spacing: -.034em; line-height: 1.4; } .lf-sheet.is-mid.is-tut .lf-sh-bd { padding-bottom: 0 !important; -webkit-mask: none !important; mask: none !important; } @media (max-width: 359px) { .lf-sheet.is-mid.is-tut .lf-sh-hd h2 { font-size: 20px; } }
 /* the workout in a tutorial is drawn as the workout is: lines, round ticks and no card */
-.lf-sheet .tu-in .lf-ex { background: none !important; border-bottom: 1px solid var(--line); border-radius: 0; } .lf-sheet .tu-in .lf-chk span { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 26%, transparent); color: transparent; } .lf-sheet .tu-in .lf-set.is-done .lf-chk span { background: var(--ink); color: var(--on-ink); box-shadow: none; } .lf-sheet .tu-in .lf-set input { border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent) !important; } .lf-sheet.is-mid.is-tut .lf-sh-ft { padding: 8px 20px 16px; } .lf-sheet.is-mid.is-tut .lf-sh-ft .lf-btn { min-height: 46px; }
+.lf-sheet :is(.tu-in, .lf-tr-stage) .lf-ex { background: none !important; border-bottom: 1px solid var(--line); border-radius: 0; } .lf-sheet :is(.tu-in, .lf-tr-stage) .lf-chk span { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 26%, transparent); color: transparent; } .lf-sheet :is(.tu-in, .lf-tr-stage) .lf-set.is-done .lf-chk span { background: var(--ink); color: var(--on-ink); box-shadow: none; } .lf-sheet :is(.tu-in, .lf-tr-stage) .lf-set input { border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent) !important; } .lf-sheet.is-mid.is-tut .lf-sh-ft { padding: 8px 20px 16px; } .lf-sheet.is-mid.is-tut .lf-sh-ft .lf-btn { min-height: 46px; }
 @media (max-width: 350px) { .lf-sheet .lf-seg button { font-size: 12.5px; letter-spacing: -.01em; } } @media (max-height: 640px) { .lf-gq-c { padding-top: 20px; } .lf-gq-c h2 { font-size: 26px; } .lf-gq-c p { margin-bottom: 14px; } .lf-cyon-r > div { min-height: 48px; } .lf-cyon .lf-cya-bk { margin-bottom: 4px; } .lf-cyon-go { margin-top: 12px; } }
 /* a question: what it does in white, and the way out of it as words under that */
 .lf-sheet.is-q .lf-sh-ft { flex-direction: column; gap: 4px; } .lf-sheet.is-q .lf-sh-ft > * { flex: none; width: 100%; } .lf-sheet.is-q .lf-sh-ft > :is(.is-log, .is-ink) { order: -1; } .lf-sheet.is-q .lf-sh-ft .lf-btn:not(.is-log):not(.is-ink) { background: none; min-height: 44px; font-weight: 500; font-size: 14px; color: color-mix(in srgb, var(--ink) 82%, transparent); }
@@ -5999,7 +5999,7 @@ var lfAsh = {
 var lfAshGl = {
   on: null, c: null, gl: null, no: 0, n: 0, MAX: 9000, V: null, key: '', W: 0, H: 0, D: 1,
   up: function () {
-    if (this.no) return null; if (this.gl && !this.gl.isContextLost()) return this.gl; this.key = this.bx = ''; if (this.c && this.c.parentNode) this.c.parentNode.removeChild(this.c); this.c = document.createElement('canvas'); this.c.className = 'lf-agl'; this.c.setAttribute('aria-hidden', 'true'); var gl = null;
+    if (window.__lfCalm) this.no = 1; /* the suite has no chip */ if (this.no) return null; if (this.gl && !this.gl.isContextLost()) return this.gl; this.key = this.bx = ''; if (this.c && this.c.parentNode) this.c.parentNode.removeChild(this.c); this.c = document.createElement('canvas'); this.c.className = 'lf-agl'; this.c.setAttribute('aria-hidden', 'true'); var gl = null;
     try { gl = this.c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) {}
     var sh = function (t, x) { var q = gl.createShader(t); gl.shaderSource(q, x); gl.compileShader(q); return q; }, p = gl && gl.createProgram(); if (!p) { this.no = 1; return null; }
     gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec4 a;attribute vec4 b;uniform vec2 r;varying vec4 v;varying float l;void main(){gl_Position=vec4(a.x/r.x*2.-1.,1.-a.y/r.y*2.,0.,1.);gl_PointSize=a.z;l=a.w;v=b;}'));
@@ -6012,10 +6012,17 @@ var lfAshGl = {
   open: function (g, W, H, D) {
     var cv = g.canvas;
     lfAsh.sheet(); var gl = this.up(), w = Math.round(W * D), h = Math.round(H * D); this.on = null; if (!gl || !w || !h) return false;
-    if (this.key !== lfAsh.was) { this.key = lfAsh.was; var t = document.createElement('canvas'), x; t.width = 512; t.height = 256; x = t.getContext('2d'); x.drawImage(lfAsh.A, 0, 0); x.drawImage(lfAsh.S, 0, 136); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t); gl.generateMipmap(gl.TEXTURE_2D); }
+    this.tex(gl);
     var c = this.c, st = c.style; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (c.previousSibling !== cv) { cv.parentNode.insertBefore(c, cv.nextSibling); st.zIndex = getComputedStyle(cv).zIndex; }
     var bx = [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight], bk = bx.join(); if (bk !== this.bx) { this.bx = bk; ['left', 'top', 'width', 'height'].forEach(function (k, i) { st[k] = bx[i] + 'px'; }); }
     this.on = g; this.n = 0; this.W = w; this.H = h; this.D = D; return true;
+  },
+  tex: function (gl) {
+    if (this.key !== lfAsh.was) { this.key = lfAsh.was; var t = document.createElement('canvas'), x; t.width = 512; t.height = 256; x = t.getContext('2d'); x.drawImage(lfAsh.A, 0, 0); x.drawImage(lfAsh.S, 0, 136); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t); gl.generateMipmap(gl.TEXTURE_2D); }
+  },
+  /* THE FIRST DRAW IS THE SLOW ONE: the chip builds its job then, not when it is asked for, and that first draw was opening Settings. So a few flakes are drawn off the page while nothing is happening */
+  warm: function () {
+    lfAsh.sheet(); var gl = this.up(); if (!gl || this.c.isConnected) return; this.c.width = this.c.height = 64; this.tex(gl); this.V.fill(1, 0, 64); gl.viewport(0, 0, 64, 64); gl.uniform2f(this.r, 64, 64); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.V.subarray(0, 64)); gl.drawArrays(gl.POINTS, 0, 8); gl.flush();
   },
   add: function (i, k, x, y, s, a, turn) {
     if (this.n >= this.MAX || a < .012) return; var V = this.V, o = this.n++ * 8, D = this.D; i &= 15;
@@ -7901,8 +7908,8 @@ function lfScrollCur(smooth, stay) {
   for (var j = 0; j < cards.length && want; j++) if (cards[j].dataset.ex === want && openSet(cards[j])) { cur = cards[j]; break; }
   for (var i = 0; i < cards.length && !cur; i++) if (openSet(cards[i])) cur = cards[i];
   if (!cur) return;
-  /* after a tick: nothing moves while the next set can be seen, and if it cannot the list comes up just far enough */
-  if (stay) { var nr = openSet(cur), bb = bd.getBoundingClientRect(), nb = nr.getBoundingClientRect(), by = nb.bottom > bb.bottom - 8 ? nb.bottom - bb.bottom + 28 : nb.top < bb.top ? nb.top - bb.top - 60 : 0; if (by) { lfStillTo = performance.now() + 450; try { bd.scrollBy({ top: by, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { bd.scrollTop += by; } } return; }
+  /* after a tick: nothing moves while the next set can be seen (and, on an exercise just reached, its name), and if it cannot the list comes up just far enough */
+  if (stay) { var nr = openSet(cur), bb = bd.getBoundingClientRect(), nb = nr.getBoundingClientRect(), by = nb.bottom > bb.bottom - 8 ? nb.bottom - bb.bottom + 28 : nb.top < bb.top ? nb.top - bb.top - 60 : 0; if (!$('.is-done', cur)) { var hd = cur.getBoundingClientRect().top - bb.top; if (hd < 0) by = hd - 8; } if (by) { lfStillTo = performance.now() + 450; try { bd.scrollBy({ top: by, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { bd.scrollTop += by; } } return; }
   /* on the first exercise, the line asking how you feel stays in view above it */
   var cyL = cur.previousElementSibling; if (cyL && cyL.classList.contains('lf-cy-top') && !$('.is-done', cur)) { bd.scrollTop = 0; return; }
   var to = Math.max(0, bd.scrollTop + cur.getBoundingClientRect().top - bd.getBoundingClientRect().top - 8);
@@ -24032,7 +24039,7 @@ function lfDayTurn() {
 }
 setInterval(lfDayTurn, 20000);
 /* the graphics chip is readied while nothing is happening, so the first page of ash does not wait for it */
-setTimeout(function () { if (!lfReduced()) lfAshGl.up(); }, 1600);
+setTimeout(function () { if (!lfReduced()) lfAshGl.warm(); }, 1600);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) lfDayTurn(); });
 window.addEventListener('pageshow', function (ev) { if (ev.persisted) lfDayTurn(); });
 function lfRender() {
