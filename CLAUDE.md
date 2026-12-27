@@ -693,6 +693,10 @@ Single-file apps that share a design system:
   THE ORB IS OUR OWN (`fuOrbGl`), on request, chosen over three others: glass with the icon's glow lying in the bottom of it, on
   the app's own page, light or dark. The first, off the picture, was rings and a hard rim and was called "bad quality". It moves
   as you talk, on request: it swells and ripples with the voice (`level` from the iPhone, the loudness alone, kept nowhere).
+  IT HOVERS WHILE NOBODY IS TALKING, MOVES ABOUT AS IT PICKS YOU UP, AND FADES INTO WHERE IT IS GOING, on request ("it doesn't
+  just instantly switch to the next page"): one path all the way, wider and quicker while there is a voice, the words with it, and
+  still under an answer's figure. Then (`to`) the words and the ball go on their own page, the next page is built whole with nothing
+  in sight, and it comes up: search, scanner, list and removal alike. Nothing under it can be pressed until it is well in sight.
   THE WORDS IN IT ARE FADED AND NEVER BOLD, on request ("within the orb"): one tone with some of the glow in it, two sizes, and
   an answer's figure is drawn the same way. THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
   however it is put (`fuSayOpen`). It opens ONLY ONCE YOU HAVE FINISHED TALKING AND ONLY WHERE IT MAKES SENSE, on request:

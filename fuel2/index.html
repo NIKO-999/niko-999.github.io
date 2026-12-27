@@ -231,6 +231,12 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 16p
 .fu-ansl { position: relative; height: 92px; margin: 22px 6px 0 0; } .fu-ansl svg { width: 100%; height: 100%; overflow: visible; } .fu-ansl polyline { stroke: var(--log); } .fu-ansl i { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ink); }
 .fu-ansr { margin-top: 18px; padding: 3px 16px; border-radius: 20px; background: var(--card); box-shadow: var(--card-shadow); } .fu-ansr > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .fu-ansr > div + div { border-top: 1px solid var(--line); } .fu-ansr span { color: var(--dim); min-width: 0; } .fu-ansr small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--quiet); } .fu-ansr b { font-weight: 600; white-space: nowrap; }
 .fu-ansr.is-cmp > div { display: grid; grid-template-columns: 1fr 80px 80px; } .fu-ansr.is-cmp b { text-align: right; } .fu-ansr.is-cmp b + b { color: var(--dim); font-weight: 500; } .fu-ansr.is-cmp .is-h b { font-size: 12.5px; font-weight: 600; color: var(--dim); white-space: normal; }
+/* INTO WHEREVER IT IS GOING, on request ("a clean fade... it doesn't just instantly switch to the next page"):
+   the words go, the ball comes away on its own page, and only then does the page fade off the next one */
+.fu-orbs.is-go .fu-orbt, .fu-orbs.is-go .fu-orbh, .fu-orbs.is-go .fu-orbf, .fu-orbs.is-go .fu-x, .fu-orbs.is-go .fu-ans { opacity: 0; transition: opacity .2s ease; }
+.fu-orbs.is-up.is-go .fu-orbw { opacity: 0; transform: translateY(var(--dy)) scale(calc(var(--sc) * 1.06)); transition: opacity .3s ease .06s, transform .5s cubic-bezier(.3, 0, .2, 1); }
+.fu-orbs.is-up.is-out { opacity: 0; transition: opacity .44s cubic-bezier(.35, 0, .25, 1); }
+.fu-orbw:not(.is-gl) .fu-orb { animation: fuOrbH 4.6s ease-in-out infinite; } @keyframes fuOrbH { 50% { transform: translateY(-9px); } }
 .fu-orbs :focus-visible { outline: none; } .fu-orbs.is-key :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .fu-orbs, .fu-orbw, .fu-orbw canvas, .fu-orbh, .fu-orbt { transition-duration: .01s; } .fu-orbs * { animation: none !important; } }
 
@@ -3997,8 +4003,11 @@ function fuOrbArt() { return '<span class="fu-orb" aria-hidden="true"></span>'; 
 /* THE ORB, LARGE: a ball of glass lit from inside, drawn on the phone's own graphics. The glow lies in the
    bottom of it as liquid would and rolls slowly from side to side. IT MOVES AS YOU TALK, on request: the ball
    swells and ripples and the glow climbs, as loud as the voice is (the `level` the iPhone sends while it
-   listens; an app without it gets a push from each new word). The words in the middle are carried with it. Thinking, the glow goes round. It is the app's colour on the app's
-   own page, so white glass on the light one. No edge is a line: the rim, the light along the top and the
+   listens; an app without it gets a push from each new word). The words in the middle are carried with it. Thinking, the glow goes round.
+   IT HOVERS WHILE NOBODY IS TALKING AND MOVES ABOUT AS IT PICKS YOU UP, on request: up and down a few points,
+   slowly, then off round the middle on one unbroken path, wider and quicker for as long as there is a voice,
+   with the glow left a little behind it. An answer's figure stands on it, so there it holds still.
+   It is the app's colour on the app's own page, so white glass on the light one. No edge is a line: the rim, the light along the top and the
    shine are all part of the one drawing, which is what the rings it replaced were not. Held at 2.5 dots a
    point, less on a phone that cannot keep up; still under Reduce Motion; null where it cannot be drawn */
 var ORB_V = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}', ORB_F = [
@@ -4025,7 +4034,7 @@ var ORB_V = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,
 /* a colour of the page's as three figures, whatever it is written in */
 function fuRgb(c) { var x = document.createElement('canvas'); x.width = x.height = 1; x = x.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [].slice.call(x.getImageData(0, 0, 1, 1).data, 0, 3).map(function (v) { return v / 255; }); }
 function fuOrbGl(box, words) {
-  var cv = document.createElement('canvas'), G = null, D = 0, U = {}, raf = 0, t0 = 0, was = 0, T = 3, A = 0, turn = 0, busy = false, lv = -.7, to = 0, pk = .3, push = 0, slow = 0, dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  var cv = document.createElement('canvas'), G = null, D = 0, U = {}, raf = 0, t0 = 0, was = 0, T = 3, A = 0, turn = 0, busy = false, lv = -.7, to = 0, pk = .3, push = 0, slow = 0, W0 = 0, ac = 0, ph = 0, hv = 0, hold = false, x = 0, y = 0, vx = 0, dpr = Math.min(2.5, window.devicePixelRatio || 1);
   try { G = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false }); } catch (e) { G = null; }
   if (!G) return null;
   var sh = function (k, x) { var o = G.createShader(k); G.shaderSource(o, x); G.compileShader(o); return o; }, pr = G.createProgram();
@@ -4035,7 +4044,7 @@ function fuOrbGl(box, words) {
   var at = G.getAttribLocation(pr, 'a'); G.enableVertexAttribArray(at); G.vertexAttribPointer(at, 2, G.FLOAT, false, 0, 0);
   ['t', 'l', 'px', 'lt', 'g', 'd', 'm', 'h'].forEach(function (n) { U[n] = G.getUniformLocation(pr, n); });
   box.insertBefore(cv, box.querySelector('.fu-orb').nextSibling);
-  function size() { D = Math.round(box.offsetWidth * 1.6 * dpr); cv.width = cv.height = D; G.viewport(0, 0, D, D); G.uniform1f(U.px, 2 / D); }
+  function size() { W0 = box.offsetWidth; D = Math.round(W0 * 1.6 * dpr); cv.width = cv.height = D; G.viewport(0, 0, D, D); G.uniform1f(U.px, 2 / D); }
   /* the app's colour, held off a pastel: a pale one on black lit the whole ball like milk */
   function paint() {
     var cs = getComputedStyle(document.documentElement), light = document.documentElement.getAttribute('data-mode') === 'light', m = fuRgb(cs.getPropertyValue('--log').trim()), hi = Math.max.apply(null, m), lo = Math.min.apply(null, m), mid = (hi + lo) / 2, sat = hi - lo;
@@ -4052,9 +4061,14 @@ function fuOrbGl(box, words) {
     var idle = .09 + .06 * Math.sin(now / 760), go = Math.max(idle, to, push); lv += (go - lv) * (1 - Math.exp(-dt * (go > lv ? 13 : 4.6)));
     /* round while it thinks, and home the short way after */
     if (busy) turn += dt * 2.7; else if (turn) { turn = turn % 6.2832; var hm = turn > 3.1416 ? 6.2832 : 0; turn += (hm - turn) * (1 - Math.exp(-dt * 3)); if (Math.abs(hm - turn) < .004) turn = 0; }
-    A = .42 * Math.sin(T * .31) + .16 * Math.sin(T * .83 + 1) + turn; draw();
-    /* the words go where the glass goes, a few points of it */
-    var e = Math.max(0, lv); if (words) words.style.transform = 'translate3d(' + (Math.sin(T * 1.7) * (.6 + e * 5)).toFixed(2) + 'px,' + (Math.sin(T * 1.23 + 1) * (.8 + e * 3.4) - e * 3).toFixed(2) + 'px,0) scale(' + (1 + e * .045).toFixed(4) + ')';
+    /* where it is: ac, how much voice there has been lately, up in a moment and down over a second or two, so
+       the gap between two words is not a stop. One curve all the way, only bigger and faster while you talk */
+    var hr = Math.max(to, push), on = !hold && hr > .1 ? .62 + .38 * Math.min(1, hr) : 0; ac += (on - ac) * (1 - Math.exp(-dt * (on > ac ? 5.5 : 1.15))); hv += ((hold ? 0 : 1) - hv) * (1 - Math.exp(-dt * (hold ? 7 : 1.8))); ph += dt * (1 + 1.6 * ac);
+    var gx = W0 * hv * (.012 + .066 * ac) * (Math.sin(ph) * .72 + Math.sin(ph * 1.63 + 1.1) * .28), gy = W0 * hv * (.036 + .028 * ac) * (Math.sin(ph * 1.47 + .5) * .78 + Math.sin(ph * 2.21 + 2) * .22 * ac), ez = 1 - Math.exp(-dt * 7), bx = x;
+    x += (gx - x) * ez; y += (gy - y) * ez; if (dt > 0) vx += ((x - bx) / dt - vx) * ez; cv.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
+    A = .42 * Math.sin(T * .31) + .16 * Math.sin(T * .83 + 1) + turn + Math.max(-.4, Math.min(.4, vx * .008)); draw();
+    /* the words go where the glass goes */
+    var e = Math.max(0, lv); if (words) words.style.transform = 'translate3d(' + (x + Math.sin(T * 1.7) * (.6 + e * 3)).toFixed(2) + 'px,' + (y + Math.sin(T * 1.23 + 1) * (.8 + e * 2.4) - e * 3).toFixed(2) + 'px,0) scale(' + (1 + e * .045).toFixed(4) + ')';
   }
   size(); paint(); if (fuReduced()) { T = 5; lv = .15; A = .2; }
   draw(); box.classList.add('is-gl'); if (!fuReduced()) raf = requestAnimationFrame(tick);
@@ -4062,7 +4076,7 @@ function fuOrbGl(box, words) {
   return {
     /* how loud, against the loudest lately: a phone at arm's length and one at the mouth both fill it */
     level: function (v) { v = Math.max(0, Math.min(1, +v || 0)); pk = Math.max(pk, v); to = v < .06 ? 0 : v / pk; }, word: function () { push = Math.max(push, .72); },
-    quiet: function () { to = 0; }, busy: function (on) { busy = on; }, end: function () { cancelAnimationFrame(raf); var x = G.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+    quiet: function () { to = 0; }, busy: function (on) { busy = on; }, still: function (on) { hold = on; }, end: function () { cancelAnimationFrame(raf); var x = G.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
   };
 }
 /* ═══════════ ASK FOR ANY FIGURE ═══════════
@@ -4482,7 +4496,7 @@ function fuOrbOpen(meal, k, o) {
   }
   /* AN ANSWER'S FIGURE is in the orb, which goes up the page to make room for the rest of it. The orb and
      the microphone at the foot both ask again */
-  function plain() { if (!ov.classList.contains('is-ans')) { footer(null); return; } ov.classList.remove('is-ans'); ov.style.setProperty('--sc', 1); ov.style.setProperty('--dy', '0px'); t.textContent = ''; $$('.fu-ans', ov).forEach(function (x) { x.classList.add('is-off'); setTimeout(function () { x.remove(); }, 220); }); footer(null); }
+  function plain() { if (!ov.classList.contains('is-ans')) { footer(null); return; } ov.classList.remove('is-ans'); ov.style.setProperty('--sc', 1); ov.style.setProperty('--dy', '0px'); t.textContent = ''; if (gl) gl.still(false); $$('.fu-ans', ov).forEach(function (x) { x.classList.add('is-off'); setTimeout(function () { x.remove(); }, 220); }); footer(null); }
   function footer(g) {
     next = g; if (!g) { if (foot) foot.remove(); foot = null; return; }
     if (!foot) { foot = el('<button type="button" class="fu-orba" id="fuOrbA"></button>'); foot.addEventListener('click', function () { if (next && next[1]) next[1](); }); $('.fu-orbf', ov).insertBefore(foot, $('#fuOrbB', ov)); }
@@ -4494,8 +4508,8 @@ function fuOrbOpen(meal, k, o) {
     var top = $('.fu-ansq', W).offsetTop + 46 + 12, big = $('.fu-ansb b', W), z = big.classList.contains('is-w') ? 24 : 58;
     ov.style.setProperty('--ad', A + 'px'); ov.style.setProperty('--ay', top + A / 2 + 'px'); ov.style.setProperty('--sc', A / D); ov.style.setProperty('--dy', top + A / 2 - (box.offsetTop + D / 2) + 'px');
     for (; z > 15; z -= z > 30 ? 2 : 1) { big.style.fontSize = z + 'px'; if (big.scrollWidth <= big.clientWidth + 1 && big.parentNode.offsetHeight <= A * .54) break; }
-    live(false); think(false); tell(''); m.setAttribute('aria-label', 'Ask or say something else'); shown = ''; ov.classList.add('is-ans');
-    footer(a.go ? [a.go[0], a.log ? function () { to(function () { return fuSaySheet(meal, k, a.log, {}); }); } : a.go[2] ? function () { to(a.go[1]); } : function () { close(); fuCloseAll(); a.go[1](); }] : null);
+    live(false); think(false); if (gl) gl.still(true); tell(''); m.setAttribute('aria-label', 'Ask or say something else'); shown = ''; ov.classList.add('is-ans');
+    footer(a.go ? [a.go[0], a.log ? function () { to(function () { return fuSaySheet(meal, k, a.log, {}); }); } : a.go[2] ? function () { to(a.go[1]); } : function () { to(function () { stack.slice().forEach(function (s) { s.close(true); }); a.go[1](); }); }] : null);
   }
   /* a question the phone could not read: the same free AI the food has, asked only to put it in plain words */
   function lost() { think(false); say('I can\u2019t answer that one', true, 'Ask for your calories, macros, water, weight or training'); if (!S.ai) footer(['Have an AI read this', null]); }
@@ -4512,8 +4526,22 @@ function fuOrbOpen(meal, k, o) {
       lost();
     }, function () { if (!gone && id === asking && !h) lost(); });
   }
-  /* the next page stands whole under this one, and this fades off it */
-  function to(open) { if (!stack.length) sheetY = window.scrollY; fuSwapNext = true; try { open(); } finally { fuSwapNext = false; } close(); }
+  /* ONTO THE NEXT PAGE. The ball goes first, on this page; the next is then built whole under it, while nothing
+     is moving; and this fades off it. Until the next is well in sight a press lands here and does
+     nothing: Log is on it */
+  function to(open) {
+    if (gone) return; gone = true; clearTimeout(ht); if (gl) gl.quiet(); document.removeEventListener('visibilitychange', hid);
+    var soft = !fuReduced() && document.visibilityState === 'visible', off = function () { if (gl) gl.end(); gl = null; ov.remove(); };
+    function over() {
+      document.removeEventListener('keydown', key, true); if (!stack.length) sheetY = window.scrollY; fuSwapNext = true;
+      try { open(); } finally {
+        fuSwapNext = false; orbApi = null; if (!stack.length && from && from.isConnected && from.focus) from.focus({ preventScroll: true });
+        if (!soft) off(); else setTimeout(function () { ov.classList.add('is-out'); setTimeout(function () { ov.style.pointerEvents = 'none'; }, 150); setTimeout(off, 460); }, 30);
+      }
+    }
+    if (!soft) { over(); return; }
+    ov.classList.remove('is-live'); ov.classList.add('is-go'); setTimeout(over, 360);
+  }
   function opens(op, text) { var m1 = fuSayMeal(text) || meal; to(function () { return op.go === 'scan' ? fuScan(m1, k) : fuAddSheet(m1, k, { q: op.q, type: true }); }); }
   function done(text, r) {
     h = null; live(false); if (gone) return;
@@ -4530,7 +4558,7 @@ function fuOrbOpen(meal, k, o) {
     last = was; was = null; asking++; think(false); live(true); shown = ''; say(last ? 'What else?' : 'What did you eat?', true); tries(last ? 1 : 0);
     h = fuHearOnce({ hints: fuSayHints(), pause: 2400, level: function (v) { if (gl) gl.level(v); }, words: function (x) { if (!gone && x && x !== shown) { say(x); if (gl) gl.word(); } }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (gl) gl.quiet(); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
   }
-  function press() { if (h) h.stop(); else go(); } m.addEventListener('click', press); $('#fuOrbB', ov).addEventListener('click', press);
+  function press() { if (gone) return; if (h) h.stop(); else go(); } m.addEventListener('click', press); $('#fuOrbB', ov).addEventListener('click', press);
   $('.fu-x', ov).addEventListener('click', function () { close(); });
   document.addEventListener('keydown', key, true); document.addEventListener('visibilitychange', hid);
   document.body.appendChild(ov); ov.getBoundingClientRect(); try { gl = fuOrbGl(box, t); } catch (e) { gl = null; } ov.classList.add('is-up'); m.focus({ preventScroll: true });
