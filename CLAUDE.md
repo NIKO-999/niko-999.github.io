@@ -215,7 +215,8 @@ Single-file apps that share a design system:
   A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`
   and the block under it). A bloom under the finger was built and taken out on request. Both are still with motion off.
   A PAGE IS THE APP'S COLOUR AND ONLY A POP-UP HAS ITS OWN, on request (`lfLamp`, `.is-page`). THE BAR IS ICONS ON THE PAGE, on request, lit from
-  under where you are (`--at`); the dark behind it clears at the end of a page (`is-end`), where the ash lies to the foot with no edge (`lfAshBed`).
+  under where you are (`--at`); the dark behind it clears at the end of a page (`is-end`). The ash that lay along the floor there, on Home and on
+  Settings, was taken off on request: the big number in ash stays, and nothing of it is under the bar.
   NOTHING MAY LAG, on report with a recording. The ash is one job for the graphics chip on one canvas that moves to the number on screen (`lfAshGl`),
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
