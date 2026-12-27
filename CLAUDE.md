@@ -196,8 +196,8 @@ Single-file apps that share a design system:
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever
   had it on is in Classic, their choice kept; `lift.lookshow.v1` = `1` shows it on one phone. The last tab is
-  called Settings: Workouts a week, then the icons, then your stats in ash (`lfStatAsh`), one number at a time
-  with Workouts, Sets, Kilos and Streak to press. Nothing about the week is on it, on request.
+  called Settings: Workouts a week, then the icons, then your stats in ash (`lfStatAsh`), one number and its
+  name and nothing under it: the kilos first, a tap or five seconds goes to the next. Nothing about the week, on request.
   THE BEST FEATURES ARE FIVE, IN ORDER, on request ("When I ask for show the best
   features, these are the best features right here"): READ `docs/BEST-FEATURES.md` FIRST,
   before anything that shows Solva off. Training (logging sets), splits (describing one),

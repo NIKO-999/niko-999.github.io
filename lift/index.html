@@ -3799,9 +3799,17 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .fr-hd-b { display: flex; gap: 2px; } #lfFr .fr-hd-b .fr-plus { margin-top: 6px; } #frMeEd { position: relative; margin-right: 0; } #frMeEd .lf-ic { width: 22px; height: 22px; } #frMeEd.is-nk::after { content: ''; position: absolute; right: 7px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--log); }
 #lfMe { display: grid; gap: 34px; } #lfMe .lf-nmb, #lfMe .lf-cu-r { margin: 0; } #lfMe .lf-cu-pv { padding: 0 2px 6px; } #lfMe .lf-cu-pv b { font-size: 23px; letter-spacing: -.032em; }
 /* your stats in ash, under the icons */
-.lf-sa { display: grid; justify-items: center; margin: 4px 0 0; text-align: center; } .lf-sa canvas { display: block; width: 100%; height: 150px; touch-action: pan-y; } .lf-sa > b { margin-top: 2px; font-size: 19px; font-weight: 640; letter-spacing: -.026em; } .lf-sa > b i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#lfSaGo { display: flex; align-items: center; gap: 6px; min-height: 44px; margin-top: -7px; padding: 0 12px; font-size: 13.5px; color: var(--quiet); } #lfSaGo em { font-style: normal; color: var(--log-i); } #lfSaGo em:empty { display: none; } #lfSaGo .lf-ic { width: 13px; height: 13px; } #lfSaGo:disabled .lf-ic { display: none; }
-#lfSaPk { width: 100%; margin-top: 10px; padding: 0; background: none; } #lfSaPk button { height: 44px; border-radius: 14px; font-size: 13.5px; font-weight: 450; color: var(--quiet); } #lfSaPk button[aria-checked="true"] { background: color-mix(in srgb, var(--ink) 10%, transparent); font-weight: 600; color: var(--ink); }
+.lf-sa { display: block; width: 100%; margin: 4px 0 0; text-align: center; } .lf-sa canvas { display: block; width: 100%; height: 150px; touch-action: pan-y; } .lf-sa b { display: block; margin-top: 2px; font-size: 19px; font-weight: 640; letter-spacing: -.026em; } .lf-sa b.is-in { animation: lf-sain .7s var(--ease); } @keyframes lf-sain { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lf-sa b.is-in { animation: none; } }
+/* supersets, moving and swapping, in the same hand as the rest */
+.lf-session .lf-ex.is-ssc:not(.is-fold) .lf-ex-hd { align-items: center; } .lf-session .lf-ex.is-ssc:not(.is-fold) .lf-ssc-ic { width: 24px; height: 24px; margin: 0 2px 0 0; stroke: var(--log-i); stroke-width: 2; }
+.lf-sheet.lf-session .lf-ex .lf-ssr-r input, .lf-sheet.lf-session .lf-ex.is-live .is-next .lf-ssr-r input { height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 8%, transparent) !important; font-size: 17px; font-weight: 600; letter-spacing: -.02em; } .lf-sheet.lf-session .lf-ex .lf-ssr.is-done .lf-ssr-r input { background: none !important; }
+.lf-session .lf-ssr { margin-bottom: 18px; } .lf-session .lf-ssr-t { font-size: 13px; font-weight: 500; } .lf-session .lf-ssr-chk span { height: 32px; border-radius: 50%; }
+#lfExList.is-dg > .lf-ex:not(.is-lift) { padding: 4px 0; border-top: 1px solid var(--line); } .lf-session #lfExList.is-dg .lf-ex .lf-ex-hd { align-items: center; } .lf-session #lfExList.is-dg .lf-ex .lf-ex-hd button.lf-ex-n { font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; min-height: 42px; display: flex; align-items: center; } #lfExList.is-dg .lf-pin { display: none; }
+.lf-sspk { display: block; } .lf-sheet .lf-sspk-i, .lf-sheet .lf-sspk-i.is-on { min-height: 60px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .lf-sheet .lf-sspk-i + .lf-sspk-i { border-top: 1px solid var(--line); } .lf-sspk-i b { font-weight: 500; } .lf-sspk-i.is-on b { font-weight: 650; }
+.lf-sso-p { background: none; padding: 8px 0 14px; font-size: 19px; }
+.lf-sheet .lf-field[type="search"] + .lf-pplw { margin-top: 10px; }
+@media (max-width: 359px) { .lf-sheet.lf-session .lf-ex .lf-ssr-r { grid-template-columns: 72px minmax(0, 1.25fr) minmax(0, 1fr); gap: 6px; } .lf-sheet.lf-session .lf-ex .lf-ssr-r input, .lf-sheet.lf-session .lf-ex.is-live .is-next .lf-ssr-r input { padding: 0; font-size: 16px; } }
 </style>
 <script>
 /* SOLVAS, the theme (called Bali while it was built, and still bali in the code and the stored key, so nobody's choice is lost): THE SAME APP IN FRONT OF A DIFFERENT PLACE, on request ("everything to be the same as the original, only the background"). Rice terraces under a sun by day, dark green hills under a moon by night, a palm frond in the corner, and the app's colour is the green of them. Nothing else is touched: no ring, letter, bar, card or calendar of its own. It had all of those once, leaves, petals and bamboo, and they were asked for to go, so a rule added here is a colour or the scenery and nothing else.
@@ -5768,45 +5776,41 @@ function lfDust(cv, at, w) {
   }
   return { puff: function () { t0 = performance.now() / 1000; if (!on) { on = 1; requestAnimationFrame(draw); } } };
 }
-/* YOUR STATS, UNDER THE ICONS, IN ASH, on request: one number at a time, all time, with the four of them to press under it. The ash of the one you leave flies into the next; a finger blows it about and it comes back. The line under it is the last thirty days, and opens that figure's own graph. */
-var lfSaK = 'wo', lfSaIn = 0;
+/* YOUR STATS, UNDER THE ICONS, IN ASH, on request: a number and what it is, and nothing under it. The kilos you have lifted first; a tap goes to the next, and so does five seconds of leaving it alone. The ash of the one you leave flies into the next, and a finger blows it about. */
+var lfSaK = 'vol', lfSaIn = 0;
 function lfStatAsh(root) {
-  var t = today(), al = windowStats(new Date(2000, 0, 1), t), cu = windowStats(addDays(t, -29), t), pv = windowStats(addDays(t, -59), addDays(t, -30)), ds = lfDayStreakNow(), wk = lfStreakNow(), un = S.unit === 'kg' ? 'Kilos' : 'Pounds';
-  var M = [['wo', 'Workouts', al.wo, 'workouts, all time', cu.wo, pv.wo], ['sets', 'Sets', al.sets, 'sets, all time', cu.sets, pv.sets], ['vol', un, Math.round(toDisp(al.vol)), un.toLowerCase() + ' lifted, all time', toDisp(cu.vol), toDisp(pv.vol)]].filter(function (m) { return m[2] > 0; });
-  if (ds >= 2) M.push(['day', 'Streak', ds, 'days in a row']);
+  var al = windowStats(new Date(2000, 0, 1), today()), ds = lfDayStreakNow();
+  var M = [['vol', Math.round(toDisp(al.vol)), (S.unit === 'kg' ? 'kilos' : 'pounds') + ' lifted, all time'], ['wo', al.wo, 'workouts, all time'], ['sets', al.sets, 'sets, all time']].filter(function (m) { return m[1] > 0; });
+  if (ds >= 2) M.push(['day', ds, 'days in a row']);
   if (!M.length) return; if (!M.some(function (m) { return m[0] === lfSaK; })) lfSaK = M[0][0];
-  var c = el('<div class="lf-sa" id="lfSa"><canvas aria-hidden="true"></canvas><b aria-live="polite"><i class="lf-num"></i><span></span></b><button type="button" id="lfSaGo"><span></span><em></em>' + IC.right + '</button><div class="lf-seg" id="lfSaPk" role="radiogroup" aria-label="Your stats"></div></div>'), cv = $('canvas', c), go = $('#lfSaGo', c), pk = $('#lfSaPk', c);
-  var H = 150, N = 4400, W0 = 0, P = null, t0 = 0, f = null, rnd = lfAsh.rand(29);
+  var c = el('<button type="button" class="lf-sa" id="lfSa"><canvas aria-hidden="true"></canvas><b></b></button>'), cv = $('canvas', c);
+  var H = 150, N = 4400, W0 = 0, P = null, t0 = 0, f = null, held = 0, seen = 0, rnd = lfAsh.rand(29);
   function cur() { return M.filter(function (m) { return m[0] === lfSaK; })[0]; }
-  function say(m) { return m[2] < 1e5 ? lfN(m[2]) : fmtBig(m[2]); }
-  function words() {
-    var m = cur(), d = 0; $('b i', c).textContent = say(m) + ' '; $('b span', c).textContent = m[2] === 1 && m[0] !== 'vol' ? m[3].replace('s,', ',') : m[3];
-    /* the change waits until there is a month before it with enough in it to mean something, as it does on the graph */
-    if (m[5] > 0 && pv.wo >= LF_DELTA_MIN && lfMonths3()) d = Math.round((m[4] - m[5]) / m[5] * 100);
-    $('span', go).textContent = m[0] === 'day' ? wk + (wk === 1 ? ' week' : ' weeks') + ' in a row on goal' : fmtBig(m[4]) + ' in the last 30 days'; $('em', go).textContent = d && d <= LF_DELTA_MAX ? (d > 0 ? '+' : '') + d + '%' : '';
-    go.disabled = m[0] === 'day'; $$('button', pk).forEach(function (b) { b.setAttribute('aria-checked', b.dataset.k === lfSaK ? 'true' : 'false'); });
-  }
+  function say(m) { return m[1] < 1e5 ? lfN(m[1]) : fmtBig(m[1]); }
+  function words() { var m = cur(), w = m[1] === 1 ? m[2].replace('s,', ',') : m[2], b = $('b', c); b.textContent = w; b.classList.remove('is-in'); void b.offsetWidth; b.classList.add('is-in'); c.setAttribute('aria-label', say(m) + ' ' + w + (M.length > 1 ? '. Show the next one' : '')); }
+  function next() { if (M.length < 2) return; lfSaK = M[(M.indexOf(cur()) + 1) % M.length][0]; words(); if (lfReduced()) { P = null; lfAshLoop(cv, H, draw); } else aim(performance.now() / 1000, W0 || cv.clientWidth); }
   /* the flakes are the same ones throughout: each is given a place in the new number and goes there from where it is */
   function aim(T, W) {
     var tx = say(cur()), T1 = lfAsh.word(tx, Math.min(112, W / tx.length * 1.5), Math.round(W), H, N); if (!T1.length) return; var old = P, now = T;
     P = []; for (var i = 0; i < N; i++) { var q = T1[i % T1.length], o = old && old[i], at = o ? spot(o, now) : lfSaIn ? [q.x, q.y] : [(rnd() - .5) * W * 1.1, 40 + rnd() * 34]; P.push({ a: at, b: [q.x, q.y], e: q.e, q: q.q, u: q.u, i: q.i, k: q.k, d: rnd() * .3, w: (rnd() - .5) * 90, r: rnd() * 6.28 }); }
-    t0 = T; W0 = W;
+    t0 = seen = T; W0 = W;
   }
   function spot(p, T) { if (lfReduced()) return p.b; var k0 = Math.max(0, Math.min(1, (T - t0 - p.d) / .7)), k = k0 * k0 * (3 - 2 * k0), b = Math.sin(Math.PI * k); return [p.a[0] + (p.b[0] - p.a[0]) * k + Math.cos(p.r) * b * p.w, p.a[1] + (p.b[1] - p.a[1]) * k + Math.sin(p.r) * b * p.w * .55, b]; }
   function draw(g, T, W) {
     var b = cv.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) return; if (!P || Math.abs(W - W0) > 1) { P = null; aim(T, W); if (!P) return; }
     /* loose on the ground until the number is clear of the bar, then it gathers */
-    if (!lfSaIn) { if (b.top + H < innerHeight - 70 || lfReduced()) { lfSaIn = 1; t0 = T; buzz(8); } else t0 = T; }
+    if (!lfSaIn) { if (b.top + H < innerHeight - 70 || lfReduced()) { lfSaIn = 1; t0 = T; buzz(8); } else t0 = T; seen = T; }
+    /* on by itself, but not under a finger, a sheet, or before it can be read; Reduce Motion leaves it to the tap */
+    if (T - seen > 5) { seen = T; if (!held && !stack.length) { next(); if (!P) return; } }
     P.forEach(function (p) {
       var s = spot(p, T), x = W / 2 + s[0] + Math.sin(T * .5 + p.u * 40) * .7, y = H / 2 + s[1], lit = lfSaIn ? 1 : .5;
       if (f) { var ex = x - f.x, ey = y - f.y, m = Math.sqrt(ex * ex + ey * ey); if (m < 46) { var z = (46 - m) * .75 / (m + 1); x += ex * z; y += ey * z; } }
       lfAsh.put(g, p.i, lfAsh.tone(p.k), x, y, (2.15 + Math.pow(p.q, 3) * 2.6) * (1 + (s[2] || 0) * .5), (.55 + .45 * p.q) * p.e * 1.2 * lit, T * (.4 + p.q) + p.u * 20);
     });
   }
-  M.forEach(function (m) { var b = el('<button type="button" role="radio"></button>'); b.dataset.k = m[0]; b.textContent = m[1]; b.addEventListener('click', function () { if (lfSaK === m[0]) return; lfSaK = m[0]; buzz(8); words(); if (lfReduced()) { P = null; lfAshLoop(cv, H, draw); } else aim(performance.now() / 1000, W0 || cv.clientWidth); }); pk.appendChild(b); });
-  pk.style.setProperty('--n', M.length); pk.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, l = $$('button', pk), i = l.indexOf(document.activeElement); if (!d || i < 0) return; e.preventDefault(); var q = l[(i + d + l.length) % l.length]; q.focus(); q.click(); });
   cv.addEventListener('pointermove', function (e) { var b = cv.getBoundingClientRect(); f = { x: e.clientX - b.left, y: e.clientY - b.top }; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { cv.addEventListener(k, function () { f = null; }); });
-  go.addEventListener('click', function () { lfTrendSheet(lfSaK); });
+  c.addEventListener('pointerdown', function () { held = 1; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { c.addEventListener(k, function () { held = 0; if (!lfReduced() && lfSaIn) seen = performance.now() / 1000; }); });
+  c.addEventListener('click', function () { buzz(8); next(); });
   words(); root.appendChild(c); lfAshLoop(cv, H, draw);
 }
 /* THE FOOT OF HOME: what you lifted in the last thirty days lies about as ash, and the last of the scroll gathers it into the figure. It draws only while it is on screen and something is moving, and under Reduce Motion it is simply the figure. Pressing it opens Volume. */
@@ -7908,7 +7912,7 @@ function lfExMenu(e, btn) {
   lfMenuPop(e.id, btn, [
     ['Exercise info', I('M12 11v5M12 8h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'), function () { lfExSheet(e.id); }, false, '', 'Info'],
     ['Swap exercise', I('M7 7h11l-3-3M17 17H6l3 3'), function () { lfSwap(e); }, false, '', 'Swap'],
-    ['Different machine', I('M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12'), function () { lfMachineSheet(e); }],
+    ['Different machine', I('M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12'), function () { lfMachineSheet(e); }, false, '', 'Machine'],
     [lfUni(e.id) ? 'Both sides together' : 'Single side', I('M12 4v16M5 8l-3 4 3 4M19 8l3 4-3 4'), function () { var on = !lfUni(e.id); S.uni = S.uni || {}; S.uni[e.id] = on ? 1 : 0; lfSave(); buzz(8); lfPaintSession(); lfToast(on ? 'Left and right logged separately' : 'Both sides logged together'); }, false, '', lfUni(e.id) ? 'Both sides' : 'Single side'],
     [ss ? 'Take out of the superset' : 'Superset with…', I(ss ? 'M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M4 4l16 16' : 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1'), function () { if (ss) lfSsToggle(e); else lfSsPick(e); }, false, '', ss ? 'End superset' : 'Superset'],
     ['Remove exercise', I('M6 6l12 12M18 6L6 18'), function () { lfExRemove(e); }, false, 'is-bad', 'Remove']
@@ -23742,7 +23746,7 @@ function lfRender() {
   lfXmasMount();
   lfFillRest();
   VIEWS.forEach(function (v) { $('#' + IDS[v]).hidden = v !== view; });
-  document.body.classList.toggle('lf-v-home', view === 'home'); document.body.dataset.v = view; if (view !== 'you') lfSaIn = 0; lfThemeCol();
+  document.body.classList.toggle('lf-v-home', view === 'home'); document.body.dataset.v = view; if (view !== 'you') { lfSaIn = 0; lfSaK = 'vol'; } lfThemeCol();
   $$('.lf-bar button').forEach(function (b) { if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   frBadge();
   if (view === 'home') lfRenderHome();
