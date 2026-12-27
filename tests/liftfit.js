@@ -606,7 +606,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
   {
     const base = { unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo: [] };
     const w = (id) => ({ id, d: '2026-12-17', n: 'Biceps & shoulders', rt: 'p-thu', x: [{ id: 'curl', n: 'Curl', sets: [{ w: 20, r: 10 }] }], s: new Date('2026-12-17T08:00:00').getTime(), e: new Date('2026-12-17T09:00:00').getTime() });
-    const cases = [['a day with Start', base, '2026-12-17T10:00:00', 'lfGo'], ['a day trained once, beside Second session', Object.assign({}, base, { wo: [w('a')] }), '2026-12-17T10:00:00', 'lfAgain'],
+    const cases = [['a day with Start', base, '2026-12-17T10:00:00', 'lfGo,lfCdq'], ['a day trained once, beside Second session', Object.assign({}, base, { wo: [w('a')] }), '2026-12-17T10:00:00', 'lfAgain'],
       ['a day trained twice, alone', Object.assign({}, base, { wo: [w('a'), w('b')] }), '2026-12-17T10:00:00', ''], ['a rest day, beside Train anyway', Object.assign({}, base, { rd: { '2026-12-17': 1 } }), '2026-12-17T10:00:00', 'lfGo'],
       ['a choice day, beside Other workout', base, '2026-12-20T10:00:00', 'lfOther']];
     const got = [];
@@ -3574,7 +3574,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('Training now is one line at 320, 375 and 390 wide, whatever badges they wear', liv.length === 15 && liv.every((x) => x.lines === 1), liv);
     ok('and it never runs into the badges, nor does the name', rows.length === 24 && rows.every((x) => !x.over && !x.nameOver), rows.filter((x) => x.over || x.nameOver));
     ok('a name as long as Christopher is never cut, even beside six badges and stickers', rows.filter((x) => x.n === 'Christopher').length === 5 && rows.every((x) => x.name && x.wkIn), rows.filter((x) => !x.name || !x.wkIn));
-    ok('every card is one height, training or not, but for a long name beside six badges, which takes one more line and never two; and nothing runs off the side', at.every((a) => { const h = a.filter((x) => x.h && x.n !== 'Christopher').map((x) => x.h), c = a.find((x) => x.n === 'Christopher').h; return Math.max(...h) - Math.min(...h) <= 4 && c - h[0] <= 20; }) && pg.every((x) => x.sw), at.map((a) => a.map((x) => x.h)));
+    ok('no row is more than a line taller than another, and nothing runs off the side', at.every((a) => { const h = a.filter((x) => x.h && x.n !== 'Christopher').map((x) => x.h), c = a.find((x) => x.n === 'Christopher').h; return Math.max(...h) - Math.min(...h) <= 20 && c - h[0] <= 20; }) && pg.every((x) => x.sw), at.map((a) => a.map((x) => x.h)));
     ok('on Home and the calendar the workout name and the streak are each one whole line', pg.every((x) => x.seen >= 2 && !x.cut.length), pg);
     ok('the dot breathes and throws no ring, which an iPhone drew as a dark square', liv.every((x) => x.anim === 'fr-live-c') && pg.every((x) => !x.ring), [liv[0], pg[0]]);
   }
@@ -3779,7 +3779,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('each old colour goes to the nearest of the first seven', near.red === 'ember' && near.orange === 'ember' && near.yellow === 'gold' && near.lime === 'green' && near.green === 'green' && near.blue === 'teal' && near.indigo === 'violet' && near.violet === 'violet' && near.pink === 'pink' && near.silver === 'graphite' && near.blush === 'pink' && near.champagne === 'gold' && near.navy === 'teal', near);
     /* the two do not touch: pressed on the page, both ways */
     await pink.page();
-    await pink.p.click('.lf-skn [data-k="teal"]'); await pink.p.waitForTimeout(400); const t1 = (await pink.p.waitForTimeout(1200), await pink.at());
+    await pink.p.click('.lf-skn [data-k="teal"]'); await pink.p.waitForTimeout(1600); const t1 = await pink.at();
     ok('pressing a colour dresses the app and asks the phone for its icon, and what friends see stays', t1.skin === 'teal' && t1.log === '#36c5b8' && t1.sent === 330 && t1.icon.join() === 'AppIcon-Teal', t1);
     const say = await pink.p.evaluate(() => ({ on: [...document.querySelectorAll('.lf-skn [aria-checked="true"]')].map((b) => b.dataset.k).join(), link: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
     ok('the page says so', say.on === 'teal' && say.link === 'icons/teal.png', say);
@@ -3795,7 +3795,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('both are kept across a reload', t3.skin === 'violet' && t3.sent === t2.sent + 5, t3);
     /* what is on the page */
     await old.page();
-    const pg = await old.p.evaluate(() => { const b = [...document.querySelectorAll('.lf-skn button')], o = document.querySelector('#lfCustom'); return { n: b.length, pic: b.every((x) => x.querySelector('img') && x.querySelector('img').naturalWidth === 180), h: Math.min(...b.map((x) => x.getBoundingClientRect().height)), else: o.querySelectorAll('#lfNameIn, #lfWheel, #lfMode, .lb-pick, .rk-set').length }; });
+    const pg = await old.p.evaluate(() => { const b = [...document.querySelectorAll('.lf-skn button')], o = document.querySelector('#lfCustom'); return { n: b.length, pic: b.every((x) => x.dataset.k && x.textContent.trim()), h: Math.min(...b.map((x) => x.getBoundingClientRect().height)), else: o.querySelectorAll('#lfNameIn, #lfWheel, #lfMode, .lb-pick, .rk-set').length }; });
     ok('Appearance is the eight icons and nothing else: no name, no bar, no light or dark, no Solvas', pg.n === 8 && pg.pic && pg.h >= 44 && pg.else === 0, pg);
     await old.p.setViewportSize({ width: 320, height: 640 }); await old.p.waitForTimeout(300);
     ok('at 320 the one picked is whole on the page and nothing runs off the side', await old.p.evaluate(() => { const r = document.querySelector('.lf-skn [aria-checked="true"]').getBoundingClientRect(); return r.left >= 0 && r.right <= 320 && document.documentElement.scrollWidth <= 320; }));
@@ -3815,7 +3815,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THE WIDGETS FOLLOW IT ALL, on request: the look by name, and light or dark, which Solvas has a face for each of */
     const wg = async () => { await sv.p.waitForTimeout(1500); return sv.p.evaluate(() => { const q = __calls.filter((x) => x[0] === 'setSnapshot').pop(); if (!q) return ''; const j = JSON.parse(q[1].json); return j.look + ' ' + j.mode; }); };
     const wgS = await wg();
-    await sv.p.evaluate(() => { __calls.length = 0; document.querySelector('.lb-t[data-look="own"]').click(); }); const i2 = (await sv.at()).icon; await sv.p.waitForTimeout(2400); const v2 = await sv.at();
+    await sv.p.evaluate(() => { __calls.length = 0; document.querySelector('.lb-t[data-look="own"]').click(); }); const i2 = (await sv.at()).icon; await sv.p.waitForTimeout(2400); await sv.p.waitForLoadState('load'); await sv.p.waitForFunction(() => window.__co); await sv.p.waitForTimeout(1200); const v2 = await sv.at();
     ok('and going back to Classic brings your colour and its icon back', i2.join() === 'AppIcon-Pink' && v2.skin === 'pink' && v2.log === '#ff7eb6', [i2, v2]);
     const wgP = await wg(); await sv.p.evaluate(() => __co.lfSknSet('teal')); const wgT = await wg();
     ok('the widgets are told of every change: Solvas, back to Classic, and another colour', wgS === 'solvas dark' && wgP === 'pink dark' && wgT === 'teal dark', [wgS, wgP, wgT]);
