@@ -620,6 +620,11 @@ Single-file apps that share a design system:
   back under the camera; one it still refuses opens to be fixed when scanned again. ONE CAMERA AT A TIME:
   a second Scan label took the first one's place in `scanHost`, and Save and Cancel on the one in view
   did nothing, so `whenClear` answers cancelled rather than put a second one up.
+  BESIDE A SMALL MENU IS NOWHERE (`.fu-popx` takes the click itself): it closed as the finger landed, so
+  the tap went on to what was under it, and beside Which meal? that was Log. And the second half of a
+  double tap never drags a bar that came up under it, which is why a pointerdown is watched as well as a
+  click: Food goal tapped twice moved the Macro balance with nothing said. Solva's questions dim the sheet
+  they are over the same way (`lfSheet`'s `over`). All of it was run in WebKit 16.4 to 26 before it shipped.
   SCAN MY PANTRY (`fuPantry`, `fuPanCard`, `S.pan`), on request, built as drawn: Products on You is a
   page of its own, how many this phone has added, a list, and one button. It scans; one Solva Food or
   Open Food Facts has says so and the scanner stays; one nobody has opens the label camera, then the
