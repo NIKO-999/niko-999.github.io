@@ -682,6 +682,12 @@ Single-file apps that share a design system:
   A place said is that place's food; with nobody named the plain food goes first; some of a name is the closest match
   and NEVER TICKED. A word that is only in one of a food's other names is not that food (mayo, the chicken and mayo
   sandwich). Every other test reads the app with the lists held back.
+  A SHOP IS WHERE IT WAS BOUGHT (`fuSayShop`), on report: "chicken from Woolworths" was Woolworths Chicken Stock, ticked. A
+  shop's packet is the food only where the packet is called exactly that; otherwise it is the plain food, with that shop's
+  packets behind it. The dry rice and pasta packets wait behind the cooked. And a maker's packet that only tastes of the food
+  said (`BK_ELSE`, `BK_MEAT`) is the closest match, never ticked.
+  A STRETCH THE PHONE SENDS AGAIN WITH A WORD PUT RIGHT IS SAID ONCE (`fuSayTwo`), on the same report: "some sauce" came back as
+  "some ABC sauce" and the mayonnaise was logged twice. What the two share is counted in order; another food is another stretch.
   HOW PEOPLE TALK, AND WHAT THE PHONE MISHEARS (`SAY_HEARD`), found by an agent sent to trip it up before it went live, on
   request: a time is not an amount ("around ten I had a latte" was ten lattes), "last night I smashed a parmi at the pub" is
   a parmi, "mic chicken" and "to eggs" are put right, and a spoon goes on things, never the cup the survey lists first
@@ -703,6 +709,10 @@ Single-file apps that share a design system:
   Only what has gone wrong goes there (`tell`). THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
   however it is put (`fuSayOpen`). It opens ONLY ONCE YOU HAVE FINISHED TALKING AND ONLY WHERE IT MAKES SENSE, on request:
   opening the moment the word was heard was turned down, "I scanned it already" opens nothing, and a food said beside it is kept.
+  THE BUTTON IN THE BAR MOVES TOO, on request ("so it doesn't look like a stock photo"): the glow rolls in the bottom of the
+  glass, the bars rise and sink and it floats a point or two, by transform alone, paused under a page.
+  WHAT WAS SAID IS A SMALL BUBBLE over the list (`fuSaidBub`), on request ("very small... like a bubble"), two lines and a
+  press for the rest: it was the biggest thing on the page.
   It is also to ask out loud in a voice that is not like Siri, with voices to pick in Settings: neither is built yet.
   THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("just use it to ask for stats from the past 3 months", "as well as
   logging"): `fuStatRead` reads a question by rules, `fuStatWhen` the time in it, `fuStatAns` answers from this phone's own
