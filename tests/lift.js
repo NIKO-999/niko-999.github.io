@@ -1486,7 +1486,7 @@ const freeze = (at) => `(() => {
     const acc = await T.evaluate((e) => [e.style.getPropertyValue('--log'), getComputedStyle(document.documentElement).getPropertyValue('--log').trim()]);
     ok('a friend\'s page wears the colour they chose, and yours stays yours', !!acc[0] && !!acc[1] && acc[0].toLowerCase() !== acc[1].toLowerCase(), acc);
     ok('a friend opens on a whole dashboard: when, and the three tiles', /18 days ago/.test(sh) && await T.locator('.lf-stat').count() === 3, sh.slice(0, 120));
-    ok('their thirty days', await T.locator('#frGrid .lf-day').count() === 30);
+    ok('their ninety days in a row, in their own colour, today last', await T.evaluate((e) => { const g = e.querySelector('#frGrid'), q = [...g.querySelectorAll('.lf-day')], on = q.filter((x) => x.classList.contains('is-on')); return q.length === 90 && /Last 90 days/.test(g.textContent) && q[89].classList.contains('is-now') && q.filter((x) => x.classList.contains('is-now')).length === 1 && g.querySelector('.lf-hd .lf-num').textContent === on.length + (on.length === 1 ? ' day' : ' days') + ' trained'; }), await T.locator('#frGrid').textContent());
     ok('their week, reps by day against goal', await T.locator('#frWeek .lf-bars > div').count() === 7 && /0\/3/.test(await T.locator('#frWeek').textContent()));
     ok('their volume over eight weeks', await T.locator('#frVol .lf-area svg').count() === 1 && /8 wk/.test(await T.locator('#frVol').textContent()));
     ok('and their sets by muscle', await T.locator('#frMus .lf-vr').count() > 0);
@@ -1519,7 +1519,7 @@ const freeze = (at) => `(() => {
     ok('it fills the screen', await top(A.page).evaluate((e) => e.classList.contains('is-full')));
     await A.page.keyboard.press('Escape'); await settle(A.page);
     await A.page.click('#frBoard .fr-row.is-me'); await settle(A.page);
-    ok('your own row opens your dashboard, with nothing to remove', await top(A.page).locator('#frGrid .lf-day.is-on').count() === 3 && await top(A.page).locator('button', { hasText: 'Remove' }).count() === 0);
+    ok('your own row opens your dashboard, with nothing to remove', await top(A.page).evaluate((e) => { const q = [...e.querySelectorAll('#frGrid .lf-day')], had = new Set(JSON.parse(localStorage.getItem('lift.v1')).wo.map((w) => w.d)), day = (i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; return q.length === 90 && had.size > 0 && q.every((x, i) => x.classList.contains('is-on') === had.has(day(89 - i))) && q.slice(-30).filter((x) => x.classList.contains('is-on')).length === 3; }) && await top(A.page).locator('button', { hasText: 'Remove' }).count() === 0);
     await A.page.keyboard.press('Escape'); await settle(A.page);
     await A.page.locator('#frBoard .fr-row:not(.is-me) .fr-open').click({ position: { x: 14, y: 6 } }); await settle(A.page);
     await top(A.page).locator('button', { hasText: 'Remove' }).click(); await settle(A.page);

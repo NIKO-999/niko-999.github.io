@@ -493,6 +493,10 @@ svg { display: block; }
 .lf-day.is-on { background: var(--mark-on); border-color: var(--mark-on); }
 .lf-day.is-now { border-color: var(--ink); border-width: 2.5px; }
 .lf-day.is-now.is-on { box-shadow: inset 0 0 0 2px var(--card); }
+.lf-days.is-90 { grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 6px 5px; }
+#frGrid .lf-day.is-on { background: var(--rc, var(--mark-on)); border-color: transparent; }
+#frGrid .lf-day.is-rest { background: color-mix(in srgb, var(--rc, var(--mark-on)) 38%, transparent); }
+#frGrid .lf-day.is-now, #frGrid .lf-day.is-now.is-on { border-color: transparent; box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
 
 /* ── charts ── */
 .lf-big { font-size: 17px; font-weight: 700; margin-top: 6px; }
@@ -1494,7 +1498,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 /* THE DOT BREATHES, it does not throw a ring: an iPhone drew the ring's box as a dark square round the dot */
 @keyframes fr-live-c { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .4; transform: scale(.8); } }
 .fr-bg { display: flex; gap: 2px; }
-/* A CARD A PERSON, the shape of a Quick action: their name, what they are doing, what they wear, and the week as seven bars in their colour. The thirty days are on their page. */
+/* A CARD A PERSON, the shape of a Quick action: their name, what they are doing, what they wear, and the week as seven bars in their colour. The ninety days are on their page. */
 #frBoard { display: grid; gap: 10px; }
 #frBoard .fr-row { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; min-height: 66px; box-sizing: border-box; padding: 13px 18px 14px; border: 0; border-radius: 20px; background: var(--card); box-shadow: var(--card-shadow); }
 #frBoard .fr-open { border-radius: inherit; }
@@ -14570,7 +14574,7 @@ function lfMoveCard() {
 /* ═══════════ FRIENDS ═══════════
    THE ONE THING IN LIFT THAT LEAVES THE PHONE, and only once you turn
    it on. What goes is COUNTS: a name, how often and how much you
-   trained, a thirty-day strip of which days, your goal, streak, PRs and
+   trained, a ninety-day strip of which days, your goal, streak, PRs and
    cardio minutes — never a weight, an exercise, a body weight, food or
    anything you typed. `frStats` is the whole of it, and the worker
    clamps the same shape on the way in rather than trusting this file.
@@ -15033,11 +15037,14 @@ function frBgAll() {
   return frBgV;
 }
 function frStats() {
-  var t = today(), from30 = ymd(addDays(t, -29)), tk = ymd(t), d = '', rest30 = 0;
-  for (var i = 29; i >= 0; i--) {
+  var t = today(), from30 = ymd(addDays(t, -29)), tk = ymd(t), d90 = '', rest30 = 0, had = {};
+  S.wo.forEach(function (w) { had[w.d] = 1; });
+  for (var i = 89; i >= 0; i--) {
     var k = ymd(addDays(t, -i));
-    if (woOn(k).length) d += '1'; else if (lfFz(k)) d += 'f'; else if (S.rd[k]) { d += 'r'; rest30++; } else d += '0';
+    if (had[k]) d90 += '1'; else if (lfFz(k)) d90 += 'f'; else if (S.rd[k]) { d90 += 'r'; if (i < 30) rest30++; } else d90 += '0';
   }
+  /* the thirty still go by themselves: this week's bars are read from them, and so is everything on a phone that has not updated */
+  var d = d90.slice(-30);
   var in30 = S.wo.filter(function (w) { return w.d >= from30 && w.d <= tk; });
   /* a PR is a heavier weight than ever on the exercise, as in a workout */
   var best = {}, pr30 = 0, pf = lfPrFrom();
@@ -15066,7 +15073,7 @@ function frStats() {
   var mu = lfTargets().slice(0, 16).map(function (x) { return [x[0], got[x[0]] || 0, x[1]]; });
   var rk = lfRkSt(), xpn = lfXp();
   return { xl: LV_ON ? xpn.lv : 0, xf: LV_ON ? Math.round(xpn.frac * 100) : 0, xr: LV_ON ? xpn.fw : 0, xm: LV_ON ? Math.round(xpn.mult * 100) : 0, wo30: in30.length, sets30: in30.reduce(function (a, w) { return a + woSets(w); }, 0), pr30: pr30, wk: wk, goal: S.goal,
-    streak: streak, ow: lfOwner() ? 1 : 0, d: d, last: last, w7: w7, mu: mu, r7: r7, v8: v8,
+    streak: streak, ow: lfOwner() ? 1 : 0, d: d, d90: d90, last: last, w7: w7, mu: mu, r7: r7, v8: v8,
     /* what friends see of your badges: only the ones you put in your showcase, and nothing until you do */
     sk: (function () { if (S.shn) return []; var e = lfXmEarn(); return lfShowSk().map(function (id) { return [id, e[id]]; }); })(),
     bg: (function () { if (S.shn) return []; var sh = lfShow(); if (!sh.length) return [];
@@ -17188,16 +17195,17 @@ function frSheet(f) {
     b.appendChild(vs);
     setTimeout(function () { $$('.fr-vs u', vs).forEach(function (u) { u.style.width = u.dataset.w + '%'; }); }, 260);
   }
-  /* the last thirty days, as the home grid draws them */
-  var g = el('<div class="lf-card" id="frGrid"><div class="lf-hd"><span class="lf-lab">Last 30 days</span><span class="lf-lab lf-num"></span></div><div class="lf-days" aria-hidden="true"></div></div>');
-  var dstr = st.d || '0'.repeat(30), on = 0;
+  /* NINETY DAYS IN A ROW, on request, picked off sixteen layouts: a square a day in their own colour, today last. A phone that has not updated sends thirty, and the card draws those */
+  var g = el('<div class="lf-card" id="frGrid"><div class="lf-hd"><span class="lf-lab"></span><span class="lf-lab lf-num"></span></div><div class="lf-days" aria-hidden="true"></div></div>');
+  var dstr = /^[01rf]{90}$/.test(st.d90 || '') ? st.d90 : st.d || '0'.repeat(30), on = 0;
+  $('.lf-lab', g).textContent = 'Last ' + dstr.length + ' days'; if (dstr.length === 90) $('.lf-days', g).classList.add('is-90');
   dstr.split('').forEach(function (ch, i) {
     var x = el('<i class="lf-day"></i>');
     if (ch === '1') { x.classList.add('is-on'); on++; } else if (ch === 'f') { x.classList.add('is-fz'); x.innerHTML = lfFzI(); } else if (ch === 'r') x.classList.add('is-rest');
-    if (i === 29) x.classList.add('is-now');
+    if (i === dstr.length - 1) x.classList.add('is-now');
     $('.lf-days', g).appendChild(x);
   });
-  $('.lf-hd .lf-num', g).textContent = on + ' · ' + (st.streak || 0) + (st.streak === 1 ? ' week' : ' weeks') + ' on goal';
+  $('.lf-hd .lf-num', g).textContent = on + (on === 1 ? ' day' : ' days') + ' trained';
   b.appendChild(g);
   /* sets this week against their own targets */
   var mu = Array.isArray(st.mu) ? st.mu : [];
