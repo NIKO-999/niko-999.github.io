@@ -209,6 +209,8 @@ Single-file apps that share a design system:
   EVERY POP-UP IS THE START'S LANGUAGE, on request: near black, one light of its own colour and side (`LF_LAMP`, `lfLamp`), a large
   name on the left, lines and never boxes, fields that are the words, a white button and the way out as words under it (`q: 1`). A new
   one goes in `LF_LAMP`; a light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
+  EVERYTHING IS FELT, on request: every press gives one tap (firmer on a page's white button, `LF_FIRM`) and every slide a run of fine ones, asked
+  for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
   THE LIGHT ANSWERS THE FINGER, on request (`lfFin` and the block under it, `.lf-tb`): a soft bloom behind the words under a press, trailing a
   slide, while the page's own light leans to it. Asked once of whatever page is on top; nothing runs with no finger down, or with motion off.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name

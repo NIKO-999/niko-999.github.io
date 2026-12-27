@@ -5619,7 +5619,7 @@ function lfOb() {
     function sl(q) { var w = wide(); btn.style.transform = 'translateX(' + q * w + 'px)'; $('u', S0).style.width = 46 + q * w + 'px'; $('em', S0).style.opacity = 1 - q * 1.7; }
     function lock() { sl(1); lfThump(); v = 0; au.lean = 0; S0.classList.add('is-th'); au.tz += .3; boom(201, H - 60, 70, .6, 1); set(r.w); setTimeout(function () { S0.classList.remove('is-th'); }, 160); go(1, 300); }
     btn.addEventListener('pointerdown', function (ev) { x0 = ev.clientX; try { btn.setPointerCapture(ev.pointerId); } catch (x) {} });
-    btn.addEventListener('pointermove', function (ev) { if (x0 === null) return; v = clamp((ev.clientX - x0) / K / wide(), 0, 1); sl(v); var m = Math.floor(v * 14); if (m !== nt) { nt = m; buzz(v > .7 ? 24 : 6); } au.lean = -v * .5; });
+    btn.addEventListener('pointermove', function (ev) { if (x0 === null) return; v = clamp((ev.clientX - x0) / K / wide(), 0, 1); sl(v); var m = Math.floor(v * 14); if (m !== nt) { nt = m; buzz(v > .7 ? 24 : 5); } au.lean = -v * .5; });
     var end = function () { if (x0 === null) return; x0 = null; if (v > .8) { lock(); return; } au.lean = 0; if (btn.animate && !calm) btn.animate([{ transform: btn.style.transform || 'none' }, { transform: 'translateX(' + (v < .02 ? 16 : -3) + 'px)', offset: v < .02 ? .4 : .7 }, { transform: 'none' }], { duration: 320, easing: 'ease' }); v = 0; sl(0); }; btn.addEventListener('pointerup', end); btn.addEventListener('pointercancel', end);
     btn.addEventListener('click', function (ev) { if (!ev.detail) lock(); });
     return r;
@@ -5867,7 +5867,7 @@ var lfBuzzN = 0;
 function buzz(ms) {
   lfBuzzN++; if (lfFirm && typeof ms === 'number' && ms < 24) ms = 24;
   try {
-    if (LF_WGT && LF_WGT.haptic) { var k = typeof ms === 'number' ? (ms <= 16 ? 'tick' : 'medium') : ms && ms[0] >= 200 ? 'over' : ms && ms[0] >= 70 ? 'ready' : 'success'; LF_WGT.haptic({ kind: k }); return; }
+    if (LF_WGT && LF_WGT.haptic) { var k = typeof ms === 'number' ? (ms <= 5 ? 'notch' : ms <= 16 ? 'tick' : 'medium') : ms && ms[0] >= 200 ? 'over' : ms && ms[0] >= 70 ? 'ready' : 'success'; LF_WGT.haptic({ kind: k }); return; }
     if (navigator.vibrate) navigator.vibrate(ms || 12);
   } catch (e) {}
 }
