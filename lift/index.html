@@ -1659,7 +1659,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 @media (max-width: 350px) { .lf-feel-b { font-size: 10px; letter-spacing: -.02em; } .lf-feel-b i { width: 42px !important; height: 42px !important; } }
 .lf-feel-b i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--card2); transition: background .2s, color .2s; }
 .lf-feel-b svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lf-feel-ask { display: block; min-height: 44px; margin: 6px auto 0; padding: 0 14px; border: 0; background: none; color: var(--log-g, var(--log)); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; } .lf-feel-ask[hidden] { display: none; }
+.lf-feel-ask { display: block; min-height: 44px; margin: 6px auto 0; padding: 0 14px; border: 0; background: none; color: var(--log-g, var(--log)); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .2s; } .lf-feel-ask:disabled { opacity: 0; pointer-events: none; } .lf-feel-ask[hidden] { display: none; }
 .lf-feel-b[aria-pressed="true"] { color: var(--ink); } .lf-feel-b[aria-pressed="true"] i { background: var(--log-g, var(--log)); color: var(--on-log); }
 .lf-ftl { display: inline-flex; gap: 5px; color: var(--dim); vertical-align: middle; } .lf-ftl svg, .lf-a-ft svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-ftr { flex: none; display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; } .lf-ftr b { font-weight: 600; }
@@ -12401,11 +12401,12 @@ function lfFeel(w, then) {
      and once: either answer is kept, and the switch is under You, Solva Food */
   var ask = el('<button type="button" class="lf-feel-ask" id="lfFeelAsk" hidden>Compare with what you ate</button>');
   ask.addEventListener('click', function () {
-    lfAsk('Compare with your food?', 'Solva Food can show what you ate before strong sessions and weak ones. Solva would send it one mark a day: strong, or weak or fatigued.', 'Turn on', function () { FU.f = true; fuSave(); fuQueue(); paint(); lfToast('Solva Food will compare them'); }, 'No thanks', function () { FU.f = false; fuSave(); paint(); });
+    lfAsk('Compare with your food?', 'Solva Food can show what you ate before strong sessions and weak ones. Solva would send it one mark a day, strong or weak, for past workouts too.', 'Turn on', function () { FU.f = true; fuSave(); fuQueue(); paint(); lfToast('Shows in Solva Food after five of each'); }, 'No thanks', function () { FU.f = false; fuSave(); paint(); });
   });
   c.appendChild(ask);
   function paint() {
-    ask.hidden = !(FU.on && FU.f === undefined && fuFelt(w)); $$('.lf-feel-b', g).forEach(function (b) { b.setAttribute('aria-pressed', lfFelt(w).indexOf(b.dataset.q) >= 0 ? 'true' : 'false'); }); }
+    /* its room is kept from the start: arriving, it moved the buttons up 50 px under the finger */
+    ask.hidden = !(FU.on && FU.f === undefined); ask.disabled = !fuFelt(w); $$('.lf-feel-b', g).forEach(function (b) { b.setAttribute('aria-pressed', lfFelt(w).indexOf(b.dataset.q) >= 0 ? 'true' : 'false'); }); }
   paint(); return c;
 }
 /* AT THE TOP OF A WORKOUT: how you feel, one press from the bar, because that is where you find out. */
@@ -13518,7 +13519,7 @@ function lfWoSheet(w, editable) {
   /* WHERE IN THE CYCLE IT WAS, so a lighter session has its reason beside it. Only for someone tracking, and never sent anywhere. */
   var cyw = lfCyDayRow(w.d); if (cyw) b.appendChild(cyw);
   if (lfNoSets(w)) b.appendChild(lfSum([[lfOnlyMin(w), 'minutes'], w.ac ? [1, 'class'] : [1, 'cardio session']]));
-  else b.appendChild(lfSum([[w.x.length, 'exercises'], [woSets(w), 'sets'], [fmtBig(toDisp(woVol(w))), S.unit]]));
+  else b.appendChild(lfSum([[w.x.length, w.x.length === 1 ? 'exercise' : 'exercises'], [woSets(w), 'sets'], [fmtBig(toDisp(woVol(w))), S.unit]]));
   var ftNew = 0; b.appendChild(lfFeel(w, function () { ftNew = 1; }));
   /* cardio is read here; it is added or changed in the editor, behind the pencil */
   var cw = el('<div class="lf-wo-ex" id="lfWoCd"><b>Cardio</b><div></div></div>');
@@ -13715,10 +13716,10 @@ function fuBody() {
   Object.keys(days).forEach(function (k) { if (days[k].f !== 1 && days[k].f !== 2) delete days[k].f; });
   var bw = null;
   (S.bw || []).forEach(function (b) { if (!bw || b.d >= bw.d) bw = { d: b.d, kg: +b.kg }; });
-  /* your Lift friends as codes, so FUEL2 can offer to add the ones who use it too */
-  var me = typeof FRS !== 'undefined' && FRS.on ? FRS.code : '';
-  var fr = me ? FRS.list.filter(function (f) { return !f.gone; }).map(function (f) { return f.c; }) : [];
-  return { days: days, bw: bw, me: me, fr: fr };
+  /* YOUR FRIENDS ARE NOT IN IT. Their codes and yours went too, for Solva Food to offer the ones who use it
+     as well, and its Friends has been put away since: sent for nothing, and the Connect sheet and the
+     privacy page never said so. If that comes back, both have to say it first. Empty, they clear what was sent */
+  return { days: days, bw: bw, me: '', fr: [] };
 }
 var fuT = null;
 function fuQueue() { if (!FU.on) return; clearTimeout(fuT); fuT = setTimeout(fuPush, 400); }
@@ -13735,7 +13736,7 @@ function lfFuelSheet() {
   if (!FU.on) {
     /* THE MOMENT OF CONSENT, said in full once, here: nothing from this phone has left it for this before */
     b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva Food is the food tracker. Connecting lets it add your training to your daily calorie target.</p>'));
-    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva then sends our server a summary whenever your workouts change: for each day, how many workouts, how many minutes and how many sets, and whether they felt strong, or weak or fatigued. It also sends your latest bodyweight. No exercise names, weights or notes. Disconnect here and the summary is deleted.</p>'));
+    b.appendChild(el('<p style="margin:0 0 10px;color:var(--dim)">Solva then sends our server a daily summary: workouts, minutes, sets, whether they felt strong or weak, and your latest bodyweight. No exercise names, weights or notes. Disconnect here and it is deleted.</p>'));
     var no = el('<button type="button" class="lf-btn">Not now</button>'), go = el('<button type="button" class="lf-btn is-log" id="lfFuelGo">Connect</button>');
     no.addEventListener('click', function () { sh.close(); });
     go.addEventListener('click', function () {
@@ -13758,6 +13759,8 @@ function lfFuelSheet() {
   var fr = el('<div class="lf-bshow lf-fit-sw" style="margin-top:14px"><span>Send how workouts felt</span><button type="button" class="lf-tgl" role="switch" id="lfFuelFelt" aria-label="Send how workouts felt"><i></i></button></div>'), fb = $('button', fr);
   fb.setAttribute('aria-checked', FU.f === true ? 'true' : 'false');
   fb.addEventListener('click', function () { FU.f = FU.f !== true; fb.setAttribute('aria-checked', String(FU.f)); fuSave(); fuQueue(); });
+  /* the words press it too */
+  $('span', fr).style.cursor = 'pointer'; $('span', fr).addEventListener('click', function () { fb.click(); });
   b.appendChild(fr);
   var off = el('<button type="button" class="lf-btn" id="lfFuelOff">Disconnect</button>'), cp = el('<button type="button" class="lf-btn is-log">Copy code</button>');
   cp.addEventListener('click', function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FU.code).then(function () { lfToast('Code copied'); }, function () { lfToast('Could not copy'); }); });

@@ -995,7 +995,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('Solva sends nothing to FUEL2 until you connect', workerReq.filter((u) => /\/v1\/fuel\//.test(u)).length === 0);
     await lp.click('.lf-bar button:nth-child(5)'); await lp.waitForTimeout(500);
     await lp.click('#lfFuelRow'); await lp.waitForTimeout(500);
-    ok('Solva asks first, and says exactly what goes', /how many workouts, how many minutes and how many sets/.test(await txt(lp, '.lf-sheet')) && /whether they felt strong, or weak or fatigued/.test(await txt(lp, '.lf-sheet')) && /No exercise names, weights or notes/.test(await txt(lp, '.lf-sheet')));
+    ok('Solva asks first, and says exactly what goes', /workouts, minutes, sets/.test(await txt(lp, '.lf-sheet')) && /whether they felt strong or weak/.test(await txt(lp, '.lf-sheet')) && /No exercise names, weights or notes/.test(await txt(lp, '.lf-sheet')));
     await lp.click('#lfFuelGo'); await lp.waitForTimeout(1200);
     const shown = await txt(lp, '#lfFuelCode');
     ok('Solva shows the pairing code', /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(shown), shown);
@@ -1145,7 +1145,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const pp = await c.newPage();
     await pp.goto(`${BASE}/fuel2/privacy.html`);
     const ptxt = await pp.evaluate(() => document.body.innerText);
-    ok('the policy names every door out: Open Food Facts, the pairing code, and the 60 days', /Open Food Facts/.test(ptxt) && /pairing code/.test(ptxt) && /60 days/.test(ptxt) && /Food lookups online/.test(ptxt), ptxt.length);
+    ok('the policy names every door out: Open Food Facts, the pairing code, and the 60 days', /Open Food Facts/.test(ptxt) && /pairing code/.test(ptxt) && /60 days/.test(ptxt) && /turn Food search off/.test(ptxt) && /open a meal you typed/.test(ptxt), ptxt.length);
     await pp.close();
     await page.click('.fu-bar [data-v="today"]'); await settle(page);
     /* the macros are read as TYPE on a white card, as the figures on a food
@@ -2137,7 +2137,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await pset({ p: '140' });
     ok('more than 100 g in 100 g is refused where it stands', await page.evaluate(() => document.getElementById('fuPanSave').disabled && document.getElementById('fuPanp').getAttribute('aria-invalid') === 'true'));
     await pset({ p: '20', E: '290' }); await page.click('#fuPanEU'); const kj = await page.inputValue('#fuPanE'); await page.click('#fuPanEU');
-    ok('the energy can be typed in kilojoules', kj === '1213' && await page.inputValue('#fuPanE') === '290', kj);
+    ok('the unit is a press, and it keeps the digits typed', kj === '290' && await page.inputValue('#fuPanE') === '290' && await page.textContent('#fuPanEU') === 'kcal', kj);
     await page.evaluate(() => { const g = document.getElementById('fuPanSave'); g.click(); g.click(); }); await page.waitForTimeout(1000);
     const after = await page.evaluate(async () => ({ day: (fuDayW(fuDay).e || []).length, mine: S.mine.length, pan: S.pan, sheets: document.querySelectorAll('.fu-sheet').length, shared: await fetch(FR_URL + '/v1/food/9300000555557').then((r) => r.ok ? r.json() : null), said: (document.querySelector('.fu-scan-ok') || {}).textContent, title: (document.querySelector('#fuScan h2') || {}).textContent }));
     ok('it goes to the database, not your day or your foods, and the scanner is back saying so', after.shared && after.shared.n === 'Seeded bar' && after.shared.per.k === 290 && after.day === 0 && after.mine === 0 && after.pan.length === 1 && after.sheets === 0 && /Seeded bar saved/.test(after.said) && /1$/.test(after.title), after);
@@ -2161,6 +2161,40 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('fixed, it is one product still, here and for everybody', fxd.n.join() === 'Seeded bar, choc' && fxd.srv === 'Seeded bar, choc' && /choc/.test(fxd.list), fxd);
     const cl = await page.evaluate(() => { const a = fuClean({ v: 1, pan: [S.pan[0], { bc: 'x', n: 'Bad', p: 1, c: 1, f: 1 }, { bc: '9300000555557', n: '', p: 1, c: 1, f: 1 }, { bc: '9300000555557', n: 'Over', p: 400, c: 1, f: 1 }, null] }).pan; return { n: a.length, same: JSON.stringify(a[0]) === JSON.stringify(S.pan[0]) }; });
     ok('the list comes through a reload or a backup, a damaged one costing itself', cl.n === 1 && cl.same, cl);
+    /* NO SIGNAL IS NOT A NEW PRODUCT, an answer refused is not either, and the scanner never goes in between */
+    const scanIn = async (code) => { await page.fill('#fuScanIn', code); await page.press('#fuScanIn', 'Enter'); await page.waitForTimeout(700); };
+    await page.evaluate(() => { fuCloseAll(); window.__f0 = window.fetch; window.__mode = 'off'; window.fetch = (u, o) => window.__mode === 'off' ? Promise.reject(new Error('offline')) : window.__mode === '503' && /openfoodfacts/.test(u) ? Promise.resolve(new Response('{}', { status: 503 })) : window.__f0(u, o); fuPanScan(); window.__sc = document.getElementById('fuScan'); }); await page.waitForTimeout(400);
+    await scanIn('9300000555601');
+    const ns = await page.evaluate(() => ({ card: !!document.getElementById('fuPanCard'), same: document.getElementById('fuScan') === window.__sc, said: document.querySelector('.fu-scan-msg').textContent, pill: !!document.querySelector('.fu-scan-ok'), num: document.getElementById('fuScanIn').value }));
+    ok('with no signal it says so, keeps the scanner and the number, and opens no new product', !ns.card && ns.same && ns.said === 'No signal. Try again' && !ns.pill && ns.num === '9300000555601', ns);
+    await page.evaluate(() => { window.__mode = '503'; }); await scanIn('9300000555601');
+    ok('a database that is down is no answer either', await page.evaluate(() => !document.getElementById('fuPanCard') && /No signal/.test(document.querySelector('.fu-scan-msg').textContent)));
+    await page.evaluate(() => { window.__mode = ''; }); await scanIn('9300000555557');
+    ok('one we have changes the line and the scanner is the same one, never gone in between', await page.evaluate(() => document.getElementById('fuScan') === window.__sc && /added Seeded bar/.test(document.querySelector('.fu-scan-ok').textContent) && document.getElementById('fuScanIn').value === ''));
+    await page.evaluate(() => { const c = SUPS.find((x) => /^\d{13}$/.test(JSON.stringify(x).match(/\d{13}/) || '')); window.__sup = (JSON.stringify(c).match(/\d{13}/) || [])[0]; });
+    const supc = await page.evaluate(() => window.__sup); await scanIn(supc);
+    ok('a built-in supplement is one we have', await page.evaluate(() => !document.getElementById('fuPanCard') && /We already have/.test(document.querySelector('.fu-scan-ok').textContent)), supc);
+    await scanIn('9300000555601');
+    /* WHAT WAS TYPED IS ASKED ABOUT */
+    await page.fill('#fuPanN', 'Milk'); await page.mouse.click(195, 20); await page.waitForTimeout(500);
+    const lv = await page.evaluate(() => ({ ask: /Leave without saving/.test([...document.querySelectorAll('.fu-sheet')].pop().textContent), card: !!document.getElementById('fuPanCard') }));
+    ok('a tap above a card with something typed asks before it goes', lv.ask && lv.card, lv);
+    await page.evaluate(() => [...document.querySelectorAll('.fu-sheet button')].find((x) => x.textContent === 'Keep it').click()); await page.waitForTimeout(500);
+    ok('kept, what was typed is still there', await page.inputValue('#fuPanN') === 'Milk');
+    /* KJ TYPED IN A KCAL BOX is read as kJ, and never sent four times over */
+    await pset({ E: '265', p: '3.4', c: '4.8', f: '3.4' });
+    const kj2 = await page.evaluate(() => ({ v: document.getElementById('fuPanE').value, u: document.getElementById('fuPanEU').textContent, said: document.getElementById('fuPanSaid').textContent, chk: document.querySelectorAll('.fu-png [data-chk]').length }));
+    ok('265 with milk\u2019s macros is kilojoules, and it says so', kj2.v === '265' && kj2.u === 'kJ' && /read as kJ/.test(kj2.said) && kj2.chk === 0, kj2);
+    await page.click('#fuPanEU'); await page.click('#fuPanEU');
+    ok('pressing the unit keeps the digits typed', await page.inputValue('#fuPanE') === '265' && await page.textContent('#fuPanEU') === 'kJ');
+    /* A DRINK is per 100 ml */
+    await page.click('#fuPanPer'); await page.click('#fuPanSave'); await page.waitForTimeout(900);
+    const mlk = await page.evaluate(async () => ({ srv: await fetch(FR_URL + '/v1/food/9300000555601').then((r) => r.ok ? r.json() : null), l: S.pan[0], liq: fuIsL(fuCleanFood({ id: 'x', n: 'M', per: { g: 100, p: 3, c: 4, f: 3 }, sv: [{ n: '100 ml', m: 1 }] })) }));
+    ok('a drink goes by 100 ml, at 63 kcal', mlk.srv && Math.round(mlk.srv.per.k) === 63 && mlk.srv.sv[0].n === '100 ml' && mlk.l.ml === 1 && mlk.liq, mlk);
+    await scanIn('9300000555618'); await page.fill('#fuPanN', 'Cola, no sugar'); await pset({ E: '0', p: '0', c: '0', f: '0' }); await page.click('#fuPanSave'); await page.waitForTimeout(300);
+    ok('one with nothing in it is told so, not asked for its protein', /No calories in it/.test(await page.textContent('#fuToast')));
+    ok('a panel headed per 100 mL is read as a drink\u2019s', await page.evaluate(() => { const L = (r) => r.map((t, i) => ({ t, x: 0.1, y: 0.05 + i * 0.05, w: 0.85, h: 0.03 })); return fuLabelParse(L(['Serving size: 250 mL', 'Per Serve Per 100mL', 'Energy 663kJ 265kJ', 'Protein 8.5g 3.4g', 'Fat, total 8.5g 3.4g', 'Carbohydrate 12.0g 4.8g'])).ml === true && !fuLabelParse(L(['Serving size: 60g', 'Per Serve Per 100g', 'Energy 672kJ 1120kJ', 'Protein 20.1g 33.5g', 'Fat, total 5.5g 9.2g', 'Carbohydrate 8.0g 13.3g'])).ml; }));
+    await page.evaluate(() => { window.fetch = window.__f0; });
     /* on the iPhone the label's camera opens by itself, fills the four, and the front follows for the name */
     await page.evaluate(() => { window.__lc = 0; window.__fr = 0; const mk = (t, y, x) => ({ t, x: x || 0.05, y, w: 0.2, h: 0.03 });
       window.__PL = [mk('NUTRITION INFORMATION', 0.05), mk('Per serve', 0.12, 0.45), mk('Per 100g', 0.12, 0.72), mk('Serving size: 25 g', 0.08), mk('Energy', 0.2), mk('650 kJ', 0.2, 0.45), mk('2600 kJ', 0.2, 0.72), mk('Protein', 0.26), mk('6.3 g', 0.26, 0.45), mk('25.0 g', 0.26, 0.72), mk('Fat, total', 0.32), mk('12.8 g', 0.32, 0.45), mk('51.0 g', 0.32, 0.72), mk('Carbohydrate', 0.38), mk('3.0 g', 0.38, 0.45), mk('12.0 g', 0.38, 0.72)];
@@ -2980,7 +3014,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const tabTop = await web.page.evaluate(() => Math.round(document.querySelector('.fu-atabs').getBoundingClientRect().top));
     await web.page.fill('#fuQ', 'chick'); await web.page.waitForTimeout(250);
     const sw = await web.page.evaluate(() => ({ local: !!document.getElementById('fuLocal'), water: !!document.getElementById('fuWaterTab'), lit: document.querySelectorAll('.fu-atab.is-on').length, ph: document.getElementById('fuQ').placeholder, top: Math.round(document.querySelector('.fu-atabs').getBoundingClientRect().top) }));
-    ok('typing on Water is a search of everything, as on History, and the tabs stay where they were', sw.local && !sw.water && sw.lit === 0 && sw.ph === 'Search foods' && sw.top === tabTop, sw);
+    ok('typing on Water is a search of everything, as on History, and the tabs stay where they were', sw.local && !sw.water && sw.lit === 0 && sw.ph === 'Search or type a meal' && sw.top === tabTop, sw);
 
     /* THE PHOTO TILE, third, beside Quick add */
     await web.page.evaluate(() => { fuCloseAll(); fuAddSheet('l', tk()); }); await web.page.waitForTimeout(450);
@@ -3296,7 +3330,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('each tab\'s list is headed by its name, at the size of a title, over its first row',
       T.H.cap === 'Recently logged' && T.M.cap === 'My Meals' && T.R.cap === 'My Recipes' && ['H', 'M', 'R'].every((t) => T[t].capSz >= 18 && T[t].capAbove), ['H', 'M', 'R'].map((t) => [T[t].cap, T[t].capSz, T[t].capAbove]));
     ok('the Create a recipe row has gone from the list, the tile replaces it', !T.R.mkrow);
-    ok('the search says what it searches: foods on History, then my meals, my recipes', T.H.ph === 'Search foods' && T.M.ph === 'Search my meals' && T.R.ph === 'Search my recipes', [T.H.ph, T.M.ph, T.R.ph]);
+    ok('the search says what it takes: a food or a meal on History, then my meals, my recipes', T.H.ph === 'Search or type a meal' && T.M.ph === 'Search my meals' && T.R.ph === 'Search my recipes', [T.H.ph, T.M.ph, T.R.ph]);
     /* on a tab, typing is that list cut down and nothing else */
     offReq.length = 0;
     const filt = async (t, q) => { await page.click('#fuTab' + t); await page.waitForTimeout(200); await page.fill('#fuQ', q); await page.waitForTimeout(250); await page.press('#fuQ', 'Enter'); await page.waitForTimeout(300);
@@ -4400,7 +4434,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.evaluate(() => { fuCloseAll(); const r0 = S.recent.slice(); window.__r4 = r0; fuSaySheet('d', tk(), 'a cup of almonds and a banana, an apple, an orange, rice, chicken, milk, oats, an egg, toast, butter, honey, blueberries and tuna', {}); }); await settle(page);
       const setRow = await page.evaluate(() => { const rows = [...document.querySelectorAll('#fuSayList .fu-frw')], r = rows.filter((x) => /^Almonds/.test(x.textContent))[0], cut = document.getElementById('fuSayCut'); return { n: rows.length, t: r ? r.textContent : '', out: !!r && r.classList.contains('is-out'), cut: cut ? cut.textContent : '' }; });
       ok('V1: on the list the row says "Set the amount" and is left out of what the button logs', /Set the amount/.test(setRow.t) && setRow.out, setRow);
-      ok('V5: fourteen said is twelve listed, and the list says two are still to say', setRow.n === 12 && /first 12/.test(setRow.cut) && /other 2 /.test(setRow.cut) && R4.many === '12/2' && R4.few === 0, { setRow, many: R4.many, few: R4.few });
+      ok('V5: fourteen said is twelve listed, and the list says two are still to say', setRow.n === 12 && /first 12/.test(setRow.cut) && /Still to add: [a-z]+, [a-z]+$/.test(setRow.cut) && R4.many === '12/2' && R4.few === 0, { setRow, many: R4.many, few: R4.few });
       /* said through the microphone, "yesterday" */
       await page.evaluate(() => fuCloseAll()); await settle(page);
       const y0 = await page.evaluate(() => { const y = ymd(addDays(today(), -1)); return { y: (S.log[y] ? S.log[y].e.length : 0), t: fuDayOf(tk()).e.length }; });
@@ -4458,7 +4492,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const two = await page.evaluate(() => { const n = document.getElementById('fuSayTwo'); return n ? n.textContent : ''; });
       await page.evaluate(() => { fuCloseAll(); fuSaySheet('b', tk(), 'oats 50 grams for breakfast', {}); }); await settle(page);
       const one = await page.evaluate(() => !!document.getElementById('fuSayTwo'));
-      ok('R6: two meals said in one breath go to one, and the list says which, in words; one meal said has no such line', JSON.stringify(Q.meals) === JSON.stringify(['bl', 'b', 'b']) && /More than one meal/.test(two) && /goes to breakfast/.test(two) && !one, { meals: Q.meals, two, one });
+      ok('R6: two meals said in one breath go to one, and the list says which, in words; one meal said has no such line', JSON.stringify(Q.meals) === JSON.stringify(['bl', 'b', 'b']) && /^All of this goes to breakfast/.test(two) && /Untick the rest/.test(two) && !one, { meals: Q.meals, two, one });
       await page.evaluate(() => fuCloseAll()); await settle(page);
     }
     /* THE PLAIN FOOD SAID BEFORE A FOOD OF YOURS THAT ONLY HAS THE WORD IN IT. One food of yours
@@ -4594,7 +4628,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* with searching allowed it has been looked up by now, and the stand-in database has nothing called that */
     await page.waitForFunction(() => !document.querySelector('#fuSayList .is-busy'), null, { timeout: 5000 }).catch(() => {});
     const paused2 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#fuSayList .fu-frw')].map((r) => r.className.replace('fu-frw', '').trim() + ':' + r.querySelector('b').textContent + ':' + (r.querySelector('small') ? r.querySelector('small').textContent : '')), go: document.getElementById('fuSayGo') ? document.getElementById('fuSayGo').textContent : '' }));
-    ok('a thing said that no list has is a row that says so and searches, and only the rest is offered to log', paused2.rows.length === 2 && paused2.rows[0] === 'is-none:Dragonfruit sorbet:No match found. Say its calories, or search' && /^:Banana:/.test(paused2.rows[1]) && /^Log 1 food/.test(paused2.go), { paused, paused2 });
+    ok('a thing said that no list has is a row that says so and searches, and only the rest is offered to log', paused2.rows.length === 2 && paused2.rows[0] === 'is-none:Dragonfruit sorbet:Not found. Tap to search' && /^:Banana:/.test(paused2.rows[1]) && /^Log 1 food/.test(paused2.go), { paused, paused2 });
     if (paused.sheet !== 'fuSay') { await page.evaluate(() => { fuCloseAll(); fuSaySheet('l', tk(), window.__said, {}); }); await settle(page); }
     const offN = offReq.length;
     if (await page.locator('#fuSayList .fu-frw.is-none .fu-sayfind').count()) { await page.click('#fuSayList .fu-frw.is-none .fu-sayfind'); await settle(page); await page.waitForTimeout(400); }
@@ -4670,7 +4704,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.evaluate((d) => { const dd = fuDayW(tk()); if (dd.e.length > d.n) dd.e.pop(); S.recent = S.recent.filter((f) => f.n !== 'Thinly Cut Potato Chips Original'); fuSave(); fuCloseAll(); fuRender(); }, d0); await settle(page);
         await page.evaluate(() => { fuSaySheet('d', tk(), 'dragonfruit sorbet and zzqq 20 grams', {}); }); await page.waitForTimeout(120); await idle();
         const near = await rd();
-        ok('a search\'s answer is not the food: one that carries only some of the words is shown as the closest match and left unticked, and one that carries none is not shown at all', near.rows.length === 2 && near.rows[0].n === 'Mango sorbet' && /Closest match/.test(near.rows[0].t) && near.rows[0].on === 'false' && /is-out/.test(near.rows[0].c) && /is-none/.test(near.rows[1].c) && /No match found\. Say its calories, or search/.test(near.rows[1].t) && near.dis === true && /Nothing to log/.test(near.go), near);
+        ok('a search\'s answer is not the food: one that carries only some of the words is shown as the closest match and left unticked, and one that carries none is not shown at all', near.rows.length === 2 && near.rows[0].n === 'Mango sorbet' && /Closest match/.test(near.rows[0].t) && near.rows[0].on === 'false' && /is-out/.test(near.rows[0].c) && /is-none/.test(near.rows[1].c) && /Not found\. Tap to search/.test(near.rows[1].t) && near.dis === true && /Nothing to log/.test(near.go), near);
         if (await page.locator('#fuSayList .fu-saytick').count()) { await page.click('#fuSayList .fu-saytick'); await settle(page); }
         const put = await rd();
         ok('its plus takes the closest match after all', put.rows.length > 0 && put.rows[0].on === 'true' && put.dis === false && /^Log 1 food/.test(put.go), put);
@@ -4678,12 +4712,12 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
         await page.evaluate(() => fuCloseAll()); await settle(page);
         await page.evaluate(() => { window.__offS = fuOffSearch; fuOffSearch = () => new Promise((res, rej) => setTimeout(() => rej(new Error('offline')), 200)); fuSaySheet('d', tk(), 'smiths chips', {}); }); await page.waitForTimeout(120); await idle();
         const down = await rd();
-        ok('with no signal the row says it could not search, and nothing is guessed', down.rows.length === 1 && /is-none/.test(down.rows[0].c) && /Could not search\. Say its calories, or try again/.test(down.rows[0].t) && down.dis === true, down);
+        ok('with no signal the row says it could not search, and nothing is guessed', down.rows.length === 1 && /is-none/.test(down.rows[0].c) && /No signal\. Tap to retry/.test(down.rows[0].t) && down.dis === true, down);
         await page.evaluate(() => { fuOffSearch = window.__offS; fuCloseAll(); }); await settle(page);
         const o1 = offReq.length, w1 = workerReq.length;
         await page.evaluate(() => { S.off = false; fuSave(); fuSaySheet('d', tk(), 'smiths chips 150 grams', {}); }); await page.waitForTimeout(900);
         const shut = await rd();
-        ok('before searching online has been allowed nothing is asked of anybody: the row waits for its tap, which is where that is asked', shut.rows.length === 1 && /No match on your phone\. Tap to search/.test(shut.rows[0].t) && !/is-busy/.test(shut.rows[0].c) && offReq.length === o1 && workerReq.length === w1, { shut, off: offReq.slice(o1), wk: workerReq.slice(w1) });
+        ok('before searching online has been allowed nothing is asked of anybody: the row waits for its tap, which is where that is asked', shut.rows.length === 1 && /No match\. Tap to search/.test(shut.rows[0].t) && !/is-busy/.test(shut.rows[0].c) && offReq.length === o1 && workerReq.length === w1, { shut, off: offReq.slice(o1), wk: workerReq.slice(w1) });
         await page.evaluate(() => { S.off = true; fuSave(); fuCloseAll(); }); await settle(page);
         await page.unroute(S_URL);
       }
@@ -5597,7 +5631,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const out = []; page.on('request', (r) => { if (!r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url())) out.push(r.url()); });
     const open = async () => { await page.evaluate(() => { fuCloseAll(); }); await settle(page); await page.evaluate(() => fuAddSheet('l', tk())); await settle(page); };
     const day = () => page.evaluate(() => ({ e: fuDayOf(tk()).e.map((x) => [x.m, x.fd.n.split(',')[0], Math.round(x.sm * x.q * 100)]), w: fuDayOf(tk()).w }));
-    await open(); await page.fill('#fuQ', '2 eggs, toast and a glass of water'); await page.waitForTimeout(150);
+    await open(); await page.fill('#fuQ', '2 eggs, toast and a glass of water'); await page.waitForTimeout(550);
     const row = await page.evaluate(() => { const r = document.querySelector('#fuTypeGo'), b = r.getBoundingClientRect(); return { t: r.innerText.split('\n').filter(Boolean), h: Math.round(b.height), first: document.querySelector('#fuRes').firstElementChild === r, go: !!document.querySelector('#fuOffGo'), tag: r.tagName }; });
     ok('a meal typed in the box is one row at the top, saying what it was read as, with the search still under it', /^Egg, .*bread, Water$/i.test(row.t[0]) && /^2 foods · 250 ml water · \d+ kcal$/.test(row.t[1]) && row.first && row.go && row.h >= 44 && row.tag === 'BUTTON', row);
     ok('and nothing is logged by typing it', (await day()).e.length === 0 && (await day()).w.length === 0);
@@ -5621,13 +5655,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const R3 = await page.evaluate(() => ['milo', 'cheezels', 'shapes', 'vegemite', 'nutella', 'smiths', 'twisties', 'powerade'].map((b) => { const f = fuTypo(b), i = fuSayItems(b + ' and a banana', true)[0]; return [b, f ? f.q + (f.sure ? '!' : '?') : '', !!i.fd && i.on]; }));
     ok('a brand is never turned into a food and ticked: milo is not milk, cheezels are not cheese', R3.every((x) => !/!$/.test(x[1])) && R3.filter((x) => x[2] && !/vegemite/.test(x[0])).length === 0, R3);
     ok('only what is TYPED is corrected: the phone spells what it hears', await page.evaluate(() => !fuSayItems('chiken')[0].fd && !!fuSayItems('chiken', true)[0].fd));
-    await open(); await page.fill('#fuQ', 'chiken brest'); await page.waitForTimeout(150);
+    await open(); await page.fill('#fuQ', 'chiken brest'); await page.waitForTimeout(550);
     const dy = await page.evaluate(() => ({ cap: [...document.querySelectorAll('#fuRes .fu-cap')].map((x) => x.textContent), n: [...document.querySelectorAll('#fuMeant .fu-row b')].map((x) => x.textContent), box: document.querySelector('#fuQ').value, go: document.querySelector('#fuOffGo').textContent }));
     ok('one food spelt wrong is offered under Did you mean, with your letters left in the box and in the search', dy.cap[0] === 'Did you mean “chicken breast”?' && dy.n.length >= 1 && dy.n.every((x) => /^Chicken breast/.test(x)) && dy.box === 'chiken brest' && /chiken brest/.test(dy.go), dy);
     ok('typing asked nothing of anybody', out.length === 0, out);
     ok('it is quick enough for every letter', await page.evaluate(() => { const t = performance.now(); for (let i = 0; i < 20; i++) { fuTypeMeal('scrambled eggs with toast and coffee and a bannana'); fuTypo('chiken brest'); } return (performance.now() - t) / 20; }) < 16);
     /* an ingredient is one food: its box makes no meal */
-    await page.evaluate(() => { fuCloseAll(); }); await settle(page); await page.evaluate(() => { const pk = () => () => {}; fuAddSheet('l', tk(), { pick: pk }); }); await settle(page); await page.fill('#fuQ', '2 eggs and toast'); await page.waitForTimeout(150);
+    await page.evaluate(() => { fuCloseAll(); }); await settle(page); await page.evaluate(() => { const pk = () => () => {}; fuAddSheet('l', tk(), { pick: pk }); }); await settle(page); await page.fill('#fuQ', '2 eggs and toast'); await page.waitForTimeout(550);
     ok('finding an ingredient is one food, so nothing is offered whole there', await page.locator('#fuTypeGo').count() === 0);
     /* the AI, once allowed here, can be taken back here */
     ok('the AI switch is on the website only once it has been allowed there', await page.evaluate(() => { const has = () => { const r = document.createElement('div'); fuYouSet(r); return !!r.querySelector('#fuSetAi'); }; const a = has(); S.ai = true; const b = has(); S.ai = false; return !a && b; }));
@@ -5635,6 +5669,41 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.close();
   }
 
+  /* ── A MEAL TYPED, WHAT A SECOND PAIR OF EYES FOUND ── */
+  {
+    console.log('\n  a meal typed, second look');
+    const { c, page } = await ctx({ v: 1, seen: true });
+    const rd = (q) => page.evaluate((q) => { const x = fuTypeMeal(q); return x ? (x.go ? 'GO ' : '') + x.items.map((i) => i.water != null ? 'water ' + i.water + (i.on ? '' : ' off') : (i.fd ? i.fd.n : i.said) + (i.on ? '' : ' off')).join(' | ') : 'none'; }, q);
+    const wr = await page.evaluate(() => 'beer beers brownies pasty pasties paste bream beets brawn perch port taro salada flank pastry patties bran miso tarts beans flan broccolini milo cheezels'.split(' ').filter((w) => { const x = fuTypo(w); return x && x.q !== w; }));
+    ok('a real food one letter from another is never put right to it', wr.length === 0, wr);
+    ok('and a plural is judged by the one', await page.evaluate(() => { const x = fuTypo('mliks'); return !x || !x.sure; }));
+    const W = {}; for (const q of ['2 beers', '2 eggs, chips and a coffee', 'big mac, fries, coke', 'ben and jerrys', 'yoghurt, greek', 'ham and cheese sandwich', '2 ham and cheese sandwiches', 'chicken and a cheese sandwich', '0 ml water', '2 waters', 'water 16', '16 fl oz water', '8 oz water', '8 oz steak']) W[q] = await rd(q);
+    ok('"2 beers" is beers to find, never a steak', W['2 beers'] === 'beers off', W['2 beers']);
+    ok('commas or a count make Enter the meal', /^GO /.test(W['2 eggs, chips and a coffee']) && W['big mac, fries, coke'] === 'GO big mac off | fries off | coke off', W);
+    ok('a name with an and or a comma in it is a search', W['ben and jerrys'] === 'none' && W['yoghurt, greek'] === 'none');
+    ok('a ham and cheese sandwich is one sandwich, and a chicken and a cheese sandwich two things', W['ham and cheese sandwich'] === 'none' && W['2 ham and cheese sandwiches'] === 'GO ham and cheese sandwiches off' && / \| cheese sandwich off$/.test(W['chicken and a cheese sandwich']), W);
+    ok('water: none is none, two is two glasses, sixteen glasses is asked about, and ounces are fluid', W['0 ml water'] === 'none' && W['2 waters'] === 'GO water 500' && W['water 16'] === 'GO water 4000 off' && W['16 fl oz water'] === 'GO water 473.2' && W['8 oz water'] === 'GO water 236.6' && /steak/.test(W['8 oz steak']), W);
+    ok('and with fluid ounces picked, "water 16" is sixteen of them', await page.evaluate(() => { S.un.w = 'floz'; const x = fuTypeMeal('water 16').items[0]; S.un.w = 'L'; return x.on && x.water === 473.2; }));
+    await page.click('#fuBarAdd'); await page.waitForTimeout(600);
+    ok('the box says it takes a meal', await page.getAttribute('#fuQ', 'placeholder') === 'Search or type a meal');
+    /* READ AT A PAUSE: half a word is another food */
+    await page.click('#fuQ'); await page.keyboard.type('steak and ch', { delay: 25 });
+    const mid = await page.evaluate(() => (document.getElementById('fuTypeGo') || {}).textContent || '');
+    await page.keyboard.type('ips', { delay: 25 }); await page.waitForTimeout(600);
+    const end = await page.evaluate(() => { const g = document.getElementById('fuTypeGo'); return { t: g ? g.textContent : '', top: g ? g.offsetTop : 0 }; });
+    ok('the row waits for the word to be finished, and says what its total leaves out', !/Chicken/.test(mid) && /Beef rump steak, Chips/.test(end.t) && /1 to find/.test(end.t), { mid, end });
+    await page.fill('#fuQ', 'two eggs with sourdough toast and avocado and grilled halloumi and spinach'); await page.waitForTimeout(500);
+    const go = await page.evaluate(() => { const g = document.getElementById('fuOffGo'); return { h: g.offsetHeight, one: getComputedStyle(g).whiteSpace }; });
+    ok('a long meal does not wrap in the search button', go.h <= 56 && go.one === 'nowrap', go);
+    /* another day is named before it is logged */
+    await page.fill('#fuQ', '500 ml water yesterday'); await page.waitForTimeout(500); await page.press('#fuQ', 'Enter'); await page.waitForTimeout(600);
+    ok('water for yesterday says yesterday before it is logged', await page.evaluate(() => [...document.querySelectorAll('.fu-sheet h2')].pop().textContent) === 'Add water to yesterday');
+    await page.evaluate(() => { fuCloseAll(); }); await page.waitForTimeout(400);
+    const cut = await page.evaluate(() => { fuSaySheet('b', ymd(addDays(today(), -3)), '1 egg, 1 banana, 1 apple, 1 pear, 1 orange, 1 carrot, 1 potato, 1 tomato, 1 onion, 1 kiwi, 1 mango, 1 peach, 1 plum, 1 lime', { typed: true }); const c2 = document.getElementById('fuSayCut'), l = document.getElementById('fuSayList'); return { t: c2.textContent, over: !!(c2.compareDocumentPosition(l) & 4), h: [...document.querySelectorAll('.fu-sheet h2')].pop().textContent, day: DAYN[addDays(today(), -3).getDay()] }; });
+    ok('past twelve, the ones left are named over the list, and a day further back by its name', cut.t === 'Only the first 12 fit. Still to add: plum, lime' && cut.over && cut.h === 'Add to ' + cut.day + '\u2019s breakfast', cut);
+    ok('nothing threw', errors.length === 0, errors);
+    await c.close();
+  }
   /* ── HOW A SESSION FELT AGAINST THE DAY BEFORE IT, on request, chosen off four pictures: one
      line, and a press for the rest. Solva sends one mark a day and only once it may ── */
   {
@@ -5659,7 +5728,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('days that are only a calorie figure have no macros to compare, and are left out', (await set({ s: 9, w: 5, sg: 1, wg: 1, sp: 0, qa: true })).t === '');
     const pop = async () => { await page.click('#fuFelt'); await settle(page); const r = await page.evaluate(() => { const s = document.querySelector('.fu-sheet:has(.fu-fts)'); const b = s.getBoundingClientRect(); return { t: [...s.querySelectorAll('.fu-fts > div')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()), n: s.querySelector('.fu-ftn').textContent, mid: s.classList.contains('is-mid'), in: b.top >= 0 && b.bottom <= innerHeight, cols: getComputedStyle(s.querySelector('.fu-fts')).gridTemplateColumns.split(' ').length }; }); await page.keyboard.press('Escape'); await settle(page); return r; };
     await set({ s: 9, w: 5, sg: 330, wg: 240, sp: 8, ww: 2000 }); const p4 = await pop();
-    ok('a press opens the rest in the middle: four drawings, signed, and how many sessions it rests on', p4.mid && p4.in && p4.t.length === 4 && p4.cols === 2 && p4.t.every((x) => /^\+/.test(x)) && /^\+500 ml Water$/.test(p4.t[3]) && /9 strong sessions, against 5 weak or fatigued/.test(p4.n), p4);
+    ok('a press opens the rest in the middle: four drawings, signed, and how many sessions it rests on', p4.mid && p4.in && p4.t.length === 4 && p4.cols === 2 && p4.t.every((x) => /^\+/.test(x)) && /^\+500 ml Water$/.test(p4.t[3]) && /9 strong sessions, against 5 weak ones/.test(p4.n), p4);
     await set({ s: 9, w: 5, sg: 330, wg: 240, sp: 8, dry: true }); const p3 = await pop();
     ok('with no water logged it is three in a row, never a hole', p3.t.length === 3 && p3.cols === 3, p3);
     ok('it is there under Training alone', await page.evaluate(() => { document.querySelector('.fu-ig [data-v="k"]').click(); const a = !!document.querySelector('#fuPgM #fuFelt'); document.querySelector('.fu-ig [data-v="t"]').click(); return !a && !!document.querySelector('#fuPgM #fuFelt'); }));
@@ -5676,11 +5745,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await lp.click('.lf-bar button:nth-child(2)'); await lp.waitForTimeout(500);
     await lp.evaluate((td) => document.querySelector('[data-d="' + td + '"]').click(), td); await lp.waitForTimeout(800);
     await lp.evaluate(() => { if (!document.querySelector('.lf-feel')) [...document.querySelectorAll('.lf-sheet .lf-li')].find((q) => /Push/.test(q.textContent)).click(); }); await lp.waitForTimeout(800);
-    const vis = () => lp.evaluate(() => { const a = document.querySelector('#lfFeelAsk'); return !!a && a.offsetHeight > 0; }), press = (q) => lp.click('.lf-feel-b[data-q="' + q + '"]');
+    const vis = () => lp.evaluate(() => { const a = document.querySelector('#lfFeelAsk'); return !!a && a.offsetHeight > 0 && !a.disabled; }), press = (q) => lp.click('.lf-feel-b[data-q="' + q + '"]');
     const v = [await vis()]; await press('std'); v.push(await vis()); await press('strong'); v.push(await vis()); await lp.waitForTimeout(700);
     ok('Solva asks only once there is a strong or a weak to send, and sends none before the answer', v.join() === 'false,false,true' && puts.length > 0 && !/"f":/.test(puts.join('')), { v, puts });
     await lp.click('#lfFeelAsk'); await lp.waitForTimeout(600);
-    ok('it says what would go', /one mark a day: strong, or weak or fatigued/.test(await lp.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().textContent)));
+    ok('it says what would go', /one mark a day, strong or weak, for past workouts too/.test(await lp.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().textContent)));
     await lp.evaluate(() => [...document.querySelectorAll('.lf-sheet button')].find((x) => x.textContent === 'Turn on').click()); await lp.waitForTimeout(900);
     const y = puts[puts.length - 1];
     ok('yes sends that one mark and not the words pressed, and is not asked again', JSON.parse(y).days[td].f === 1 && !/strong|std|Push|bench/i.test(y) && !(await vis()), y);

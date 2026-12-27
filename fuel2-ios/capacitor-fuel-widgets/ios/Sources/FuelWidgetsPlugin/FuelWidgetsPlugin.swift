@@ -38,6 +38,17 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// The scanner on screen, held so its delegate lives as long as it does.
     private var scanHost: AnyObject?
 
+    /// ONE SCREEN AT A TIME. A run of products (Scan my pantry) asks for the
+    /// next camera while the last is still fading out, and iOS drops a screen
+    /// put up during that, with nothing said and the page left waiting. So the
+    /// next waits for the last to be gone, two seconds at the most.
+    private func whenClear(_ tries: Int = 20, _ then: @escaping () -> Void) {
+        DispatchQueue.main.async {
+            guard tries > 0, self.scanHost != nil || self.bridge?.viewController?.presentedViewController != nil else { then(); return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.whenClear(tries - 1, then) }
+        }
+    }
+
     /// One listen at a time: the engine feeding the microphone to the reader,
     /// the request it feeds, the task reading it, the call waiting on the
     /// last word, and the words so far.
@@ -142,7 +153,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// which sends the page back to a plain photo.
     @objc func scanLabel(_ call: CAPPluginCall) {
         #if canImport(VisionKit)
-        DispatchQueue.main.async {
+        whenClear {
             guard VNDocumentCameraViewController.isSupported, let top = self.bridge?.viewController else { call.reject("unavailable"); return }
             let host = FuelLabelHost(call: call) { [weak self] in self?.scanHost = nil }
             self.scanHost = host
@@ -167,7 +178,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(VisionKit)
         if #available(iOS 16.0, *) {
             AVCaptureDevice.requestAccess(for: .video) { granted in
-                DispatchQueue.main.async {
+                self.whenClear {
                     guard granted else { call.resolve(["denied": true]); return }
                     guard DataScannerViewController.isSupported, DataScannerViewController.isAvailable,
                           let top = self.bridge?.viewController else { call.reject("unavailable"); return }
@@ -398,12 +409,17 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     /// Numbers read as print, and when each was first seen.
     private var printed: [String: Date] = [:]
     private var zoomTo: Double = 0
+    /// The product just dealt with, still in front of the camera when this is
+    /// back up for the next one: never read again here, or a packet we already
+    /// have was scanned over and over. Its number can still be typed.
+    private let skip: String
     private var call: CAPPluginCall?
     private let gone: () -> Void
 
     init(call: CAPPluginCall, gone: @escaping () -> Void) {
         self.call = call
         self.gone = gone
+        self.skip = FuelScanHost.full(call.getString("skip") ?? "")
         // EAN-13 carries UPC-A as well, with a leading 0; EAN-8 for the small
         // packs, and UPC-E, the short American code on imported sachets and shots
         // THE NUMBER UNDER THE BARS IS THE SAME NUMBER: round a tub or under
@@ -630,6 +646,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     /// phone with its ringer on may click for each.
     private func still() {
         guard call != nil, !field.isFirstResponder, scanner.isScanning else { return }
+        let skip = self.skip
         Task { @MainActor [weak self] in
             guard let s = self, let img = try? await s.scanner.capturePhoto(), s.call != nil, let cg = img.cgImage else { return }
             let ori = CGImagePropertyOrientation(img.imageOrientation)
@@ -644,7 +661,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
                 // the nearest to the middle, where two packs are in the picture
                 let far: (VNBarcodeObservation) -> CGFloat = { hypot($0.boundingBox.midX - 0.5, $0.boundingBox.midY - 0.5) }
                 for o in (bars.results ?? []).sorted(by: { far($0) < far($1) }) {
-                    if let code = FuelScanHost.code(o) {
+                    if let code = FuelScanHost.code(o), FuelScanHost.full(code) != skip {
                         DispatchQueue.main.async { s.finish(["code": code]) }
                         return
                     }
@@ -664,12 +681,15 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
     /// date or a phone number as often as a code.
     private func sawPrint(_ text: String) {
         for line in text.components(separatedBy: .newlines) {
-            guard let c = FuelScanHost.printedCode(line) else { continue }
+            guard let c = FuelScanHost.printedCode(line), FuelScanHost.full(c) != skip else { continue }
             if let first = printed[c] {
                 if Date().timeIntervalSince(first) >= 0.4 { finish(["code": c]); return }
             } else { printed[c] = Date() }
         }
     }
+
+    /// Twelve digits are the thirteen with their leading nought dropped.
+    nonisolated private static func full(_ code: String) -> String { code.count == 12 ? "0" + code : code }
 
     nonisolated private static func printedCode(_ line: String) -> String? {
         let t = line.trimmingCharacters(in: CharacterSet(charactersIn: " >\u{203A}"))
@@ -803,7 +823,7 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         for item in items {
             switch item {
             case .barcode(let b):
-                guard let c = FuelScanHost.code(b.observation) else { continue }
+                guard let c = FuelScanHost.code(b.observation), FuelScanHost.full(c) != skip else { continue }
                 let q = b.bounds, away = hypot((q.topLeft.x + q.bottomRight.x) / 2 - mid.x, (q.topLeft.y + q.bottomRight.y) / 2 - mid.y)
                 if best == nil || away < best!.1 { best = (c, away) }
             default: break

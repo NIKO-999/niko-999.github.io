@@ -615,8 +615,17 @@ Single-file apps that share a design system:
   front, then a small card, and Save and scan next puts the scanner back saying what was saved (`title`
   and `note` on `scanBarcode`). Per 100 g always, nothing logged and nothing kept in your foods. A press
   on one in the list fixes it and sends it again; Not added is one the server would not have. It took
-  the place of Enter macros' `seed` way. A figure ten times out is only named where the serving could
+  the place of Enter macros' `seed` way. A separate agent went over it before it shipped, on request, and
+  these came of that: NO SIGNAL IS NOT NOBODY HAS IT (`fuLookOut`'s `sure`), since saving over a miss
+  wrote over what somebody had already added; the scanner stays up through a run (`stay`), and the phone's
+  own never reads the one just done again (`skip`); leaving with something typed asks; a drink goes by
+  100 ml; and ENERGY TYPED THAT CANNOT BE KCAL IS READ AS KJ (`guess`), because packs here lead with kJ
+  and 265 typed in a kcal box went out four times over. A figure ten times out is only named where the serving could
   hold it (`fuMacroCheck`): 20 g of protein in 100 g was offered as 200.
+  A REAL FOOD ONE LETTER FROM ANOTHER IS NOT A MISTAKE: "2 beers" was a rump steak and "pasties" pasta,
+  ticked. Sure is judged on the singular, and the front of `TYPO_X` is the ones seven hundred food words
+  turned up. A ham and cheese sandwich is one sandwich (`SAY_BUN`); commas or a count make Enter the meal;
+  the row waits for a pause, since half a word is another food, and its total says what it leaves out.
   A WHOLE MEAL CAN BE TYPED, on request, off another app's adverts ("Type it. Don't worry about
   typos"): `fuTypeMeal` reads the search box with the voice's own reader, and where it holds more
   than one thing or an amount one row (`#fuTypeGo`) goes over the results and opens the same list
