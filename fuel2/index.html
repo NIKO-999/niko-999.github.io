@@ -761,7 +761,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-b4m b { font-size: 14px; font-weight: 700; }
 .fu-b4m small { font-size: 12px; color: var(--dim); }
 .fu-frows { padding: 2px 14px; }
-.fu-sh-hd.is-bar { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; padding: 4px 8px 6px; }
+.fu-sh-hd.is-bar { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; padding: 4px 8px 6px; } .fu-sh-hd.is-bar h2 { text-align: center; }
 .fu-sheet.is-page .fu-sh-hd.is-bar h2 { font-size: 17px; font-weight: 600; text-align: center; padding-top: 0; letter-spacing: 0; }
 .fu-hbk { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); }
 .fu-hbk svg { width: 24px; height: 24px; }
@@ -890,6 +890,16 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-scan-top .fu-torch[aria-pressed="true"] { background: #fff; color: #141417; }
 .fu-scan-msg { position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-b) + 86px); text-align: center; font-size: 14px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
 .fu-scan-msg:empty { display: none; }
+.fu-scan-ok { position: absolute; left: 50%; bottom: calc(var(--safe-b) + 84px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); min-height: 44px; padding: 10px 18px; border-radius: 22px; background: rgba(20, 20, 23, .86); font-size: 14px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.fu-scan-ok[hidden] { display: none; } .fu-scan-ok .fu-ic { flex: none; width: 16px; height: 16px; } .fu-scan.is-busy .fu-scan-ok, .fu-scan.is-native .fu-scan-ok { display: none; }
+.fu-pnb { display: flex; align-items: baseline; gap: 8px; padding: 2px 2px 0; } .fu-pnb b { font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -.03em; } .fu-pnb span { font-size: 16px; color: var(--dim); }
+.fu-pnl { margin-top: 16px; padding: 4px 16px; } .fu-pnl button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 62px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--ink); text-align: left; } .fu-pnl button:first-child { border-top: 0; }
+.fu-pnl b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; } .fu-pnl small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); } .fu-pnl em { font-style: normal; font-size: 13px; color: var(--dim); } .fu-pnl em.is-new { color: var(--log-ink); font-weight: 600; }
+.fu-pnf { display: block; padding: 10px 14px 0; border-radius: 14px; background: var(--card2); } .fu-pnf + .fu-pnf { margin-top: 8px; } .fu-pnf span { display: block; font-size: 12px; color: var(--dim); } .fu-pnf input { width: 100%; min-height: 34px; padding: 0 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; outline: none; } .fu-pnf input::placeholder { color: var(--quiet); font-weight: 400; }
+.fu-pnf:focus-within, .fu-png > div:focus-within { box-shadow: inset 0 0 0 1.5px var(--log-ink); }
+.fu-png { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; } .fu-png > div { padding: 6px 4px 0; border-radius: 16px; background: var(--card2); text-align: center; } .fu-png > div[data-chk] { outline: 1.5px dashed var(--dim); outline-offset: -3px; } .fu-png > div[data-bad] { outline: 1.5px solid var(--bad); outline-offset: -2px; }
+.fu-png input { width: 100%; min-height: 34px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 19px; font-weight: 700; text-align: center; outline: none; } .fu-png input::placeholder { color: var(--quiet); font-weight: 400; } .fu-png label, .fu-png button { display: block; width: 100%; height: 30px; padding: 0 0 8px; font-size: 12px; font-weight: 400; line-height: 22px; color: var(--dim); } .fu-png button { color: var(--log-ink); font-weight: 600; }
+.fu-pnt { margin: 12px 2px 0; font-size: 13px; line-height: 1.35; color: var(--dim); text-align: center; }
 .fu-scan-hand { position: absolute; left: 50%; bottom: calc(var(--safe-b) + 84px); transform: translateX(-50%); min-height: 44px; padding: 0 18px; border-radius: 22px; background: rgba(20, 20, 23, .82); color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .fu-scan.has-hand .fu-scan-msg { bottom: calc(var(--safe-b) + 140px); }
 .fu-scan.is-native .fu-scan-hand, .fu-scan.is-busy .fu-scan-hand { display: none; }
@@ -1746,7 +1756,7 @@ function fuSup(code) {
 
 /* ═══════════ STORE ═══════════ */
 function fuDefault() {
-  return { v: 1, log: {}, mine: [], recent: [], meals: [], recipes: [], wlog: {}, cheat: [],
+  return { v: 1, log: {}, mine: [], pan: [], recent: [], meals: [], recipes: [], wlog: {}, cheat: [],
     tg: { goal: 'keep', cm: null, age: null, sex: '', act: 1, own: null },
     un: { e: 'kcal', g: 'g', w: 'L', b: 'kg', h: 'cm' },
     wa: { goal: 3000, adds: [600, 1500] },
@@ -1827,6 +1837,7 @@ function fuClean(o) {
     if (Array.isArray(src.w)) day.w = src.w.map(function (v) { return fin(v, 1, 5000); }).filter(function (v) { return v !== null; }).map(function (v) { return Math.round(v * 10) / 10; });
     if (day.e.length || day.w.length) d.log[k] = day;
   });
+  if (Array.isArray(o.pan)) d.pan = o.pan.map(function (x) { return x && /^(\d{8}|\d{12,14})$/.test(x.bc) && typeof x.n === 'string' && x.n.trim() && ['p', 'c', 'f'].every(function (m) { return fin(x[m], 0, 100) !== null; }) ? { bc: x.bc, n: x.n.trim().slice(0, 80), br: typeof x.br === 'string' ? x.br.slice(0, 40) : '', p: +x.p, c: +x.c, f: +x.f, k: fin(x.k, 0, 900) || 0, sq: fin(x.sq, 0, 2000) || 0, no: x.no === 1 ? 1 : 0, d: /^\d{4}-\d\d-\d\d$/.test(x.d) ? x.d : '' } : null; }).filter(Boolean).slice(0, 500);
   if (Array.isArray(o.mine)) d.mine = o.mine.map(fuCleanFood).filter(Boolean).slice(0, 300);
   if (Array.isArray(o.recent)) d.recent = o.recent.map(fuCleanFood).filter(Boolean).slice(0, 40);
   if (Array.isArray(o.okbc)) d.okbc = o.okbc.filter(function (x) { return typeof x === 'string' && /^\d{8,14}$/.test(x); }).slice(-300);
@@ -5925,7 +5936,8 @@ function fuMacroCheck(o, fmt) {
     var mkOf = function (t) { return (17 * t.p + 17 * t.c + 37 * t.f + 8 * fb) / KJ; };
     var fits = function (t) { return Math.abs(mkOf(t) - e) <= Math.max(8, e * 0.15); };
     if (!fits({ p: p, c: c, f: f })) {
-      var s2 = slip(fits), mk = mkOf({ p: p, c: c, f: f });
+      /* a slip that would weigh more than the serving is not one: 20 g of protein in 100 g is never 200 */
+      var s2 = slip(function (t) { return fits(t) && !(wg > 0 && t.p + t.c + t.f > wg * 1.02 + 0.5); }), mk = mkOf({ p: p, c: c, f: f });
       return { ok: false, x: s2 ? [s2] : ['e'], why: s2 ? 'Check the ' + NM[s2] + ': the macros make ' + fmt(mk) + ' against the label\u2019s ' + fmt(e) : 'The macros make ' + fmt(mk) + ' against the energy\u2019s ' + fmt(e) + '. Check them against the pack' };
     }
   }
@@ -6666,22 +6678,20 @@ function fuOwnSheet(meal, k, bc, o) {
      when the first one is sent, not when the words are drawn. On by
      default, because a product nobody shares is one every scan misses */
   var tell = !S.told;
-  if (o.seed) share = true;
   /* A FIX IS FOR YOU: the product was found, so it is already in a
      database and the switch to add it to one would be asking a question
      with no point. It only shows for a barcode nobody has */
   if (o.fix) share = false;
-  if (o.seed && tell) b.appendChild(el('<p class="fu-sub" id="fuOwnSeedSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Solva Food\'s server, so anyone\'s next scan finds it. Nothing about you goes with it, and nothing is added to your day.</p>'));
   function shareRow() {
     card.appendChild(el('<div class="fu-frow"><span>Add to Solva Food\'s database</span><button type="button" class="fu-sw" role="switch" id="fuOwnShare" aria-label="Add to Solva Food\'s database"></button></div>'));
     if (tell) b.appendChild(el('<p class="fu-sub" id="fuOwnShareSaid" style="margin-top:6px">Barcode ' + esc(bc) + ': its name and these figures go to Solva Food\'s server, so anyone\'s next scan finds it. Nothing about you goes with it.</p>'));
     $('#fuOwnShare', b).addEventListener('click', function () { share = !share; paint(); });
   }
-  if (bc && !o.seed && !o.fix) shareRow();
+  if (bc && !o.fix) shareRow();
   /* NO BARCODE, NO DATABASE: a product is found by its barcode, so one
      typed in or read from a screenshot without a scan has nothing to be
      found under. The row scans one in, and with it comes the switch */
-  if (!bc && !o.seed && !o.pick) {
+  if (!bc && !o.pick) {
     var bcRow = el('<div class="fu-frow"><span>Barcode</span><button type="button" class="fu-link" id="fuOwnBc">Scan to add to Solva Food\'s database</button></div>');
     card.appendChild(bcRow);
     $('#fuOwnBc', bcRow).addEventListener('click', function () {
@@ -6732,7 +6742,7 @@ function fuOwnSheet(meal, k, bc, o) {
   $('#fuOwnW', card).addEventListener('input', paint);
   ['p', 'c', 'f'].forEach(function (x) { $('#fuOwn' + x, mac).addEventListener('input', function () { dis = dis.filter(function (d) { return d !== x; }); }); });
   var go = el('<button type="button" class="fu-btn is-log" id="fuOwnGo"></button>');
-  function paintGo() { go.textContent = o.fix ? 'Save fix' : o.seed ? 'Add to Solva Food\'s database' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
+  function paintGo() { go.textContent = o.fix ? 'Save fix' : o.pick ? 'Add to ' + fuPickW(o.pick).to : 'Add to ' + fuMealName(meal).toLowerCase(); }
   paintGo();
   go.addEventListener('click', function () {
     if (ek() === null) { fuToast('Type the energy as it is on the label'); return; }
@@ -6758,12 +6768,6 @@ function fuOwnSheet(meal, k, bc, o) {
        and a sheet that went silent on Add read as broken: say which box */
     if (!fd) { fuToast(wg ? 'Those figures weigh more than ' + fuG(wg) + '. Check the weight' : 'Check those figures'); return; }
     if (brand && fd) fd.br = String(brand).slice(0, 40);
-    if (o.seed) {
-      if (!($('#fuOwnN', b).value || '').trim()) { fuToast('Type the product\'s name'); $('#fuOwnN', b).focus(); return; }
-      S.told = true; fuSave(); fuShare(bc, fd); fuCloseAll(); fuToast('Added ' + n + ' to Solva Food\'s database');
-      setTimeout(function () { fuScan(null, null, { seed: true }); }, 350);
-      return;
-    }
     /* a product with no name of its own is not worth anybody else's scan */
     if (bc && sends() && fd && ($('#fuOwnN', b).value || '').trim()) { if (!o.fix) S.told = true; fuShare(bc, fd); }
     /* A FIX IS NOT A MEAL: the corrected food is kept under its barcode
@@ -7612,7 +7616,7 @@ function fuFsBar(code, stop) {
    and go when the app next opens or the next share gets through */
 var FU_FQ = 'fuel2.fq.v1';
 function fuShareQ() { try { var q = JSON.parse(localStorage.getItem(FU_FQ) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
-function fuShareQSet(q) { try { if (q.length) localStorage.setItem(FU_FQ, JSON.stringify(q.slice(-50))); else localStorage.removeItem(FU_FQ); } catch (e) {} }
+function fuShareQSet(q) { try { if (q.length) localStorage.setItem(FU_FQ, JSON.stringify(q.slice(-300))); else localStorage.removeItem(FU_FQ); } catch (e) {} }
 function fuShareSend(code, body) {
   return fuFetch(FR_URL + '/v1/food/' + code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }, 8000)
     .then(function (r) { return r.ok ? 'ok' : r.status === 400 ? 'no' : 'later'; }, function () { return 'later'; });
@@ -7714,26 +7718,137 @@ function fuGotCode(code, meal, k, after, o) {
   });
 }
 
-/* ═══════════ ADD PRODUCTS ═══════════
-   STOCKING THE DATABASE, a shelf at a time: scan, and a product Fuel users
-   or Open Food Facts already have says so and the scanner comes straight
-   back; one nobody has opens the label, then its name, then the scanner
-   again. Nothing is logged to your day and nothing is kept in your foods:
-   this is for everybody's next scan, not your diary */
+/* ═══════════ SCAN MY PANTRY ═══════════
+   STOCKING THE DATABASE, a shelf at a time, under Products on You: scan, and a product Solva Food
+   or Open Food Facts already has says so and the scanner comes straight back; one nobody has opens
+   its label, then a small card to check, then the scanner again, saying what was saved. Nothing is
+   logged to your day and nothing is kept in your foods: this is for everybody's next scan, not your
+   diary. It was Enter macros with another button, a full page a product, with nothing to say how you
+   were going; on request, off pictures, it is a count, a list and a card. S.pan is what this phone
+   has added, and a press on one fixes it and sends it again */
+var panNew = {};
+function fuPanDay(d) { if (!d) return ''; var t = fuDayWord(d); return /^(Today|Yesterday)$/.test(t) ? t : t.replace(/^\w+, /, ''); }
+function fuPanScan(note, ok) {
+  var n = Object.keys(panNew).length;
+  return fuScan(null, null, { seed: true, back: fuPantry, note: note, ok: ok, title: 'Scan my pantry' + (n ? ' \u00b7 ' + n : '') });
+}
+function fuPantry() {
+  var n = S.pan.length, b = el('<div class="fu-num" id="fuPanBody"></div>'), sh, go = el('<button type="button" class="fu-btn is-log" id="fuPanGo"></button>');
+  if (n) {
+    b.appendChild(el('<div class="fu-pnb"><b>' + n + '</b><span>product' + (n === 1 ? '' : 's') + ' added by you</span></div>'));
+    var l = el('<div class="fu-card fu-pnl" id="fuPanList"></div>'); b.appendChild(l);
+    S.pan.slice(0, 200).forEach(function (x) {
+      var w = el('<button type="button"><span><b></b><small></small></span><em></em></button>'), nw = !!panNew[x.bc];
+      $('b', w).textContent = x.n; $('small', w).textContent = fuEFull(x.k || kc(x.p, x.c, x.f)) + ' per 100 g'; $('em', w).textContent = x.no ? 'Not added' : nw ? 'New' : fuPanDay(x.d); if (x.no || nw) $('em', w).className = 'is-new';
+      w.setAttribute('aria-label', x.n + ', ' + $('small', w).textContent + (x.no ? '. Not added' : '') + '. Fix');
+      w.addEventListener('click', function () { fuSwap(sh, function () { return fuPanCard(x.bc, x); }); });
+      l.appendChild(w);
+    });
+  } else b.appendChild(el('<div class="fu-rcnone" id="fuPanEmpty">' + IC.scan + '<b>Scan what\u2019s in your kitchen</b><p>Anything we don\u2019t have gets added, so it scans next time.</p></div>'));
+  go.textContent = n && Object.keys(panNew).length ? 'Scan more' : 'Scan my pantry';
+  go.addEventListener('click', function () { fuPanScan(); setTimeout(function () { sh.close(true); }, 300); });
+  sh = fuSheet({ title: 'Products', body: b, foot: [go], id: 'fuPan', page: true });
+  return sh;
+}
+/* ONE PRODUCT, as little as it takes: what it is called and the four figures off the panel, per 100 g
+   because every panel here prints that column. was: one already added, being fixed */
+function fuPanCard(bc, was, part) {
+  var b = el('<div class="fu-num" id="fuPanCard"></div>'), sh, go = el('<button type="button" class="fu-btn is-log" id="fuPanSave"></button>'), eu = S.un.e === 'kJ' ? 'kJ' : 'kcal', sq = was ? was.sq || 0 : 0, fib = 0, dis = [], read = false, chkOn = !!was, gone = false;
+  var can = fuLabelCan(), lb = null, fr = null, lin = null, fin2 = null;
+  function say(bt, t, sm) { bt.classList.toggle('is-busy', /\u2026$/.test(t)); $('b', bt).textContent = t; $('small', bt).textContent = sm || ''; }
+  if (can) {
+    var two = el('<div class="fu-lbl2"></div>');
+    lb = el('<button type="button" class="fu-lbl" id="fuPanLabel">' + IC.label + '<span class="fu-spin" aria-hidden="true"></span><span><b></b><small></small></span></button>');
+    fr = el('<button type="button" class="fu-lbl" id="fuPanFront">' + IC.camera + '<span class="fu-spin" aria-hidden="true"></span><span><b></b><small></small></span></button>');
+    say(lb, 'Scan label'); say(fr, 'Snap front');
+    lin = el('<input type="file" accept="image/*" capture="environment" id="fuPanLabelIn" hidden>'); fin2 = el('<input type="file" accept="image/*" capture="environment" id="fuPanFrontIn" hidden>');
+    two.appendChild(lb); two.appendChild(fr); b.appendChild(two); b.appendChild(lin); b.appendChild(fin2);
+    lb.addEventListener('click', label);
+    lin.addEventListener('change', function () { var f = lin.files && lin.files[0]; if (f) got(fuLabelRead(f)); });
+    fr.addEventListener('click', function () { fin2.value = ''; fin2.click(); });
+    fin2.addEventListener('change', function () {
+      var f = fin2.files && fin2.files[0]; if (!f) return; say(fr, 'Reading\u2026');
+      fuReadLines(f).then(fuFrontParse).then(function (x) {
+        if (!x.n && !x.br) { say(fr, 'Snap front', 'Could not read'); return; }
+        if (x.n) $('#fuPanN', b).value = x.n; if (x.br) $('#fuPanBr', b).value = x.br; say(fr, 'Snap front', 'Read');
+      }).catch(function () { say(fr, 'Snap front', 'Could not read'); });
+    });
+  }
+  function label() {
+    var P = fuNat('FuelWidgets');
+    if (!P || typeof P.scanLabel !== 'function') { lin.value = ''; lin.click(); return; }
+    P.scanLabel().then(function (x) { if (x && !x.cancelled) got(Promise.resolve(fuLabelParse(x.lines))); }, function () { lin.value = ''; lin.click(); });
+  }
+  function got(pr) {
+    say(lb, 'Reading\u2026');
+    pr.then(function (x) {
+      if (!x || x.n < 2) { say(lb, 'Scan label', 'Could not read'); if (b.isConnected) fuToast('Could not read that label. Try again closer, flat and in good light'); return; }
+      ['p', 'c', 'f'].forEach(function (m) { $('#fuPan' + m, b).value = x[m] === null ? '' : String(r1(x[m])); });
+      setE(x.e > 0 ? x.e / KJ : null); sq = x.sq || 0; fib = x.b > 0 ? x.b : 0; dis = (x.dis || []).slice(); read = true; chkOn = true; say(lb, 'Scan label', 'Read'); paint();
+      /* the front follows by itself where the name is still wanted: a product is the two together */
+      if (!$('#fuPanN', b).value.trim()) setTimeout(function () { if (b.isConnected) fr.click(); }, 450);
+    }).catch(function () { say(lb, 'Scan label', 'Could not read'); });
+  }
+  b.appendChild(el('<label class="fu-pnf"><span>Name</span><input id="fuPanN" type="text" autocomplete="off" maxlength="80" placeholder="As on the pack"></label>'));
+  b.appendChild(el('<label class="fu-pnf"><span>Brand</span><input id="fuPanBr" type="text" autocomplete="off" maxlength="40" placeholder="Optional"></label>'));
+  var g = el('<div class="fu-png"><div><input id="fuPanE" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Energy per 100 grams"><button type="button" id="fuPanEU"></button></div></div>');
+  [['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat']].forEach(function (m) { g.appendChild(el('<div><input id="fuPan' + m[0] + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><label for="fuPan' + m[0] + '">' + m[1] + '</label></div>')); });
+  b.appendChild(g);
+  var note = el('<p class="fu-pnt" id="fuPanSaid" role="status"></p>'); b.appendChild(note);
+  /* THE MOMENT IT LEAVES THE PHONE, said the first time and not again */
+  if (!S.told) b.appendChild(el('<p class="fu-pnt" id="fuPanTell">Its barcode, name and numbers go to Solva Food\u2019s server, so it scans for everyone. Nothing about you goes with it.</p>'));
+  function setEU(u) { eu = u; var t = $('#fuPanEU', g); t.textContent = u; t.setAttribute('aria-label', 'Energy in ' + (u === 'kJ' ? 'kilojoules' : 'calories') + '. Press to change'); }
+  function setE(k) { $('#fuPanE', g).value = k == null ? '' : String(Math.round(eu === 'kJ' ? k * KJ : k)); }
+  /* undefined left empty, null when it cannot be one */
+  function v(m) { var t = String($('#fuPan' + m, g).value).replace(',', '.').trim(), n = +t; if (t === '') return undefined; if (!isFinite(n) || n < 0) return null; if (m === 'E') { n = eu === 'kJ' ? n / KJ : n; return n <= 902 ? n : null; } return n <= 100 ? n : null; }
+  function paint() {
+    var bad = false; ['E', 'p', 'c', 'f'].forEach(function (m) { var n = $('#fuPan' + m, g), x = v(m) === null; if (x) { bad = true; n.setAttribute('aria-invalid', 'true'); n.parentNode.setAttribute('data-bad', ''); } else { n.removeAttribute('aria-invalid'); n.parentNode.removeAttribute('data-bad'); } n.parentNode.removeAttribute('data-chk'); });
+    var ck = chkOn && !bad ? fuMacroCheck({ p: v('p') || 0, c: v('c') || 0, f: v('f') || 0, e: v('E') || 0, wg: 100, fb: fib, dis: dis }, function (k) { return fmtN(eu === 'kJ' ? k * KJ : k) + ' ' + eu; }) : null;
+    if (ck && !ck.ok) ck.x.forEach(function (m) { var n = $('#fuPan' + (m === 'e' ? 'E' : m), g); if (n) n.parentNode.setAttribute('data-chk', ''); });
+    note.textContent = bad ? 'That can\u2019t be right for 100 g' : ck && !ck.ok ? ck.why : 'Per 100 g, ' + (read ? 'off the label. Tap a number to fix it' : 'as the label prints it');
+    go.disabled = bad;
+  }
+  $('#fuPanEU', g).addEventListener('click', function () { var k = v('E'); setEU(eu === 'kJ' ? 'kcal' : 'kJ'); if (k > 0) setE(k); paint(); });
+  ['E', 'p', 'c', 'f'].forEach(function (m) { var n = $('#fuPan' + m, g); n.addEventListener('input', function () { dis = dis.filter(function (d) { return d !== m; }); paint(); }); n.addEventListener('change', function () { chkOn = true; paint(); }); n.addEventListener('focus', function () { try { n.select(); } catch (e) {} }); });
+  setEU(eu);
+  if (was) { $('#fuPanN', b).value = was.n; $('#fuPanBr', b).value = was.br || ''; ['p', 'c', 'f'].forEach(function (m) { $('#fuPan' + m, g).value = String(r1(was[m])); }); setE(was.k || null); }
+  else if (part) { if (part.n) $('#fuPanN', b).value = part.n; if (part.br) $('#fuPanBr', b).value = part.br; }
+  go.textContent = was ? 'Save' : 'Save and scan next';
+  go.addEventListener('click', function () {
+    if (gone) return;
+    var n = $('#fuPanN', b).value.trim(), p = v('p') || 0, c = v('c') || 0, f = v('f') || 0, k = v('E');
+    if (!n) { fuToast('Type its name'); $('#fuPanN', b).focus(); return; }
+    if (!(p + c + f > 0)) { fuToast(can ? 'Scan the label, or type its protein, carbs and fat' : 'Type its protein, carbs and fat'); return; }
+    var fd = fuCleanFood({ id: fuId(), n: n, br: $('#fuPanBr', b).value.trim(), per: { g: 100, p: p, c: c, f: f, k: k > 0 ? k : null }, sv: (sq > 0 && sq !== 100 ? [{ n: '1 serving \u00b7 ' + Math.round(sq) + ' g', m: sq / 100 }] : []).concat([{ n: '100 g', m: 1 }]), src: 'mine', bc: bc });
+    if (!fd) { fuToast('Protein, carbs and fat come to more than 100 g. Check them'); return; }
+    gone = true; S.told = true; if (!was) panNew[bc] = 1;
+    var x = { bc: bc, n: n, br: fd.br || '', p: p, c: c, f: f, k: k > 0 ? Math.round(k * 10) / 10 : 0, sq: sq, no: 0, d: was ? was.d : tk() };
+    /* fixed, it stays where it was in the list; new, it is the first */
+    S.pan = was ? S.pan.map(function (y) { return y.bc === bc ? x : y; }) : [x].concat(S.pan.filter(function (y) { return y.bc !== bc; })).slice(0, 500);
+    fuSave(); fuShare(bc, fd).then(function (a) { if (a === 'no') { x.no = 1; fuSave(); } }); if (view === 'you') fuRender();
+    if (was) { fuSwap(sh, fuPantry); fuToast('Fixed ' + n); return; }
+    fuPanScan(n + ' saved. Scan the next one', true); setTimeout(function () { sh.close(true); }, 300);
+  });
+  paint();
+  sh = fuSheet({ title: was ? 'Fix this product' : 'New product', body: b, foot: [go], id: 'fuPanC', back: fuPantry });
+  if (!was && can) setTimeout(function () { if (b.isConnected) label(); }, 380);
+  return sh;
+}
 function fuSeedCode(code, after, stop) {
-  var again = function () { setTimeout(function () { fuScan(null, null, { seed: true }); }, 350); };
+  var mine = S.pan.filter(function (x) { return x.bc === code; })[0];
+  if (mine) { after(); setTimeout(function () { fuPanScan('You\u2019ve added ' + mine.n); }, 350); return; }
+  var part = null;
   fuShared(code, stop).then(function (fd) {
     if (fd) return fd;
     return new Promise(function (res) { fuOffAllowed(function () { res(true); }, function () { res(false); }); }).then(function (ok) {
       if (!ok) return null;
-      return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.product ? fuOffFood(j.product) : null; }).catch(function () { return null; });
+      return fuFetch(OFF_URL + '/api/v2/product/' + code + '.json?fields=' + OFF_FIELDS, { signal: stop }, 10000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.product) return null; var f1 = fuOffFood(j.product); if (!f1) part = fuOffPart(j.product); return f1; }).catch(function () { return null; });
     });
   }).then(function (fd) {
+    if (stop && stop.aborted) return;
     after();
-    if (fd) { fuToast('Already found: ' + fd.n); again(); return; }
-    fuSwapNext = true;
-    fuOwnSheet(fuMealNow(), fuDay, code, { seed: true, label: fuLabelCan(), back: function () { again(); return null; } });
-    fuSwapNext = false;
+    if (fd) { setTimeout(function () { fuPanScan('We already have ' + fd.n); }, 350); return; }
+    fuPanCard(code, null, part);
   });
 }
 /* ═══════════ THE BARCODE SCANNER ═══════════
@@ -7936,7 +8051,10 @@ function fuScan(meal, k, so) {
   k = k || fuDay; meal = meal || fuMealNow(); so = so || {};
   if (scanApi) scanApi.close();
   var ov = el('<div class="fu-scan" id="fuScan" role="dialog" aria-modal="true" aria-label="Scan a barcode"><video playsinline muted autoplay></video><div class="fu-ret" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fu-scan-busy" role="status" aria-live="polite"><span class="fu-spin" aria-hidden="true"></span>Scanning…</div><div class="fu-scan-top"><button type="button" class="fu-x" aria-label="Back">' + IC.left + '</button><h2>Scan a barcode</h2><button type="button" class="fu-x fu-torch" id="fuTorch" aria-label="Light" aria-pressed="false" hidden>' + IC.bolt + '</button></div><div class="fu-scan-msg" role="status"></div><form class="fu-scan-ft"><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" placeholder="Enter barcode number" aria-label="Barcode number" id="fuScanIn"><button type="submit">Look up</button></form></div>');
+  if (so.title) { $('h2', ov).textContent = so.title; ov.setAttribute('aria-label', so.title); }
   document.body.appendChild(ov);
+  /* what the last one came to, over the camera that is already looking for the next */
+  if (so.note) { var sok = el('<div class="fu-scan-ok" role="status">' + (so.ok ? IC.check : '') + '<span></span></div>'); $('span', sok).textContent = so.note; ov.appendChild(sok); setTimeout(function () { if (sok.isConnected) fuFadeTo(sok, false); }, 4000); }
   var video = $('video', ov), msg = $('.fu-scan-msg', ov), stream = null, live = true, timer = null, last = null, cv = document.createElement('canvas');
   /* the code a lookup has just failed on, and when it was last in front of the camera */
   var off = null, offT = 0;
@@ -8055,7 +8173,7 @@ function fuScan(meal, k, so) {
   var NP = fuNat('FuelWidgets');
   if (NP && typeof NP.scanBarcode === 'function' && !so.web) {
     ov.classList.add('is-native');
-    NP.scanBarcode({ hand: !(so.code || so.seed) }).then(function (r) {
+    NP.scanBarcode({ hand: !(so.code || so.seed), title: so.title || '', note: so.note || '' }).then(function (r) {
       r = r || {};
       if (gone) return;
       if (r.code && /^\d{8,13}$/.test(r.code)) { ov.classList.remove('is-native'); done(r.code); return; }
@@ -8481,7 +8599,7 @@ function fuRenderYou() {
   add('fuRowW', IC.scale, 'Weight', w ? fuB(w.kg) : 'Log it', fuWeightSheet);
   add('fuRowRecipes', IC.pot, 'Recipes', S.recipes.length ? String(S.recipes.length) : 'Create', function () { fuYouSheet('Recipes', 'fuYouRecipesSh', fuYouRecipes); });
   if (S.meals.length) add('fuRowMeals', IC.bowl, 'Meals', String(S.meals.length), function () { fuYouSheet('Your meals', 'fuYouMealsSh', fuYouMeals); }, 'Your meals');
-  add('fuRowSeed', IC.scan, 'Products', 'Add', function () { fuScan(null, null, { seed: true }); }, 'Add products');
+  add('fuRowSeed', IC.scan, 'Products', S.pan.length ? S.pan.length + ' added' : 'Add', fuPantry, 'Add products');
   add('fuRowLift', IC.dumb, 'Solva', S.lift ? 'Connected' : 'Connect', function () { fuYouSheet('Solva', 'fuYouLift', function (b) { b.appendChild(fuLiftCard()); }); });
   add('fuRowWater', IC.drop, 'Water', fuW(S.wa.goal), function () { fuYouSheet('Water', 'fuYouWater', fuYouWater, null, true); });
   add('fuRowLook', IC.palette, 'Appearance', fuIcoName(), function () { fuYouSheet('Appearance', 'fuYouLook', fuYouLook); });

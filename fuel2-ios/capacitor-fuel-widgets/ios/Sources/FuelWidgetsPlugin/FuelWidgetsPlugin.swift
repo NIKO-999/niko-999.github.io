@@ -474,7 +474,9 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
 
         let title = UILabel()
         title.translatesAutoresizingMaskIntoConstraints = false
-        title.text = "Scan a Barcode"
+        // the page can name it for what it is doing (Scan my pantry, and how many so far)
+        let named = call?.getString("title") ?? ""
+        title.text = named.isEmpty ? "Scan a Barcode" : named
         title.textColor = .white
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         title.accessibilityTraits = .header
@@ -521,6 +523,9 @@ final class FuelScanHost: NSObject, DataScannerViewControllerDelegate, UITextFie
         note.layer.shadowOpacity = 0.7
         note.layer.shadowRadius = 6
         note.layer.shadowOffset = CGSize(width: 0, height: 1)
+        // and say what the last one came to: gone once a code is read or a number typed
+        let last = call?.getString("note") ?? ""
+        if !last.isEmpty { note.text = last }
         v.addSubview(note)
 
         // A CODE THAT WILL NOT READ IS STILL A PRODUCT IN YOUR HAND: round a

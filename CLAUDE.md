@@ -609,6 +609,14 @@ Single-file apps that share a design system:
   opens the remove page with the names handed over whole (`o.names`), never as
   a sentence to split again. The switch is AI, in Settings on You: in the app always, on the
   website once it has been allowed there.
+  SCAN MY PANTRY (`fuPantry`, `fuPanCard`, `S.pan`), on request, built as drawn: Products on You is a
+  page of its own, how many this phone has added, a list, and one button. It scans; one Solva Food or
+  Open Food Facts has says so and the scanner stays; one nobody has opens the label camera, then the
+  front, then a small card, and Save and scan next puts the scanner back saying what was saved (`title`
+  and `note` on `scanBarcode`). Per 100 g always, nothing logged and nothing kept in your foods. A press
+  on one in the list fixes it and sends it again; Not added is one the server would not have. It took
+  the place of Enter macros' `seed` way. A figure ten times out is only named where the serving could
+  hold it (`fuMacroCheck`): 20 g of protein in 100 g was offered as 200.
   A WHOLE MEAL CAN BE TYPED, on request, off another app's adverts ("Type it. Don't worry about
   typos"): `fuTypeMeal` reads the search box with the voice's own reader, and where it holds more
   than one thing or an amount one row (`#fuTypeGo`) goes over the results and opens the same list
