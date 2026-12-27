@@ -671,6 +671,42 @@ Single-file apps that share a design system:
   is a guess, shown as the closest match and never ticked, or milo is milk and cheezels cheese. One
   food misspelt is Did you mean over what is on the phone; the box and the online search keep the
   letters typed, and the corrected words are searched only on a press.
+  THE FOODS THAT COME WITH THE APP, on request ("try add all fast food", "pull as many figures as you can"):
+  `fuel2/foods-eat.txt` is what 21 places to eat publish and the everyday foods of AUSNUT 2023, portions and all;
+  `foods-shop.txt` is 52,000 packets by barcode off Open Food Facts, only where the energy is what the macros come to.
+  Both are made by `tools/foods` and never edited by hand, asked for by a stamp of what is in them (`BKV`), read into
+  memory and searched on the phone (`fuBkSay` said, `fuBkType` typed, `fuBkCode` scanned): nothing said or typed leaves
+  for them, and `foods-credits.txt` says whose they are, which two licences ask for. A place's own figure is used as
+  printed, but for Hungry Jack's mayonnaise, whose printed energy is a quarter of its own fat's; KFC prints kilojoules
+  and nothing else, so its rows say calories only. McDonald's and KFC refuse automated visits: leave them alone.
+  A place said is that place's food; with nobody named the plain food goes first; some of a name is the closest match
+  and NEVER TICKED. A word that is only in one of a food's other names is not that food (mayo, the chicken and mayo
+  sandwich). Every other test reads the app with the lists held back.
+  HOW PEOPLE TALK, AND WHAT THE PHONE MISHEARS (`SAY_HEARD`), found by an agent sent to trip it up before it went live, on
+  request: a time is not an amount ("around ten I had a latte" was ten lattes), "last night I smashed a parmi at the pub" is
+  a parmi, "mic chicken" and "to eggs" are put right, and a spoon goes on things, never the cup the survey lists first
+  ("two sugars" was 1,150 kcal). "For nuggets", "bun me" and "asahi" are said for themselves and are left. A packet that
+  prints no serving is never 100 g ticked, nor is a pizza shared. A pause that starts the phone's reader again keeps
+  what came before (`fuSayNewStart`), and removing takes the thing itself before a thing with it in. Never a lookbehind
+  in a pattern here: an older iPhone cannot read the page at all.
+  THE PLUS AS A MICROPHONE (`S.orb`, `fuOrbOpen`), on request with a picture, off until Mic button is turned on in
+  Settings and only where the phone can listen: one press listens, a pause ends it, and the list is up to be checked.
+  THE ORB IS OUR OWN (`fuOrbGl`), on request, chosen over three others: glass with the icon's glow lying in the bottom of it, on
+  the app's own page, light or dark. The first, off the picture, was rings and a hard rim and was called "bad quality". It moves
+  as you talk, on request: it swells and ripples with the voice (`level` from the iPhone, the loudness alone, kept nowhere).
+  THE WORDS IN IT ARE FADED AND NEVER BOLD, on request ("within the orb"): one tone with some of the glow in it, two sizes, and
+  an answer's figure is drawn the same way. THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
+  however it is put (`fuSayOpen`). It opens ONLY ONCE YOU HAVE FINISHED TALKING AND ONLY WHERE IT MAKES SENSE, on request:
+  opening the moment the word was heard was turned down, "I scanned it already" opens nothing, and a food said beside it is kept.
+  It is also to ask out loud in a voice that is not like Siri, with voices to pick in Settings: neither is built yet.
+  THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("just use it to ask for stats from the past 3 months", "as well as
+  logging"): `fuStatRead` reads a question by rules, `fuStatWhen` the time in it, `fuStatAns` answers from this phone's own
+  record and never changes anything. Voice that ran every setting was offered and narrowed to this. The figures are Progress's
+  own (an average is over the days with food on them, three months is 90 days), and the suite holds the two equal. NOT SURE IT
+  IS A QUESTION MEANS IT IS FOOD: with no question word, every word has to be one of a question's (`ST_FILL`). "And protein"
+  changes the last question (`fuStatNext`). What it cannot read goes to the free AI only once that is allowed, WHICH ONLY PUTS
+  THE QUESTION IN PLAIN WORDS (`ask` from `/v1/ai/food`), read again by the same rules: it never sees or says a figure of
+  theirs, and a number it added is refused. `tests/fixtures/fuel2-ask.json` is each question with how it reads.
   WATER SAID OR TYPED IS WATER (`fuSayWater`): a row of its own on the list, a glass 250 ml, a
   bottle 600, and logged to the day with the foods, one Undo for both. Coconut and tonic water are
   foods.
