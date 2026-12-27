@@ -114,7 +114,7 @@ for k, v in F.items():
 open(OUT + 'foods-eat.txt', 'w', encoding='utf-8').write('\n'.join('\t'.join(r).rstrip('\t') for r in eat))
 # the shops
 csv.field_size_limit(10 ** 9)
-R = [l.rstrip('\n').split('\t') for l in open(RAW + 'off_au.tsv', encoding='utf-8')]; H = R[0]; ix = {c: i for i, c in enumerate(H)}
+R = [l.rstrip('\n').split('\t') for l in open(RAW + 'off.tsv', encoding='utf-8')]; H = R[0]; ix = {c: i for i, c in enumerate(H)}
 def g_(r, c): return r[ix[c]].strip() if len(r) > ix[c] else ''
 def fl(r, c):
     try: return float(g_(r, c))
@@ -123,16 +123,34 @@ def titled(s):
     if len(s) > 3 and s.upper() == s and re.search('[A-Z]', s): s = s[:1] + s[1:].lower()
     return s[:1].upper() + s[1:]
 S, why = [], collections.Counter()
+# a listing with no maker very often has it in its name ("Helga's Soy and Linseed Bread"): the longest maker its name starts with
+def flat(t): return re.sub(r'[^a-z0-9 ]', '', t.lower().replace('&', 'and')).strip()
+MK = collections.Counter(); MKN = {}
+for r in R[1:]:
+    b = titled(tidy(g_(r, 'brands').split(',')[0]))[:32]
+    if len(flat(b)) > 3: MK[flat(b)] += 1; MKN.setdefault(flat(b), collections.Counter())[b] += 1
+WORD = {w for x in eat if not x[1] for w in flat(x[0]).split()}   # a food's own word is no maker found this way
+MAKERS = {k: MKN[k].most_common(1)[0][0] for k, n in MK.items() if n >= 8 and not all(w in WORD for w in k.split())}
+def maker(n):
+    w = flat(n).split()
+    for z in range(min(4, len(w) - 1), 0, -1):
+        k = ' '.join(w[:z])
+        if k in MAKERS: return MAKERS[k], ' '.join(n.split()[z:])
+    return '', n
 for r in R[1:]:
     n = tidy(g_(r, 'product_name')); b = tidy(g_(r, 'brands').split(',')[0]); code = g_(r, 'code').lstrip('0')
     if re.search('[\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]', n + b): why['not in our letters'] += 1; continue
-    if not n or not b: why['no name or brand'] += 1; continue
+    if not n: why['no name'] += 1; continue
+    if not b:
+        b, n = maker(n); why['no maker, found in its name' if b else 'no maker, kept without'] += 1
     if not re.match(r'^\d{8,14}$', code) or code[:1] == '2' and len(code) == 13: why['not a shop barcode'] += 1; continue
     p, c, f = (fl(r, k) for k in ('proteins_100g', 'carbohydrates_100g', 'fat_100g')); kj, kc = fl(r, 'energy-kj_100g'), fl(r, 'energy-kcal_100g')
     if None in (p, c, f): why['no macros'] += 1; continue
     if kj is None: kj = kc * 4.184 if kc is not None else fl(r, 'energy_100g')
     if kj is None: why['no energy'] += 1; continue
-    fb = min(fl(r, 'fiber_100g') or 0, 50); m = 17 * p + 17 * c + 37 * f + 8 * fb
+    al = fl(r, 'alcohol_100g') or 0; al = al if al <= 75 else 0   # printed by volume, and 29 kJ a gram
+    fb = min(fl(r, 'fiber_100g') or 0, 50); m = 17 * p + 17 * c + 37 * f + 8 * fb + 23 * al
+    if kc is not None and abs(m - kj) > max(45, .12 * kj) and abs(m - kc * 4.184) <= max(45, .12 * kc * 4.184): kj = kc * 4.184; why['its kJ wrong and its kcal right'] += 1
     if min(p, c, f) < 0 or p + c + f > 103 or kj > 3800 or m + kj < 20: why['impossible or nought'] += 1; continue
     if abs(m - kj) > max(45, .12 * kj): why['energy off its macros'] += 1; continue
     if len(n) < 3 or len(re.findall('[A-Za-z]', n)) < 3: why['no real name'] += 1; continue
@@ -140,7 +158,7 @@ for r in R[1:]:
     ml = bool(re.search(r'\d\s*(ml|l|litre)\b', ss)) or (not re.search(r'\d\s*(g|kg)\b', ss) and bool(re.search(r'\d\s*(ml|l|litre)\b', q)))
     n = titled(n)
     if n.lower().startswith(b.lower() + ' ') and len(n) - len(b) > 4: n = titled(n[len(b) + 1:])
-    S.append(dict(n=n[:70], b=titled(b)[:32], kj=kj, p=p, c=c, f=f, sq=sq if 1 < sq < 800 else 0, ml=ml, bc=code, cat=(g_(r, 'categories_en').split(',') or [''])[-1], sc=fl(r, 'unique_scans_n') or 0, ph=bool(g_(r, 'image_nutrition_url'))))
+    S.append(dict(n=n[:70], b=titled(b)[:32] if b else '', au='en:australia' in g_(r, 'countries_tags'), kj=kj, p=p, c=c, f=f, sq=sq if 1 < sq < 800 else 0, ml=ml, bc=code, cat=(g_(r, 'categories_en').split(',') or [''])[-1], sc=fl(r, 'unique_scans_n') or 0, ph=bool(g_(r, 'image_nutrition_url'))))
 # one far from its own kind was typed wrong: a serve put in as 100 g still adds up
 by = collections.defaultdict(list)
 for x in S: by[x['cat']].append(x['kj'])
@@ -149,7 +167,7 @@ def odd(x):
     m = med.get(x['cat'])
     return m and m > 400 and (x['kj'] < m * .38 or x['kj'] > m * 2.6) and not re.search(r'(?i)light|lite|zero|diet|sugar free|no sugar|low|skim|konjac', x['n'])
 w = [x for x in S if odd(x)]; why['far from its own kind'] = len(w); S = [x for x in S if not odd(x)]
-S.sort(key=lambda x: (-min(x['sc'], 50), not x['ph'], x['b'].lower(), x['n'].lower())); seen = set(); L = []
+S.sort(key=lambda x: (not x['au'], not x['b'], -min(x['sc'], 50), not x['ph'], x['b'].lower(), x['n'].lower())); seen = set(); L = []
 for x in S:
     if x['bc'] in seen: continue
     seen.add(x['bc']); u = 'm' if x['ml'] else 'g'

@@ -4,7 +4,7 @@
 never edited by hand. What a line holds, and whose the figures are, is in `fuel2/foods-credits.txt`.
 
     mkdir raw
-    python3 off.py raw          # Open Food Facts' export, the Australian part of it, to raw/off_au.tsv
+    python3 off.py raw          # Open Food Facts' export, the Australian and New Zealand part of it, to raw/off.tsv
     python3 -I aus.py raw       # from AUSNUT 2023's two spreadsheets, saved in raw as aus9.xlsx and aus4.xlsx
     python3 -I build.py raw     # both lists, and their fingerprints in fuel2/index.html
 
