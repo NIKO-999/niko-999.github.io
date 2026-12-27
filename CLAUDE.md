@@ -68,10 +68,14 @@ Single-file apps that share a design system:
   How long is one row: 20, 30, 45, 60 and Other.
   TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
   middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
-  An icon on You opens twelve icons (Cycle in Calendar's place while the cycle is tracked), and each is two or
-  three steps on a card of exactly the same size: the app's own buttons on a small screen, a ring round the one
+  An icon on You opens twelve icons, and for a woman a row of three more on the cycle, on request (find your way
+  round it, the period, symptoms), and each is two to five steps on a card of exactly the same size: the app's own buttons on a small screen, a ring round the one
   to press, a finger pressing it, one line saying it, and Try it at the end, which goes there. They are made with
   the app's own classes and words, so a button that is moved or renamed is changed here too.
+  NOTHING IN ONE EVER GOES EMPTY, on report ("it's quite glitchy"): each loop and each page went by way of
+  black. A take is a layer that fades in whole over the last one (`play`), a page leaving fades off the one
+  under it, the ring and the finger are laid over the screen and never part of a button, and the finger comes
+  up beside what it presses and leaves. A new step says what happens and never how long it lasts.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
