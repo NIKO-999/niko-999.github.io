@@ -160,6 +160,8 @@ Single-file apps that share a design system:
   alone, on request (it had taken the other four off): alone it is standard strength
   and a standard session, beside Strong a strong one that was a standard session. Never
   beside a word in both pairs. The coach plans from it as from nothing said.
+  CALISTHENICS IS IN THE APP'S COLOUR, on request, where it had a green of its own (`--cal`
+  follows `--log`, `--cal-t` is the one for letters). Only a rest that is up is red.
   THE APP COLOUR AND THE PROFILE COLOUR ARE TWO THINGS, on request. `lift.skin.v1`
   is one of eight (`LF_SKN`: Violet, Gold, Graphite, Ember, Green, Teal, Pink, Chocolate); it
   dresses the app, share cards and widgets, changes the Home Screen icon

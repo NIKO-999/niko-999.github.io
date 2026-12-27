@@ -143,7 +143,7 @@ Asked for on 27 December 2026: "a calisthenics ad ... at the park w the blurred 
 | 37 | Train together, set for set.: the two phones as `docs/BEST-FEATURES.md` has them |
 | 41 | They go in to the icon while the camera goes in to the bar. The last picture is the first |
 
-**No green**, on request ("Don't have it green and have it the accent colour"). Calisthenics is green in the app (`--cal`); `grab.js` turns it the app's orange for the film.
+**No green**, on request ("Don't have it green and have it the accent colour"). Calisthenics had a green of its own in the app (`--cal`); it is the app's own colour there now too, on request.
 
     PYTHONPATH=lib python3 cali/park.py work/open/ 864 1536 16 0 .0333 .0667 ... 4      a picture for each thirtieth of a second. bpy==5.2.6, about 40 s each on four cores
     SHOT=focus|rungs|whip ... cali/park.py work/hi/focus- ...                          the focus pull, the ladder with 0 to 6 lit, and the camera's way over to it. SCR=45 is the phone's light on the ground
