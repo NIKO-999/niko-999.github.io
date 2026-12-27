@@ -3707,9 +3707,11 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfFr .fr-lg { gap: 5px; } #lfFr .fr-lg-r { font-size: 14.5px; } #lfFr .fr-lg-r i { width: 8px; height: 8px; } #lfFr .fr-lg-r span { font-weight: 550; letter-spacing: -.016em; } #lfFr .fr-lg-r b { font-size: 13px; font-weight: 500; }
 @media (max-width: 359px) { #lfFr .fr-top { gap: 16px; } #lfFr .fr-top .fr-rg-w > svg { width: 116px; height: 116px; } #lfFr .fr-lg-r { font-size: 13px; } }
 /* a person: their name, what they wear, how many of their days are done, and under the name the week as seven bars in their colour, on request */
-#lfFr #frBoard .fr-row { grid-template-columns: 8px minmax(0, 1fr) auto auto; gap: 11px 13px; min-height: 66px; padding: 15px 10px 18px; align-items: center; } #lfFr #frBoard .fr-strip { grid-column: 2 / -1; } .fr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
+#lfFr #frBoard .fr-row { grid-template-columns: 8px minmax(min-content, 1fr) minmax(0, auto) auto; gap: 11px 13px; min-height: 66px; padding: 15px 10px 18px; align-items: center; } #lfFr #frBoard .fr-strip { grid-column: 2 / -1; } .fr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
 #lfFr #frBoard .fr-t > b { font-size: 16px; font-weight: 570; letter-spacing: -.018em; } #lfFr #frBoard .fr-t > span:empty { display: none; } #lfFr #frBoard .fr-t > span { font-size: 12.5px; } #lfFr #frBoard .fr-live::before { display: none; }
-#lfFr #frBoard .fr-bg { gap: 4px; margin: 0; }
+#lfFr #frBoard .fr-bg { gap: 4px; margin: 0; justify-content: flex-end; min-width: 0; }
+/* a name is never cut: the medals beside it draw in instead, all of them alike */
+#lfFr #frBoard .fr-bg > * { flex: 0 1 auto; min-width: 0; } #lfFr #frBoard .fr-bg .lf-coin img { max-width: 100%; object-fit: contain; }
 /* a friend's page */
 .lf-sheet.fr-prof .fr-ban { margin: 0; padding: 40px 0 0; background: none; } .lf-sheet.fr-prof .fr-ban::before, .lf-sheet.fr-prof .fr-ban::after { display: none; } .lf-sheet.fr-prof .fr-ban:not(.has-emblem) .fr-ban-av { display: none; }
 .lf-sheet.fr-prof .fr-ban-t b { font-size: 34px; line-height: 1.1; letter-spacing: -.042em; } .lf-sheet.fr-prof .fr-ago { font-size: 14px; margin-top: 8px; } .lf-sheet.fr-prof .fr-ban-sc { justify-content: space-between; gap: 8px; margin-top: 34px; } .lf-sheet.fr-prof .fr-ban-c { flex: 1; width: auto; } .lf-sheet.fr-prof .fr-ban-c b { font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.3; }
