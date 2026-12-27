@@ -3730,14 +3730,22 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfCal > .lf-seg { display: flex; align-self: flex-end; margin: -66px 4px 0 0; padding: 0; background: none; } #lfCal > .lf-seg button { height: 34px; margin: 5px 0; padding: 0 13px; border-radius: 17px; font-size: 13.5px; font-weight: 500; } #lfCal > .lf-seg button::before { inset: -5px 0; } #lfCal > .lf-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 #lfCal .lf-calnav { margin: 26px 0 0 10px; } #lfCal .lf-calnav b { flex: 1; order: -1; min-width: 0; font-size: 34px; font-weight: 650; line-height: 1.06; letter-spacing: -.042em; cursor: pointer; } #lfCal .lf-calnav .lf-cy-sub { letter-spacing: 0; margin-top: 8px; }
 #lfCal[data-m="week"] .lf-calnav { margin-top: 0; } #lfCal[data-m="week"] .lf-calnav b { font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; } #lfCal[data-m="week"] .lf-calnav.has-cy b { line-height: 1.3; }
-#lfCal > .lf-card:has(#lfMonth) { display: flex; flex-direction: column; margin-top: -22px; padding: 0 0 0 !important; } #lfCal .lf-calt { order: 0; margin: 0 10px 26px; padding: 0; border: 0; gap: 0; font-size: 14px; color: var(--dim); display: flex; justify-content: flex-start; } #lfCal .lf-calt svg { display: none; } #lfCal .lf-calt b { font-weight: 400; } #lfCal .lf-calt span + span::before { content: ','; margin-right: 4px; }
+#lfCal > .lf-card:has(#lfMonth) { display: flex; flex-direction: column; margin-top: -22px; padding: 0 0 0 !important; } #lfCal .lf-calt { order: 0; margin: 0 10px 26px; padding: 0; border: 0; gap: 0; font-size: 14px; color: var(--dim); display: flex; justify-content: flex-start; } #lfCal .lf-calt svg { display: none; } #lfCal .lf-calt b { font-weight: 600; color: var(--ink); } #lfCal .lf-calt span { gap: 4px; font-weight: 400; } #lfCal .lf-calt em { font-style: normal; } #lfCal .lf-calt span + span { margin-left: 16px; }
 #lfCal .lf-dows { order: 1; font-size: 12px; font-weight: 400; } #lfCal .lf-month { order: 2; position: relative; gap: 4px 0; } .lf-rgs { position: absolute; left: -10px; top: -10px; width: calc(100% + 20px); height: calc(100% + 20px); pointer-events: none; }
-#lfCal .lf-cell { aspect-ratio: auto; height: 52px; font-size: 14.5px; font-weight: 400; color: var(--quiet); } #lfCal .lf-cell.is-on { color: var(--ink); font-weight: 600; } #lfCal .lf-cell.is-ahead { color: var(--ahead); } #lfCal .lf-cell.is-now { box-shadow: none; color: var(--log-i); font-weight: 650; font-size: 16px; }
-#lfCal .lf-cell.is-on .lf-cb { display: none; } #lfCal .lf-cb.is-rest { width: 5px; height: 5px; } #lfCal .lf-cb.is-rest b { width: 5px; } #lfCal .lf-cb.is-rest::after { display: none; }
-#lfCal .lf-calf { order: 3; margin: 22px 10px 0; } #lfCal #lfSk { order: 4; margin: 0 10px; padding: 18px 0 0; border: 0; } #lfCal .lf-sk-h > svg { display: none; } #lfCal .lf-sk-h b { font-size: 15px; font-weight: 600; } #lfCal .lf-cy-key, #lfCal .lf-cyl { order: 5; }
+#lfCal .lf-cell { aspect-ratio: auto; height: 52px; font-size: 14.5px; font-weight: 400; color: var(--quiet); } #lfCal .lf-cell.is-on { color: var(--ink); font-weight: 600; } #lfCal .lf-cell.is-ahead { color: var(--ahead); } #lfCal .lf-cell.is-now { box-shadow: none; color: var(--on-log); font-weight: 650; } #lfCal .lf-cell.is-now::before { content: ''; position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: var(--log); z-index: -1; } #lfCal .lf-cell.is-now .lf-cb.is-rest, #lfCal .lf-cell.is-now .lf-dots svg { display: none; }
+#lfCal .lf-cell.is-on .lf-cb { display: none; } #lfCal .lf-cb.is-rest { width: 4px; height: 4px; } #lfCal .lf-cb.is-rest b { width: 4px; border-radius: 50%; opacity: .7; } #lfCal .lf-cb.is-rest::after { display: none; }
+#lfCal .lf-calf { order: 3; margin: 22px 10px 0; } #lfCal #lfSk { order: 4; margin: 0 10px; padding: 18px 0 0; border: 0; } #lfCal .lf-sk-h > svg { display: none; } #lfCal .lf-sk-h b { font-size: 15px; font-weight: 600; } #lfCal .lf-sk-h { align-items: center; } #lfCal .lf-sk-h .lf-lab { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); } #lfCal .lf-cy-key, #lfCal .lf-cyl { order: 5; }
 .lf-cn { text-align: center; margin: -22px 0 0; } .lf-cn canvas { display: block; width: 100%; height: 230px; touch-action: pan-y; } .lf-cn b { display: block; font-size: 19px; font-weight: 640; letter-spacing: -.026em; } .lf-cn span { display: block; margin-top: 3px; font-size: 13px; color: var(--quiet); }
-#lfCal #lfWeekList { padding: 0 10px !important; } #lfCal .lf-wk { min-height: 56px; grid-template-columns: 46px minmax(0, 1fr) auto; } #lfCal .lf-wk .lf-wd { text-align: left; } #lfCal .lf-wk.is-plan .lf-wn b { color: var(--ink); font-weight: 550; } #lfCal .lf-wk .lf-wn b { font-size: 15px; } #lfCal .lf-wk .lf-wn span:empty { display: none; }
+#lfCal #lfWeekList { padding: 0 10px !important; } #lfCal .lf-wk { min-height: 56px; grid-template-columns: 58px minmax(0, 1fr) auto auto; } #lfCal .lf-wk .lf-wd { text-align: left; } #lfCal .lf-wk.is-plan .lf-wn b { color: var(--ink); font-weight: 550; } #lfCal .lf-wk .lf-wn b { font-size: 15px; } #lfCal .lf-wk .lf-wn span:empty { display: none; }
 .lf-turn { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; } #lfCal > * { transition: opacity .28s; } #lfCal.is-turn > :not(.lf-seg):not(.lf-h1) { opacity: 0; transition: opacity .1s; }
+/* the period is one band, and its days meet without crossing: where they crossed there was a stripe */
+#lfCal .lf-cell > .lf-cym { top: 6px; bottom: 6px; border-radius: 20px; } #lfCal .lf-cell.is-cyl > .lf-cym { left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; } #lfCal .lf-cell.is-cyr > .lf-cym { right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#lfCal .lf-cell .lf-dots { position: absolute; left: 0; right: 0; bottom: 10px; justify-content: center; } #lfCal .lf-cell:is(.is-on, .is-now) .lf-dots { display: none; }
+#lfCal[data-m="month"] .lf-calnav.has-cy { align-items: flex-start; }
+/* THE WEEK: a day is its name and its date, today is lit, and a day done says what you moved beside its tick */
+#lfCal .lf-wk .lf-wd { display: flex; gap: 6px; align-items: baseline; }
+#lfCal .lf-wk.is-now { width: calc(100% + 20px); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 16px; border-color: transparent; background: linear-gradient(90deg, color-mix(in srgb, var(--log) 24%, transparent), color-mix(in srgb, var(--log) 5%, transparent)); } #lfCal .lf-wk.is-now + .lf-wk { border-top-color: transparent; } #lfCal .lf-wk:has(+ .is-now) { border-bottom-color: transparent; }
+#lfCal .lf-wk.is-rest:not(.is-plan) .lf-wn b { color: var(--dim); font-weight: 450; } #lfCal .lf-wk .lf-rd-dot { display: none; } #lfCal .lf-wk:not(.is-did) .lf-li-r { grid-column: 3 / -1; }
 #lfCal .lf-cyring { padding-top: 6px; }
 /* ═══ A WORKOUT ═══ the one you are on is the headline, the rest a list under it */
 .lf-sheet.lf-session::before { content: ''; position: absolute; left: -20%; right: -20%; bottom: 0; height: 50%; pointer-events: none; background: radial-gradient(52% 100% at 56% 104%, var(--bf, transparent, transparent)); transform-origin: 50% 100%; transform: scaleY(calc(.26 + .74 * var(--rl, 0))); opacity: calc(.5 + .5 * var(--rl, 0)); transition: transform 1.1s var(--ease), opacity 1.1s var(--ease); }
@@ -3748,6 +3756,10 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-sheet.lf-session .lf-ex.is-live:not(.is-lift), .lf-sheet.lf-session .lf-ex:not(.is-fold):not(.is-lift) { box-shadow: none !important; margin: 0; padding: 22px 0 16px; border-top: 0; } .lf-sheet.lf-session .lf-ex:not(.is-fold) + .lf-ex.is-fold { border-top: 0; } .lf-sheet.lf-session .lf-ex:first-child { border-top: 0; }
 .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 32px; line-height: 1.08; padding-bottom: 4px; font-weight: 650; letter-spacing: -.042em; } .lf-session .lf-ex:not(.is-fold) .lf-ex-hd { align-items: flex-start; } .lf-session .lf-ex:not(.is-fold) .lf-tg { margin: 8px 0 14px; font-size: 14px; }
 @media (max-width: 359px) { .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 25px; line-height: 1.14; } } /* two lines hold the longest name there is */
+/* the coach's line is read at arm's length with a bar in the other hand, and it was the smallest thing on the page */
+.lf-session .lf-ex:not(.is-fold) .lf-aim { min-height: 34px; margin: -4px 0 4px; font-size: 13.5px; } .lf-session .lf-ex:not(.is-fold) .lf-aim::before { font-size: 11px; } .lf-session .lf-ex:not(.is-fold) .lf-aim-s { width: 14px; height: 14px; margin-right: 6px; }
+.lf-session .lf-frlive { padding: 0 4px; border-radius: 0; background: none; border-top: 1px solid var(--line); }
+#frOff .lf-field { padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
 .lf-session .lf-ex.is-fold { min-height: 50px; } .lf-session .lf-ex.is-fold .lf-ex-hd button.lf-ex-n { font-size: 14.5px; font-weight: 450; min-height: 42px; display: flex; align-items: center; } .lf-session .lf-more { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-session .lf-set { min-height: 56px; font-size: 14px; } .lf-sheet.lf-session .lf-ex .lf-set input, .lf-sheet.lf-session .lf-ex.is-live .is-next input { height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 8%, transparent) !important; font-size: 17px; font-weight: 600; letter-spacing: -.02em; } .lf-sheet.lf-session .lf-ex .lf-set.is-done input { background: none !important; }
 .lf-session .lf-chk span { width: 32px; height: 32px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 26%, transparent); color: transparent; } .lf-session .is-live .is-next .lf-chk span { box-shadow: inset 0 0 0 1.5px var(--ink); } .lf-session .lf-set.is-done .lf-chk span, .lf-session .lf-ssr.is-done .lf-ssr-chk span { background: var(--ink); color: var(--on-ink); box-shadow: none; }
@@ -3757,10 +3769,11 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* ═══ as near the mock-up as it goes ═══ */
 .lf-glow::before { transition: opacity .3s; } body[data-v="cal"] .lf-glow::before, body[data-v="fr"] .lf-glow::before { opacity: .45; } body[data-v="lib"] .lf-glow::before { opacity: .42; } body[data-v="you"] .lf-glow::before { opacity: .8; }
 #lfCal .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal .lf-calnav b.is-turn > span:first-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 0 .22em 11px; border: solid var(--quiet); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); vertical-align: middle; } #lfCal[data-m="month"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="month"] .lf-calnav b.is-turn > span:first-child::after { margin-bottom: -.05em; transform: rotate(225deg); } #lfCal[data-m="week"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="week"] .lf-calnav b.is-turn > span:first-child::after { width: 6px; height: 6px; margin-left: 8px; }
+@media (max-width: 359px) { #lfCal[data-m="month"] .lf-calnav b { font-size: 27px; white-space: nowrap; } #lfLib .lf-q2b b { font-size: 13.5px; letter-spacing: -.02em; white-space: nowrap; } #lfLib .lf-q2b { padding-left: 11px; padding-right: 6px; gap: 8px; } }
 #lfCal .lf-calnav.has-cy b { align-items: flex-start; } #lfCal .lf-calnav .lf-cy-sub { padding-left: 0; margin-left: 0; }
-#lfCal .lf-wk .lf-wd { display: block; } #lfCal .lf-wk .lf-wd em { font-size: 13.5px; font-weight: 400; letter-spacing: -.008em; color: var(--quiet); text-transform: none; } #lfCal .lf-wk .lf-wd b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #lfCal .lf-wk.is-now .lf-wd em { color: var(--ink); }
-#lfCal .lf-wk { min-height: 50px; } #lfCal .lf-wk .lf-li-r { font-size: 13px; font-weight: 400; color: var(--quiet); } #lfCal .lf-wk .lf-wn b { font-weight: 550; letter-spacing: -.016em; } #lfCal .lf-wk.is-did .lf-wn span, #lfCal .lf-wk.is-did .lf-li-r { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.lf-wk-ok { width: 17px; height: 17px; grid-column: 3; fill: none; stroke: var(--log-i); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#lfCal .lf-wk .lf-wd em { font-size: 13.5px; font-weight: 400; letter-spacing: -.008em; color: var(--quiet); text-transform: none; } #lfCal .lf-wk .lf-wd em { width: 31px; flex: none; } #lfCal .lf-wk .lf-wd b { font-size: 13.5px; font-weight: 550; color: var(--ink); } #lfCal .lf-wk.is-now .lf-wd em { color: var(--ink); }
+#lfCal .lf-wk { min-height: 50px; } #lfCal .lf-wk .lf-li-r { font-size: 13px; font-weight: 400; color: var(--quiet); } #lfCal .lf-wk .lf-wn b { font-weight: 550; letter-spacing: -.016em; } #lfCal .lf-wk.is-did .lf-wn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lf-wk-ok { width: 17px; height: 17px; grid-column: 4; fill: none; stroke: var(--log-i); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #lfCal .lf-calf { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 0; padding: 0; border: 0; } #lfCal .lf-calf .lf-calf-l, #lfCal .lf-calf > :first-child { min-height: 52px; display: flex; align-items: center; font-size: 15px; color: var(--ink); } #lfCal .lf-calf-z { border-top: 1px solid var(--line); } #lfCal .lf-calz { width: 100%; min-height: 52px; padding: 0; justify-content: flex-start; } #lfCal .lf-calz > i { display: none; } #lfCal .lf-calz b { flex: 1; display: flex; justify-content: space-between; font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); } #lfCal .lf-calz em { font-style: normal; font-weight: 600; margin-right: 8px; }
 #lfCal #lfSk { min-height: 52px; padding: 0; border-top: 1px solid var(--line); display: grid; align-items: center; } #lfCal .lf-sk-h { width: 100%; } #lfCal .lf-sk-h .lf-sk-w { margin-left: auto; }
 /* medals stand on the page with nothing behind them, side by side */
@@ -6678,7 +6691,7 @@ function lfBestWeekNew() {
 function lfTagsOf(kinds) { return lfTags().filter(function (x) { return kinds.indexOf(x[0]) >= 0; }); }
 function lfCreateCard() {
   var c = el('<div class="lf-card lf-today is-new" id="lfNewUser"><div class="lf-lab">Today</div><div class="lf-title-box" style="cursor:default">Create split</div>'
-    + '<div class="lf-sub">Paste in the program you already follow, or build one by hand. The whole week comes in as one split, ready to start.</div>'
+    + '<div class="lf-sub">Say what you want to train, paste in a program, or build it by hand.</div>'
     + '<button type="button" class="lf-go" id="lfCreateSplit"><span>Create split</span></button></div>');
   /* ONE WAY ON, ON PURPOSE: no empty workout and no ready-made split beside it. Making your own split is the first thing a new person does, so there is nothing else to be confused by. */
   $('#lfCreateSplit', c).addEventListener('click', function () { lfSplitForm(null, '', 'say'); });
@@ -10218,7 +10231,7 @@ function lfWeekSheet(m) {
     + '<div class="lf-fin-vol lf-num"><span>0</span><small></small></div><p class="lf-fin-u"></p>'
     + '<div class="lf-ws-days" aria-hidden="true"></div></div>');
   $('h3', b).textContent = range;
-  $('.lf-ws-verdict', b).textContent = perfect ? 'Perfect week. Seven for seven' : met ? 'Every target hit' : 'Targets weren\'t met';
+  $('.lf-ws-verdict', b).textContent = perfect ? 'Perfect week. Seven for seven' : met ? 'Every target hit' : hit ? 'Workout goal hit, some sets short' : 'Targets weren\'t met';
   if (perfect) $('.lf-ws-k', b).textContent = 'Perfect week';
   /* the goal as a ring, filled to how much of it the week closed */
   var k = gw > 0 ? Math.min(1, gd / gw) : 1, len = 2 * Math.PI * 52, arc = $('.lf-ws-arc', b);
@@ -10292,7 +10305,7 @@ function lfWeekSheet(m) {
   if (met && got.length) { var bl = el('<div class="lf-fin-l" id="lfWsBg"><div class="lf-cap">Badges this week</div><div class="lf-ws-coins"></div></div>'); got.forEach(function (x) { var it = el('<div class="lf-bdi"><b></b></div>'); if (x.d && x.b.r) it.dataset.r = bdTone(x.b); it.insertBefore(lfCoinBtn(x, 56), it.firstChild); $('b', it).textContent = x.b.n; $('.lf-ws-coins', bl).appendChild(it); }); b.appendChild(bl); }
   var done = el('<button type="button" class="lf-btn is-log is-full" id="lfWsDone">' + (met ? 'On to next week' : 'Done') + '</button>');
   var shr = el('<button type="button" class="lf-btn is-full" id="lfWsShare">Share to story</button>');
-  var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wsh' }); s.el.classList.add(met ? 'is-met' : 'is-miss');
+  var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wsh' }); s.el.classList.add(met ? 'is-met' : hit ? 'is-part' : 'is-miss'); /* red is for a week short of its workouts: six out of five in a red ring told somebody off for a good week, so with the workouts done the sets that fell short are listed and nothing is red */
   /* THE WEEK AS A PHOTO: what you lifted, what you trained most, and every workout with when you went */
   shr.addEventListener('click', function () {
     lfPhotoSheet(lfPhWeek(ws.slice().sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : (x.s || 0) - (y.s || 0); }), st, mins, range, top && mu[top] > 0 ? top : ''), 'solva-week-' + a);
@@ -13748,8 +13761,10 @@ function lfAshLoop(cv, h, draw) {
 function lfCalRings(g) {
   var cv = el('<canvas class="lf-rgs" aria-hidden="true"></canvas>'), r = lfAsh.rand(23), M = []; g.insertBefore(cv, g.firstChild);
   $$('.lf-cell.is-on', g).forEach(function (b, d) {
-    var share = parseFloat(($('.lf-cb b', b) || { style: {} }).style.width) / 100 || .6, n = Math.round(56 + 110 * share), x = b.offsetLeft + b.offsetWidth / 2 + 10, y = b.offsetTop + b.offsetHeight / 2 + 10, R0 = Math.min(b.offsetWidth, b.offsetHeight) / 2 - 3;
-    for (var i = 0; i < n; i++) M.push({ x: x, y: y, a: r() * 6.283, R: R0 + (r() + r() + r() - 1.5) * 3.2, v: (.05 + r() * .12) * (d % 2 ? 1 : -1), s: 1.7 + Math.pow(r(), 3) * 3, i: r() * 16 | 0, k: r(), u: r() * 9, al: .75 + .45 * r() });
+    /* ONE CIRCLE A DAY AND NONE OF THEM TOUCHING, on request ("improve the calendar look"): they were wide enough to run into each other and a full week was one tangle. The ring is thin and true, and the ash inside it is how much you did: a light day is a ring, the month's biggest is full. Today is a solid circle, so its ring goes round the outside of that */
+    var share = parseFloat(($('.lf-cb b', b) || { style: {} }).style.width) / 100 || .6, x = b.offsetLeft + b.offsetWidth / 2 + 10, y = b.offsetTop + b.offsetHeight / 2 + 10, R0 = Math.min(b.offsetWidth, b.offsetHeight) / 2 - (b.classList.contains('is-now') ? 3 : b.offsetWidth < 46 ? 4 : 7), i, dir = d % 2 ? 1 : -1;
+    for (i = 0; i < 104; i++) M.push({ x: x, y: y, a: r() * 6.283, R: R0 + (r() + r() - 1) * 1.7, v: (.05 + r() * .08) * dir, s: 1.3 + Math.pow(r(), 4) * 2.2, i: r() * 16 | 0, k: r(), u: r() * 9, al: .8 + .5 * r() });
+    var n = b.classList.contains('is-now') ? 0 : Math.round(210 * Math.max(0, share - .3) / .7); for (i = 0; i < n; i++) M.push({ x: x, y: y, a: r() * 6.283, R: (R0 - 2) * Math.pow(r(), .42), v: (.03 + r() * .07) * dir, s: 1.2 + Math.pow(r(), 4) * 1.9, i: r() * 16 | 0, k: r() * .93, u: r() * 9, al: .3 + .34 * r() });
   });
   lfAshLoop(cv, 0, function (c, T) { M.forEach(function (p) { var a = p.a + T * p.v; lfAsh.put(c, p.i, lfAsh.tone(p.k), p.x + Math.cos(a) * p.R, p.y + Math.sin(a) * p.R, p.s, p.al, T * .5 + p.u); }); });
 }
@@ -13758,7 +13773,7 @@ function lfCalNum(from) {
   var now = ymd(from) === ymd(monday(today())), done = wkDays(from), goal = lfGoalAt(from), left = Math.max(0, goal - done), n = now && left ? left : done, tk = ymd(today()), rt = lfToday();
   var c = el('<div class="lf-cn"><canvas aria-hidden="true"></canvas><b></b><span></span></div>'), cv = $('canvas', c), P = lfAsh.word(String(n), 250, 300, 240, 4600), r = lfAsh.rand(19), f = null;
   $('b', c).textContent = now ? left ? 'to go this week' : done === 1 ? 'workout this week' : 'workouts this week' : done === 1 ? 'workout that week' : 'workouts that week';
-  $('span', c).textContent = !now ? goal && done >= goal ? 'Goal closed' : 'Goal was ' + goal : woOn(tk).length ? 'Done for today.' : lfIsRest() || !rt || rt.choice ? 'Nothing planned today.' : rt.n + ' is today.'; c.setAttribute('aria-label', n + ' ' + $('b', c).textContent);
+  $('span', c).textContent = !now ? goal && done >= goal ? 'Goal closed' : 'Goal was ' + goal : (goal ? done + ' of ' + goal + ' done. ' : '') + (woOn(tk).length ? 'Done for today.' : lfIsRest() || !rt || rt.choice ? 'Nothing planned today.' : rt.n + ' is today.'); c.setAttribute('aria-label', n + ' ' + $('b', c).textContent);
   P.forEach(function (p) { p.z = p.e === 1 ? (r() - .5) * 54 : (r() < .5 ? -27 : 27); p.dx = p.dy = p.vx = p.vy = 0; });
   cv.addEventListener('pointermove', function (e) { var b = cv.getBoundingClientRect(); f = { x: e.clientX - b.left, y: e.clientY - b.top }; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { cv.addEventListener(k, function () { f = null; }); });
   c._go = function () { lfAshLoop(cv, 230, function (g, T, W) {
@@ -13841,7 +13856,6 @@ function lfRenderCal() {
   var flip = function (e) { if (e.target.closest('button')) return; var tm = calMode === 'month' ? 'week' : 'month'; buzz(8); lfAshTurn(function () { calMode = tm; calAt = today(); lfRenderCal(); }); };
   nmB.classList.add('is-turn'); nmB.addEventListener('click', flip); nmB.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
   var st = windowStats(from, to);
-  var sum = lfSum([[st.wo, 'workouts'], [st.sets, 'sets'], [fmtBig(toDisp(st.vol)), S.unit]]);
   /* HOW MANY REST DAYS YOU TOOK, beside what you trained, so a light
      week reads as recovery chosen rather than days gone missing. */
   var rdN = Object.keys(S.rd).filter(function (k) { return k >= ymd(from) && k <= ymd(to) && !woOn(k).length; }).length;
@@ -13854,8 +13868,8 @@ function lfRenderCal() {
     /* the streak is the first line of the calendar card: the weeks in a row, and the twelve weeks as dots */
     lfStreakView(c.firstChild, 'top');
     /* THE TOTALS, as one grey caption line with a picture each, the same line the earned tags are on Home */
-    var tot = el('<div class="lf-calt"><span>' + IC.dumb + '<b></b> workouts</span><span>' + IC.stack + '<b></b> sets</span><span>' + IC.weight + '<b></b></span></div>');
-    var tb = $$('b', tot); tb[0].textContent = st.wo; tb[1].textContent = st.sets; tb[2].textContent = fmtBig(toDisp(st.vol)) + ' ' + S.unit;
+    var tot = el('<div class="lf-calt"><span>' + IC.dumb + '<b></b> workouts</span><span>' + IC.stack + '<b></b> sets</span><span>' + IC.weight + '<b></b><em></em></span></div>');
+    var tb = $$('b', tot); tb[0].textContent = st.wo; tb[1].textContent = st.sets; tb[2].textContent = fmtBig(toDisp(st.vol)); $('em', tot).textContent = S.unit;
     c.insertBefore(tot, $('.lf-dows', c));
     var g = $('#lfMonth', c), pad = (from.getDay() + 6) % 7, calMax = 1;
     for (var q = 1; q <= to.getDate(); q++) calMax = Math.max(calMax, woOn(ymd(new Date(from.getFullYear(), from.getMonth(), q))).reduce(function (a, w) { return a + woSets(w); }, 0));
@@ -13927,9 +13941,8 @@ function lfRenderCal() {
       wc.appendChild(row);
     }
     root.appendChild(wc);
-    var goal = el('<div class="lf-lab" style="margin:0 4px"></div>');
-    goal.textContent = dayFirst(S.wo.filter(function (w) { return w.d >= ymd(from) && w.d <= ymd(to); })).length + ' of ' + lfGoalAt(from) + (ymd(to) < ymd(today()) ? ' that week' : ' this week');
-    root.appendChild(rdl); root.appendChild(sum); root.appendChild(goal);
+    /* one row of figures, the rest days with them; the days done out of the goal are under the number at the top */
+    root.appendChild(lfSum([[st.wo, 'workouts'], [st.sets, 'sets'], [fmtBig(toDisp(st.vol)), S.unit], [rdN, 'rest']]));
   }
   /* the list of every workout lives on Exercises now, as the Previous workouts block */
 }
@@ -14747,7 +14760,7 @@ function lfBackupFill(w, shut) {
     : el('<button type="button" class="lf-btn is-full lf-mvb" style="margin-top:10px">Move to the iPhone app</button>');
   w.appendChild(mvb);
   if (LF_NATIVE) mvb.addEventListener('click', lfMoveIn);
-  else if (lfMoved()) $('#lfMoveBack', w).addEventListener('click', function () { try { localStorage.removeItem(LF_MV); } catch (e) {} lfRender(); if (typeof frPushNow === 'function') frPushNow(); shut(); });
+  else if (lfMoved()) $('#lfMoveBack', w).addEventListener('click', function () { try { localStorage.removeItem(LF_MV); } catch (e) {} lfRender(); if (typeof frPushNow === 'function') frPushNow(); if (shut) shut(); else { var cl = w.closest('.lf-sheet'); cl = cl && $('.lf-x', cl); if (cl) cl.click(); } /* the Backup icon hands over no way to shut it */ });
   else mvb.addEventListener('click', lfMoveOut);
 }
 /* A CARD THAT FOLDS: its title is a button inside the heading, it says
@@ -15449,7 +15462,7 @@ function lfGarminSheet() {
 }
 /* HEALTH INSIGHTS: today set against your own last thirty days, read from Apple Health when the sheet opens. Read only: it is held in memory for as long as the sheet is up and is never saved, backed up or sent. The two scores are worked out from what is on screen and nothing else. */
 function lfHkMin(m) { m = Math.round(m || 0); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' m' : '') : m + ' min'; }
-function lfHkNum(n, d) { return (+n).toLocaleString(undefined, { maximumFractionDigits: d || 0 }); }
+function lfHkNum(n, d) { if (!isFinite(n) || n === null) return '--'; return (+n).toLocaleString(undefined, { maximumFractionDigits: d || 0 }); }
 var HK_IC = {
   act: '<path d="M4 14h4l2-6 4 10 2-4h4"/>',
   sleep: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',

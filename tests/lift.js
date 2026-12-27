@@ -399,11 +399,11 @@ const freeze = (at) => `(() => {
   ok('today is a trained day, ringed, with a bar under the number and no dot', cell.on && cell.now && cell.dots === 0, cell);
   await page.waitForTimeout(1600); /* the month lights up in turn when it opens */
   /* a ring of ash round every day you trained, on request, where it was a lit bar; today is its number in the app colour */
-  ok('a day you trained has its ash drawn, its number brighter than a day off, and today in the app colour', await page.evaluate(() => {
+  ok('a day you trained has its ash drawn, its number brighter than a day off, and today a solid circle in the app colour', await page.evaluate(() => {
     const now = document.querySelector('.lf-cell.is-now'), on = document.querySelector('.lf-cell.is-on:not(.is-now)'), off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad):not(.is-now)'), cv = document.querySelector('.lf-rgs'), c = (e) => getComputedStyle(e).color;
     const d = cv && cv.width ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data : [], px = d.length ? d.filter((v, k) => k % 4 === 3 && v > 40).length : 0;
-    const t = document.createElement('i'); t.style.color = 'var(--log-i)'; document.body.appendChild(t); const lg = c(t); t.remove();
-    return px > 60 && c(on) !== c(off) && c(now) === lg && getComputedStyle(on).backgroundColor === getComputedStyle(off).backgroundColor;
+    const t = document.createElement('i'); t.style.color = 'var(--log)'; document.body.appendChild(t); const lg = c(t), tb = getComputedStyle(now, '::before').backgroundColor; t.remove();
+    return px > 60 && c(on) !== c(off) && tb === lg && getComputedStyle(on).backgroundColor === getComputedStyle(off).backgroundColor;
   }));
 
   /* a day left in THIS week can be pressed, because the week can be frozen from it; a day in a week that has not begun cannot */
@@ -1981,6 +1981,10 @@ const freeze = (at) => `(() => {
     const rows = await sh.locator('#lfWsMiss .lf-ws-mr').allTextContents();
     ok('and lists only what fell short: the workouts and the sets', rows.length === 2 && /Workouts1 \/ 3/.test(rows[0]) && /Quads sets2 \/ 10/.test(rows[1]), rows);
     ok('with none of the cheer: no streak lines, no records', await sh.locator('.lf-ws-lines').count() === 0 && await sh.locator('#lfWsPr').count() === 0);
+    /* the same thin week with the workouts done: the sets that fell short are still said, and nothing is red */
+    const c9 = await ctx({ unit: 'kg', goal: 1, wo, wkSum: '', focus: [{ m: 'Quads', lo: 10, hi: 12, p: 1 }] }, '2026-11-08T20:30:00'); await c9.page.waitForTimeout(1800);
+    const p9 = await c9.page.evaluate(() => { const w = document.querySelector('.lf-wsh'); return w && { red: w.classList.contains('is-miss'), t: w.querySelector('.lf-ws-verdict').textContent, rows: w.querySelectorAll('#lfWsMiss .lf-ws-mr').length }; });
+    ok('a week that did its workouts and not all its sets is not red, and says which', !!p9 && !p9.red && /Workout goal hit/.test(p9.t) && p9.rows === 1, p9); await c9.c.close();
     await c.close();
   }
 
