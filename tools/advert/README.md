@@ -129,14 +129,14 @@ Asked for on 27 December 2026: "a calisthenics ad ... at the park w the blurred 
 
 **The park is a real scene, rendered** (`cali/park.py`, Blender), as the running track is. Its first light was a true evening, blue going to gold. Then: "I want it like orange background and black trees just like the race track one". So the sky is orange down to gold, near black only at the very top where the words are, and trees and ground are black. Nobody was in it, on purpose: a made-up person would look it.
 
-**Then somebody was asked for**: "Can you do the out shadow of someone actually doing a pulling up". As a shadow he does not look made up. He is MakeHuman's own body (its mesh, bones and weights are CC0), dressed and moved by `cali/man.py`: his hands never leave the bar, and his elbows are worked out from where his shoulders are. `cali/reps.py` renders him alone, by the park's own camera and sun, so the park's pictures did not have to be made again, and `cali.js` lays him over them. He is black and the trees are still black: what sets him off them is a glow the shape of him.
+**Then somebody was asked for**: "Can you do the out shadow of someone actually doing a pulling up". As a shadow he does not look made up. He is MakeHuman's own body (its mesh, bones and weights are CC0), dressed and moved by `cali/man.py`: his hands never leave the bar, and his elbows are worked out from where his shoulders are. `cali/reps.py` renders him alone, by the park's own camera and sun, so the park's pictures did not have to be made again, and `cali.js` lays him over them. He is black and the trees are still black: what sets him off them is a glow the shape of him. **His form is strict**, on request ("Make it looks like real pull up form"): his elbows had gone out to the sides, his knees were bent and his feet apart. Now they are driven down and stay under his hands, his arms are straight at the bottom, his chin goes over the bar, his legs are together and still, and he is let down slower than he goes up.
 
 **The bar and its two posts are the iPhone's own shape.** That is how the phone gets there: light runs along the bar and down the posts, and at the beat it is a phone standing in them, lined up by the scene's own camera (`INP` in `cali.js`, from `park.json`).
 
 | Beat | |
 |---|---|
-| 0 | All you need / is a bar.: close to the bar, the sun behind. He jumps up and has it on 1, chin over it on 4 and on 6, as the camera draws back until it is square on. The bar is empty in the first picture, so the end still meets it |
-| 8 | And a plan.: the posts light up behind him on his way up again, the light takes him, and the phone comes out of them with the plan's own poster |
+| 0 | All you need / is a bar.: close to the bar, the sun behind. He jumps up and has it on 1, chin over it a little past 4 and on 7, as the camera draws back until it is square on. The bar is empty in the first picture, so the end still meets it |
+| 8 | And a plan.: the posts light up behind him as he lets himself down, the light takes him, and the phone comes out of them with the plan's own poster |
 | 12 | Its four days, one to a beat, off the poster; at 16.5 they close up into the one that is today |
 | 19 | Log every single rep.: four sets of pull-ups, one to a beat, 9 9 8 8 last time and 10 every time today |
 | 22.6 | The ring round L2 leaves the card, the camera goes along with it to a ladder of six bars |

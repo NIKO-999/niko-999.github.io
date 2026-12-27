@@ -4,7 +4,7 @@ Asked for on 27 December 2026: "Can you do the out shadow of someone actually do
    pose(k) gives every point of him, in metres, back to the camera, hands on a bar at Z = BAR and Y = 0."""
 import json, math, os, numpy as np
 DATA=os.environ.get('MH','/home/user/makehumancommunity/makehuman/makehuman/data')+'/'
-V3=lambda *a:np.array(a,float); un=lambda v:v/np.linalg.norm(v); BAR=2.42+.0165; GRIP=.315
+V3=lambda *a:np.array(a,float); un=lambda v:v/np.linalg.norm(v); BAR=2.42+.0165; GRIP=.335
 def rot(ax,deg):
     ax=un(np.asarray(ax,float)); a=math.radians(deg); K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]); return np.eye(3)+math.sin(a)*K+(1-math.cos(a))*K@K
 def frame(d,n): d=un(d); n=un(n-d*(n@d)); return np.stack([d,n,np.cross(d,n)],1)
@@ -41,15 +41,16 @@ WT=np.zeros((len(B),len(ORDER)))
 for b,l in json.load(open(DATA+'rigs/default_weights.mhw'))['weights'].items():
     for i,w in l: WT[i,ORDER.index(b)]+=w
 WT/=np.maximum(WT.sum(1,keepdims=True),1e-9)
+# STRICT FORM, on request ("Make it looks like real pull up form"): hands just outside his shoulders, arms straight at the bottom, elbows driven DOWN and staying under his hands (never out to the sides), shoulder blades down, chest up to the bar, chin over it, legs together and still
 # ── how he hangs. In his own space x is his left, y is up and z the way he faces, which is away from the camera
 mix=lambda a,b,k:a+(b-a)*k
 def arm(R,P,s,k,shrug,fwd):
     """one arm, from a shoulder that is already placed to a hand that never moves: the elbow is worked out"""
     q='.L' if s>0 else '.R'; A0,E0,W0=HD('upperarm01'+q),HD('lowerarm01'+q),HD('wrist'+q); A=P['upperarm01'+q]
     i,c,m=HD('finger2-1'+q),HD('finger5-1'+q),HD('finger3-1'+q); h0=un((i+c+m)/3-W0); l0=i-c; pn=un(np.cross(h0,l0)); pn=pn if pn@(TL('finger3-3'+q)-m)>0 else -pn
-    tilt=mix(3,-16,k); h=rot((1,0,0),tilt)@rot((0,0,1),-s*mix(2,9,k))@V3(0,1,0); n=rot((1,0,0),tilt)@V3(0,0,1)                       # the hand: up, palm to the bar, and lying back a little at the top
+    tilt=mix(3,-14,k); h=rot((1,0,0),tilt)@rot((0,0,1),-s*mix(4,-1,k))@V3(0,1,0); n=rot((1,0,0),tilt)@V3(0,0,1)                       # the hand: up, palm to the bar, and lying back a little at the top
     Rh=frame(h,n)@frame(h0,pn).T; mc=Rh@((i+c+m)/3-W0); W=V3(s*GRIP,BAR,0)-mc-n*.034+h*.020                                              # the bar lies at the foot of the fingers
-    L1,L2=np.linalg.norm(E0-A0),np.linalg.norm(W0-E0); d=W-A; L=min(np.linalg.norm(d),(L1+L2)*.9985); u=un(d); a=(L*L+L1*L1-L2*L2)/(2*L); pole=V3(s*mix(.55,.95,k),-.55,mix(.75,.30,k)); pole=un(pole-u*(pole@u)); E=A+u*a+pole*math.sqrt(max(0,L1*L1-a*a)); nr=np.cross(pole,u)
+    L1,L2=np.linalg.norm(E0-A0),np.linalg.norm(W0-E0); d=W-A; L=min(np.linalg.norm(d),(L1+L2)*.9985); u=un(d); a=(L*L+L1*L1-L2*L2)/(2*L); pole=V3(s*mix(.42,.06,min(1,k*1.6)),-1,mix(.55,.16,min(1,k*1.6))); pole=un(pole-u*(pole@u)); E=A+u*a+pole*math.sqrt(max(0,L1*L1-a*a)); nr=np.cross(pole,u)
     n0=np.cross(E0-A0,W0-E0); Ru=frame(E-A,nr)@frame(E0-A0,n0).T; Rf=frame(W-E,nr)@frame(W0-E0,n0).T; Rs=R['shoulder01'+q]
     lean=between(Rs@(E0-A0),E-A)@Rs; tw=lean.T@Ru; R['upperarm01'+q]=lean@part(tw,.45); R['upperarm02'+q]=Ru; R['lowerarm01'+q]=Rf@np.eye(3)
     f=un(W-E); T=between(Rh@Rf.T@f,f)@Rh@Rf.T; R['lowerarm02'+q]=part(T,.5)@Rf; R['wrist'+q]=Rh; P['_w'+q]=W
@@ -58,16 +59,16 @@ def arm(R,P,s,k,shrug,fwd):
         v=Rh@(TL(f'finger{j}-2{q}')-HD(f'finger{j}-1{q}')); v=v-n*(v@n); shut=between(v,h+V3(-s,0,0)*(3.5-j)*.05)
         for z,g in zip('123',(62,152,205)): w=Rh@(TL(f'finger{j}-{z}{q}')-HD(f'finger{j}-{z}{q}')); w=shut@w; w=w-ax*(w@ax); own=math.degrees(math.atan2(np.cross(h,w)@ax,h@w)); R[f'finger{j}-{z}{q}']=rot(ax,g+(j-3)*3-own)@shut@Rh
     for z,(a,b,c_) in zip('123',((.72,.30,.42),(.55,.10,.85),(.10,.55,.80))): v0=TL(f'finger1-{z}{q}')-HD(f'finger1-{z}{q}'); R[f'finger1-{z}{q}']=between(Rh@v0,V3(-s*a,0,0)+h*b+n*c_)@Rh      # the thumb goes round under it
-def pose(k,sway=0,knee=34,cross=1.0,drop=0,reach=1.0,look=0):
+def pose(k,sway=0,knee=9,cross=0,drop=0,reach=1.0,look=0):
     """k: 0 hanging, 1 chin over the bar. sway: how far his legs trail, in degrees"""
-    R,P={},{}; pitch=mix(4,15,k); e=k*k*(3-2*k)
+    R,P={},{}; pitch=mix(2,17,k); e=k*k*(3-2*k)
     G={b:np.eye(3) for b in ORDER}
     trunk=lambda a:rot((1,0,0),-a)          # lies back
     G['root']=trunk(pitch*.6)@rot((1,0,0),sway*.35)
-    for i,b in enumerate(('spine05','spine04','spine03','spine02','spine01')): G[b]=trunk(pitch*.6+(i+1)*mix(1.2,3.2,k))@rot((1,0,0),sway*.35*(1-i/5))
+    for i,b in enumerate(('spine05','spine04','spine03','spine02','spine01')): G[b]=trunk(pitch*.6+(i+1)*mix(.8,3.6,k))@rot((1,0,0),sway*.35*(1-i/5))
     top=G['spine01']; G['neck01']=trunk(pitch*.6+mix(2,8,k)); G['neck02']=trunk(pitch*.5+mix(4,8,k)); G['neck03']=trunk(mix(8,8,k)+look*.6); G['head']=trunk(mix(12,9,k)+look)
     for s,q in ((1,'.L'),(-1,'.R')):
-        up=mix(27,3,e); G['clavicle'+q]=top@rot((0,0,1),s*up)@rot((0,1,0),s*mix(-4,6,e)); G['shoulder01'+q]=top@rot((0,0,1),s*(up+mix(26,6,e)))
+        up=mix(27,-3,e); G['clavicle'+q]=top@rot((0,0,1),s*up)@rot((0,1,0),s*mix(-4,6,e)); G['shoulder01'+q]=top@rot((0,0,1),s*(up+mix(26,1,e)))
     kid=set()
     for b in ORDER:
         if G[b] is not None and not np.allclose(G[b],np.eye(3)): kid.add(b)
@@ -76,14 +77,14 @@ def pose(k,sway=0,knee=34,cross=1.0,drop=0,reach=1.0,look=0):
             pa=BN[b]['parent']
             if b not in R: R[b]=G[b] if b in kid else (R[pa] if pa else G[b])
             P[b]=P0 if not pa else R[pa]@(HD(b)-HD(pa))+P[pa]
-    # the legs: a little behind him, knees soft, ankles crossed
+    # the legs: together, all but straight, toes pointed
     for s,q in ((1,'.L'),(-1,'.R')):
-        th=mix(-5,-13,k)+sway*.9+pitch*.2; ad=-s*(5.2+(1.6 if s>0 else 1.2)*cross); T_=rot((0,0,1),ad)@rot((1,0,0),th+(3 if s>0 else -3)*cross); Lw=rot((0,0,1),ad-s*5.5*cross)@rot((1,0,0),th+knee+(5 if s>0 else -5)*cross+sway*.5)
+        th=mix(-4,-9,k)+sway*.9; ad=-s*(8.0+(1.6 if s>0 else 1.2)*cross); T_=rot((0,0,1),ad)@rot((1,0,0),th+(3 if s>0 else -3)*cross); Lw=rot((0,0,1),ad-s*1.6-s*3*cross)@rot((1,0,0),th+knee+(5 if s>0 else -5)*cross+sway*.5)
         for b in ('upperleg01','upperleg02'): G[b+q]=T_; kid.add(b+q)
         for b in ('lowerleg01','lowerleg02'): G[b+q]=Lw; kid.add(b+q)
-        G['foot'+q]=Lw@rot((1,0,0),34); kid.add('foot'+q)
+        G['foot'+q]=Lw@rot((0,1,0),s*6)@rot((1,0,0),40); kid.add('foot'+q)
     run(None,V3(0,0,0)); mid=(P['upperarm01.L']+P['upperarm01.R'])/2
-    want=V3(0,BAR-mix(REACH*reach,.135,k)-drop,mix(-.055,-.205,k)); off=want-mid
+    want=V3(0,BAR-mix(REACH*reach,.195,k)-drop,mix(-.055,-.185,k)); off=want-mid
     for b in P: P[b]=P[b]+off
     for s in (1,-1): arm(R,P,s,k,0,0)
     for b in ORDER:         # the arms again, now that they are turned
@@ -97,7 +98,7 @@ def pose(k,sway=0,knee=34,cross=1.0,drop=0,reach=1.0,look=0):
     return X*V3(-1,1,1),P,R
 A_=HD('upperarm01.L'); REACH=(np.linalg.norm(HD('lowerarm01.L')-A_)+np.linalg.norm(HD('wrist.L')-HD('lowerarm01.L')))*.985+.085
 to_world=lambda X:X[:,[0,2,1]]
-FACES=GR['body']
+FACES=[f for f in GR['body'] if not all(B[i,1]<-.742 for i in f)]     # his feet are inside his shoes
 # ── what he has on: training shorts and shoes, and short hair. Each is laid over the body at rest and goes where the body goes
 sm=lambda a,b,v:np.clip((v-a)/(b-a),0,1)**2*(3-2*np.clip((v-a)/(b-a),0,1))
 def normals(X,F):

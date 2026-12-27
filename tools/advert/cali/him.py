@@ -17,4 +17,4 @@ if __name__=='__main__':
     S=[]
     for i in range(130):
         x=min(4,i/30); el=math.radians(6-3.5*x/4); a=.05; s=see(x,(math.sin(a)*math.cos(el),math.cos(a)*math.cos(el),math.sin(el)),True); S.append([s[0],s[1],see(x,(0,0,2.42))[2]])
-    json.dump({'suns':S,'have':N,'grab':[see(.5,(q*.315,0,2.44))[:2] for q in (-1,1)]},open(OUT+'/him.json','w')); print(len(N),'of him',N[0],N[-1])
+    json.dump({'suns':S,'have':N,'grab':[see(.5,(q*.335,0,2.44))[:2] for q in (-1,1)]},open(OUT+'/him.json','w')); print(len(N),'of him',N[0],N[-1])

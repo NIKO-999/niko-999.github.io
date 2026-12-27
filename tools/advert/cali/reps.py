@@ -20,18 +20,18 @@ def make(X,F,m,sub=1):
     return o,k
 def hull(X):
     b=bmesh.new(); vs=[b.verts.new(v) for v in X]; b.verts.index_update(); bmesh.ops.convex_hull(b,input=vs); return [[v.index for v in f.verts] for f in b.faces]
-# ── when: in beats, two to the second. He comes up from under the picture and has the bar on 1; chin over it on 4 and on 6; and is on his way up again, all of him between the posts, as the light takes him on 8.
-# Not over it on 3: the camera is still so near that his head would be in the words
-KS=[(1.0,0),(3.04,0),(4.0,.90),(4.2,.90),(5.04,0),(5.14,0),(6.0,1),(6.2,1),(7.02,0),(7.12,0),(8.16,.62),(9,.62)]
+# ── when: in beats, two to the second. He comes up from under the picture and has the bar on 1. He hangs from it while the words land, then two strict ones, his chin over it a little past 4 and on 7, a moment held at the top and let down slower than he went up;
+# and he is on his way down, all of him between the posts, as the light takes him on 8. On 3 the camera is still so near that his head is in the words
+KS=[(1.0,0),(2.95,0),(4.2,1),(4.48,1),(5.8,0),(5.9,0),(7.0,1),(7.2,1),(8.6,0),(9,0)]
 def lift(n):
     for (a,x),(b_,y) in zip(KS,KS[1:]):
         if a<=n<=b_:
-            u=(n-a)/(b_-a); u=u*u*(3-2*u) if y<x else (1-(1-u)**2.3)*.55+(u*u*(3-2*u))*.45; return x+(y-x)*u
+            u=(n-a)/(b_-a); u=u*u*(3-2*u); return x+(y-x)*u
     return 0
 def state(X):
     n=X*2; k=lift(n); v=(lift(n+.05)-lift(n-.05))/.1; tau=max(0,.5-X); drop=tau*.55+4.9*tau*tau*1.05
-    g=max(0,X-.5); swing=5.5*math.exp(-g*1.5)*math.sin(g*6.2) if X>.5 else 0; catch=.030*math.exp(-g*7)*math.sin(g*17) if X>.5 else 0
-    return dict(k=k,sway=swing-v*2.6,knee=30+14*k+6*math.sin(X*2.1),look=-6*k,drop=catch),drop
+    g=max(0,X-.5); swing=2.6*math.exp(-g*2.2)*math.sin(g*5.6) if X>.5 else 0; catch=.030*math.exp(-g*7)*math.sin(g*17) if X>.5 else 0
+    return dict(k=k,sway=swing-v*.7,look=-6*k,drop=catch),drop
 def verts(X):
     kw,drop=state(X); B_,S_,F_=man.whole(**kw); return [q-np.array([0,0,drop]) for q in (B_[used],S_,*F_)]
 OBS=None
