@@ -5467,21 +5467,21 @@ function lfObWeek(n) {
 }
 function lfObName(n) { return ['', 'Full body', 'Full body', 'Full body', 'Upper lower', 'Push pull legs, upper lower', 'Push pull legs', 'Push pull legs, full body'][n]; }
 function lfObSets(l) { return l.reduce(function (a, d) { return a + d.ex.reduce(function (b, x) { return b + x.sets; }, 0); }, 0); }
-/* once, by itself, on a first open: no workouts, no routines, never finished. It asks female or male itself, so the separate question is marked asked. It is up before the first paint, so Home is never seen first */
+/* once, by itself, on a first open: no workouts, no routines, never finished. It asks female or male itself, so the separate question is marked asked. It is up before the first paint, so Home is never seen first. Everybody starts on kilos, on request, whatever the phone is set to; pounds is in Settings */
 function lfSetupFirst() {
   if (S.setup || S.tour || S.wo.length || S.rt.length || stack.length || document.querySelector('.lf-cv, .lf-ul, #lfForce, .lf-gq')) return;
-  S.cyQ = 2; S.cyAsk = 1; if (!S.sex && /-(US|LR|MM)$/i.test(navigator.language || '')) S.unit = 'lb'; lfSave(); lfOb();
+  S.cyQ = 2; S.cyAsk = 1; lfSave(); lfOb();
 }
 function lfOb() {
   var skin = lfSknKey(), calm = lfReduced(), clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, R = Math.random, now = function () { return performance.now() / 1000; };
   var bk = '<button type="button" class="ob-bk" aria-label="Back">' + IC.left + '</button>', arrow = '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var page = function (k, c, h) { return '<section class="ob-p ' + c + '" data-p="' + k + '" inert>' + h + '</section>'; }, ask = function (t, x) { return '<div class="ob-q ob-in"><h1 tabindex="-1">' + t + '</h1>' + (x ? '<p style="--i:1">' + x + '</p>' : '') + '</div>'; };
-  var pick = function (k, t, l) { return page(k, '', ask(t) + '<div class="ob-pk ob-in" role="group" aria-label="' + t + '">' + l.map(function (q, i) { return '<button type="button" data-k="' + q[0] + '" aria-pressed="false" style="--i:' + (i + 1) + '"><b>' + q[1] + '</b><small>' + q[2] + '</small></button>'; }).join('') + '</div>'); };
+  var pick = function (k, t, l) { return page(k, '', ask(t) + '<div class="ob-pk ob-in" role="group" aria-label="' + t + '">' + l.map(function (q, i) { return '<button type="button" data-k="' + q[0] + '" aria-pressed="false" style="--i:' + (i + 1) + '"><b>' + q[1] + '</b>' + (q[2] ? '<small>' + q[2] + '</small>' : '') + '</button>'; }).join('') + '</div>'); };
   var roll = function (k, t, lab, l) { return page(k, '', ask(t) + '<div class="ob-r" role="slider" tabindex="0" aria-label="' + lab + '">' + l.map(function (x) { return '<b class="lf-num">' + x + '</b>'; }).join('') + '</div><div class="ob-w"></div><canvas class="ob-ln" width="804" height="120" aria-hidden="true"></canvas><div class="ob-f"><div class="ob-s"><em></em><u></u><button type="button" aria-label="Set it">' + arrow + '</button></div></div>'); };
   var way = function (k, t, x, i) { return '<button type="button" data-w="' + k + '" style="--i:' + i + '"><b>' + t + '</b><span>' + x + '</span></button>'; };
   var o = el('<div id="lfOb" role="dialog" aria-modal="true" aria-label="Set up Solva"><div class="ob-a"><div class="ob-lt" style="background:var(--beam)"></div><canvas class="ob-au" width="134" height="291" aria-hidden="true"></canvas><canvas class="ob-d" aria-hidden="true"></canvas>'
     + page('wel', 'ob-wel at', '<div class="ob-c"><img src="icons/' + skin + '.png" alt=""><b><span>Solva</span></b></div><div class="ob-f"><h1 aria-label="Guesswork, gone." tabindex="-1"></h1><button type="button" class="ob-go" id="lfObGo">Get started</button><button type="button" class="ob-go is-dk" id="lfObWas" style="--i:1">I\u2019ve used Solva before</button><a class="ob-lk" style="--i:2" href="https://solvas.app/lift/privacy.html" target="_blank" rel="noopener">Privacy</a></div>')
-    + pick('sex', 'You are', [['m', 'Male', 'Good to have you'], ['f', 'Female', 'Good to have you']])
+    + pick('sex', 'You are', [['m', 'Male'], ['f', 'Female']])
     + roll('yrs', 'How long have you been&nbsp;lifting?', 'Years lifting', ['0', '1', '2', '3', '4', '5<sup>+</sup>'])
     + pick('aim', 'What are you here to&nbsp;do?', [['build', 'Build', 'More sets, heavier over time'], ['keep', 'Maintain', 'Fewer sets, hold what you have']])
     + roll('days', 'How often will you train?', 'Days a week', [1, 2, 3, 4, 5, 6, 7])
