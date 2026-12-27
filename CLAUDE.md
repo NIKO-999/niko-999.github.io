@@ -908,7 +908,9 @@ Single-file apps that share a design system:
   `fuMacBars`). THE RING IS A PRESS, on request: it opens a card in the middle
   (`fuCalSheet`, figures from `fuCalFigs`) with Eaten, Food goal, Training and
   the cheat day, an icon each; the figures go to the diary, the goals and Solva,
-  and the slice lights. An arrow under the ring that dropped the same four down
+  and the slice lights. PAST THE GOAL IT SAYS WHAT WAS EATEN, on request ("the actual
+  calories consumed"), where it said how far over; up to it, what is left. The widgets
+  say the same. An arrow under the ring that dropped the same four down
   the page was built first and replaced by it. The week is seven letters with a mark each, a dash under the
   day shown, and the day's own name (`#fuDates`) turns them into their dates
   with the weeks before behind an arrow; the day arrows went. The streak is a

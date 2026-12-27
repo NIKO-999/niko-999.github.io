@@ -3600,9 +3600,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       for (var i = 0; i < 400 && !out; i++) { var kk = 1799.3 + i * 0.0137; fuDayW(tk()).e = [{ id: 'z', m: 'b', fd: fuCleanFood({ id: 'zz', n: 'thing', per: { g: 0, p: 0, c: 0, f: 0, k: kk }, sv: [{ n: '1 serving', m: 1 }] }), sn: '1 serving', sm: 1, q: 1, t: 1 }];
         fuRender(); var rows = [1, 0].map((q) => +fuCalFigs(tk())[q].v.replace(/[^\d]/g, ''));
         var sum = rows[0] - rows[1], wd = fuWidgetDay(tk(), fuDayTot(tk())), ring = document.querySelector('#fuSum .fu-mid small').textContent;
-        if (/left/.test(wd.lab) !== (sum >= 0) || /left/.test(ring) !== (sum >= 0) || /over/.test(ring) !== (sum < 0) || +fuE(fuRing.to.n).replace(/[^\d]/g, '') !== Math.abs(sum)) out = { kk, rows, sum, wd: wd.lab, ring, n: fuRing.to.n }; }
+        if (/left/.test(wd.lab) !== (sum >= 0) || ring !== wd.lab || fuE(fuRing.to.n) !== wd.big || +wd.big.replace(/[^\d]/g, '') !== (sum >= 0 ? sum : rows[1])) out = { kk, rows, sum, wd: wd.lab, ring, n: fuRing.to.n }; }
       S.un.e = 'kcal'; fuDayW(tk()).e = []; S.tg.own = null; fuSave(); fuRender(); return out; });
-    ok('left or over, in the gauge and on the widget, is the sign of the printed goal less the printed eaten, and the figure is their difference', sign === null, sign);
+    ok('left or eaten, in the ring and on the widget alike, is the sign of the printed goal less the printed eaten: their difference up to the goal, what was eaten past it', sign === null, sign);
     /* an entry reopened in ounces and saved untouched keeps its grams */
     const oz = await page.evaluate(async () => { var fd = fuCleanFood({ id: 'g1', n: 'rice', per: { g: 100, p: 3, c: 28, f: 0.3 }, sv: [{ n: '100 g', m: 1 }] });
       var x = { id: 'e1', m: 'b', fd: fd, sn: '1 g', sm: 0.01, q: 50, t: 1 }; fuDayW(fuDay).e = [x]; S.un.g = 'oz'; fuSave();
@@ -4117,8 +4117,8 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => { fuDayW(tk()).e.push({ id: 'big', m: 'd', fd: fuCleanFood({ n: 'Feast', per: { g: 0, p: 0, c: 0, f: 0, k: 4000 }, sv: [{ n: '1 serving', m: 1 }], src: 'mine' }), sn: '1 serving', sm: 1, q: 1, t: 3 }); fuSaveNow(); fuRender(); });
     await ringRest(page);
     const ov = await page.evaluate(() => { const q = (x) => document.querySelector(x), bad = (() => { const p = document.createElement('i'); p.style.color = 'var(--bad)'; document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; })();
-      return { eaten: fuCalFigs(tk())[0].v, goal: fuCalFigs(tk())[1].v, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(q('#fuSum .fu-arc').style.strokeDashoffset), red: [q('#fuSum .fu-mid b'), q('#fuSum .fu-mid small')].some((e) => getComputedStyle(e).color === bad) || getComputedStyle(q('#fuSum .fu-arc')).stroke === bad }; });
-    ok('past the goal it says over and by how much, the arc is whole, and nothing goes red', /over$/.test(ov.lbl) && num(ov.eaten) - num(ov.goal) === num(ov.mid) && num(ov.mid) > 0 && Math.abs(ov.off) < 0.01 && !ov.red, ov);
+      return { eaten: fuCalFigs(tk())[0].v, goal: fuCalFigs(tk())[1].v, mid: q('#fuSum .fu-mid b').textContent, lbl: q('#fuSum .fu-mid small').textContent, off: parseFloat(q('#fuSum .fu-arc').style.strokeDashoffset), said: q('#fuCalOpen').getAttribute('aria-label'), red: [q('#fuSum .fu-mid b'), q('#fuSum .fu-mid small')].some((e) => getComputedStyle(e).color === bad) || getComputedStyle(q('#fuSum .fu-arc')).stroke === bad }; });
+    ok('past the goal it is everything eaten, never how far over, the button says the same aloud, the arc is whole, and nothing goes red', ov.lbl === 'kcal eaten' && ov.mid === ov.eaten && num(ov.mid) > num(ov.goal) && ov.said === ov.eaten + ' kcal eaten. Details' && Math.abs(ov.off) < 0.01 && !ov.red, ov);
     await page.evaluate(() => { const d = fuDayW(tk()); d.e = d.e.filter((x) => x.id !== 'big'); fuSaveNow(); fuRender(); });
     await ringRest(page);
     /* THE MACROS ARE YOUR COLOUR: three of their own with none chosen, three
@@ -5743,7 +5743,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   /* ── A MEAL TYPED, WHAT A SECOND PAIR OF EYES FOUND ── */
   {
     console.log('\n  a meal typed, second look');
-    const { c, page } = await ctx({ v: 1, seen: true });
+    const { c, page } = await ctx({ v: 1, seen: true }), e0 = errors.length;
     const rd = (q) => page.evaluate((q) => { const x = fuTypeMeal(q); return x ? (x.go ? 'GO ' : '') + x.items.map((i) => i.water != null ? 'water ' + i.water + (i.on ? '' : ' off') : (i.fd ? i.fd.n : i.said) + (i.on ? '' : ' off')).join(' | ') : 'none'; }, q);
     const wr = await page.evaluate(() => 'beer beers brownies pasty pasties paste bream beets brawn perch port taro salada flank pastry patties bran miso tarts beans flan broccolini milo cheezels'.split(' ').filter((w) => { const x = fuTypo(w); return x && x.q !== w; }));
     ok('a real food one letter from another is never put right to it', wr.length === 0, wr);
@@ -5775,7 +5775,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await page.evaluate(() => { fuCloseAll(); }); await page.waitForTimeout(400);
     const cut = await page.evaluate(() => { fuSaySheet('b', ymd(addDays(today(), -3)), '1 egg, 1 banana, 1 apple, 1 pear, 1 orange, 1 carrot, 1 potato, 1 tomato, 1 onion, 1 kiwi, 1 mango, 1 peach, 1 plum, 1 lime', { typed: true }); const c2 = document.getElementById('fuSayCut'), l = document.getElementById('fuSayList'); return { t: c2.textContent, over: !!(c2.compareDocumentPosition(l) & 4), h: [...document.querySelectorAll('.fu-sheet h2')].pop().textContent, day: DAYN[addDays(today(), -3).getDay()] }; });
     ok('past twelve, the ones left are named over the list, and a day further back by its name', cut.t === 'Only the first 12 fit. Still to add: plum, lime' && cut.over && cut.h === 'Add to ' + cut.day + '\u2019s breakfast', cut);
-    ok('nothing threw', errors.length === 0, errors);
+    ok('nothing threw', errors.length === e0, errors.slice(e0));
     await c.close();
   }
   /* ── HOW A SESSION FELT AGAINST THE DAY BEFORE IT, on request, chosen off four pictures: one
