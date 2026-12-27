@@ -533,8 +533,8 @@ Single-file apps that share a design system:
   unavailable, never a server), and the website has no button at all.
   `fuSayParse` turns the words into foods and amounts, `fuSayFind` matches
   each on the phone alone (what you had, what you typed in, the built-in
-  list, the cooked one unless raw is said; a word said has to START a word
-  of the name), and `fuSaySheet` shows it, ticked, to log in one press:
+  list, the cooked one unless raw is said; a word said has to BE a word of
+  the name, one or many), and `fuSaySheet` shows it, ticked, to log in one press:
   never logged unseen. A row opens the food's amount page, which offers
   another food through the add page as a picker (`pk.into === 'say'`). A
   pause of 2.4 s ends the listening, as does the mic. Chosen off pictures:
@@ -620,11 +620,17 @@ Single-file apps that share a design system:
   wrote over what somebody had already added; the scanner stays up through a run (`stay`), and the phone's
   own never reads the one just done again (`skip`); leaving with something typed asks; a drink goes by
   100 ml; and ENERGY TYPED THAT CANNOT BE KCAL IS READ AS KJ (`guess`), because packs here lead with kJ
-  and 265 typed in a kcal box went out four times over. A figure ten times out is only named where the serving could
+  and 265 typed in a kcal box went out four times over. ONLY ONCE ALL FOUR BOXES ARE IN, and by which unit
+  is nearer the macros: asked after each box, a right 89 became kJ on the way. A box left empty is asked
+  for. The words on a button are rewritten only when they change, or the tap that leaves a box is lost.
+  A figure ten times out is only named where the serving could
   hold it (`fuMacroCheck`): 20 g of protein in 100 g was offered as 200.
   A REAL FOOD ONE LETTER FROM ANOTHER IS NOT A MISTAKE: "2 beers" was a rump steak and "pasties" pasta,
   ticked. Sure is judged on the singular, and the front of `TYPO_X` is the ones seven hundred food words
-  turned up. A ham and cheese sandwich is one sandwich (`SAY_BUN`); commas or a count make Enter the meal;
+  turned up. A WORD SAID HAS TO BE A WHOLE WORD OF THE NAME
+  (`fuSayWordRe`), where it only had to start one: rums were rump, peas peanut butter, rolls rolled oats; and
+  one that is another food by itself has to be what the name ends on (`SAY_MOD`: olives are not olive
+  oil, cream not full cream milk). A ham and cheese sandwich is one sandwich (`SAY_BUN`); commas or a count make Enter the meal;
   the row waits for a pause, since half a word is another food, and its total says what it leaves out.
   A WHOLE MEAL CAN BE TYPED, on request, off another app's adverts ("Type it. Don't worry about
   typos"): `fuTypeMeal` reads the search box with the voice's own reader, and where it holds more

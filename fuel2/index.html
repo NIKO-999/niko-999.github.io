@@ -3507,7 +3507,7 @@ var SAY_SZ = /^(small|medium|large|big|little|regular)$/;
 var SAY_DESC = /^(cooked|raw|grilled|boiled|fried|steamed|baked|roasted|roast|poached|scrambled|mashed|drained|dry|uncooked|skinless|boneless|lean|diced|sliced|chopped|shredded|grated|toasted|frozen|fresh|tinned|canned|smoked|each|total|altogether|too)$/;
 /* A NAME WITH A NUMBER OR AN "AND" OF ITS OWN is kept whole: the 7 is not seven of them and the
    and is not a second food */
-var SAY_KEEP = /\b(?:7 ups?|seven ups?|7 eleven|seven eleven|fourn twenty|four n twenty|four and twenty|up and go|up n go|hundreds and thousands|mac and cheese|macaroni and cheese|salt and vinegar|cookies and cream|sweet and sour|sour cream and (?:chives?|onion)|cheese and onion|m and ms?|pb and j|gin and tonic|rum and coke|bubble and squeak|surf and turf|half and half|omega [369])\b/g, SAY_KEEPAS = { 'seven up': '7 up', 'seven ups': '7 up', '7 ups': '7 up', 'seven eleven': '7 eleven', 'fourn twenty': 'four n twenty', 'four and twenty': 'four n twenty', 'up n go': 'up and go' };
+var SAY_KEEP = /\b(?:lemon,? lime and bitters|7 ups?|seven ups?|7 eleven|seven eleven|fourn twenty|four n twenty|four and twenty|up and go|up n go|hundreds and thousands|mac and cheese|macaroni and cheese|salt and vinegar|cookies and cream|sweet and sour|sour cream and (?:chives?|onion)|cheese and onion|m and ms?|pb and j|gin and tonic|rum and coke|bubble and squeak|surf and turf|half and half|omega [369])\b/g, SAY_KEEPAS = { 'seven up': '7 up', 'seven ups': '7 up', '7 ups': '7 up', 'seven eleven': '7 eleven', 'fourn twenty': 'four n twenty', 'four and twenty': 'four n twenty', 'up n go': 'up and go' };
 /* TAKING IT BACK MID-SENTENCE: "chicken 200 grams, no wait, 250", "rice sorry quinoa". What follows
    one of these is the amount, or the food, of the thing said just before it */
 /* said round the food and no part of it: "can I get", "I think", "maybe", "only", "another", "never mind" */
@@ -3527,7 +3527,7 @@ var SAY_ISFIX = /^(?:no wait|no sorry|wait no|oh wait|sorry i meant?|i meant?|ac
 var SAY_SPLIT = /\s*(,|\bno wait\b|\bno sorry\b|\bwait no\b|\boh wait\b|\bsorry i meant?\b|\bi meant?\b|\bactually make (?:that|it)\b|\bmake (?:that|it)\b|\bscratch that\b|\bactually\b|\bsorry\b|\bno(?= \d)|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b|\bplus\b|\bwith\b|\bon top of that\b|\bon top of\b|\bon top\b|\bon\b)\s*/;
 /* WHAT PEOPLE CALL IT, for when the word said finds nothing: tried second,
    so a food of your own called Yogurt or Toast is still found first */
-var SAY_AKA = [[/\byogurts?\b/g, 'yoghurt'], [/\btoast\b/g, 'bread'], [/\bprotein shakes?\b/g, 'whey protein'], [/\b(?:weet ?bix|wheat ?bix|weetabix)\b/g, 'wheat biscuits'], [/\bvegemite\b/g, 'yeast extract'],
+var SAY_AKA = [[/\bavos?\b/g, 'avocado'], [/\bchoccy\b|\bchocs?\b/g, 'chocolate'], [/\byogurts?\b/g, 'yoghurt'], [/\btoast\b/g, 'bread'], [/\bprotein shakes?\b/g, 'whey protein'], [/\b(?:weet ?bix|wheat ?bix|weetabix)\b/g, 'wheat biscuits'], [/\bvegemite\b/g, 'yeast extract'],
   [/\bspuds?\b/g, 'potato'], [/\bchook\b/g, 'chicken'], [/\b(?:jasmine|basmati|steamed|boiled) rice\b/g, 'white rice'], [/\b(?:lattes?|cappuccinos?)\b/g, 'flat white'], [/\bkumara\b/g, 'sweet potato'], [/\boatmeal\b/g, 'oats'], [/\bsnags?\b/g, 'sausage'], [/\b(?:long black|short black|espresso|americano)s?\b/g, 'black coffee'], [/\bporridge\b/g, 'oats'], [/\b(?:hommus|hummous|houmous)\b/g, 'hummus'],
   [/\bpb\b/g, 'peanut butter'], [/\boj\b/g, 'orange juice'], [/\broo\b/g, 'kangaroo'], [/\b(?:hard |soft )?(?:boiled|poached|scrambled|fried) eggs?\b/g, 'egg'], [/\beggs? (?:hard |soft )?(?:boiled|poached|scrambled|fried)\b/g, 'egg']];
 /* THE WORDS IN THE BOX ARE THE WORDS THAT ARE USED. The phone's reader
@@ -3550,7 +3550,13 @@ function fuSayJoin(st, t) {
 /* "caf\u00e9", "jalape\u00f1o", "a\u00e7a\u00ed": the phone writes the accent and a food's name may or may not carry it, so both are read without */
 function fuSayPlain(s) { s = String(s == null ? '' : s); return (s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s).toLowerCase(); }
 /* a word said, as it starts a word of a name: a berry is its berries, and one letter is that letter alone, never every word that begins with it */
-function fuSayWordRe(x) { x = x.replace(/[^a-z0-9]/g, ''); return new RegExp('(^|[^a-z0-9])' + (x.length === 1 ? x + '([^a-z0-9]|$)' : x.length > 3 && /[^aeiou]y$/.test(x) ? x.slice(0, -1) + '(?:y|ies)' : x)); }
+/* A WHOLE WORD, one or many: it only had to start one, so rums were rump steak, peas peanut butter, rolls
+   rolled oats and water watermelon. How a thing was cooked may be said short, "roast" for roasted */
+function fuSayWordRe(x) {
+  x = x.replace(/[^a-z0-9]/g, '');
+  var ie = x.length > 3 && /[^aeiou]y$/.test(x);
+  return new RegExp('(^|[^a-z0-9])' + (x.length === 1 ? x : ie ? x.slice(0, -1) + '(?:y|ies?)' : x + '(?:e?s|e?d)?') + '([^a-z0-9]|$)');
+}
 function fuSayHas(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 function fuSayOne(w) {
   var s = w.replace(/ies$/, 'y').replace(/(ch|sh|x|z|o|ss)es$/, '$1').replace(/([^s])s$/, '$1');
@@ -3873,9 +3879,17 @@ function fuSayParse(text) {
 /* every word said starts a word of the food's name: "egg" is Eggs and
    never Veggie burger, "ham" is never Hamburger bun's middle */
 function fuSayHit(q) {
-  var w = q.split(' ').map(fuSayOne).filter(function (x) { return x && x !== 'and'; }).map(fuSayWordRe);
-  return function (fd) { var n = fuSayPlain(fd.n + ' ' + (fd.br || '')); return w.length > 0 && w.every(function (re) { return re.test(n); }); };
+  var o = q.split(' ').map(fuSayOne).filter(function (x) { return x && x !== 'and'; }), w = o.map(fuSayWordRe), mod = o.length === 1 && SAY_MOD.test(o[0]), end = mod && new RegExp(fuSayWordRe(o[0]).source);
+  return function (fd) {
+    var n = fuSayPlain(fd.n + ' ' + (fd.br || '')); if (!w.length || !w.every(function (re) { return re.test(n); })) return false;
+    /* A WORD THAT IS ANOTHER FOOD WHEN IT IS SAID ALONE: olives are not olive oil, peanuts not peanut
+       butter, cream not full cream milk, a biscuit not Weet-Bix. It has to be what the name ends on */
+    if (!mod) return true;
+    var last = fuSayPlain(fd.n).split(',')[0].trim().split(' ').pop();
+    return end.test(last) && !(fd.src === 'base' && /^(cake|biscuit|white)$/.test(o[0]));
+  };
 }
+var SAY_MOD = /^(olive|peanut|cream|roll|cake|biscuit|spread|powder|sweet|white|flat|black|dark|brown|fillet|drained|extract|yeast|natural|full|rolled|wheat|cottage|greek|skim|springwater|canned|boiled|deli|dry|firm|lean|raw|cooked|grilled|wholemeal|wholegrain)$/;
 /* what you have had, newest first, then what you typed in, then the
    built-in list, where a food said plainly is the cooked one: people say
    what was on the plate */
@@ -3896,7 +3910,7 @@ function fuSayFind(q) {
    THE BOX and nothing is searched online under a corrected word without what was typed first.
    A REAL FOOD ONE LETTER FROM ANOTHER IS NOT A MISTAKE: "2 beers" was a rump steak and "pasties" pasta,
    ticked, so the first line of TYPO_X is the ones found by trying seven hundred food words */
-var TYPO_X = ('beer brownie pastie pasty paste bream brawn perch beet broccolini cheezels flan flax bean milo port taro salada caramello flank pastry patty bran miso tart spaghetti lasagne lasagna bolognese schnitzel parmigiana burrito quesadilla enchilada nachos taco kebab souvlaki sandwich sausage bacon omelette pancake waffle croissant muffin doughnut biscuit chocolate vanilla caramel strawberry raspberry blueberry blackberry cherry peach apricot nectarine mandarin pineapple watermelon rockmelon passionfruit avocado broccoli cauliflower zucchini cucumber capsicum mushroom asparagus spinach lettuce cabbage eggplant pumpkin parsley coriander beetroot radish celery garlic ginger onion leek chilli jalapeno lentils chickpeas kidney edamame tofu tempeh hummus guacamole tzatziki mayonnaise mustard ketchup barbecue vinegar vinaigrette mozzarella parmesan cheddar feta ricotta haloumi camembert cottage yoghurt yogurt custard cappuccino espresso macchiato latte mocha coffee smoothie milkshake lemonade cordial kombucha almond cashew walnut pistachio macadamia hazelnut peanut pecan granola muesli porridge oatmeal cereal quinoa couscous risotto noodles ramen laksa dumplings gyoza sushi sashimi teriyaki curry butter margarine chicken turkey lamb beef mince steak brisket salmon tuna prawns calamari oysters mussels barramundi snapper toast bread bagel tortilla crumpet cracker popcorn pretzel gravy pesto protein breast thigh drumstick fillet grilled roasted boiled scrambled poached').split(' ');
+var TYPO_X = ('beer brownie pastie pasty paste bream brawn perch beet broccolini cheezels flan flax bean milo port taro salada caramello bitters toastie rum gin pie nut tea pea fig bun jam cola soda ale flank pastry patty bran miso tart spaghetti lasagne lasagna bolognese schnitzel parmigiana burrito quesadilla enchilada nachos taco kebab souvlaki sandwich sausage bacon omelette pancake waffle croissant muffin doughnut biscuit chocolate vanilla caramel strawberry raspberry blueberry blackberry cherry peach apricot nectarine mandarin pineapple watermelon rockmelon passionfruit avocado broccoli cauliflower zucchini cucumber capsicum mushroom asparagus spinach lettuce cabbage eggplant pumpkin parsley coriander beetroot radish celery garlic ginger onion leek chilli jalapeno lentils chickpeas kidney edamame tofu tempeh hummus guacamole tzatziki mayonnaise mustard ketchup barbecue vinegar vinaigrette mozzarella parmesan cheddar feta ricotta haloumi camembert cottage yoghurt yogurt custard cappuccino espresso macchiato latte mocha coffee smoothie milkshake lemonade cordial kombucha almond cashew walnut pistachio macadamia hazelnut peanut pecan granola muesli porridge oatmeal cereal quinoa couscous risotto noodles ramen laksa dumplings gyoza sushi sashimi teriyaki curry butter margarine chicken turkey lamb beef mince steak brisket salmon tuna prawns calamari oysters mussels barramundi snapper toast bread bagel tortilla crumpet cracker popcorn pretzel gravy pesto protein breast thigh drumstick fillet grilled roasted boiled scrambled poached').split(' ');
 var typoV = null, typoK = '';
 function fuTypoWords() {
   var key = S.recent.length + '|' + S.mine.length + '|' + (S.recent[0] ? S.recent[0].n : '') + '|' + (S.mine[0] ? S.mine[0].n : '');
@@ -4116,10 +4130,15 @@ function fuSayItems(text, typed) {
       }
       if (did) continue;
     }
+    /* "milk, skim" and "rice, brown" are one food each, the way a list writes them */
+    if (nx && nx.by === ',' && SAY_MOD.test(fuSayOne(nx.w)) && !nx.a && !nx.qk && !nx.nf && (nx.g == null && nx.n == null || p.g == null && p.n == null)) {
+      var knd = fuSayFind(p.w + ' ' + nx.w); if (knd.length) { out.push(row(p.g != null || p.n != null ? p : nx, p.w + ' ' + nx.w, knd)); i++; continue; }
+    }
     /* "HAM AND CHEESE SANDWICH" IS ONE SANDWICH: read as ham, and a cheese sandwich, it was both. What goes
        in one, joined by commas and an "and", up to one that ends in what it comes in; an amount at the
-       front is how many. "Chicken and a cheese sandwich" is two, and so is "soup and egg roll" */
-    if (SAY_FILL1.test(p.w)) {
+       front is how many. "Chicken and a cheese sandwich" is two, and so is "soup and egg roll"; and
+       "2 eggs and ham sandwich" is two eggs, being counted, and a sandwich */
+    if (SAY_FILL1.test(p.w) && !(p.n != null && /[^s]s$/.test(p.w))) {
       var y = i + 1; while (ps[y] && SAY_FILL1.test(ps[y].w) && !ps[y].a && !ps[y].qk && !ps[y].nf && ps[y].g == null && ps[y].n == null && /^(and|,)$/.test(ps[y].by)) y++;
       var ly = ps[y], lm = ly && !ly.a && !ly.qk && !ly.nf && (ly.g == null && ly.n == null || p.g == null && p.n == null) && ly.by === 'and' && ly.w.match(SAY_BUN);
       if (lm) { var ow = ps.slice(i, y).map(function (x) { return x.w; }).join(', ') + ' and ' + ly.w; out.push(row(p.g != null || p.n != null ? p : ly, ow, fuSayFind(ow))); i = y; continue; }
@@ -4157,6 +4176,11 @@ function fuSayAlt(it) {
    amount: "2 eggs and toast", "chicken breast 200g", "500 ml water". It is offered as one row over
    the results and never in place of them, since "ben and jerrys" is two words and one food. go: Enter
    means the meal and not a search: an amount was typed, or every food in it is on this phone */
+/* left half said: "and a glass" is on its way to a glass of something */
+function fuTypeHang(q) {
+  var m = fuSayPlain(q).trim().match(/(?:^|\s)(\S+)\s+(\S+)$/); if (!m) return false;
+  return /^(a|an|the|of|and|with|on|some|half|&|\+)$/.test(m[2]) || (/^(a|an|one|two|half|\d+)$/.test(m[1]) && fuSayHas(SAY_U, fuSayOne(m[2])));
+}
 function fuTypeMeal(q) {
   if (q.length < 4 || fuSayRm(q) || !/[a-z]/i.test(q) || (!/\s|\d/.test(q) && !SAY_WATER.test(q.toLowerCase()))) return null;
   var ps = fuSayParse(q); if (!ps.length) return null;
@@ -4168,8 +4192,11 @@ function fuTypeMeal(q) {
   /* one food under two words is a name, not a list: "yoghurt, greek" */
   var ids = it.filter(function (x) { return x.fd; }).map(function (x) { return x.fd.id || x.fd.n; });
   if (ids.some(function (x, i) { return ids.indexOf(x) !== i; }) && ps.every(function (p) { return p.n == null && p.g == null; })) return null;
-  if (!it.length || (!hit && !amt && !lst && !(ps[0].n != null && ps[0].n <= 20 && /^[a-z]+$/.test(ps[0].w)))) return null;
-  return { items: it, go: amt || lst || hit === it.length };
+  /* and "2 beers" is two of something, where "2 minute noodles" is a name */
+  var cnt = ps.length === 1 && ps[0].n != null && ps[0].n <= 20 && /^[a-z]+$/.test(ps[0].w);
+  if (!it.length || (!hit && !amt && !lst && !cnt)) return null;
+  if (it.length === 1 && it[0].water == null && ps.every(function (p) { return p.n == null && p.g == null && !p.qk && !p.nf; })) return null;
+  return { items: it, go: amt || lst || cnt || hit === it.length };
 }
 /* WHAT IT HEARD: the sentence, a row a food with its amount and figures,
    and one button for the lot. A row opens the food's own amount page, which
@@ -5112,8 +5139,8 @@ function fuAddSheet(meal, k, o) {
   var typing = false, typeWas = null, typeT = null;
   inp.addEventListener('input', function () {
     if (tab === 'w') tab = 'h';
-    clearTimeout(typeT); typing = /\S$/.test(inp.value); paint(); typing = false;
-    typeT = setTimeout(function () { if (b.isConnected && tab === 'h' && !pk && (typeWas ? typeWas.q : '') !== inp.value.trim() && fuTypeMeal(inp.value.trim())) paint(); }, 350);
+    clearTimeout(typeT); typing = true; paint(); typing = false;
+    typeT = setTimeout(function () { if (b.isConnected && tab === 'h' && !pk && (typeWas ? typeWas.q : '') !== inp.value.trim() && !fuTypeHang(inp.value) && fuTypeMeal(inp.value.trim())) paint(); }, 350);
   });
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var q = inp.value.trim(), tm = tab === 'h' && !pk ? fuTypeMeal(q) : null; if (tm && tm.go && !fuLocalMatch(q).some(has(q.toLowerCase()))) typeGo(tm, q); else if (tab === 'h' && q.length >= 2) fuOffAllowed(function () { runOff(q); }); } });
   paint();
@@ -7801,7 +7828,7 @@ function fuPantry() {
 /* ONE PRODUCT, as little as it takes: what it is called and the four figures off the panel, per 100 g
    because every panel here prints that column. was: one already added, being fixed */
 function fuPanCard(bc, was, part) {
-  var b = el('<div class="fu-num" id="fuPanCard"></div>'), sh, go = el('<button type="button" class="fu-btn is-log" id="fuPanSave"></button>'), eu = S.un.e === 'kJ' ? 'kJ' : 'kcal', sq = was ? was.sq || 0 : 0, fib = 0, dis = [], read = false, chkOn = !!was, gone = false, ml = !!(was && was.ml), dirty = false, typed = false, euHand = false, was2 = '';
+  var b = el('<div class="fu-num" id="fuPanCard"></div>'), sh, go = el('<button type="button" class="fu-btn is-log" id="fuPanSave"></button>'), eu = S.un.e === 'kJ' ? 'kJ' : 'kcal', sq = was ? was.sq || 0 : 0, fib = 0, dis = [], read = false, chkOn = !!was, gone = false, ml = !!(was && was.ml), dirty = false, typed = false, euHand = false, was2 = '', euT = '', flipT = -1e9;
   var can = fuLabelCan(), lb = null, fr = null, lin = null, fin2 = null;
   function say(bt, t, sm) { bt.classList.toggle('is-busy', /\u2026$/.test(t)); $('b', bt).textContent = t; $('small', bt).textContent = sm || ''; }
   if (can) {
@@ -7856,23 +7883,31 @@ function fuPanCard(bc, was, part) {
      unless the unit was chosen by hand */
   function guess() {
     if (!typed || euHand) return;
-    var raw = +String($('#fuPanE', g).value).replace(',', '.'), p = v('p') || 0, c = v('c') || 0, f = v('f') || 0; if (!(raw > 0)) return;
-    var fits = function (k) { return k <= 902 && (!(p + c + f > 0) || fuMacroCheck({ p: p, c: c, f: f, e: k, wg: 100, fb: fib }, String).ok); }, o = eu === 'kJ' ? 'kcal' : 'kJ', now = eu === 'kJ' ? raw / KJ : raw, oth = eu === 'kJ' ? raw : raw / KJ;
-    if (fits(now) || !fits(oth) || (!(p + c + f > 0) && now <= 902)) return;
-    was2 = eu; setEU(o);
+    var raw = +String($('#fuPanE', g).value).replace(',', '.'), o = euT === 'kJ' ? 'kcal' : 'kJ', now = euT === 'kJ' ? raw / KJ : raw, oth = euT === 'kJ' ? raw : raw / KJ, to = euT; if (!(raw > 0)) return;
+    if (now > 902) to = oth <= 902 ? o : euT;
+    /* ONLY ONCE ALL FOUR ARE IN, and by which unit is the nearer: asked after each box, 89 with only its
+       protein and carbs beside it read as kJ, and a right figure went out as 21. Far from both (wine, whose
+       calories are in none of the three) it is left as typed */
+    else if (full()) { var mk = (17 * v('p') + 17 * v('c') + 37 * v('f') + 8 * fib) / KJ; if (mk > 0 && Math.abs(Math.log(oth / mk)) < 0.45) to = o; }
+    was2 = to === euT ? '' : euT; if (to !== eu) { setEU(to); flipT = performance.now(); }
   }
+  function full() { return ['p', 'c', 'f'].every(function (m) { return typeof v(m) === 'number'; }); }
   function paint() {
     var bad = false; ['E', 'p', 'c', 'f'].forEach(function (m) { var n = $('#fuPan' + m, g), x = v(m) === null; if (x) { bad = true; n.setAttribute('aria-invalid', 'true'); n.parentNode.setAttribute('data-bad', ''); } else { n.removeAttribute('aria-invalid'); n.parentNode.removeAttribute('data-bad'); } n.parentNode.removeAttribute('data-chk'); });
-    var ck = chkOn && !bad ? fuMacroCheck({ p: v('p') || 0, c: v('c') || 0, f: v('f') || 0, e: v('E') || 0, wg: 100, fb: fib, dis: dis }, function (k) { return fmtN(eu === 'kJ' ? k * KJ : k) + ' ' + eu; }) : null;
+    var ck = chkOn && !bad && full() ? fuMacroCheck({ p: v('p') || 0, c: v('c') || 0, f: v('f') || 0, e: v('E') || 0, wg: 100, fb: fib, dis: dis }, function (k) { return fmtN(eu === 'kJ' ? k * KJ : k) + ' ' + eu; }) : null;
     if (ck && !ck.ok) ck.x.forEach(function (m) { var n = $('#fuPan' + (m === 'e' ? 'E' : m), g); if (n) n.parentNode.setAttribute('data-chk', ''); });
-    per.textContent = 'Per 100 ' + (ml ? 'ml' : 'g'); per.setAttribute('aria-label', per.textContent + '. Press for ' + (ml ? 'grams' : 'millilitres')); per.hidden = bad || !!(ck && !ck.ok);
+    /* written only when it changes: a tap on it leaves the box you were typing in, and the words put back
+       under the finger lost the tap */
+    var pt = 'Per 100 ' + (ml ? 'ml' : 'g'); if (per.textContent !== pt) per.textContent = pt; per.setAttribute('aria-label', per.textContent + '. Press for ' + (ml ? 'grams' : 'millilitres')); per.hidden = bad || !!(ck && !ck.ok);
     note.textContent = bad ? 'That can\u2019t be right for 100 ' + (ml ? 'ml' : 'g') : ck && !ck.ok ? ck.why : was2 ? '. Energy read as ' + eu + ': it can\u2019t be ' + was2 : read ? ', off the label. Tap a number to fix it' : ', as the label prints it';
     go.disabled = bad;
   }
   /* a figure you typed keeps its digits and takes the other unit; one off a label or your list is worked out in it */
-  $('#fuPanEU', g).addEventListener('click', function () { var k = v('E'); euHand = true; was2 = ''; setEU(eu === 'kJ' ? 'kcal' : 'kJ'); if (!typed && k > 0) setE(k); chkOn = chkOn || typed; paint(); });
+  $('#fuPanEU', g).addEventListener('click', function () { var k = v('E'); euHand = true;
+    /* pressed to change it, and leaving the box had just changed it: that is the press answered */
+    if (performance.now() - flipT < 500) return; was2 = ''; euT = ''; setEU(eu === 'kJ' ? 'kcal' : 'kJ'); if (!typed && k > 0) setE(k); chkOn = chkOn || typed; paint(); });
   b.addEventListener('input', function () { dirty = true; });
-  ['E', 'p', 'c', 'f'].forEach(function (m) { var n = $('#fuPan' + m, g); n.addEventListener('input', function () { dis = dis.filter(function (d) { return d !== m; }); if (m === 'E') { typed = true; was2 = ''; } paint(); }); n.addEventListener('change', function () { chkOn = true; guess(); paint(); }); n.addEventListener('focus', function () { try { n.select(); } catch (e) {} }); });
+  ['E', 'p', 'c', 'f'].forEach(function (m) { var n = $('#fuPan' + m, g); n.addEventListener('input', function () { dis = dis.filter(function (d) { return d !== m; }); if (m === 'E') { if (!typed) euT = eu; typed = true; was2 = ''; } paint(); }); n.addEventListener('change', function () { chkOn = true; guess(); paint(); }); n.addEventListener('focus', function () { try { n.select(); } catch (e) {} }); });
   setEU(eu);
   if (was) { $('#fuPanN', b).value = was.n; $('#fuPanBr', b).value = was.br || ''; ['p', 'c', 'f'].forEach(function (m) { $('#fuPan' + m, g).value = String(r1(was[m])); }); setE(was.k || null); }
   else if (part) { if (part.n) $('#fuPanN', b).value = part.n; if (part.br) $('#fuPanBr', b).value = part.br; }
@@ -7882,6 +7917,8 @@ function fuPanCard(bc, was, part) {
     var n = $('#fuPanN', b).value.trim(), p = v('p') || 0, c = v('c') || 0, f = v('f') || 0, k = v('E');
     if (!n) { fuToast('Type its name'); $('#fuPanN', b).focus(); return; }
     if (!(p + c + f > 0) && ['p', 'c', 'f'].every(function (m) { return v(m) === 0; })) { fuToast('No calories in it, so there is nothing to add'); return; }
+    var no3 = [['p', 'protein'], ['c', 'carbs'], ['f', 'fat']].filter(function (m) { return typeof v(m[0]) !== 'number'; });
+    if (no3.length && no3.length < 3) { fuToast('Type its ' + no3.map(function (m) { return m[1]; }).join(' and ') + ' too'); $('#fuPan' + no3[0][0], g).focus(); return; }
     if (!(p + c + f > 0)) { fuToast(can ? 'Scan the label, or type its protein, carbs and fat' : 'Type its protein, carbs and fat'); return; }
     var fd = fuCleanFood({ id: fuId(), n: n, br: $('#fuPanBr', b).value.trim(), per: { g: 100, p: p, c: c, f: f, k: k > 0 ? k : null }, sv: (sq > 0 && sq !== 100 ? [{ n: '1 serving \u00b7 ' + Math.round(sq) + (ml ? ' ml' : ' g'), m: sq / 100 }] : []).concat([{ n: ml ? '100 ml' : '100 g', m: 1 }]), src: 'mine', bc: bc });
     if (!fd) { fuToast('Protein, carbs and fat come to more than 100 g. Check them'); return; }
@@ -7909,7 +7946,7 @@ function fuSeedCode(code, sc, stop) {
   fuLookOut(code, stop, true).then(function (r) {
     if (stop && stop.aborted) return;
     if (r.fd) { sc.stay('We already have ' + r.fd.n); return; }
-    if (r.ask) { sc.stay('Allow food search to add products'); return; }
+    if (r.ask) { sc.no(); fuToast('Allow food search to add products'); return; }
     fuSwapNext = true; fuPanCard(code, null, r.part); fuSwapNext = false; sc.close();
   }).catch(function () { if (!stop || !stop.aborted) sc.fail(); });
 }
@@ -8154,7 +8191,7 @@ function fuScan(meal, k, so) {
     if (navigator.vibrate) navigator.vibrate(30);
     stop = typeof AbortController === 'function' ? new AbortController() : null;
     if (so.code) { api.close(); so.code(code); return; }
-    if (so.seed) { fuSeedCode(code, { stay: function (t) { stay(code, t); }, close: function () { api.close(); }, fail: function () { failed(code, 'No signal. Try again'); } }, stop && stop.signal); return; }
+    if (so.seed) { fuSeedCode(code, { stay: function (t) { stay(code, t); }, close: function () { api.close(); }, no: function () { api.cancel(); }, fail: function () { failed(code, 'No signal'); } }, stop && stop.signal); return; }
     fuGotCode(code, meal, k, function () { api.close(); }, {
       wanted: function () { return !gone; }, signal: stop && stop.signal, pick: so.pick, back: so.back,
       /* THE SCANNER STAYS UP AND SAYS SO: the number is still in the box
@@ -8167,6 +8204,13 @@ function fuScan(meal, k, so) {
         var was = $('.fu-scan-ok', ov); if (was) was.remove();
         ov.classList.remove('is-busy'); msg.textContent = t; bad = true;
         offer(code);
+        /* in a run the same number is one press: with the phone's own scanner gone there was a black
+           screen here and nothing to press on it */
+        if (so.seed) {
+          if (handB) handB.remove();
+          handB = el('<button type="button" class="fu-scan-hand" id="fuScanAgain">Try again</button>'); handB.addEventListener('click', function () { done(code); });
+          ov.appendChild(handB); ov.classList.add('has-hand');
+        }
         /* AND IT IS NOT LOOKED UP AGAIN WHILE THE CAMERA IS STILL ON IT. The frame it was read off
            was read again at once, so with no signal it said Scanning for ever, asked the server six
            times a second, and this message and Add it by hand were never seen. The number goes in
@@ -8181,7 +8225,7 @@ function fuScan(meal, k, so) {
      closed and opened again each time, with You showing through between the two. The one just read is not
      read again while it is still in front of the camera */
   function stay(code, t) {
-    ov.classList.remove('is-busy'); tell(t, false); off = code; offT = Date.now();
+    ov.classList.remove('is-busy', 'has-hand'); if (handB) { handB.remove(); handB = null; } msg.textContent = ''; tell(t, false); off = code; offT = Date.now();
     var fi = $('#fuScanIn', ov); if (fi) fi.value = '';
     if (natOn) native(t, code); else again();
   }
