@@ -1,0 +1,28 @@
+Zinger burger|1874||zinger
+Original crispy burger|1874||original burger;original fillet burger
+Zinger bacon and cheese burger|2298
+Original crispy bacon and cheese burger|2384
+Zinger stacker burger|3082||zinger stacker
+Original crispy BBQ bacon stacker burger|3526
+Zinger Crunch burger|2378
+Zinger Crunch Twister|2435||twister;zinger twister
+Original Crunch Twister|2465||original twister
+Zinger protein bowl|2309
+Original pepper mayo slider|1276||slider
+Original BBQ slider|1163
+Original supercharged slider|1232
+Original Recipe chicken|984|1 piece=1;2 pieces=2;3 pieces=3|original recipe;original chicken;piece of chicken;chicken;fried chicken
+Wicked Wings|543|3 wings=3;1 wing=1;6 wings=6;10 wings=10|wings;hot wings
+Popcorn Chicken, snack|1009
+Popcorn Chicken, regular|1644||popcorn chicken
+Popcorn Chicken, maxi|3014
+Nuggets, 3|525
+Nuggets, 6|1302||nuggets;chicken nuggets
+Nuggets, 10|2254
+Original Tenders|412|3 tenders=3;1 tender=1;6 tenders=6|tenders;chicken tenders
+Chips, regular|1186||chips;hot chips;fries
+Chips, large|2371
+Potato and gravy, regular|267||potato and gravy;mash and gravy
+Potato and gravy, large|1094
+Coleslaw, regular|388||coleslaw
+Coleslaw, large|1588

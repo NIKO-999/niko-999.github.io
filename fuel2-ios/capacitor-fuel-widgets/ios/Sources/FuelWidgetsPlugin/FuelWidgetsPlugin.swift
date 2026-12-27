@@ -62,6 +62,7 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     private var hearCall: CAPPluginCall?
     private var hearText = ""
     private var hearTapped = false
+    private var hearLevelAt: TimeInterval = 0
 
     private var groupId: String { "group." + (Bundle.main.bundleIdentifier ?? "") }
 
@@ -249,8 +250,9 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["unavailable": true])
             return
         }
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             request.append(buffer)
+            self?.hearLevel(buffer)
         }
         engine.prepare()
         do {
@@ -297,6 +299,29 @@ public class FuelWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             }
             call.resolve()
+        }
+    }
+
+    /// How loud it is, 0 to 1, as a "level" event about twenty times a second
+    /// at most: the orb on the page glows with the voice. One figure, worked
+    /// out and forgotten; no sound is kept or sent. Called on the audio thread.
+    private func hearLevel(_ buffer: AVAudioPCMBuffer) {
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
+        let now = Date().timeIntervalSinceReferenceDate
+        guard abs(now - hearLevelAt) > 0.045 else { return }
+        hearLevelAt = now
+        var sum: Float = 0
+        var count: Float = 0
+        for i in stride(from: 0, to: Int(buffer.frameLength), by: 4) {
+            sum += samples[i] * samples[i]
+            count += 1
+        }
+        // quiet talk at arm's length is about -50 dB on this microphone, talk close to it about -20
+        let decibels = 10 * log10(max(sum / count, 1e-10))
+        let level = Double(min(1, max(0, (decibels + 55) / 35)))
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.hearTapped else { return }
+            self.notifyListeners("level", data: ["v": level])
         }
     }
 

@@ -511,10 +511,11 @@ const kv = () => {
     ok('a code nobody has claimed is a 404', q.status === 404, q.status);
     q = await hit('PUT', '/v1/lift/' + C, { body: { n: 'Niko', s: { wo30: 12, d: '1'.repeat(30) } } });
     ok('a write needs a key', q.status === 401, q.status);
-    q = await hit('PUT', '/v1/lift/' + C, { key: KEY, body: { n: '  Niko\u0007  ', s: { xl: 134, xf: 250, xr: 500, xm: 9999, wo30: 12, sets30: 'x', streak: -4, d: '10r'.repeat(10), last: '2026-11-03', kg: 9000, ex: ['hack'], w7: [3, -1, 'x', 4.6, 0, 0, 0], vol30: 250000, v8: [1, 2, 3, 4, 5, 6, 7, -8], r7: [10, 0, 0, 0, 0, 0, 'x'], bg: [['wo10', '2026-10-26'], ['BAD!', '2026-10-01'], ['pr', 'nope'], ['st4', '2026-10-19'], ['first', '2026-10-05'], ['week', '2026-10-25']], sk: [['tree', '2026-12-01'], ['BAD!', '2026-12-02'], ['gift', 'nope'], ['star', '2026-12-03'], ['bell', '2026-12-04'], ['hat', '2026-12-05']], wl: [{ d: '2026-11-02', n: 'Legs\u0007', bw: 80, t: 1122, x: [{ n: 'Hack squat', s: [[100.04, 8.4], [-5, 'x']] }] }, { d: 'nope', x: [] }], mu: [['Quads', 8, 15], ['Hack squat', 100, 1], ['Chest', 'x', 12]], ac: 215, lv: 1800000000000 } } });
+    q = await hit('PUT', '/v1/lift/' + C, { key: KEY, body: { n: '  Niko\u0007  ', s: { xl: 134, xf: 250, xr: 500, xm: 9999, wo30: 12, sets30: 'x', streak: -4, d: '10r'.repeat(10), d90: '10rf01'.repeat(15), last: '2026-11-03', kg: 9000, ex: ['hack'], w7: [3, -1, 'x', 4.6, 0, 0, 0], vol30: 250000, v8: [1, 2, 3, 4, 5, 6, 7, -8], r7: [10, 0, 0, 0, 0, 0, 'x'], bg: [['wo10', '2026-10-26'], ['BAD!', '2026-10-01'], ['pr', 'nope'], ['st4', '2026-10-19'], ['first', '2026-10-05'], ['week', '2026-10-25']], sk: [['tree', '2026-12-01'], ['BAD!', '2026-12-02'], ['gift', 'nope'], ['star', '2026-12-03'], ['bell', '2026-12-04'], ['hat', '2026-12-05']], wl: [{ d: '2026-11-02', n: 'Legs\u0007', bw: 80, t: 1122, x: [{ n: 'Hack squat', s: [[100.04, 8.4], [-5, 'x']] }] }, { d: 'nope', x: [] }], mu: [['Quads', 8, 15], ['Hack squat', 100, 1], ['Chest', 'x', 12]], ac: 215, lv: 1800000000000 } } });
     ok('the first write claims the code', q.status === 200, q.status);
     q = await (await hit('GET', '/v1/lift/' + C)).json();
     ok('a read returns the counts, clamped', q.n === 'Niko' && q.s.wo30 === 12 && q.s.sets30 === 0 && q.s.streak === 0 && q.s.d === '10r'.repeat(10) && q.s.last === '2026-11-03', JSON.stringify(q));
+    ok('ninety days are passed on beside the thirty', q.s.d90 === '10rf01'.repeat(15), q.s.d90);
     ok('a level and how far to the next are passed on, and cannot be more than 100', q.s.xl === 100 && q.s.xf === 100, [q.s.xl, q.s.xf]);
     ok('weeks ahead in a row and the boost are passed on, and cannot be more than the rules allow', q.s.xr === 99 && q.s.xm === 300, [q.s.xr, q.s.xm]);
     ok('this week by day and by muscle, clamped, with only muscles the app knows', JSON.stringify(q.s.w7) === '[3,0,0,5,0,0,0]' && JSON.stringify(q.s.mu) === '[["Quads",8,15],["Chest",0,12]]', JSON.stringify(q.s));
@@ -610,6 +611,13 @@ const kv = () => {
         ok('a removal is read as one, with its meal', j.f.act === 'remove' && j.f.meal === 'lunch' && j.f.foods[0].name === 'banana', JSON.stringify(j));
         reply = () => ({ response: { act: 'add', foods: [] } }); j = await (await say({ t: 'um hello' })).json();
         ok('a sentence with no food in it is none, whatever the model called it', j.f.act === 'none' && j.f.foods.length === 0, JSON.stringify(j));
+        /* a question is handed back in plain words for the phone to answer: no figure, no food, and nothing that is not words */
+        reply = () => ({ response: { act: 'ask', ask: 'average protein <past 3 months>', foods: [{ name: 'protein', kcal: 400 }] } }); j = await (await say({ t: 'on the whole these last three months has my protein been any good' })).json();
+        ok('a question comes back as the same question in plain words, with no food and no figure', j.f.act === 'ask' && j.f.ask === 'average protein past 3 months' && j.f.foods.length === 0, JSON.stringify(j));
+        reply = () => ({ response: { act: 'ask', ask: '', foods: [] } }); j = await (await say({ t: 'what is the weather' })).json();
+        ok('one about anything else is none', j.f.act === 'none' && !('ask' in j.f), JSON.stringify(j));
+        reply = () => ({ response: { act: 'add', ask: 'calories left today', foods: [{ name: 'egg' }] } }); j = await (await say({ t: 'an egg' })).json();
+        ok('and food is still food, whatever else came with it', j.f.act === 'add' && j.f.foods.length === 1 && !('ask' in j.f), JSON.stringify(j));
         reply = () => ({ response: { act: 'add', foods: 'eggs' } }); a = await say({ t: 'two eggs' });
         ok('an answer that is not a list of foods is no answer', a.status === 502, a.status);
         a = await say({ t: ' ' }); ok('nothing said asks nothing', a.status === 400);

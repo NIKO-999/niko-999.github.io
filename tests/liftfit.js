@@ -3733,7 +3733,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('days done and the goal are side by side on one line, two figures wide too', w.rows.every((x) => x.line === 1 && /^\d+\/\d+$/.test(x.wk)) && by.Fay.wk === '0/12', w.rows.map((x) => [x.wk, x.line]));
     ok('and every card is one height', new Set(w.rows.map((x) => x.h)).size === 1, w.rows.map((x) => x.h));
     await p.locator('#frBoard .fr-row[data-n="Ana"] .fr-open').click({ position: { x: 20, y: 12 } }); await p.waitForTimeout(900);
-    ok('the thirty days are on their own page', await p.locator('#frGrid .lf-day').count() === 30);
+    ok('a phone that sends only thirty days has those drawn, and says thirty', await p.locator('#frGrid .lf-day').count() === 30 && /Last 30 days/.test(await p.textContent('#frGrid')));
     await c.close();
   }
   /* ── ONE MESSAGE AT A TIME from the top: training with a friend says several things close together, and they lay on top of each other */
