@@ -221,9 +221,9 @@ Single-file apps that share a design system:
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
-  A DAY YOU TRAINED IS A THIN BAR UNDER ITS NUMBER, on request ("I don't like the rings around the calendar number"): rings of ash were
-  built twice and taken off, as rings were for Solva Food. The bar is that day's sets against the month's biggest day, with no light off it;
-  today is a solid circle, the period is one band whose days meet and
+  A DAY YOU TRAINED HAS THE BAR'S OWN LINE OF LIGHT UNDER ITS NUMBER, on request ("I want it to match our new theme"), longer and brighter
+  the more you did, and the weeks in a row are the same line, twelve of them. Rings of ash, then flat bars and dots, were turned down.
+  Today is a soft light behind its number, the period is one band whose days meet and
   never cross, and the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
   FRIENDS: the ring smaller with who is winning beside it, and a person is a name, what they wear, 3/6, and the week as seven bars under the name.
