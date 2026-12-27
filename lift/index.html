@@ -3735,17 +3735,20 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfCal .lf-calnav { margin: 26px 0 0 10px; } #lfCal .lf-calnav b { flex: 1; order: -1; min-width: 0; font-size: 34px; font-weight: 650; line-height: 1.06; letter-spacing: -.042em; cursor: pointer; } #lfCal .lf-calnav .lf-cy-sub { letter-spacing: 0; margin-top: 8px; }
 #lfCal[data-m="week"] .lf-calnav { margin-top: 0; } #lfCal[data-m="week"] .lf-calnav b { font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; } #lfCal[data-m="week"] .lf-calnav.has-cy b { line-height: 1.3; }
 #lfCal > .lf-card:has(#lfMonth) { display: flex; flex-direction: column; margin-top: -22px; padding: 0 0 0 !important; } #lfCal .lf-calt { order: 0; margin: 0 10px 26px; padding: 0; border: 0; gap: 0; font-size: 14px; color: var(--dim); display: flex; justify-content: flex-start; } #lfCal .lf-calt svg { display: none; } #lfCal .lf-calt b { font-weight: 600; color: var(--ink); } #lfCal .lf-calt span { gap: 4px; font-weight: 400; } #lfCal .lf-calt em { font-style: normal; } #lfCal .lf-calt span + span { margin-left: 16px; }
-#lfCal .lf-dows { order: 1; font-size: 12px; font-weight: 400; } #lfCal .lf-month { order: 2; position: relative; gap: 4px 0; } .lf-rgs { position: absolute; left: -10px; top: -10px; width: calc(100% + 20px); height: calc(100% + 20px); pointer-events: none; }
+#lfCal .lf-dows { order: 1; font-size: 12px; font-weight: 400; } #lfCal .lf-month { order: 2; position: relative; gap: 4px 0; }
 #lfCal .lf-cell { aspect-ratio: auto; height: 52px; font-size: 14.5px; font-weight: 400; color: var(--quiet); } #lfCal .lf-cell.is-on { color: var(--ink); font-weight: 600; } #lfCal .lf-cell.is-ahead { color: var(--ahead); } #lfCal .lf-cell.is-now { box-shadow: none; color: var(--on-log); font-weight: 650; } #lfCal .lf-cell.is-now::before { content: ''; position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: var(--log); z-index: -1; } #lfCal .lf-cell.is-now .lf-cb.is-rest b { background: var(--on-log); } #lfCal .lf-cell.is-now .lf-dots svg { color: var(--on-log); stroke: currentColor; }
-#lfCal .lf-cell.is-on .lf-cb { display: none; } #lfCal .lf-cb.is-rest { width: 4px; height: 4px; } #lfCal .lf-cb.is-rest b { width: 4px; border-radius: 50%; opacity: .7; } #lfCal .lf-cb.is-rest::after { display: none; }
+/* a day you trained is a thin bar under its number, on request: rings of ash round every number were not liked. No light off it; on today it is drawn in the circle */
+#lfCal .lf-cell .lf-cb b { box-shadow: none; } #lfCal .lf-cell .lf-cb::after { display: none; } #lfCal .lf-cell.is-now .lf-cb { background: color-mix(in srgb, var(--on-log) 28%, transparent); } #lfCal .lf-cell.is-now .lf-cb b { background: var(--on-log); } #lfCal .lf-cb.is-rest { width: 4px; height: 4px; } #lfCal .lf-cb.is-rest b { width: 4px; border-radius: 50%; opacity: .7; } #lfCal .lf-cb.is-rest::after { display: none; }
 #lfCal .lf-calf { order: 3; margin: 22px 10px 0; } #lfCal #lfSk { order: 4; margin: 0 10px; padding: 18px 0 0; border: 0; } #lfCal .lf-sk-h > svg { display: none; } #lfCal .lf-sk-h b { font-size: 15px; font-weight: 600; } #lfCal .lf-sk-h { align-items: center; } #lfCal .lf-sk-h .lf-lab { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); } #lfCal .lf-cy-key, #lfCal .lf-cyl { order: 5; }
 .lf-cn { text-align: center; margin: -22px 0 0; } .lf-cn canvas { display: block; width: 100%; height: 230px; touch-action: pan-y; } .lf-cn b { display: block; font-size: 19px; font-weight: 640; letter-spacing: -.026em; } .lf-cn span { display: block; margin-top: 3px; font-size: 13px; color: var(--quiet); }
 #lfCal #lfWeekList { padding: 0 10px !important; } #lfCal .lf-wk { min-height: 56px; grid-template-columns: 58px minmax(0, 1fr) auto auto; } #lfCal .lf-wk .lf-wd { text-align: left; } #lfCal .lf-wk.is-plan .lf-wn b { color: var(--ink); font-weight: 550; } #lfCal .lf-wk .lf-wn b { font-size: 15px; } #lfCal .lf-wk .lf-wn span:empty { display: none; }
 .lf-turn { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; } #lfCal > * { transition: opacity .28s; } #lfCal.is-turn > :not(.lf-seg):not(.lf-h1) { opacity: 0; transition: opacity .1s; }
 /* the period is one band, and its days meet without crossing: where they crossed there was a stripe */
 #lfCal .lf-cell > .lf-cym { top: 6px; bottom: 6px; border-radius: 20px; } #lfCal .lf-cell.is-cyl > .lf-cym { left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; } #lfCal .lf-cell.is-cyr > .lf-cym { right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
-#lfCal .lf-cell .lf-dots { position: absolute; left: 0; right: 0; bottom: 10px; justify-content: center; } #lfCal .lf-cell.is-on .lf-dots { display: none; }
+#lfCal .lf-cell .lf-dots { position: absolute; left: 0; right: 0; bottom: 10px; justify-content: center; }
 #lfCal[data-m="month"] .lf-calnav.has-cy { align-items: flex-start; }
+/* the longest month and its arrow stay on one line, so no month stands lower than the next */
+#lfCal[data-m="month"] .lf-calnav b { white-space: nowrap; font-size: clamp(27px, calc((100vw - 60px) * .0895), 34px); }
 /* THE WEEK: a day is its name and its date, today is lit, and a day done says what you moved beside its tick */
 #lfCal .lf-wk .lf-wd { display: flex; gap: 6px; align-items: baseline; }
 #lfCal .lf-wk.is-now { width: calc(100% + 20px); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 16px; border-color: transparent; background: linear-gradient(90deg, color-mix(in srgb, var(--log) 24%, transparent), color-mix(in srgb, var(--log) 5%, transparent)); } #lfCal .lf-wk.is-now + .lf-wk { border-top-color: transparent; } #lfCal .lf-wk:has(+ .is-now) { border-bottom-color: transparent; }
@@ -3774,7 +3777,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* ═══ as near the mock-up as it goes ═══ */
 .lf-glow::before { transition: opacity .3s; } body[data-v="cal"] .lf-glow::before, body[data-v="fr"] .lf-glow::before { opacity: .45; } body[data-v="lib"] .lf-glow::before { opacity: .42; } body[data-v="you"] .lf-glow::before { opacity: .8; }
 #lfCal .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal .lf-calnav b.is-turn > span:first-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 0 .22em 11px; border: solid var(--quiet); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); vertical-align: middle; } #lfCal[data-m="month"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="month"] .lf-calnav b.is-turn > span:first-child::after { margin-bottom: -.05em; transform: rotate(225deg); } #lfCal[data-m="week"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="week"] .lf-calnav b.is-turn > span:first-child::after { width: 6px; height: 6px; margin-left: 8px; }
-@media (max-width: 359px) { #lfCal[data-m="month"] .lf-calnav b { font-size: 27px; white-space: nowrap; } #lfLib .lf-q2b b { font-size: 13.5px; letter-spacing: -.02em; white-space: nowrap; } #lfLib .lf-q2b { padding-left: 11px; padding-right: 6px; gap: 8px; } }
+@media (max-width: 359px) { #lfCal[data-m="month"] .lf-calnav b { font-size: 21.5px; } #lfLib .lf-q2b b { font-size: 13.5px; letter-spacing: -.02em; white-space: nowrap; } #lfLib .lf-q2b { padding-left: 11px; padding-right: 6px; gap: 8px; } }
 #lfCal .lf-calnav.has-cy b { align-items: flex-start; } #lfCal .lf-calnav .lf-cy-sub { padding-left: 0; margin-left: 0; }
 #lfCal .lf-wk .lf-wd em { font-size: 13.5px; font-weight: 400; letter-spacing: -.008em; color: var(--quiet); text-transform: none; } #lfCal .lf-wk .lf-wd em { width: 31px; flex: none; } #lfCal .lf-wk .lf-wd b { font-size: 13.5px; font-weight: 550; color: var(--ink); } #lfCal .lf-wk.is-now .lf-wd em { color: var(--ink); }
 #lfCal .lf-wk { min-height: 50px; } #lfCal .lf-wk .lf-li-r { font-size: 13px; font-weight: 400; color: var(--quiet); } #lfCal .lf-wk .lf-wn b { font-weight: 550; letter-spacing: -.016em; } #lfCal .lf-wk.is-did .lf-wn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -13751,7 +13754,7 @@ function lfCyFill(bd) {
 
 /* ═══════════ CALENDAR ═══════════ */
 var calMode = 'month', calAt = today(), calPlayed = '';
-/* WHAT IS ON THE CALENDAR IS ASH, on request: a ring round every day you trained, thicker the more you did that day, and the week's number in the same flakes. They turn slowly, and only while the page is in front of you. */
+/* THE ASH THAT MOVES WHILE THE PAGE IS IN FRONT OF YOU. On the calendar it is the week's number alone: rings of it round every day you trained were built and taken off on request, and a day is a thin bar again. */
 function lfAshLoop(cv, h, draw) {
   var g = cv.getContext('2d'), DP = Math.min(3, window.devicePixelRatio || 1), last = -99, W = 0;
   function go(T) {
@@ -13759,16 +13762,6 @@ function lfAshLoop(cv, h, draw) {
     var w = cv.clientWidth, H = h || cv.clientHeight; if (w !== W) { W = w; cv.width = w * DP; cv.height = H * DP; } lfAsh.sheet(); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, w, H); lfAshGl.open(g, w, H, DP); draw(g, T / 1000, w, H); lfAshGl.shut(); g.globalAlpha = 1;
   }
   go(); if (!lfReduced()) requestAnimationFrame(go);
-}
-function lfCalRings(g) {
-  var cv = el('<canvas class="lf-rgs" aria-hidden="true"></canvas>'), r = lfAsh.rand(23), M = []; g.insertBefore(cv, g.firstChild);
-  $$('.lf-cell.is-on', g).forEach(function (b, d) {
-    /* ONE CIRCLE A DAY AND NONE OF THEM TOUCHING, on request ("improve the calendar look"): they were wide enough to run into each other and a full week was one tangle. The ring is thin and true, and the ash inside it is how much you did: a light day is a ring, the month's biggest is full. Today is a solid circle, so its ring goes round the outside of that */
-    var share = parseFloat(($('.lf-cb b', b) || { style: {} }).style.width) / 100 || .6, x = b.offsetLeft + b.offsetWidth / 2 + 10, y = b.offsetTop + b.offsetHeight / 2 + 10, R0 = Math.min(b.offsetWidth, b.offsetHeight) / 2 - (b.classList.contains('is-now') ? 3 : b.offsetWidth < 46 ? 4 : 7), i, dir = d % 2 ? 1 : -1;
-    for (i = 0; i < 104; i++) M.push({ x: x, y: y, a: r() * 6.283, R: R0 + (r() + r() - 1) * 1.7, v: (.05 + r() * .08) * dir, s: 1.3 + Math.pow(r(), 4) * 2.2, i: r() * 16 | 0, k: r(), u: r() * 9, al: .8 + .5 * r() });
-    var n = b.classList.contains('is-now') ? 0 : Math.round(210 * Math.max(0, share - .3) / .7); for (i = 0; i < n; i++) M.push({ x: x, y: y, a: r() * 6.283, R: (R0 - 2) * Math.pow(r(), .42), v: (.03 + r() * .07) * dir, s: 1.2 + Math.pow(r(), 4) * 1.9, i: r() * 16 | 0, k: r() * .93, u: r() * 9, al: .3 + .34 * r() });
-  });
-  lfAshLoop(cv, 0, function (c, T) { M.forEach(function (p) { var a = p.a + T * p.v; lfAsh.put(c, p.i, lfAsh.tone(p.k), p.x + Math.cos(a) * p.R, p.y + Math.sin(a) * p.R, p.s, p.al, T * .5 + p.u); }); });
 }
 /* THE WEEK'S NUMBER: what is left of your goal this week, or what you did in a week gone by. A finger blows it about and it comes back */
 function lfCalNum(from) {
@@ -13907,7 +13900,7 @@ function lfRenderCal() {
     var ft = el('<div class="lf-calf"></div>'); ft.appendChild(rdl); var fzh = el('<span class="lf-calf-z"></span>'); lfStreakView(fzh, 'foot'); ft.appendChild(fzh);
     c.appendChild(ft);
     if (lfCyOn()) c.appendChild(lfCyLegend());
-    root.appendChild(c); lfCalRings(g);
+    root.appendChild(c);
   } else {
     var cn = lfCalNum(from); root.appendChild(cn); cn._go();
     var wc = el('<div class="lf-card lf-wkl" style="padding:4px 16px" id="lfWeekList"></div>'), plan = {}; if (!lfNew()) lfProg().days.forEach(function (d) { if (!d.choice) plan[d.dow] = d; });
