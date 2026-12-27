@@ -30,6 +30,7 @@ for i in range(210):
     b = 10.06 + (R.random() ** 1.6) * .9 if i < 120 else 10.9 + R.random() * 5.2; late = i >= 120
     SP.append((b, R.uniform(.7, 1.9) if not late else R.uniform(.9, 1.7), R.uniform(-.78, .78), R.uniform(-.7, .7), R.uniform(-.45, .45) * (1 if late else 2.4), R.uniform(.7, 2.6) * (.55 if late else 1), R.uniform(1.4, 3.6) * (.8 if late else 1.15), R.random() * 6.28, R.uniform(2, 5)))
 IC, GAP = 150, .2 * 138; nw = NJ['nm'][2]; TOT = IC + GAP + nw; X0 = (1080 - TOT) / 2; CY = 930
+NX = X0 + IC + GAP; CSX, CSY = {'l': (NX + 5, 74), 'n': (NX + nw / 2 - NJ['cs'][2] / 2, 74), 'c': (540 - NJ['cs'][2] / 2, 86)}[os.environ.get('CS', 'l')]  # Coming soon stands right under the name, on request
 def scale(t):
     a = np.log(416.); b = np.log(196.); c = np.log(IC / 3.2)
     return float(np.exp(a + (b - a) * ez((t - 11.15) / 1.75) + (c - b) * ez((t - 13.05) / 1.35)))
@@ -80,7 +81,7 @@ def frame(f):
     if out > 0:
         x1 = X0 + IC + GAP; off = -(nw + GAP + 20) * (1 - out); clip = np.clip((X - cx) / (6 * k_), 0, 1); cov = 1 - box * rise; im = lay(im, NM, x1 + off - NJ['nm'][0], CY - NJ['nm'][1] - NJ['nm'][3] / 2, ss(out / .25), clip * cov)
     o3 = ss((t - 14.7) / .9)
-    if o3 > 0: im = lay(im, CS, 540 - NJ['cs'][2] / 2 - NJ['cs'][0], CY + 134 - NJ['cs'][1] + 14 * (1 - ez((t - 14.7) / 1.1)), o3)
+    if o3 > 0: im = lay(im, CS, CSX - NJ['cs'][0], CY + CSY - NJ['cs'][1] + 10 * (1 - ez((t - 14.7) / 1.1)), o3)
     return np.clip(im, 0, 1) * (1 - ss((t - 16.75) / .65))
 SRC = os.environ.get('SRC', 'full'); DT_ = np.random.default_rng(1).uniform(-.5, .5, (H, W, 1)).astype(np.float32)
 if __name__ == '__main__':
