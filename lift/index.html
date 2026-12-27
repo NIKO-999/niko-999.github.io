@@ -5,7 +5,7 @@
 <!-- maximum-scale=1: iOS zooms the page when a field under 16px takes
      focus, and every field here is 16 — this covers the next one added. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#000000" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,14 +16,8 @@
 <link rel="apple-touch-icon" href="icon-180.png" />
 <link rel="preload" href="../arc/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin />
 <script>
-/* The face is chosen before anything paints: stored as auto, light or
-   dark, and auto follows the phone. EVERYONE STARTS ON LIGHT: with nothing stored it is light, whatever the phone is set to, and so is a stored value the app does not know; Auto and Dark are choices you make in Appearance and are kept. */
-(function () {
-  var m = 'light'; try { m = localStorage.getItem('lift.mode.v1') || 'light'; } catch (e) {}
-  if (m !== 'auto' && m !== 'light' && m !== 'dark') m = 'light';
-  var dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
-  document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
-})();
+/* ONE FACE, AND IT IS DARK, on request: the light page and the button for it were taken out when the look became black with one light in it. */
+document.documentElement.setAttribute('data-mode', 'dark');
 </script>
 <style>
 @font-face { font-family: 'Inter'; src: url('../arc/fonts/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
@@ -86,49 +80,6 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: dark;
 }
-/* THE LIGHT FACE: the same tokens, answered for a white page. Chosen by
-   the phone unless You says otherwise; the attribute is set before the
-   first paint by the script in the head, so nothing flashes. */
-:root[data-mode="light"] {
-  --cy: var(--cyl, #582b8d); --cy-i: var(--cyl-i, #6a32b0); --on-cy: var(--cyl-on, #ffffff); --cyo: var(--cyl-o, #a376d6);
-  --cl-red: #d70015;
-  --lsh: #b4561c; --lsl: #0f8a5c;
-  --bg: #ffffff;
-  --card: #f5f5f7;
-  --card2: #ececf0;
-  --card3: #e3e3e8;
-  --line: rgba(0, 0, 0, .08);
-  --ink: #505055;
-  --dim: #6c6c70;
-  --quiet: #8a8a8e;
-  --mark-off: #e5e5ea;
-  --on-ink: #ffffff;
-  --mark-on: #66666c;
-  --bar: #d1d1d6;
-  --sheet: #ffffff;
-  --tile: #f1f1f4;
-  --pill: rgba(255, 255, 255, .92);
-  --edge: rgba(0,0,0,.06);
-  --focus: rgba(0,0,0,.25);
-  --ph: #737379;
-  --ahead: #c7c7cc;
-  --dash: rgba(0,0,0,.2);
-  --plot: #f5f5f7;
-  --shade: rgba(0,0,0,.12);
-  --live-bg: color-mix(in srgb, #b5a084 12%, #fff);
-  --live-ink: color-mix(in srgb, var(--log) 55%, #000);
-  /* the cream goes a shade deeper on a white page, where pale type cannot be read */
-  --today: #b5a084;
-  --log: #b5a084;
-  --on-log: #111114;
-  --today-ink: #6e5b45;
-  --bad: #d70015;
-  --toast: #1c1c1e;
-  --card-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
-  --done-bg: color-mix(in srgb, #b5a084 22%, transparent);
-  --good: #6e5b45;
-  --log-i: var(--good);
-  color-scheme: light;}
 
 /* An app puts a view away with the hidden attribute, and any author
    `display` outranks the browser's own rule for it. Said once, here,
@@ -187,7 +138,6 @@ svg { display: block; }
 .lf-zn-lg { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 12px; margin: 0 0 4px; }
 .lf-zn-lg i { display: inline-block; width: 22px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--log) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--log) 36%, transparent); }
 .lf-vsum { margin: 10px 0 8px; display: grid; gap: 8px; } .lf-vsum > p { font-size: 13px; color: var(--dim); } .lf-vn { display: grid; gap: 4px; } .lf-vn:empty { display: none; } .lf-vn { position: relative; z-index: 2; } .lf-vnt { display: block; margin: -3px 0 -3px; padding: 6px 0; min-height: 0; background: none; border: 0; text-align: left; font: inherit; font-size: 9.5px; line-height: 1.25; font-weight: 600; } .lf-vnt.is-red { color: #ff6b6b; } .lf-vnt.is-orange { color: #fb923c; } .lf-vnt.is-yellow { color: #f5b942; } .lf-vnt.is-green { color: #4ade80; } .lf-vnd { margin: 3px 0 0; font-size: 8px; line-height: 1.3; color: var(--dim); }
-:root[data-mode="light"] .lf-vnt.is-red { color: #c62828; } :root[data-mode="light"] .lf-vnt.is-orange { color: #b45309; } :root[data-mode="light"] .lf-vnt.is-yellow { color: #8a5a00; } :root[data-mode="light"] .lf-vnt.is-green { color: #1b7f3b; }
 .lf-ms-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; margin: 0 0 6px; } .lf-ms-l { min-width: 0; flex: 1; } .lf-ms-l .lf-vnt { font-size: 12px; padding: 4px 0; margin: 0; } .lf-ms-w { display: block; font-size: 12px; color: var(--dim); } .lf-ms-top .lf-vnd { flex-basis: 100%; font-size: 11px; margin: 0; } .lf-ms-sb { flex: none; min-height: 44px; margin: -10px -4px -10px 0; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); } .lf-ms-sb[aria-expanded="true"] { color: var(--dim); } .lf-ms-parts { display: grid; gap: 8px; margin: 4px 0 8px; padding: 10px 0; border-top: 1px solid var(--card3); border-bottom: 1px solid var(--card3); }
 .lf-sb { display: grid; grid-template-columns: 96px minmax(0, 1fr) max-content; align-items: center; gap: 10px; font-size: 12.5px; } .lf-sb span { color: var(--dim); } .lf-sb i { display: block; height: var(--trk); border-radius: 2px; background: var(--card3); overflow: hidden; } .lf-sb i b { display: block; height: 100%; background: var(--mark-on); border-radius: 2px; } .lf-sb em { font-style: normal; text-align: right; color: var(--dim); font-size: 11px; min-width: 60px; } .lf-sb.is-none span, .lf-sb.is-none em { opacity: .55; } .lf-sb em.is-c-green { color: #4ade80; } .lf-sb em.is-c-yellow { color: #f5b942; } .lf-sb em.is-c-orange { color: #fb923c; } .lf-sb em.is-c-red { color: #ff6b6b; }
 .lf-zn-cus { margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, transparent); vertical-align: 1px; } .lf-seg.is-cus button[aria-pressed="true"] { opacity: .6; }
@@ -265,7 +215,7 @@ svg { display: block; }
 .pl-w { display: flex; flex-direction: column; }
 .pl-deck { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 28px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .pl-deck::-webkit-scrollbar { display: none; }
-.pl-card, .pl-hero { --pb: #0a0a0c; --pi: #f5f5f7; } :root[data-mode="light"] .pl-card, :root[data-mode="light"] .pl-hero { --pb: #f3f0e8; --pi: #17171a; }
+.pl-card, .pl-hero { --pb: #0a0a0c; --pi: #f5f5f7; }
 .pl-card { position: relative; isolation: isolate; flex: 0 0 100%; height: min(calc(100dvh - 250px), 640px); border-radius: 26px; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; background: var(--pb); color: var(--pi); box-shadow: inset 0 0 0 1px var(--edge); }
 /* the body: behind everything, and gone into the card by the time the week starts */
 .pl-bd { position: absolute; z-index: 0; width: 141%; left: -20.5%; top: 16%; aspect-ratio: 1; -webkit-mask: linear-gradient(transparent, rgba(0, 0, 0, .8) 14%, #000 26%, #000 82%, transparent 98%); mask: linear-gradient(transparent, rgba(0, 0, 0, .8) 14%, #000 26%, #000 82%, transparent 98%); }
@@ -396,7 +346,6 @@ svg { display: block; }
 /* A REST DAY IS A QUIET, CENTRED CARD: a moon on a soft disc, the day's name, one sentence and the way back to training */
 .lf-today.is-rest { text-align: center; padding-top: 22px; }
 .lf-rd-moon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: var(--card2); color: #c9b6ff; }
-:root[data-mode="light"] .lf-rd-moon { color: #7a55e0; }
 .lf-rd-moon .lf-ic { width: 30px; height: 30px; stroke-width: 1.8; }
 .lf-today.is-rest .lf-title-box { text-align: center; margin-top: 2px; }
 .lf-today.is-rest .lf-sub { margin: 2px 12px 18px; font-size: 14px; line-height: 1.35; }
@@ -922,7 +871,6 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 /* the card header: the name, one dot a set, and the three dots */
 /* THE EXERCISE YOU ARE ON HAS A SOFT LIGHT BEHIND IT, in the app colour, on request in place of the pin that locked the rest. Still, never pulsing, and drawn under the cards that follow it, so it never lies over another exercise. The set you are up to has its number and boxes tinted. */
 :root { --lvg: 26%; --lvr: 30%; }
-:root[data-mode="light"] { --lvg: 36%; --lvr: 42%; }
 .lf-sheet.lf-session .lf-ex.is-live:not(.is-lift) { margin-bottom: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--log) var(--lvr), transparent), 0 0 26px color-mix(in srgb, var(--log) var(--lvg), transparent) !important; }
 .lf-sheet.lf-session #lfExList.is-cal .lf-ex.is-live { margin-bottom: 0; box-shadow: none !important; }
 .lf-sheet.lf-session .lf-ex.is-live .is-next input { background: color-mix(in srgb, var(--log) 15%, var(--card)) !important; }
@@ -961,7 +909,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 /* CALISTHENICS: the workout as one list of moves, each a row with its level and today's one step, the open one showing its sets; the rest sits under the set it follows rather than in the foot */
 /* ITS COLOUR IS THE APP'S, on request, where it was a green of its own: --cal is what is filled in, --cal-t is what is read */
 :root { --cal: var(--log); --cal-t: var(--today-ink); --on-cal: var(--on-log); }
-:root:not([data-mode="light"]) { --lsh: #ff9a52; --lsl: #3fd69b; }
+:root[data-mode="dark"] { --lsh: #ff9a52; --lsl: #3fd69b; }
 #lfExList.is-cal { background: var(--card); border-radius: 18px; overflow: hidden; margin-top: 8px; }
 #lfExList.is-cal .lf-ex.is-cal { margin: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); padding: 10px 14px 8px; }
 #lfExList.is-cal .lf-ex.is-cal:last-child { border-bottom: 0; }
@@ -1081,7 +1029,6 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-ac-own span { color: var(--dim); }
 .lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
 /* ice blue is for a dark page: on a light one it was close to invisible */
-:root[data-mode="light"] .lf-fz-use { color: #1f659c; }
 .lf-fz-use .lf-fzi { width: 18px; height: 18px; }
 .lf-fz-use small { color: var(--dim); font-weight: 500; font-size: 13px; }
 .lf-fz-why { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; min-height: 44px; color: var(--dim); font-size: 13px; }
@@ -1330,10 +1277,6 @@ button.lf-su-r { cursor: pointer; }
 .lf-wsh.is-miss .lf-ws-verdict { color: #ff6961; }
 .lf-wsh.is-miss .lf-ws-k { background: none; color: #ff6961 !important; animation: none; }
 /* ON A WHITE PAGE the review's pale red and its lime heading were nearly invisible: the same words, a shade deeper. */
-:root[data-mode="light"] .lf-ws-k { background-image: linear-gradient(90deg, var(--ink), var(--today-ink), var(--ink)); }
-:root[data-mode="light"] .lf-wsh.is-miss .lf-ws-verdict { color: #b3261e; }
-:root[data-mode="light"] .lf-wsh.is-miss .lf-ws-k { color: #b3261e !important; background: none; }
-:root[data-mode="light"] .lf-sheet.lf-wsh.is-miss { --today-ink: #b3261e; }
 .lf-ws-miss .lf-ws-mr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, #ff453a 10%, var(--card)); margin-bottom: 8px; font-size: 14px; font-weight: 600; }
 .lf-ws-mr b { color: #ff6961; font-size: 14px; }
 .lf-ws-mr > i { grid-column: 1 / -1; height: 5px; border-radius: 5px; background: var(--card3); overflow: hidden; }
@@ -1779,10 +1722,6 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-set.is-wu.is-done input { background: rgba(255,255,255,.1); }
 .lf-ex-ft button.lf-wu-add { color: #fff; }
 /* THE WARM-UP IS WHITE IN THE DARK AND A WHITE CHIP WITH DARK TYPE ON A WHITE PAGE: white on white was unreadable there. */
-:root[data-mode="light"] .lf-set.is-wu .lf-wu-n, :root[data-mode="light"] .lf-wu-l i { color: #111; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
-:root[data-mode="light"] .lf-set.is-wu.is-done .lf-chk span { background: #fff; color: #111; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.3); }
-:root[data-mode="light"] .lf-set.is-wu.is-done input { background: #fff; }
-:root[data-mode="light"] .lf-ex-ft button.lf-wu-add { color: #111; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
 .lf-wu-l { margin: 2px 0 2px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--quiet); }
 .lf-wu-l i { font-style: normal; font-size: 10px; font-weight: 650; color: #fff; background: rgba(255,255,255,.16); border-radius: 5px; padding: 1px 5px; }
 .lf-ex { overflow: clip; }
@@ -1895,7 +1834,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-session .lf-ssr-chk span { width: 32px; height: 100%; max-height: 78px; border-radius: 16px; }
 .lf-ssr.is-done .lf-ssr-chk span { background: var(--log-g, var(--log)); color: var(--on-log); }
 /* the three ways to add a set are quiet text, the same for all three */
-.lf-ex-ft button, .lf-ex-ft button.lf-wu-add, .lf-ex-ft button.lf-drop-add, :root[data-mode="light"] .lf-ex-ft button.lf-wu-add { background: none !important; box-shadow: none !important; color: var(--dim) !important; min-height: 44px; padding: 0 2px; font-size: 13px; font-weight: 600; }
+.lf-ex-ft button, .lf-ex-ft button.lf-wu-add, .lf-ex-ft button.lf-drop-add { background: none !important; box-shadow: none !important; color: var(--dim) !important; min-height: 44px; padding: 0 2px; font-size: 13px; font-weight: 600; }
 .lf-ex-ft button { flex: none; min-height: 36px; border-radius: 10px; background: var(--card2); color: var(--dim); font-size: 12.5px; font-weight: 600; position: relative; }
 .lf-ex-ft button::before { content: ''; position: absolute; inset: -2px 0; }
 .lf-add { margin-top: 12px; width: 100%; min-height: 46px; border-radius: var(--r); border: 0; background: var(--card2); color: var(--ink); font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1977,7 +1916,6 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin img { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); transition: transform .2s var(--ease); }
 .lf-coin img:not([src]) { display: none; }
 :root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; --rt-x: #ffd27a; --rt-o: #ff9a4a; --rt-g: #4fe39a; }
-:root[data-mode="light"] { --rt-h: #a21caf; --rt-c: #555d6b; --rt-u: #0b7a43; --rt-r: #1a62c4; --rt-e: #5b3fd6; --rt-l: #8f5b00; --rt-m: #c21c5f; --rt-x: #8a5a00; --rt-o: #a84300; --rt-g: #006b38; }
 /* A BADGE'S NAME WEARS ITS TIER, so the title and the glow say the same thing. Earned ones only: an unearned name stays plain. */
 .lf-bdi[data-r="c"] b, .lf-cv[data-r="c"] .lf-cv-n { color: var(--rt-c); } .lf-bdi[data-r="u"] b, .lf-cv[data-r="u"] .lf-cv-n { color: var(--rt-u); } .lf-bdi[data-r="r"] b, .lf-cv[data-r="r"] .lf-cv-n { color: var(--rt-r); }
 .lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="h"] b, .lf-cv[data-r="h"] .lf-cv-n { color: var(--rt-h); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); } .lf-bdi[data-r="x"] b, .lf-cv[data-r="x"] .lf-cv-n { color: var(--rt-x); } .lf-bdi[data-r="o"] b, .lf-cv[data-r="o"] .lf-cv-n { color: var(--rt-o); } .lf-bdi[data-r="g"] b, .lf-cv[data-r="g"] .lf-cv-n { color: var(--rt-g); }
@@ -2014,7 +1952,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin.is-fx img { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gl) 70%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 @keyframes lf-breathe { 0%, 100% { opacity: .5; transform: scale(.94); } 50% { opacity: .95; transform: scale(1.04); } }
 .lf-cv-stage.is-fx { background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 40%, transparent), transparent 75%); }
-.lf-cv-tier.is-fx { color: #0d0a14; background: var(--tn); } :root[data-mode="light"] .lf-cv-tier.is-fx { color: #fff; }
+.lf-cv-tier.is-fx { color: #0d0a14; background: var(--tn); }
 .lf-coin.is-fx.is-t3::before { inset: -26%; filter: blur(8px); opacity: .9; }
 .lf-coin.is-fx.is-t3 img { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--gl) 85%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .lf-cv-stage.is-fx.is-t3 { background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 58%, transparent), color-mix(in srgb, var(--gl) 18%, transparent) 55%, transparent 80%); }
@@ -2274,7 +2212,6 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-cv.is-up { opacity: 1; }
 .lf-cv[data-r] { --rv: #9aa0aa; background: radial-gradient(80% 58% at 50% 36%, color-mix(in srgb, var(--rv) 46%, transparent), color-mix(in srgb, var(--rv) 14%, transparent) 55%, transparent 80%), var(--bg); }
 .lf-cv[data-r="u"] { --rv: #2ee68a; } .lf-cv[data-r="r"] { --rv: #3d9bff; } .lf-cv[data-r="e"] { --rv: #a259ff; } .lf-cv[data-r="l"] { --rv: #ffc02e; } .lf-cv[data-r="m"] { --rv: #ff4f8b; } .lf-cv[data-r="x"] { --rv: #f2b94a; } .lf-cv[data-r="h"] { --rv: #d946ef; } .lf-cv[data-r="o"] { --rv: #ff7a1a; } .lf-cv[data-r="g"] { --rv: #12c46c; }
-:root[data-mode="light"] .lf-cv[data-r] { background: radial-gradient(80% 58% at 50% 36%, color-mix(in srgb, var(--rv) 34%, transparent), color-mix(in srgb, var(--rv) 10%, transparent) 55%, transparent 80%), var(--bg); }
 .lf-cvb { position: fixed; inset: 0; z-index: 69; background: var(--bg); opacity: 0; transition: opacity .22s; pointer-events: none; }
 .lf-cvb.is-up { opacity: 1; }
 .lf-cv-x { justify-self: end; width: 44px; height: 44px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; }
@@ -2295,7 +2232,6 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-cv-d { position: relative; display: block; white-space: nowrap; width: fit-content; margin: 8px auto 0; font-size: 14px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--dc) 82%, #fff); text-shadow: 0 0 14px color-mix(in srgb, var(--dc) 55%, transparent); }
 .lf-cv-d::before { content: ''; position: absolute; inset: -14px -34px; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--dc) 34%, transparent), transparent); animation: lf-dayglow 4.4s ease-in-out infinite; }
 @keyframes lf-dayglow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-:root[data-mode="light"] .lf-cv-d { color: color-mix(in srgb, var(--dc) 62%, #000); text-shadow: 0 0 12px color-mix(in srgb, var(--dc) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .lf-cv-d::before { animation: none; opacity: .75; } }
 .lf-cv:focus, .lf-cv-stage:focus { outline: none; }
 .lf-cv-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: 24px; }
@@ -3454,7 +3390,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pvb { display: flex; gap: 3px; height: 8px; }
 .lf-pvb i { display: block; border-radius: 4px; min-width: 0; }
 .lf-pvb .is-up { background: var(--log); } .lf-pvb .is-hold { background: color-mix(in srgb, var(--ink) 22%, transparent); } .lf-pvb .is-stall { background: #f5a524; }
-:root[data-mode="light"] .lf-pvb .is-stall { background: #b45309; }
 .lf-l3 { margin-top: 14px; }
 .lf-l3 .lf-cap { margin: 0 2px 8px; }
 .lf-l3-p { position: relative; height: 200px; border-radius: 16px; background: var(--card); overflow: hidden; }
@@ -3469,7 +3404,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-l3-x { font-size: 11px; color: var(--dim); }
 .lf-l3-t { font-style: normal; font-size: 12px; font-weight: 600; line-height: 20px; padding: 0 9px; border-radius: 999px; --pc: var(--dim); color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); }
 .lf-l3-t.is-up { --pc: var(--good); } .lf-l3-t.is-down { --pc: #f5a524; }
-:root[data-mode="light"] .lf-l3-t.is-down { --pc: #b45309; }
 .lf-mc .lf-li { display: flex; align-items: center; gap: 14px; }
 .lf-mc-g { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 15px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
 .lf-mc .lf-li[aria-pressed="true"] .lf-mc-g { background: var(--ink); color: var(--on-ink); }
@@ -3491,9 +3425,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pv-g em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--dim); margin-left: auto; }
 .lf-pv-g em + .lf-ic { margin-left: 2px; }
 .lf-pv-g.is-up { --pc: var(--log); } .lf-pv-g.is-stall { --pc: #f5a524; }
-:root[data-mode="light"] .lf-pv-g.is-stall { --pc: #b45309; }
 .lf-pv-r.is-up { --pc: var(--good); } .lf-pv-r.is-stall { --pc: #f5a524; }
-:root[data-mode="light"] .lf-pv-r.is-stall { --pc: #b45309; }
 .lf-pv-n { min-width: 0; }
 .lf-pv-n b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lf-pv-n span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 12px; line-height: 1.25; color: var(--dim); margin-top: 2px; overflow: hidden; }
@@ -3839,7 +3771,7 @@ function frond(L,n,on,c,off,sw=1){let s='';const at=t=>[t*L,-Math.sin(t*2.1)*L*.
  let d='M0 0';for(let t=.05;t<=1;t+=.05){const[x,y]=at(t);d+=` L${x.toFixed(1)} ${y.toFixed(1)}`;}return s+`<path d="${d}" stroke="${c}" stroke-width="${2.2*sw}" fill="none" stroke-linecap="round"/>`;}
 var NIGHT = {f1e6c9:'242426',d9c08f:'c2a272',bd9a63:'98764a','94713f':'a07d4c',f8e3c6:'242426',f3c27f:'f0b068',e79a4a:'cf7d34',c7733e:'d98a3e',a9c07b:'35602c','7fa04c':'264a21','4c7431':'173215',f8f3e7:'000000',fffcf4:'141415','2b3a22':'f5f5f2','5f654c':'b2b2b6','6d6f57':'96969b','77785f':'96969b',eceed6:'222224',e2e6c8:'2e2e31',ece3cd:'252527',e3dcc6:'333336','4c7430':'7ba649','3f6a2c':'a9cc78','8d9474':'77777b','a9a58c':'5d5d61',e1e8c6:'262628','e4ebcb':'232325','f6e2cd':'432b1c','8f4825':'f2b98a',ddd6c0:'3a3a3d',d9d2bd:'39393c','55573f':'a9a9ad',eae2cd:'343437',f3eedd:'0e0e0f',e9e3cf:'2c2c2f','9c4f2b':'f0a771','d9d2b6':'3a3a3d',dfe8c2:'242426',f3e3c3:'000000',f6edd6:'0c120e',d6ddb9:'16261a',c9d6a0:'1d3a22',b3c983:'214226','9bb966':'254a29','86aa4f':'234626','739b40':'1f3f22','628b37':'1b381e','517a30':'172f19','42692b':'122714','345726':'0d1e0f',f4f3cf:'7fae6a',e9a56c:'f3efd8',ece5d0:'242426',f4eedd:'1b1b1d','aba58b':'77777b'};
 var night = s => s.replace(/(#|%23)([0-9a-f]{6})\b/gi, (m, h, x) => NIGHT[x.toLowerCase()] ? h + NIGHT[x.toLowerCase()] : m).replace(/rgba\(255,252,244,\.95\)/g, 'rgba(24,24,26,.96)');
-var dark = () => document.documentElement.getAttribute('data-mode') !== 'light';
+var dark = () => true;
 function sheet() {
 const T=terraces(390,270,{id:1,top:128,sx:296,sy:104,sr:32,extra:`<g transform="translate(-20 74) rotate(22)">${frond(160,26,26,'#3f6a2c','#000')}</g><g transform="translate(-26 136) rotate(26)">${frond(126,24,24,'#527f34','#000')}</g><defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f3e7" stop-opacity="0"/><stop offset="1" stop-color="#f8f3e7"/></linearGradient></defs><rect y="190" width="390" height="81" fill="url(#fd)"/>`});
 const C=`<svg viewBox="0 0 190 92" width="190" height="92"><g transform="translate(196 34) rotate(166)">${frond(170,28,28,'#6c9440','#000')}</g></svg>`;
@@ -5743,7 +5675,7 @@ var lfAsh = {
   col: function () { return lfRgb(lfBali.on ? '#7ba649' : LF_SKN[lfSknKey()].d); },
   tone: function (q) { return q < .42 ? 0 : q < .66 ? 1 : q < .80 ? 2 : q < .89 ? 3 : 4; },
   sheet: function (night) {
-    var AC = this.col(), dark = night || document.documentElement.getAttribute('data-mode') !== 'light', key = AC.join() + dark; if (this.was === key) return this.A; this.was = key;
+    var AC = this.col(), dark = true, key = AC.join() + dark; if (this.was === key) return this.A; this.was = key;
     var C = this.C, a = this.A || (this.A = document.createElement('canvas')), g, r = this.rand(11), mix = this.mix, W = [255, 255, 255], K = [0, 0, 0], css = function (c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; };
     var T = dark ? [mix([92, 89, 88], AC, .05), mix([70, 67, 66], AC, .08), mix([112, 108, 106], AC, .06), mix(AC, W, .1), mix([52, 50, 49], AC, .08)] : [mix([122, 118, 116], AC, .08), mix([150, 144, 140], AC, .3), mix(AC, [150, 144, 140], .4), mix(AC, K, .08), mix([186, 181, 178], AC, .12)];
     a.width = C * 16; a.height = C * 5; g = a.getContext('2d');
@@ -8788,7 +8720,7 @@ lfIcon();
    boxes round anything. A finished workout and the month recap are drawn with
    the same pen, in light or dark, always in the accent the app is wearing. */
 var LF_SHM = '';
-function lfShMode() { var v = LF_SHM; if (v) return v; try { v = localStorage.getItem('lift.share.v1') || ''; } catch (e) {} return v === 'light' || v === 'dark' ? v : document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : 'dark'; }
+function lfShMode() { var v = LF_SHM; if (v) return v; try { v = localStorage.getItem('lift.share.v1') || ''; } catch (e) {} return v === 'light' || v === 'dark' ? v : 'dark'; }
 function lfShMix(a, b, t) { var p = lfRgb(a), q = lfRgb(b); return lfHex(p.map(function (v, i) { return Math.round(v * t + q[i] * (1 - t)); })); }
 /* THE ACCENT IS WORKED OUT FOR THE PAGE BEING DRAWN, not the one the app is on: a light story made from the dark app takes the light accent. One too close to its page to be seen is moved a little at a time until it is. */
 /* words in the accent have to be read, so a deep one is lifted (or, on the light page, taken down) until it can be */
@@ -14784,7 +14716,6 @@ function lfMoveBundle() {
     var fr = localStorage.getItem('lift.fr.v1'); if (fr) mv.fr = fr;
     var ac = localStorage.getItem('lift.accent.v1'); if (ac !== null && ac !== '') mv.accent = ac;
     mv.skin = lfSknKey();
-    var md = localStorage.getItem('lift.mode.v1'); if (md) mv.mode = md;
     var ow = localStorage.getItem('lift.owner.v1'); if (ow) mv.ow = ow;
     if (lfBali.kept) mv.look = 'bali';
   } catch (e) {}
@@ -14798,7 +14729,6 @@ function lfApplyMv(mv) {
   if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.accent.v1', mv.accent);
   /* a copy made before the app's own colours carries only the wheel's: it is given the nearest, as this phone would have been */
   if (typeof mv.skin === 'string' && LF_SKN.hasOwnProperty(mv.skin)) put('lift.skin.v1', mv.skin); else if (typeof mv.accent === 'string' && /^\d{1,4}$/.test(mv.accent)) put('lift.skin.v1', lfSknNear(+mv.accent));
-  if (typeof mv.mode === 'string' && /^(auto|light|dark)$/.test(mv.mode)) put('lift.mode.v1', mv.mode);
   if (mv.look === 'bali') put('lift.look.v1', 'bali');
   if (typeof mv.ow === 'string' && /^\d{4}-\d\d-\d\d$/.test(mv.ow)) put('lift.owner.v1', mv.ow);
   return did;
@@ -15237,7 +15167,7 @@ function lfWidgetSnap() {
   for (var g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
   /* look: which of the eight app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
-  return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), mode: lfMode(), accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
+  return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), mode: 'dark', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
     today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt, min: rt ? lfEstMin(rt, rt.ex.length) : 0, ex: rt ? rt.ex.length : 0 }, fin: lfWidgetFin(), week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
     badge: got ? { name: got.b.n, d: got.d } : null };
 }
@@ -17072,7 +17002,7 @@ function frBadges(st) {
    no press and is gone in two seconds. */
 function lfGlitch(col, name) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1), light = document.documentElement.getAttribute('data-mode') === 'light';
+  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
   var hx = /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#e1d4c2', r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, bl = parseInt(hx.slice(5, 7), 16) / 255,
     mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn, H0 = d < .08 ? 205 : (mx === r ? ((g - bl) / d + 6) % 6 : mx === g ? (bl - r) / d + 2 : (r - g) / d + 4) * 60, SAT = d < .08 ? 40 : 100;
   var cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; cv.setAttribute('aria-hidden', 'true');
@@ -17080,12 +17010,12 @@ function lfGlitch(col, name) {
   document.body.appendChild(cv); var x = cv.getContext('2d'); x.scale(dpr, dpr);
   var k = Math.min(W, 460) / 390, T = 2.2, t0 = performance.now(), raf = 0, sd = 7, frameN = 0, bursts = [[0, .5], [.95, 1.2], [1.5, 1.65]];
   function rnd() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
-  function acc(l, a) { return 'hsla(' + H0 + ',' + SAT + '%,' + (light ? Math.min(l, 46) : l) + '%,' + a + ')'; }
+  function acc(l, a) { return 'hsla(' + H0 + ',' + SAT + '%,' + l + '%,' + a + ')'; }
   var nm = String(name || 'owner').trim().slice(0, 14).toLowerCase(), lines = ['> connecting...', '> identity: ' + nm, '> access granted'], fs = 14 * k;
   var FF = 'ui-monospace, Menlo, Consolas, "SF Mono", monospace';
   function frame(now) {
     var tt = (now - t0) / 1000; frameN++;
-    x.clearRect(0, 0, W, H); x.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
     var gl = 0; bursts.forEach(function (b) { if (tt >= b[0] && tt <= b[1]) gl = Math.max(gl, 1 - (tt - b[0]) / (b[1] - b[0]) * .55); });
     var fade = tt > 1.7 ? Math.max(0, 1 - (tt - 1.7) / .5) : 1;
     if (gl > 0 && frameN % 2 === 0) { /* the glitch changes every other frame, so it stutters */
@@ -17122,7 +17052,7 @@ function lfGlitch(col, name) {
    two seconds. The slash and the dragon above are the other entrances. */
 function lfProfileBurst(col, name, anchor) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1), light = document.documentElement.getAttribute('data-mode') === 'light';
+  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
   var hx = /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#e1d4c2', r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, bl = parseInt(hx.slice(5, 7), 16) / 255,
     mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn, H0 = d < .08 ? 205 : (mx === r ? ((g - bl) / d + 6) % 6 : mx === g ? (bl - r) / d + 2 : (r - g) / d + 4) * 60, SAT = d < .08 ? 40 : 100;
   var rc = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null, cx = rc && rc.width ? rc.left + rc.width / 2 : W * .2, cy = rc && rc.height ? rc.top + rc.height / 2 : H * .1;
@@ -17131,14 +17061,14 @@ function lfProfileBurst(col, name, anchor) {
   document.body.appendChild(cv); var x = cv.getContext('2d'); x.scale(dpr, dpr);
   var k = Math.min(W, 460) / 390, T = 2.4, t0 = performance.now(), raf = 0, sd = 3, parts = [], lastNow = t0, spawned = 0;
   function rnd() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
-  function acc(l, a) { return 'hsla(' + H0 + ',' + SAT + '%,' + (light ? Math.min(l, 46) : l) + '%,' + a + ')'; }
+  function acc(l, a) { return 'hsla(' + H0 + ',' + SAT + '%,' + l + '%,' + a + ')'; }
   var far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) * 1.05;
   /* the rays: each has its own angle, speed and length */
   var rays = []; for (var i = 0; i < 46; i++) rays.push({ a: i / 46 * Math.PI * 2 + (rnd() - .5) * .12, v: (.55 + rnd() * .75) * far, len: (60 + rnd() * 220) * k, w: (1.2 + rnd() * 2.6) * k, d0: rnd() * .12 });
   var name = String(name || '').trim().slice(0, 16), fs = Math.min(64 * k, Math.max(34 * k, W * .72 / Math.max(4, name.length) * 1.5));
   function frame(now) {
     var tt = (now - t0) / 1000, dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now;
-    x.clearRect(0, 0, W, H); x.globalCompositeOperation = light ? 'source-over' : 'lighter'; x.lineCap = 'round';
+    x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
     /* a flash on the picture, and a glow that lingers */
     var f0 = Math.max(0, 1 - tt / .35); if (f0 > 0) { var fg = x.createRadialGradient(cx, cy, 0, cx, cy, 200 * k + tt * 700 * k); fg.addColorStop(0, 'rgba(255,255,255,' + .9 * f0 + ')'); fg.addColorStop(.25, acc(66, .55 * f0)); fg.addColorStop(1, acc(55, 0)); x.fillStyle = fg; x.fillRect(0, 0, W, H); }
     /* three shock rings, each a little behind the last and thinner */
@@ -17179,7 +17109,7 @@ function lfProfileBurst(col, name, anchor) {
    press. The dragon below is the other entrance, kept for when it is wanted. */
 function lfSlash(col) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1), light = document.documentElement.getAttribute('data-mode') === 'light';
+  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
   var hx = /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#e1d4c2', r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, bl = parseInt(hx.slice(5, 7), 16) / 255,
     mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn, H0 = d < .08 ? 205 : (mx === r ? ((g - bl) / d + 6) % 6 : mx === g ? (bl - r) / d + 2 : (r - g) / d + 4) * 60, SAT = d < .08 ? 40 : 100;
   var cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr; cv.setAttribute('aria-hidden', 'true');
@@ -17198,7 +17128,7 @@ function lfSlash(col) {
   }
   var SL = [cut(.22, -.1, .1, 1.1, .8, .8), cut(.6, 1.1, .14, -.1, .74, -.8), cut(1.02, -.1, .5, 1.1, .44, .9)];
   function ease(u) { u = Math.max(0, Math.min(1, u)); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
-  function acc(l, a) { return 'hsla(' + H0 + ',' + SAT + '%,' + (light ? Math.min(l, 48) : l) + '%,' + a + ')'; }
+  function acc(l, a) { return 'hsla(' + H0 + ',' + SAT + '%,' + l + '%,' + a + ')'; }
   /* the crescent a cut leaves: thick through the middle of the sweep, thin at its ends */
   function crescent(s, upto, alpha) {
     var n = 36, T0 = 17 * k, up = [], dn = [];
@@ -17217,9 +17147,9 @@ function lfSlash(col) {
     x.fillStyle = 'rgba(10,11,15,' + .97 * alpha + ')'; x.fillRect(b0 - hl, -bw * .8, hl, bw * 1.6);
     x.beginPath(); x.moveTo(b0, -bw); x.quadraticCurveTo(b0 + L * .5, -bw * 1.7, s.R + L * .02, 0); x.quadraticCurveTo(b0 + L * .5, bw * .5, b0, bw); x.closePath(); x.fill();
     x.beginPath(); x.ellipse(b0, 0, L * .012, bw * 2.2, 0, 0, 7); x.fill();
-    x.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    x.globalCompositeOperation = 'lighter';
     [[7 * k, .1], [3 * k, .3], [1.4 * k, .95]].forEach(function (q) {
-      x.lineWidth = q[0]; x.strokeStyle = 'hsla(220,10%,' + (light ? 26 : 88) + '%,' + q[1] * alpha + ')';
+      x.lineWidth = q[0]; x.strokeStyle = 'hsla(220,10%,' + 88 + '%,' + q[1] * alpha + ')';
       x.beginPath(); x.moveTo(b0, -bw); x.quadraticCurveTo(b0 + L * .5, -bw * 1.7, s.R + L * .02, 0); x.quadraticCurveTo(b0 + L * .5, bw * .5, b0, bw); x.closePath(); x.stroke();
       x.strokeRect(b0 - hl, -bw * .8, hl, bw * 1.6); x.beginPath(); x.ellipse(b0, 0, L * .012, bw * 2.2, 0, 0, 7); x.stroke();
     });
@@ -17229,7 +17159,7 @@ function lfSlash(col) {
   }
   function frame(now) {
     var tt = (now - t0) / 1000, dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now;
-    x.clearRect(0, 0, W, H); x.globalCompositeOperation = light ? 'source-over' : 'lighter'; x.lineCap = x.lineJoin = 'round';
+    x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; x.lineCap = x.lineJoin = 'round';
     SL.forEach(function (s, si) {
       var u = (tt - s.t) / D; if (u < 0) return; var e = ease(u), age = Math.max(0, tt - s.t - D), al = u < 1 ? 1 : Math.max(0, 1 - age / FADE);
       if (al <= 0) return;
@@ -17261,7 +17191,7 @@ function lfSlash(col) {
    press. Its body is the path its head took, so it follows itself. */
 function lfDragon(col) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1), light = document.documentElement.getAttribute('data-mode') === 'light';
+  var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
   /* the accent, as a hue; a grey one is drawn white-blue so it still glows */
   var hx = /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#e1d4c2', r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, bl = parseInt(hx.slice(5, 7), 16) / 255,
     mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), d = mx - mn, H0 = d < .08 ? 205 : (mx === r ? ((g - bl) / d + 6) % 6 : mx === g ? (bl - r) / d + 2 : (r - g) / d + 4) * 60, SAT = d < .08 ? 40 : 100;
@@ -17282,13 +17212,13 @@ function lfDragon(col) {
   function neon(draw, w, hue, a) {
     /* 'g' is the dragon's own steel: grey and white, where the accent is kept for what burns and glints */
     var gy = hue === 'g';
-    (gy ? [[w * 3.2, .07, 84], [w * 1.8, .16, 78], [w, .8, 74], [w * .36, 1, 97]] : [[w * 3.6, .1, 60], [w * 2, .3, 58], [w, .95, 62], [w * .36, 1, 94]]).forEach(function (q) { x.lineWidth = q[0]; x.strokeStyle = gy ? 'hsla(220,10%,' + (light ? 24 : q[2]) + '%,' + q[1] * a + ')' : 'hsla(' + hue + ',' + SAT + '%,' + (light ? 40 : q[2]) + '%,' + q[1] * a + ')'; x.beginPath(); draw(); x.stroke(); });
+    (gy ? [[w * 3.2, .07, 84], [w * 1.8, .16, 78], [w, .8, 74], [w * .36, 1, 97]] : [[w * 3.6, .1, 60], [w * 2, .3, 58], [w, .95, 62], [w * .36, 1, 94]]).forEach(function (q) { x.lineWidth = q[0]; x.strokeStyle = gy ? 'hsla(220,10%,' + q[2] + '%,' + q[1] * a + ')' : 'hsla(' + hue + ',' + SAT + '%,' + q[2] + '%,' + q[1] * a + ')'; x.beginPath(); draw(); x.stroke(); });
   }
   /* a finer line for the detail: a coloured stroke and a pale one, no glow pass */
   function thin(draw, w, hue, a) {
     var gy = hue === 'g';
-    x.lineWidth = w * 2.2; x.strokeStyle = gy ? 'hsla(220,10%,' + (light ? 30 : 80) + '%,' + .14 * a + ')' : 'hsla(' + hue + ',' + SAT + '%,' + (light ? 40 : 58) + '%,' + .28 * a + ')'; x.beginPath(); draw(); x.stroke();
-    x.lineWidth = w; x.strokeStyle = gy ? 'hsla(220,10%,' + (light ? 26 : 88) + '%,' + .85 * a + ')' : 'hsla(' + hue + ',' + SAT + '%,' + (light ? 36 : 84) + '%,' + .9 * a + ')'; x.beginPath(); draw(); x.stroke();
+    x.lineWidth = w * 2.2; x.strokeStyle = gy ? 'hsla(220,10%,' + 80 + '%,' + .14 * a + ')' : 'hsla(' + hue + ',' + SAT + '%,' + 58 + '%,' + .28 * a + ')'; x.beginPath(); draw(); x.stroke();
+    x.lineWidth = w; x.strokeStyle = gy ? 'hsla(220,10%,' + 88 + '%,' + .85 * a + ')' : 'hsla(' + hue + ',' + SAT + '%,' + 84 + '%,' + .9 * a + ')'; x.beginPath(); draw(); x.stroke();
   }
   function bodyW(f) { return (3 + 8 * Math.exp(-Math.pow((f - .18) / .2, 2)) + 4 * (1 - f)) * k; }
   /* a wing off point a, spread along the side sg of the body: an arm, four finger bones and a scalloped edge between their tips */
@@ -17300,8 +17230,8 @@ function lfDragon(col) {
     neon(function () { x.moveTo(sh[0], sh[1]); x.lineTo(el[0], el[1]); x.lineTo(wr[0], wr[1]); }, 2.6 * k, 'g', al);
     var back = P2(0, 62);
     /* the membrane is lit from behind: a wash of the colour between the bones */
-    x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(8,9,13,' + .62 * al + ')'; x.beginPath(); x.moveTo(sh[0], sh[1]); x.lineTo(el[0], el[1]); x.lineTo(wr[0], wr[1]); tips.forEach(function (tp) { x.lineTo(tp[0], tp[1]); }); x.lineTo(back[0], back[1]); x.closePath(); x.fill(); x.globalCompositeOperation = light ? 'source-over' : 'lighter';
-    x.fillStyle = 'hsla(' + hue + ',' + SAT + '%,' + (light ? 45 : 58) + '%,' + .06 * al + ')'; x.beginPath(); x.moveTo(sh[0], sh[1]); x.lineTo(el[0], el[1]); x.lineTo(wr[0], wr[1]); tips.forEach(function (tp) { x.lineTo(tp[0], tp[1]); }); x.lineTo(back[0], back[1]); x.closePath(); x.fill();
+    x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(8,9,13,' + .62 * al + ')'; x.beginPath(); x.moveTo(sh[0], sh[1]); x.lineTo(el[0], el[1]); x.lineTo(wr[0], wr[1]); tips.forEach(function (tp) { x.lineTo(tp[0], tp[1]); }); x.lineTo(back[0], back[1]); x.closePath(); x.fill(); x.globalCompositeOperation = 'lighter';
+    x.fillStyle = 'hsla(' + hue + ',' + SAT + '%,' + 58 + '%,' + .06 * al + ')'; x.beginPath(); x.moveTo(sh[0], sh[1]); x.lineTo(el[0], el[1]); x.lineTo(wr[0], wr[1]); tips.forEach(function (tp) { x.lineTo(tp[0], tp[1]); }); x.lineTo(back[0], back[1]); x.closePath(); x.fill();
     tips.forEach(function (tp, i) { neon(function () { x.moveTo(wr[0], wr[1]); x.quadraticCurveTo((wr[0] + tp[0]) / 2 - nx * 7 * k, (wr[1] + tp[1]) / 2 - ny * 7 * k, tp[0], tp[1]); }, 1.5 * k, 'g', al); });
     for (var ri = 0; ri < 3; ri++) { var rm = [(tips[ri][0] + tips[ri + 1][0]) / 2, (tips[ri][1] + tips[ri + 1][1]) / 2]; thin(function () { x.moveTo(el[0], el[1]); x.lineTo(rm[0], rm[1]); }, .9 * k, 'g', al * .8); }
     [el, wr].forEach(function (jt) { x.fillStyle = 'hsla(' + hue + ',100%,90%,' + al + ')'; x.beginPath(); x.arc(jt[0], jt[1], 3.2 * k, 0, 7); x.fill(); x.fillStyle = 'hsla(' + hue + ',' + SAT + '%,60%,' + .3 * al + ')'; x.beginPath(); x.arc(jt[0], jt[1], 8 * k, 0, 7); x.fill(); });
@@ -17311,7 +17241,7 @@ function lfDragon(col) {
   }
   function frame(now) {
     var tt = (now - t0) / 1000, e = tt / T, u = e * (1 + N * du), dt = Math.min(.05, (now - lastNow) / 1000); lastNow = now; tipsOut.length = 0;
-    x.clearRect(0, 0, W, H); x.globalCompositeOperation = light ? 'source-over' : 'lighter'; x.lineCap = x.lineJoin = 'round';
+    x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; x.lineCap = x.lineJoin = 'round';
     var pts = [], flap = Math.sin(tt * 6) * .5 + .5;
     for (var i = 0; i < N; i++) {
       var ui = u - i * du; if (ui < 0 || ui > 1) { pts.push(null); continue; }
@@ -17325,7 +17255,7 @@ function lfDragon(col) {
       var a = pts[j], b = pts[j + 1]; if (!a || !b) continue;
       var f = j / N, w = (3 + 8 * Math.exp(-Math.pow((f - .18) / .2, 2)) + 4 * (1 - f)) * k, hue = H0 + (f - .3) * 40;
       /* a dark body, edged in steel: it hides what it passes over, and the accent stays for the ridge */
-      x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(7,8,11,' + .96 * fade + ')'; x.lineWidth = w * 2; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.globalCompositeOperation = light ? 'source-over' : 'lighter';
+      x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(7,8,11,' + .96 * fade + ')'; x.lineWidth = w * 2; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.globalCompositeOperation = 'lighter';
       [-1, 1].forEach(function (sg) { neon(function () { x.moveTo(a[0] + a[2] * w * .92 * sg, a[1] + a[3] * w * .92 * sg); x.lineTo(b[0] + b[2] * w * .92 * sg, b[1] + b[3] * w * .92 * sg); }, 1.25 * k, 'g', fade); });
       if (j % 3 === 0 && j > 2) { var rl = (9 - 6 * f) * (j % 6 === 0 ? 1.5 : 1) * k, mx2 = (a[0] + b[0]) / 2, my2 = (a[1] + b[1]) / 2; neon(function () { x.moveTo(mx2 - a[2] * rl, my2 - a[3] * rl); x.lineTo(mx2 + a[2] * rl, my2 + a[3] * rl); }, 1.2 * k, hue + 24, fade); }
     }
@@ -17353,7 +17283,7 @@ function lfDragon(col) {
     if (h && h2) {
       var ang = Math.atan2(h[1] - h2[1], h[0] - h2[0]); x.save(); x.translate(h[0], h[1]); x.rotate(ang); x.scale(k, k);
       var hc = H0 - 6, hw = 2.6;
-      x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(7,8,11,' + .96 * fade + ')'; x.beginPath(); x.moveTo(-14, -10); x.lineTo(2, -13); x.lineTo(22, -8); x.lineTo(40, -3); x.lineTo(40, 3); x.lineTo(22, 8); x.lineTo(2, 13); x.lineTo(-14, 10); x.closePath(); x.fill(); x.globalCompositeOperation = light ? 'source-over' : 'lighter';
+      x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(7,8,11,' + .96 * fade + ')'; x.beginPath(); x.moveTo(-14, -10); x.lineTo(2, -13); x.lineTo(22, -8); x.lineTo(40, -3); x.lineTo(40, 3); x.lineTo(22, 8); x.lineTo(2, 13); x.lineTo(-14, 10); x.closePath(); x.fill(); x.globalCompositeOperation = 'lighter';
       neon(function () { x.moveTo(-14, -10); x.lineTo(2, -13); x.lineTo(22, -8); x.lineTo(40, -3); x.lineTo(40, 3); x.lineTo(22, 8); x.lineTo(2, 13); x.lineTo(-14, 10); x.closePath(); }, hw, 'g', fade);
       neon(function () { x.moveTo(40, 0); x.lineTo(14, 0); }, 1.4, 'g', fade);
       [-1, 1].forEach(function (sg) {
@@ -17703,7 +17633,7 @@ function frWeekOf(st) {
   var wk = tr && tr.m && tr.m !== mon ? 0 : +(st && st.wk) || 0;
   return { n: wk, g: Math.max(1, +(st && st.goal) || 0) };
 }
-function frColOf(st) { var h = frHue(st), nu = lfNeu(h), th = lfTheme(h); if (th) return th.c; if (nu) return document.documentElement.getAttribute('data-mode') === 'light' ? nu.l : nu.d; return h === null ? (document.documentElement.getAttribute('data-mode') === 'light' ? '#b5a084' : '#e1d4c2') : lfHex(lfHsl(h, 80, h > 200 && h < 300 ? 64 : 56)); }
+function frColOf(st) { var h = frHue(st), nu = lfNeu(h), th = lfTheme(h); if (th) return th.c; if (nu) return nu.d; return h === null ? '#e1d4c2' : lfHex(lfHsl(h, 80, h > 200 && h < 300 ? 64 : 56)); }
 /* WHAT THE FRIENDS TAB SEES, kept for the badges. In sync is a workout of
    yours with a friend's started inside it (from 45 minutes before yours
    began to when it ended), or them live while you were. The week's standing
@@ -23390,7 +23320,6 @@ function lfBadgeItem(x) {
 }
 
 /* ═══════════ APPEARANCE ═══════════ */
-function lfMode() { var m = 'light'; try { m = localStorage.getItem('lift.mode.v1') || 'light'; } catch (e) {} return ['auto', 'light', 'dark'].indexOf(m) >= 0 ? m : 'light'; }
 /* THE ACCENT, as a hue. Absent is lime, the app's own, and then nothing
    is written over the stylesheet at all. A hue is turned into the five
    tokens the accent is spent through, per face: the fill, the ink on it
@@ -23599,21 +23528,20 @@ var ACC_KEYS = ['--today', '--log', '--on-log', '--today-ink', '--live-bg', '--g
    everywhere else. Lime is written out in full there, because the page
    around it may be some other colour. */
 function lfAccOn(node, h) {
-  var dark = document.documentElement.getAttribute('data-mode') !== 'light', st = node.style;
+  var st = node.style;
   if (h === null || h === undefined) {
-    var lime = { '--today': dark ? '#e1d4c2' : '#b5a084', '--log': dark ? '#e1d4c2' : '#b5a084', '--on-log': '#111114', '--today-ink': dark ? '#e1d4c2' : '#6e5b45', '--live-bg': dark ? 'color-mix(in srgb, #e1d4c2 14%, #000)' : 'color-mix(in srgb, #b5a084 12%, #fff)',
-      '--good': dark ? '#e1d4c2' : '#6e5b45', '--done-bg': dark ? 'color-mix(in srgb, #e1d4c2 18%, transparent)' : 'color-mix(in srgb, #b5a084 22%, transparent)' };
+    var lime = { '--today': '#e1d4c2', '--log': '#e1d4c2', '--on-log': '#111114', '--today-ink': '#e1d4c2', '--live-bg': 'color-mix(in srgb, #e1d4c2 14%, #000)', '--good': '#e1d4c2', '--done-bg': 'color-mix(in srgb, #e1d4c2 18%, transparent)' };
     ACC_KEYS.forEach(function (k) { if (lime[k]) st.setProperty(k, lime[k]); });
-    var cf = dark ? '#e1d4c2' : '#b5a084'; st.setProperty('--log-g', cf); st.setProperty('--log-s', cf); st.setProperty('--log-t', cf);
+    st.setProperty('--log-g', '#e1d4c2'); st.setProperty('--log-s', '#e1d4c2'); st.setProperty('--log-t', '#e1d4c2');
     return;
   }
-  lfAccTok(h, dark, st);
+  lfAccTok(h, true, st);
 }
 function lfApplyAccent() {
   var st = document.documentElement.style;
   /* Solvas brings its own colour, so the one you chose is kept for when it is turned off; the cycle goes by whichever is worn */
   if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); lfCyTok({ d: '#7ba649', l: '#4c7430', di: '#a9cc78', li: '#3f6a2c' }, st); return; }
-  lfAccTok(LF_SKN[lfSknKey()], document.documentElement.getAttribute('data-mode') !== 'light', st);
+  lfAccTok(LF_SKN[lfSknKey()], true, st);
   lfCyTok(LF_SKN[lfSknKey()], st);
 }
 /* THE CYCLE IS IN THE APP'S OWN COLOUR, on request, where it was a rose and a teal of its own: the period is the colour gone darker, coming off it gets lighter, and the days around ovulation are the lightest. Only Friends has colours that are really different.
@@ -23655,8 +23583,7 @@ function lfNameCol(node, st) {
   if (!th) { node.style.removeProperty('--ng'); node.style.removeProperty('--ngc'); return; }
   /* THE NAME WEARS THE WHOLE COLOUR, not a flat tint of it: its own gradient, deep at one end and
      lit at the other, held just clear of black so it still reads, with a glow of the colour round it */
-  var dark = document.documentElement.getAttribute('data-mode') !== 'light';
-  node.style.setProperty('--ng', lfThGrad(th, 100, dark ? [.54, .88] : [.22, .44]));
+  node.style.setProperty('--ng', lfThGrad(th, 100, [.54, .88]));
   node.style.setProperty('--ngc', th.c);
 }
 /* THE LIGHT every tab opens under: two soft pools of a colour, one to the right and a wider one behind it. Each gets darker and deeper in the same hue as it leaves its middle, as a lamp on a dark wall does; a plain fade to nothing went grey. On a white page it is the same two pools as a tint. A pop-up has it at under half (--bs, and --bs2 for the colour that suits yours), because small words start right under its edge. */
@@ -23696,22 +23623,17 @@ function lfAccTok(h, dark, st) {
   if (!own) { st.setProperty('--log-g', lfHex(fill)); st.setProperty('--log-s', lfHex(fill)); st.setProperty('--log-t', lfHex(fill)); }
 }
 function lfThemeCol() {
-  var dark = document.documentElement.getAttribute('data-mode') !== 'light', tc = document.querySelector('meta[name="theme-color"]');
-  if (tc) tc.setAttribute('content', dark ? '#000000' : lfBali.on ? '#f8f3e7' : '#ffffff');
-  lfGround(dark ? '#000000' : lfBali.on ? '#f8f3e7' : '#ffffff');
+  lfGround('#000000');
 }
 /* WHAT SHOWS BEHIND THE KEYBOARD is the iPhone shell, not the page, and it was the light grey in every look: a white band under a black app. The shell is told the look's own ground. A build without the call ignores it. */
 var lfGrd = '';
 function lfGround(c) { if (c === lfGrd) return; lfGrd = c; try { if (LF_WGT && LF_WGT.ground) { var r = LF_WGT.ground({ color: c }); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 function lfApplyMode() {
-  var m = lfMode(), dark = m === 'dark' || (m === 'auto' && !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches));
-  document.documentElement.setAttribute('data-mode', dark ? 'dark' : 'light');
   lfBali.paint();
   lfApplyAccent();
   lfThemeCol();
 }
 lfApplyMode(); lfSknLink();
-if (window.matchMedia) { var lfMq = matchMedia('(prefers-color-scheme: light)'); if (lfMq.addEventListener) lfMq.addEventListener('change', function () { if (lfMode() === 'auto') lfApplyMode(); }); }
 
 /* ═══════════ NAVIGATION ═══════════ */
 var view = 'home';
