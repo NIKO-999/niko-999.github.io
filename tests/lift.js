@@ -398,11 +398,10 @@ const freeze = (at) => `(() => {
   const cell = await page.$eval('.lf-cell[data-d="2026-10-30"]', (e) => ({ on: e.classList.contains('is-on'), now: e.classList.contains('is-now'), dots: e.querySelectorAll('.lf-dots i').length }));
   ok('today is a trained day, ringed, with a bar under the number and no dot', cell.on && cell.now && cell.dots === 0, cell);
   await page.waitForTimeout(1600); /* the month lights up in turn when it opens */
-  /* a thin bar under every day you trained, on request, and nothing round the number; today is its number in a solid circle */
-  ok('a day you trained has a thin bar under it and nothing drawn round its number, brighter than a day off, and today is a solid circle in the app colour', await page.evaluate(() => {
-    const now = document.querySelector('.lf-cell.is-now'), on = document.querySelector('.lf-cell.is-on:not(.is-now)'), off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad):not(.is-now)'), c = (e) => getComputedStyle(e).color, R = (e) => e.getBoundingClientRect();
-    const t = document.createElement('i'); t.style.color = 'var(--log)'; document.body.appendChild(t); const lg = c(t), tb = getComputedStyle(now, '::before').backgroundColor; t.remove(); const b = on.querySelector('.lf-cb'), n = on.querySelector('.lf-num');
-    return !document.querySelector('#lfMonth canvas') && b.offsetWidth > 10 && b.offsetHeight <= 5 && R(b).top >= R(n).bottom - 4 && R(b).bottom <= R(on).bottom && getComputedStyle(b.firstChild).backgroundColor === lg && c(on) !== c(off) && tb === lg && getComputedStyle(on).backgroundColor === getComputedStyle(off).backgroundColor;
+  /* the bar's own line of light under every day you trained and for every week in a row, on request, and nothing round a number; today is a soft light behind its number */
+  ok('a day you trained has a line of light under it and nothing drawn round its number, brighter than a day off, today is lit from behind, and the weeks in a row are the same line', await page.evaluate(() => {
+    const now = document.querySelector('.lf-cell.is-now'), on = document.querySelector('.lf-cell.is-on:not(.is-now)'), off = document.querySelector('.lf-cell:not(.is-on):not(.is-pad):not(.is-now)'), G = (e, p) => getComputedStyle(e, p), R = (e) => e.getBoundingClientRect(), l = on.querySelector('.lf-cb b'), n = on.querySelector('.lf-num'), wk = [...document.querySelectorAll('#lfSk .lf-sk-w i')];
+    return !document.querySelector('#lfMonth canvas') && l.offsetWidth > 15 && l.offsetWidth < 44 && /radial/.test(G(l).backgroundImage) && G(l).backgroundColor === 'rgba(0, 0, 0, 0)' && R(l).top + 7 >= R(n).bottom - 2 && R(l).bottom <= R(on).bottom + 1 && G(on).color !== G(off).color && /radial/.test(G(now, '::before').backgroundImage) && wk.length === 12 && wk.every((e) => /radial/.test(G(e).backgroundImage) && G(e).boxShadow === 'none' && G(e).borderRadius === '0px');
   }));
 
   /* a day left in THIS week can be pressed, because the week can be frozen from it; a day in a week that has not begun cannot */
