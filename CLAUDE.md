@@ -713,6 +713,10 @@ Single-file apps that share a design system:
   glass, the bars rise and sink and it floats a point or two, by transform alone, paused under a page.
   WHAT WAS SAID IS A SMALL BUBBLE over the list (`fuSaidBub`), on request ("very small... like a bubble"), two lines and a
   press for the rest: it was the biggest thing on the page.
+  SAY "REMOVE" WHILE TALKING AND WHAT WAS JUST SAID GOES (`SAY_WIPE`, `fuSayWiped`), on request ("in case I can see that it's
+  wrong"): the words fade out, it says Removed. Go again, and it goes on listening. Only where the word ends what was said and
+  nothing follows for 0.8 s; a sentence that OPENS on remove is still about the day, and nothing logged is ever touched by it.
+  The phone keeps sending the words that went, so only what comes after the last of them counts (`fuSayAfter`).
   It is also to ask out loud in a voice that is not like Siri, with voices to pick in Settings: neither is built yet.
   THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("just use it to ask for stats from the past 3 months", "as well as
   logging"): `fuStatRead` reads a question by rules, `fuStatWhen` the time in it, `fuStatAns` answers from this phone's own

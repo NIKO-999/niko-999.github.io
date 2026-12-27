@@ -227,7 +227,7 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 .fu-orbs { --ot: color-mix(in srgb, var(--log) 24%, #bdbdc4); --os: 0 0 22px color-mix(in srgb, var(--log) 42%, transparent); } :root[data-mode="light"] .fu-orbs { --ot: color-mix(in srgb, var(--log) 22%, #45403b); --os: 0 0 14px rgba(255,255,255,.9); }
 .fu-orbt { position: absolute; left: 16%; right: 16%; top: 22%; bottom: 30%; margin: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; font-size: 24px; font-weight: 400; line-height: 1.34; letter-spacing: -.01em; color: var(--ot); text-shadow: var(--os); overflow-wrap: anywhere; pointer-events: none; transition: opacity .2s; } .fu-orbt > span { flex: none; text-wrap: balance; }
 .fu-orbt.is-xl { justify-content: flex-end; -webkit-mask-image: linear-gradient(transparent, #000 46%); mask-image: linear-gradient(transparent, #000 46%); } .fu-orbt.is-xl > span { text-wrap: wrap; }
-.fu-orbt.is-dim { opacity: .86; } .fu-orbt i { font-style: normal; animation: fuOrbI .6s var(--ease) both; } @keyframes fuOrbI { from { opacity: 0; } }
+.fu-orbt > span { transition: opacity .24s ease; } .fu-orbt.is-wiped > span { opacity: 0; } .fu-orbt.is-dim { opacity: .86; } .fu-orbt i { font-style: normal; animation: fuOrbI .6s var(--ease) both; } @keyframes fuOrbI { from { opacity: 0; } }
 .fu-orbh { position: absolute; left: 0; right: 0; top: calc(50% + var(--od) / 2 + 26px); margin: 0; padding: 0 40px; font-size: 15px; line-height: 1.45; color: var(--dim); text-align: center; text-wrap: balance; transition: opacity .3s; } .fu-orbh.is-off, .fu-orbs.is-ans .fu-orbh { opacity: 0; }
 /* the foot is the bar's own row: what the answer leads to, and the microphone where it always is */
 .fu-orbf { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 10px); padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -3871,8 +3871,28 @@ function fuSayTwo(x, y) {
   if (L[0][0] >= 8 && L[0][0] / x.length >= 0.85) return false;
   return X.some(function (w) { return !SAY_NOT.test(w) && !SAY_FILL.test(w) && !Y.some(function (v) { return v[0] === w[0] && fuTypoFar(w, v, 3) <= Math.max(1, Math.floor(Math.max(w.length, v.length) / 2)); }); });
 }
+/* SAY "REMOVE" AND WHAT WAS JUST SAID GOES, on request ("just in case I can see that it's wrong"): the words so far
+   are wiped and it goes on listening. It is only the word that ENDS what has been said, with a moment of nothing
+   after it: "remove the banana" has more to come, and a sentence that opens on remove is about the day, as it always was */
+var SAY_WIPE = /(?:^|[ ,.!?]+)(?:(?:no|nah|oh|oops|wait|actually|sorry|just|please|can you|okay|ok|and|then|ill|i will|lets)[ ,.!?]+)*(?:(?:remove[ds]?|delete[ds]?|erase[ds]?)(?: (?:that|it|this|them|those|all|everything|the lot|the whole thing)| all (?:of )?(?:that|it|this|them)| (?:that|it|this) (?:all|one)| (?:everything|what|all) i (?:just )?said)?|(?:clear|wipe|scrap|cancel|undo) (?:that|it|this|all|everything|the lot|all (?:of )?(?:that|it|this))|start (?:over|again|from scratch))(?: please)?[ ,.!?]*$/;
+var SAY_WIPET = 800;
+function fuSayWiped(text, had) {
+  var t = fuSayPlain(text).replace(/[\u2018\u2019']/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(SAY_WIPE); if (!m) return false;
+  /* said of nothing: "remove everything" with no words before it is about what is logged */
+  var before = t.slice(0, m.index).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(function (x) { return x && !/^(?:hey|um|uh|er|can|could|you|i|want|wanna|need|id|like|to|we|go|ahead|please|just|now)$/.test(x); });
+  return !!(had || before.length);
+}
+function fuSayWipeNow(st) { st.cut = fuSayPlain(st.raw || '').split(' ').filter(Boolean).length; st.kept = ''; st.last = ''; st.sep = ''; st.wiped = true; }
+/* THE PHONE GOES ON SENDING THE WORDS THAT WERE WIPED, in front of the new ones, so only what comes after the last
+   of them counts. Where it has started again from nothing the word is not in it, and all of it is new */
+function fuSayAfter(st, t) {
+  var w = t.split(' '), i = Math.min(w.length, st.cut + 2);
+  for (; i > 0; i--) if (fuSayWiped(w.slice(0, i).join(' '), true)) return w.slice(i).join(' ').replace(/^[,. ]+/, '');
+  st.cut = 0; return t;
+}
 function fuSayJoin(st, t) {
   t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  if (t) { st.raw = t; if (st.cut) t = fuSayAfter(st, t); }
   if (t) {
     var a = st.last || '';
     var gap = st.at ? Date.now() - st.at : 0;
@@ -4040,14 +4060,17 @@ function fuSayFood(text) {
    or a second press, and the words on screen are the words used, as the add page's are. The
    pause is longer here: figures are read off a packet, with a look between each */
 function fuHearOnce(o) {
-  var P = fuNat('FuelWidgets'), st = { kept: '', last: '' }, H = null, HL = null, t1 = 0, t2 = 0, wt = 0, live = true;
-  function tidy() { live = false; clearTimeout(t1); clearTimeout(t2); clearTimeout(wt); [H, HL].forEach(function (x) { if (x && x.remove) { try { x.remove(); } catch (e) {} } }); H = HL = null; }
-  function end(r) { if (!live) return; tidy(); r = r || {}; o.done(fuSayJoin(st, r.text), r); }
+  var P = fuNat('FuelWidgets'), st = { kept: '', last: '' }, H = null, HL = null, t1 = 0, t2 = 0, wt = 0, tw = 0, live = true;
+  function tidy() { live = false; clearTimeout(t1); clearTimeout(t2); clearTimeout(tw); clearTimeout(wt); [H, HL].forEach(function (x) { if (x && x.remove) { try { x.remove(); } catch (e) {} } }); H = HL = null; }
+  function end(r) { if (!live) return; var x = !!wt; tidy(); r = r || {}; var t = fuSayJoin(st, r.text); if (fuSayWiped(t, st.wiped)) { fuSayWipeNow(st); t = ''; } if (!t && st.wiped) r = Object.assign({}, r, { wiped: true, pressed: x }); o.done(t, r); }
+  /* wiped: it goes on listening, with as long to start again as there was the first time */
+  function wipe() { if (!live || wt || !fuSayWiped(fuSayJoin(st, ''), st.wiped)) return; fuSayWipeNow(st); clearTimeout(t1); clearTimeout(t2); t2 = setTimeout(stop, 45000); fuBuzz(); if (o.wiped) o.wiped(); }
   function quiet() { try { var pr = P.hearStop && P.hearStop(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
   function stop() { if (!live) return; clearTimeout(t1); clearTimeout(t2); quiet(); if (!wt) { if (o.stopping) o.stopping(); wt = setTimeout(function () { end({}); }, 900); } }
   try { Promise.resolve(P.addListener('heard', function (ev) {
     if (!live || !ev || typeof ev.text !== 'string') return;
     var t = fuSayJoin(st, ev.text); o.words(t);
+    clearTimeout(tw); if (fuSayWiped(t, st.wiped) && !wt) tw = setTimeout(wipe, SAY_WIPET);
     clearTimeout(t1); if (t && !wt) t1 = setTimeout(stop, o.pause || 3200);
   })).then(function (h) { if (live) H = h; else if (h && h.remove) h.remove(); }, function () {}); } catch (e) {}
   if (o.level) try { Promise.resolve(P.addListener('level', function (ev) { if (live && !wt && ev) o.level(ev.v); })).then(function (h) { if (live) HL = h; else if (h && h.remove) h.remove(); }, function () {}); } catch (e) {}
@@ -4606,6 +4629,7 @@ function fuOrbOpen(meal, k, o) {
     h = null; live(false); if (gone) return;
     if (r.denied) { say('I can\u2019t hear you', true, 'Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
     if (r.unavailable) { say('I can\u2019t hear you', true, 'Turn on Dictation in Settings, under General, Keyboard'); return; }
+    if (!text && r.wiped) { if (!r.pressed && !r.failed) { go(true); return; } say('Removed', true, 'Tap to go again'); return; }
     if (!text) { say('Didn\u2019t catch that', true, 'Tap to try again'); return; }
     var op = fuSayOpen(text); if (op) { opens(op, text); return; }
     if (fuSayRm(text)) { to(function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, {}); }); return; }
@@ -4613,9 +4637,12 @@ function fuOrbOpen(meal, k, o) {
     if (!fuSayParse(text).length && !S.ai) { say('No food in that', true, 'Tap to try again'); return; }
     to(function () { return fuSaySheet(fuSayMeal(text) || meal, fuSayDay(text, k), text, {}); });
   }
-  function go() {
-    last = was; was = null; asking++; think(false); live(true); shown = ''; say(last ? 'What else?' : 'What did you eat?', true);
-    h = fuHearOnce({ hints: fuSayHints(), pause: 2400, level: function (v) { if (gl) gl.level(v); }, words: function (x) { if (!gone && x && x !== shown) { say(x); if (gl) gl.word(); } }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (gl) gl.quiet(); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
+  /* the words fade out of the glass before it says so, and new ones coming in take their place at once */
+  var wp = 0;
+  function wiped() { if (gone) return; if (gl) gl.quiet(); t.classList.add('is-wiped'); clearTimeout(wp); wp = setTimeout(function () { wp = 0; if (!gone) say('Removed. Go again', true); t.classList.remove('is-wiped'); }, fuReduced() ? 0 : 260); }
+  function go(again) {
+    last = was; was = null; asking++; think(false); live(true); shown = ''; say(again === true ? 'Removed. Go again' : last ? 'What else?' : 'What did you eat?', true);
+    h = fuHearOnce({ hints: fuSayHints(), pause: 2400, level: function (v) { if (gl) gl.level(v); }, wiped: wiped, words: function (x) { if (!gone && x && x !== shown) { if (wp) { clearTimeout(wp); wp = 0; t.classList.remove('is-wiped'); } say(x); if (gl) gl.word(); } }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (gl) gl.quiet(); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
   }
   function press() { if (gone) return; if (h) h.stop(); else go(); } m.addEventListener('click', press); $('#fuOrbB', ov).addEventListener('click', press);
   $('.fu-x', ov).addEventListener('click', function () { close(); });
@@ -4627,7 +4654,7 @@ function fuOrbOpen(meal, k, o) {
 }
 /* the words to listen for: what you have, and the names no dictionary holds */
 function fuSayHints() {
-  var was = {}; return S.recent.concat(S.mine).slice(0, 60).map(function (fd) { return fd.n; }).concat(['barcode scanner', 'barcode scan', 'search bar', 'McDonald\u2019s', 'Maccas', 'McChicken', 'Big Mac', 'McNuggets', 'McMuffin', 'McFlurry', 'Hungry Jack\u2019s', 'Whopper', 'KFC', 'Zinger', 'Guzman y Gomez', 'Zambrero', 'Nando\u2019s', 'Subway', 'Red Rooster', 'Oporto', 'Boost', 'Sushi Hub', 'Krispy Kreme', 'latte', 'flat white', 'long black', 'cappuccino', 'parmi', 'schnitzel', 'nigiri', 'banh mi', 'laksa', 'gyoza', 'souvlaki', 'Vegemite', 'Weet-Bix', 'Woolworths', 'Coles', 'Aldi']).filter(function (x) { return was[x] ? false : (was[x] = true); }).slice(0, 100);
+  var was = {}; return S.recent.concat(S.mine).slice(0, 60).map(function (fd) { return fd.n; }).concat(['remove', 'barcode scanner', 'barcode scan', 'search bar', 'McDonald\u2019s', 'Maccas', 'McChicken', 'Big Mac', 'McNuggets', 'McMuffin', 'McFlurry', 'Hungry Jack\u2019s', 'Whopper', 'KFC', 'Zinger', 'Guzman y Gomez', 'Zambrero', 'Nando\u2019s', 'Subway', 'Red Rooster', 'Oporto', 'Boost', 'Sushi Hub', 'Krispy Kreme', 'latte', 'flat white', 'long black', 'cappuccino', 'parmi', 'schnitzel', 'nigiri', 'banh mi', 'laksa', 'gyoza', 'souvlaki', 'Vegemite', 'Weet-Bix', 'Woolworths', 'Coles', 'Aldi']).filter(function (x) { return was[x] ? false : (was[x] = true); }).slice(0, 100);
 }
 /* WHAT THE PHONE WRITES FOR WHAT WAS SAID, found by an agent sent to trip this up before it went live:
    its reader hears "mic chicken", "to eggs", "meet pie". Only where what it wrote is no food of its own;
@@ -5831,7 +5858,7 @@ function fuAddSheet(meal, k, o) {
      pressed again, or after a pause of a couple of seconds, what was heard
      becomes a list to check. A button inside the label, which a press on
      does not hand to the field */
-  var mic = null, hearing = false, hearH = null, hearT = 0, hearCap = 0, hearId = 0, hearSt = null, hearWait = 0, hearNote = el('<div class="fu-hear" id="fuHear" role="status"><span class="fu-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span></span></div>');
+  var mic = null, hearing = false, hearH = null, hearT = 0, hearR = 0, hearCap = 0, hearId = 0, hearSt = null, hearWait = 0, hearNote = el('<div class="fu-hear" id="fuHear" role="status"><span class="fu-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span></span></div>');
   /* STOPPING IS ANSWERED AT ONCE AND NEVER WAITS ON THE PHONE. The line says
      Got it the moment the mic is pressed; the phone's last word is given
      most of a second to arrive, and with or without it the words in the box
@@ -5847,19 +5874,19 @@ function fuAddSheet(meal, k, o) {
     hearing = on; b.classList.toggle('is-hear', on);
     mic.classList.toggle('is-on', on); mic.setAttribute('aria-pressed', on ? 'true' : 'false'); mic.setAttribute('aria-label', on ? 'Stop listening' : 'Say what you ate');
     inp.readOnly = on; clearTimeout(hearWait); hearWait = 0;
-    if (on) { inp.value = ''; hearNote.lastChild.textContent = 'Listening\u2026 tap the mic when you are done'; sb.after(hearNote); } else { hearNote.remove(); inp.value = ''; clearTimeout(hearT); clearTimeout(hearCap); if (hearH && hearH.remove) { try { hearH.remove(); } catch (e) {} } hearH = null; }
+    if (on) { inp.value = ''; hearNote.lastChild.textContent = 'Listening\u2026 tap the mic when you are done'; sb.after(hearNote); } else { hearNote.remove(); inp.value = ''; clearTimeout(hearT); clearTimeout(hearR); clearTimeout(hearCap); if (hearH && hearH.remove) { try { hearH.remove(); } catch (e) {} } hearH = null; }
     if (b.isConnected) paint();
   }
   /* one listen is answered once: by the phone, or by the wait above */
   function hearDone(id, r) {
     if (id !== hearId) return;
     hearId++; r = r || {};
-    var text = fuSayJoin(hearSt || {}, r.text), was = hearing;
+    var text = fuSayJoin(hearSt || {}, r.text), was = hearing, wpd = hearSt && (hearSt.wiped || fuSayWiped(text)); if (text && fuSayWiped(text, hearSt && hearSt.wiped)) text = '';
     if (b.isConnected) hearUi(false);
     if (!was || !b.isConnected) return;
     if (r.denied) { fuToast('Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
     if (r.unavailable) { fuToast('This iPhone cannot listen on its own yet. Turn on Dictation in Settings, under General, Keyboard'); return; }
-    if (!text) { fuToast('Did not catch that. Tap the mic and say it again'); return; }
+    if (!text) { fuToast(wpd ? 'Removed. Tap the mic to go again' : 'Did not catch that. Tap the mic and say it again'); return; }
     /* a sentence that opens on remove, delete or undo is about what is already logged */
     if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, { back: again, done: o.back }); }); return; }
     var op = pk ? null : fuSayOpen(text); if (op) { if (op.go === 'scan') tScan(); else { inp.value = op.q; paint(); inp.focus({ preventScroll: true }); } return; }
@@ -5879,6 +5906,10 @@ function fuAddSheet(meal, k, o) {
       if (!hearing || id !== hearId || !ev || typeof ev.text !== 'string') return;
       var t = fuSayJoin(st, ev.text);
       inp.value = t; inp.scrollLeft = inp.scrollWidth;
+      clearTimeout(hearR); if (fuSayWiped(t, st.wiped) && !hearWait) hearR = setTimeout(function () {
+        if (!hearing || id !== hearId || hearWait) return; fuSayWipeNow(st); inp.value = ''; hearNote.lastChild.textContent = 'Removed. Go again';
+        clearTimeout(hearT); clearTimeout(hearCap); hearCap = setTimeout(hearStop, 40000); fuBuzz();
+      }, SAY_WIPET);
       clearTimeout(hearT); if (t && !hearWait) hearT = setTimeout(hearStop, 2400);
     })).then(function (h) { if (hearing && id === hearId) hearH = h; else if (h && h.remove) h.remove(); }, function () {}); } catch (e) {}
     hearCap = setTimeout(hearStop, 40000);
@@ -7717,7 +7748,7 @@ function fuOwnSheet(meal, k, bc, o) {
         said.textContent = 'Listening\u2026 like \u201coriginal chips by Smiths, 148 calories, 2 protein, 14 carbs, 9 fat\u201d'; fuDrawer(said, true, true);
         sayH = fuHearOnce({
           hints: S.recent.concat(S.mine).slice(0, 80).map(function (fd) { return fd.br || fd.n; }),
-          words: function (t) { if (t) said.textContent = t; },
+          words: function (t) { if (t) said.textContent = t; }, wiped: function () { said.textContent = 'Removed. Go again'; },
           stopping: function () { if (!said.textContent || /^Listening/.test(said.textContent)) said.textContent = 'Got it\u2026'; },
           done: function (text, r) {
             sayH = null; if (!b.isConnected) return; sayLab(false);
@@ -7725,7 +7756,7 @@ function fuOwnSheet(meal, k, bc, o) {
             if (r.denied) return miss('Allow the microphone and Speech Recognition for Solva Food in Settings');
             if (r.unavailable) return miss('This iPhone cannot listen on its own yet. Turn on Dictation in Settings, under General, Keyboard');
             if (r.failed) return miss('Could not listen just now');
-            if (!text) return miss('Did not catch that. Tap the mic and say it again');
+            if (!text) return miss(r.wiped ? 'Removed. Tap the mic to go again' : 'Did not catch that. Tap the mic and say it again');
             /* "remove calories", "remove all": the boxes named are emptied, with a way back */
             var cl = fuSayClear(text);
             if (cl) {
