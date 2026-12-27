@@ -285,23 +285,8 @@ const bring = (box, list) => { let sel = -1; const O = list.map((q, i) => { cons
 /* ── the rest of the list: the one you are at is lit ── */
 
 /* pressed, the name goes back behind the icon and comes out again with the ashes */
-let again = 0; $('.sign').onclick = (e) => { if (again > 0) return; again = calm ? 0 : .42; from($('.mk'), 10, .5); if (calm) return; setTimeout(() => from($('.mk'), 34, 1), 430); };
-/* THE END, one move inwards: the two phones that trained together come up leaning in, fill with light as they get smaller, and are the two big plates of the mark by the time they arrive. The small plates and the bar grow out of them, the tile comes in behind, and only then does the name slide out. The mark is drawn from the icon's own figures (tools/make-icons.js), so when the real icon takes over nothing moves. It goes with the scroll, both ways, but never faster than it can be seen */
-(() => { const mk = $('.mk'), PH = $$('.mkp', mk), ic = $('.mki', mk), sv = $('.mks', mk), gg = sv.firstChild, B = [...gg.children]; let p = 0, was = -1, got = 0, lo = 0;
-  const io = (q) => { q = clamp(q); return q * q * (3 - 2 * q); };
-  const rect = (r, x, y, w, h, a, rx) => { r.setAttribute('x', (-w / 2).toFixed(2)); r.setAttribute('y', (-h / 2).toFixed(2)); r.setAttribute('width', w.toFixed(2)); r.setAttribute('height', h.toFixed(2)); r.setAttribute('rx', rx.toFixed(2)); r.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${a.toFixed(2)})`); };
-  const draw = (a) => { const S = mk.offsetWidth, u = S / 320, pw = clamp(W * .37, 112, 214), w0 = pw * .885, h0 = pw * 1.9, k = io(a / .86), lit = io((a - .1) / .52), w = mix(w0, 42 * u, k), h = mix(h0, 150 * u, k), x = mix(pw * .53, 59 * u, k), y = mix(0, -2 * u, k), r = mix(5.5, 20, k), rx = mix(pw * .15, 21 * u, k), sm = io((a - .6) / .3), br = io((a - .7) / .26), end = a >= 1;
-    PH.forEach((e, i) => { const s = i ? 1 : -1; e.style.width = pw + 'px'; e.style.opacity = end ? 0 : (1 - io((a - .5) / .16)).toFixed(3); e.style.transform = `translate(-50%,-50%) translate3d(${(s * x).toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${(s * r).toFixed(2)}deg) scale(${(w / w0).toFixed(4)},${(h / h0).toFixed(4)}) rotate(${-s * 5.5}deg)`; });
-    sv.style.display = end ? 'none' : 'block'; ic.style.opacity = end ? 1 : io((a - .74) / .24).toFixed(3); if (end) return;
-    /* ember first, then white hot */
-    const c = io((a - .52) / .2), col = `rgb(${mix(255, 251, c) | 0},${mix(107, 246, c) | 0},${mix(53, 255, c) | 0})`; gg.setAttribute('fill', col); gg.setAttribute('stroke', col); gg.setAttribute('stroke-width', 0); gg.style.opacity = lit.toFixed(3);
-    [-1, 1].forEach((s, i) => { rect(B[i], s * x, y, w, h, s * r, rx); rect(B[2 + i], s * mix(x, 99 * u, sm), mix(y, 22 * u, sm), 36 * u * sm, 100 * u * sm, s * mix(r, 31, sm), 18 * u * sm); const q = B[4 + i]; q.setAttribute('d', `M${s * 59 * u} ${-10 * u}Q${s * 28 * u} ${-15 * u} 0 ${-15 * u}`); q.setAttribute('stroke-width', br > 0 ? (19 * u).toFixed(2) : 0); q.setAttribute('stroke-dashoffset', (1 - br).toFixed(4)); }); };
-  /* it is done before the page runs out, however tall the screen: the lowest the icon can end up is where the page stops */
-  G.fin = () => { was = -1; lo = 0; };
-  const least = () => { const b = mk.getBoundingClientRect(); return Math.max(.48, Math.min(.66, 1.03 - (document.documentElement.scrollHeight - (b.y + b.height / 2 + scrollY)) / H)); };
-  TICK.fin = (dt, s) => { if (!lo) lo = least(); if (!got && !calm) { got = 1; PH.forEach((e) => { e.src = `img/tw-${e.dataset.t}.webp`; }); }
-    const q = calm ? 1 : clamp((H * (lo + .37) - (s.ft - Y + s.fh / 2)) / (H * .37)); p = calm ? 1 : p + clamp((q - p) * Math.min(1, dt * 7), -dt / 1.1, dt / 1.5); if (Math.abs(q - p) < .002) p = q; const a = clamp(p / .72); if (a !== was) { was = a; draw(a); }
-    again -= dt; const g = again > 0 ? 0 : ez((p - .7) / .3); s.p = (s.p || 0) + (g - (s.p || 0)) * Math.min(1, dt * (again > 0 ? 11 : 9)); s.e.style.setProperty('--e', (calm ? 1 : s.p).toFixed(4)); }; })();
+let again = 0; $('.sign').onclick = (e) => { if (again > 0) return; again = calm ? 0 : .42; from($('.sign img'), 10, .5); if (calm) return; setTimeout(() => from($('.sign img'), 34, 1), 430); };
+TICK.fin = (dt, s) => { const q = calm ? 1 : again > 0 ? 0 : ez((H * .98 - (s.ft - Y)) / (H * .44)); again -= dt; s.p = (s.p || 0) + (q - (s.p || 0)) * Math.min(1, dt * (again > 0 ? 11 : 6)); s.e.style.setProperty('--e', s.p.toFixed(4)); };
 
 /* ── the bar ── */
 const bar = $('#bar'), mn = $('#mn'), NV = $$('#nav a'); NV.forEach((a, i) => a.style.setProperty('--i', i)); const menu = (o) => { bar.classList.toggle('open', o); mn.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; }; mn.onclick = () => menu(!bar.classList.contains('open')); NV.forEach((a) => a.addEventListener('click', () => menu(false))); addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { menu(false); mn.focus(); } });
