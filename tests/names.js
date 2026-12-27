@@ -72,6 +72,8 @@ const APPS = [
   ['gxt/index.html'],
   /* svc/ joined the day it shipped: the session timer, one file, its own :root. */
   ['svc/index.html'],
+  // Darkside Security, a redesign mock-up of a Perth crowd control firm's site
+  ['darkside/index.html'],
 ];
 const NAMED = (app) => app[0];
 const MARKUP = (app) => app.filter(f => f.endsWith('.html'));
