@@ -4425,20 +4425,27 @@ function fuStatDraw(a, asked) {
   return W;
 }
 /* THE SCREENS THE MICROPHONE OPENS BY NAME, on request, in place of a Search or scan button under it: "pull
-   up the search bar", "open the barcode scanner", "scan something for lunch", "search for sushi". Every word
-   has to be one of these, or it is food: the list is short because a sentence it takes is one that is not
-   logged. { go: 'find' or 'scan', q: what to look for } */
-var GO_W = ('a an the my me us i we it this that some something one can could would will you please hey ok okay so now just quickly want wanna need to lets let like go going get give take bring pull put show open start launch use turn load switch over up on in into out and then with by of for from back ' +
-  'bar box button page screen tool thing mode option camera cam app solva food foods database list product products item items packet barcode barcodes bar code codes reader thingy breakfast lunch dinner tea snack snacks').split(' ');
+   up the search bar", "barcode scanner", "scan this", or only "search bar", however it is put and whatever the
+   phone mishears it as. ONLY ONCE YOU HAVE FINISHED TALKING, AND ONLY WHERE THE WHOLE OF IT ASKS FOR ONE, on
+   request: opening the moment the word was heard was built and turned down. So "I scanned it already" and "don't
+   open the scanner" open nothing, and with a food that is known beside it ("two eggs and open the scanner") the
+   food is kept. No food anybody has said holds one of these words. { go: 'find' or 'scan', q: what for } */
+var GO_W = ('a an the my me us i im we it its this that these some something one can could would will you please hey hi ok okay so now just quickly want wanna need to lets let like go going gonna get give take bring pull put show open start launch use turn load switch over up on in into out and then with by of for from back yeah yes yo mate thanks thank ' +
+  'bar box button page screen tool thing mode option camera cam app solva foods food database list product products item items packet reader thingy feature breakfast lunch dinner tea snack snacks').split(' '),
+  GO_B = /\b(?:bar|bark|barr|ba|bah|buy|by) ?(?:codes?|coded|coding|coats?|cold|cords?|kode|co)(?: (?:scam|scum|skin|can|stand|span|scan her))?\b|\bbarco(?:de|des|ded)?\b|\bscan(?:s|ner|ners|ning|ned)?(?: her)?\b|\b(?:scammer|skinner)\b|\bqr code\b/g,
+  GO_F = /\b(?:search|searches|searched|searching|surge|serge|church|such|sir) (?:bars?|bra|barn|box)\b|\bsearch(?:es|ing|ed)?\b|\blook ?up\b|\b(?:the )?keyboard\b/g;
 function fuSayOpen(text) {
-  var t = ' ' + fuStatNorm(text) + ' ', scan = /\b(?:scan|scans|scanner|scanners|scanning|scanned|barcode|barcodes|bar codes?|qr code)\b/.test(t) || /\b(?:barcode|bar code|bark code|bar cold) (?:scam|scum|skin|can|stand)\b/.test(t);
-  var left = t.replace(/\b(?:barcode|bar code|bark code|bar cold) (?:scam|scum|skin|can|stand)\b/g, ' ').replace(/\b(?:scan|scans|scanner|scanners|scanning|scanned|qr|search|searching|searches|searcher|surge bar|look up|lookup|type|typing|keyboard)\b/g, ' ').split(' ').filter(function (w) { return w && GO_W.indexOf(w) < 0; });
-  if (scan && !left.length) return { go: 'scan', q: '' };
-  if (/\b(?:search|searching|surge bar)\b/.test(t) && !left.length) return { go: 'find', q: '' };
+  var t = ' ' + fuStatNorm(text).replace(/\bresearch\b/g, '').replace(/^((?:(?:can|could|would|will) you |please |hey |ok |just |lets |let me |i want to )*)look for\b/, '$1search for') + ' ', scan = t.search(GO_B) >= 0, find = t.search(GO_F) >= 0; if (!scan && !find) return null;
+  var left = t.replace(GO_B, ' ').replace(GO_F, ' ').split(' ').filter(function (w) { return w && GO_W.indexOf(w) < 0; });
+  if (/\b(?:dont|do not|didnt|did not|doesnt|wont|never|stop|close|already|earlier|yesterday|was|were|hate|broken)\b|\b(?:i|we|ive|weve|just) (?:just )?(?:scanned|searched)\b/.test(t)) return null;
+  if (!left.length) return { go: scan ? 'scan' : 'find', q: '' };
   /* and the thing named with it: what follows the asking, as it was said */
-  var m = /^\s*(?:(?:can|could|would|will) you |please |hey |ok |okay |i want to |i wanna |i need to |let me |lets |just |now )*(?:search|do a search|look)(?: up)?(?: (?:for|the (?:database|food list|app) for))? (?:(?:a|an|the|some|my) )?(.+?)(?: please)?\s*$/.exec(t);
-  if (m && /\b(?:search|look up|look for)\b/.test(t) && !/^(?:at|like|good|great|back)\b/.test(m[1])) { var q = m[1].replace(/ (?:for (?:my )?(?:breakfast|lunch|dinner|tea|a snack|snacks?)|in the (?:database|search bar|search|food list))$/, '').trim(); if (q.length > 1) return { go: 'find', q: q }; }
-  return null;
+  if (!scan) {
+    var m = /\b(?:search|look ?up)(?: up)?(?: (?:for|the (?:database|food list|app) for))? (?:(?:a|an|the|some|my) )?(.+?)(?: please)?\s*$/.exec(t), q = m ? m[1].replace(/ (?:for (?:my )?(?:breakfast|lunch|dinner|tea|a snack|snacks?)|in the (?:database|search bar|search|food list))$/, '').trim() : '';
+    if (q.length > 1 && !/^(?:bar|box|page|screen)\b/.test(q)) return { go: 'find', q: q };
+  }
+  if (fuSayItems(left.join(' ')).some(function (x) { return x.fd && !x.near; })) return null;
+  return { go: scan ? 'scan' : 'find', q: '' };
 }
 /* one line under the orb, one at a time, until something is said: what it can be asked for */
 var ORB_TRY = ['two eggs and a latte', 'my protein last month', 'pull up the barcode scanner', 'pull up the search bar'];
@@ -4507,12 +4514,13 @@ function fuOrbOpen(meal, k, o) {
   }
   /* the next page stands whole under this one, and this fades off it */
   function to(open) { if (!stack.length) sheetY = window.scrollY; fuSwapNext = true; try { open(); } finally { fuSwapNext = false; } close(); }
+  function opens(op, text) { var m1 = fuSayMeal(text) || meal; to(function () { return op.go === 'scan' ? fuScan(m1, k) : fuAddSheet(m1, k, { q: op.q, type: true }); }); }
   function done(text, r) {
     h = null; live(false); if (gone) return;
     if (r.denied) { say('I can\u2019t hear you', true, 'Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
     if (r.unavailable) { say('I can\u2019t hear you', true, 'Turn on Dictation in Settings, under General, Keyboard'); return; }
     if (!text) { say('Didn\u2019t catch that', true, 'Tap to try again'); return; }
-    var op = fuSayOpen(text); if (op) { var m1 = fuSayMeal(text) || meal; to(function () { if (op.go === 'scan') return fuScan(m1, k); return fuAddSheet(m1, k, { q: op.q, type: true }); }); return; }
+    var op = fuSayOpen(text); if (op) { opens(op, text); return; }
     if (fuSayRm(text)) { to(function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, {}); }); return; }
     var q = fuStatNext(text, last) || fuStatRead(text); if (q) { if (q.ab[0] === '?') wonder(text, fuSayDay(text, k)); else show(q, text); return; }
     if (!fuSayParse(text).length && !S.ai) { say('No food in that', true, 'Tap to try again'); return; }
@@ -4532,7 +4540,7 @@ function fuOrbOpen(meal, k, o) {
 }
 /* the words to listen for: what you have, and the names no dictionary holds */
 function fuSayHints() {
-  var was = {}; return S.recent.concat(S.mine).slice(0, 60).map(function (fd) { return fd.n; }).concat(['McDonald\u2019s', 'Maccas', 'McChicken', 'Big Mac', 'McNuggets', 'McMuffin', 'McFlurry', 'Hungry Jack\u2019s', 'Whopper', 'KFC', 'Zinger', 'Guzman y Gomez', 'Zambrero', 'Nando\u2019s', 'Subway', 'Red Rooster', 'Oporto', 'Boost', 'Sushi Hub', 'Krispy Kreme', 'latte', 'flat white', 'long black', 'cappuccino', 'parmi', 'schnitzel', 'nigiri', 'banh mi', 'laksa', 'gyoza', 'souvlaki', 'Vegemite', 'Weet-Bix', 'Woolworths', 'Coles', 'Aldi']).filter(function (x) { return was[x] ? false : (was[x] = true); }).slice(0, 100);
+  var was = {}; return S.recent.concat(S.mine).slice(0, 60).map(function (fd) { return fd.n; }).concat(['barcode scanner', 'barcode scan', 'search bar', 'McDonald\u2019s', 'Maccas', 'McChicken', 'Big Mac', 'McNuggets', 'McMuffin', 'McFlurry', 'Hungry Jack\u2019s', 'Whopper', 'KFC', 'Zinger', 'Guzman y Gomez', 'Zambrero', 'Nando\u2019s', 'Subway', 'Red Rooster', 'Oporto', 'Boost', 'Sushi Hub', 'Krispy Kreme', 'latte', 'flat white', 'long black', 'cappuccino', 'parmi', 'schnitzel', 'nigiri', 'banh mi', 'laksa', 'gyoza', 'souvlaki', 'Vegemite', 'Weet-Bix', 'Woolworths', 'Coles', 'Aldi']).filter(function (x) { return was[x] ? false : (was[x] = true); }).slice(0, 100);
 }
 /* WHAT THE PHONE WRITES FOR WHAT WAS SAID, found by an agent sent to trip this up before it went live:
    its reader hears "mic chicken", "to eggs", "meet pie". Only where what it wrote is no food of its own;

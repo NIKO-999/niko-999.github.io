@@ -694,8 +694,9 @@ Single-file apps that share a design system:
   the app's own page, light or dark. The first, off the picture, was rings and a hard rim and was called "bad quality". It moves
   as you talk, on request: it swells and ripples with the voice (`level` from the iPhone, the loudness alone, kept nowhere).
   THE WORDS IN IT ARE FADED AND NEVER BOLD, on request ("within the orb"): one tone with some of the glow in it, two sizes, and
-  an answer's figure is drawn the same way. THERE IS NO SEARCH OR SCAN BUTTON, on request: "pull up the search bar" and "pull up
-  the barcode scanner" are said (`fuSayOpen`), every word of a list or it is food, and one line under the orb says what to try.
+  an answer's figure is drawn the same way. THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
+  however it is put (`fuSayOpen`). It opens ONLY ONCE YOU HAVE FINISHED TALKING AND ONLY WHERE IT MAKES SENSE, on request:
+  opening the moment the word was heard was turned down, "I scanned it already" opens nothing, and a food said beside it is kept.
   It is also to ask out loud in a voice that is not like Siri, with voices to pick in Settings: neither is built yet.
   THE MICROPHONE ANSWERS AS WELL AS LOGS, on request ("just use it to ask for stats from the past 3 months", "as well as
   logging"): `fuStatRead` reads a question by rules, `fuStatWhen` the time in it, `fuStatAns` answers from this phone's own
