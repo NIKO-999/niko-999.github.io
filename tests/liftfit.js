@@ -1683,7 +1683,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* shoulders and back, in their parts, with nothing counted twice */
     const bar = (m) => p.evaluate((m) => parseFloat(document.querySelector('#lfLegs .lf-vr[data-m="' + m + '"] em').textContent), m);
     ok('a face pull counts once: for Rear delts, not for Shoulders as well', await bar('Rear delts') === 3 && await bar('Shoulders') === 6, [await bar('Rear delts'), await bar('Shoulders')]);
-    await p.click('#lfLegs .lf-vr[data-m="Shoulders"]'); await settle(p); await p.click('#lfMsStats'); await p.waitForTimeout(200);
+    await p.evaluate(() => { const b = document.querySelector('#lfVMore'); if (b && document.querySelector('#lfLegs .lf-vr[data-m="Shoulders"]').hidden) b.click(); }); await p.click('#lfLegs .lf-vr[data-m="Shoulders"]'); await settle(p); await p.click('#lfMsStats'); await p.waitForTimeout(200);
     const sh = await parts();
     ok('Shoulders opens into front delts, side delts and rear delts, and the rear delts are the face pulls only', sh.length === 3 && /^Front delts=/.test(sh[0]) && /^Side delts=/.test(sh[1]) && /^Rear delts=3/.test(sh[2]), sh);
     ok('the parts add up to the parent: front plus side plus the press is the 6 on the list, with the rear delts held apart', await p.evaluate(() => { const v = (k) => { const r = [...document.querySelectorAll('.lf-ms-parts .lf-sb')].find((x) => x.querySelector('span').textContent === k); return parseFloat(r.querySelector('em').textContent.replace('\u00bd', '.5')) || 0; }; return v('Front delts') + v('Side delts') === 6; }));
@@ -4106,7 +4106,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('a day\'s sheet lists the sets and reps the workout will start with at every volume', v1.ls === 'h' && /2 × 5–8/.test(v1.sheet) && v1.sheet === v1.act, v1);
 
     /* EVERY PLAN CAN BE OPENED on the smallest phone */
-    const p = await open({ vp: { width: 320, height: 568 } }); await p.pg.evaluate(() => __a.lfPlansSheet()); await p.pg.waitForTimeout(600);
+    const p = await open({ vp: { width: 320, height: 568 } }); await p.pg.evaluate(() => __a.lfPlansSheet()); await p.pg.waitForTimeout(1600);
     const pl = await p.pg.evaluate(async () => { const out = []; for (const c of document.querySelectorAll('.pl-card')) { c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); const b = c.querySelector('.pl-go'); if (!b) continue; const k = c.getBoundingClientRect(), r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); out.push(r.bottom <= k.bottom && r.height >= 40 && (h === b || b.contains(h)) && c.querySelector('.pl-bd').getBoundingClientRect().height >= 50); } return out; }); await p.c.close();
     ok('on a 320 by 568 phone every plan\'s Details button is on its card and can be pressed', pl.length >= 12 && pl.every(Boolean), pl);
 

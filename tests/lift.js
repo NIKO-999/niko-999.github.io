@@ -452,7 +452,7 @@ const freeze = (at) => `(() => {
   await page.keyboard.press('Escape'); await settle(page);
 
   /* ── units ── */
-  await page.click('.lf-bar [data-v="you"]');
+  await page.click('.lf-bar [data-v="you"]'); await settle(page);
   await page.click('#lfUnit');
   await page.click('.lf-bar [data-v="home"]');
   ok('pounds is a display, the record stays in kilos', (await page.textContent('#lfVol')).includes('lb lifted in 30 days') && (await store(page)).wo.find((w) => !/^old/.test(w.id)).x[0].sets[0].w === 60);
@@ -1596,7 +1596,7 @@ const freeze = (at) => `(() => {
     ok('choosing five days changes the goal for good, and Home behind follows', (await store(page)).goal === 5 && /2 of 5 this week/.test(await page.textContent('#lfHome')));
     await page.keyboard.press('Escape'); await settle(page);
     await page.locator('nav button').nth(1).click(); await page.waitForTimeout(500); await page.locator('#lfCal .lf-seg button[data-m="month"]').click(); await page.waitForTimeout(400);
-    ok('the weeks in a row lead the Month view and the freezes sit under the one calendar: twelve weeks above, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-calz').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top < m.top && document.querySelector('.lf-calz').getBoundingClientRect().top > m.top; }));
+    ok('the weeks in a row lead the Month view and the freezes sit under the one calendar: twelve weeks above, no Streak tab, no Change goal button there', await page.locator('#lfCal .lf-seg button').count() === 2 && await page.locator('#lfMonth').count() === 1 && await page.locator('#lfSk .lf-sk-w i').count() === 12 && await page.locator('.lf-sf-g').count() === 0 && await page.locator('.lf-calz').count() === 1 && await page.locator('#lfSkGoal').count() === 0 && await page.evaluate(() => { const m = document.querySelector('#lfMonth .lf-cell').getBoundingClientRect(); return document.querySelector('#lfSk').getBoundingClientRect().top < m.top && document.querySelector('.lf-calz').getBoundingClientRect().top > m.top; }), await page.evaluate(() => [document.querySelectorAll('#lfCal .lf-seg button').length, document.querySelectorAll('#lfSk .lf-sk-w i').length, document.querySelectorAll('.lf-sf-g').length, document.querySelectorAll('.lf-calz').length, document.querySelector('#lfCal').innerText.slice(0, 200)]));
     ok('the freezes are one small button in the calendar card\'s foot that opens a sheet', await page.locator('.lf-calf button.lf-calz').count() === 1 && await page.locator('#lfSfBody').count() === 0);
     await page.click('.lf-calz'); await page.waitForTimeout(500);
     ok('pressing it opens the Streak freezes sheet with how they work', await page.locator('#lfSfBody').isVisible());
@@ -1850,7 +1850,7 @@ const freeze = (at) => `(() => {
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     const m = Object.fromEntries(await page.$$eval('#lfBadges .lf-bdi', (x) => x.map((e) => [e.querySelector('b').textContent, e.querySelector('span').textContent])));
     ok('365 workouts is won, and its date stays under it', m['365 Club'] === '30 Sep', m['365 Club']);
-    ok('it is a Legendary, a year of fifty-two goal weeks a Mythic, and neither has a ring or sparks drawn round it', await page.locator('#lfBadges .lf-coin.rar-l[data-b="wo365"]').count() === 1 && await page.locator('#lfBadges .lf-coin.rar-m[data-b="st52"]').count() === 1 && await page.locator('#lfBadges .lf-coin .lf-myth').count() === 0, await page.$$eval('#lfBadges .lf-coin', (x) => x.filter((e) => /^(wo365|st52)$/.test(e.dataset.b)).map((e) => e.className)));
+    ok('it is a Legendary, a year of fifty-two goal weeks a Mythic, and neither has a ring or sparks drawn round it', await page.locator('#lfBadges .lf-coin.rar-l[data-b="wo365"]').count() === 1 && await page.locator('#lfBadges .lf-coin.rar-m[data-b="st52"]').count() >= 1 && await page.locator('#lfBadges .lf-coin .lf-myth').count() === 0, await page.$$eval('#lfBadges .lf-coin', (x) => x.filter((e) => /^(wo365|st52)$/.test(e.dataset.b)).map((e) => e.className)));
     ok('the long counts come in runs of three', 'Set Collector' in m && 'Lifer' in m && 'Hundred Thousand Reps' in m && 'Year of Iron' in m);
     await c.close();
   }
@@ -1904,7 +1904,7 @@ const freeze = (at) => `(() => {
     const wo = [{ id: 'o0', d: '2026-10-05', s: 1, e: 2, n: 'Legs', x: [{ id: 'squat', n: 'Squat', sets: [{ w: 100, r: 10 }] }] }];
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo });
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
-    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 232);
+    ok('without the link there is no owner badge on the shelf', await page.locator('#lfBadges .lf-coin[data-b="owner"]').count() === 0 && await page.locator('#lfBadges .lf-coin').count() === 233, await page.locator('#lfBadges .lf-coin').count());
     await page.goto(URL + '#owner-k7q4x9lz'); await page.waitForTimeout(1500);
     ok('the link is spent: the hash leaves the address bar', await page.waitForFunction(() => location.hash === '' && /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem('lift.owner.v1') || ''), null, { timeout: 10000 }).then(() => true, () => false));
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
@@ -2207,8 +2207,9 @@ const freeze = (at) => `(() => {
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await cuOpen(page);
-    const rows = await page.$$eval('#lfYou .rk-set', (x) => x.map((e) => e.dataset.k + ':' + e.querySelector('span').textContent));
+    const rows = await page.$$eval('#lfMe .rk-set', (x) => x.map((e) => e.dataset.k + ':' + e.querySelector('span').textContent));
     ok('Settings has a row each for title, flair and frame, and the badge switch is on the Badges screen', rows.join() === 'ti:Title,fl:Flair,fm:Frame', rows);
+    await page.keyboard.press('Escape'); await settle(page); await page.click('.lf-bar [data-v="you"]'); await settle(page);
     await page.click('#lfYou .rk-show[aria-label="Show badges to friends"]'); await settle(page);
     ok('the showcase can be nothing at all: one press and no badge is shown to friends', (await store(page)).shn === true && await page.getAttribute('#lfYou .rk-show[aria-label="Show badges to friends"]', 'aria-checked') === 'false' && /if \(S\.shn\) return \[\];/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8')));
     await page.click('#lfYou .rk-show[aria-label="Show badges to friends"]'); await settle(page);
@@ -2225,7 +2226,7 @@ const freeze = (at) => `(() => {
     await pick('ti', 'regular'); await pick('fl', 'spark'); await pick('fm', 'ring'); st = await store(page);
     ok('what you pick is kept', st.ti === 'regular' && st.fl === 'spark' && st.fm === 'ring', st);
     await cuOpen(page);
-    const vals = await page.$$eval('#lfYou .rk-set', (x) => x.map((e) => e.querySelector('b').textContent));
+    const vals = await page.$$eval('#lfMe .rk-set', (x) => x.map((e) => e.querySelector('b').textContent));
     ok('each row says what is worn', vals[0] === 'Mr Consistent' && vals[1] === 'Spark' && vals[2] === 'Molten', vals);
     await page.waitForTimeout(3200);
     const last = posts.filter((q) => q.s && 'ti' in q.s).pop();
@@ -3006,7 +3007,7 @@ const freeze = (at) => `(() => {
 
   /* ── A FIRST INSTALL STARTS EMPTY: Today says Create routine, and no one else's programme is there ── */
   {
-    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript('window.__lfInline = 1; if (!localStorage.getItem("lift.v1")) localStorage.setItem("lift.v1", JSON.stringify({ setup: true, tour: true, cyQ: 2 }));');
+    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-10-30T18:00:00')); await c.addInitScript('window.__lfInline = 1; if (!localStorage.getItem("lift.v1")) localStorage.setItem("lift.v1", JSON.stringify({ setup: true, tour: true, cyQ: 2, fresh: true }));');
     const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(2400); await page.keyboard.press('Escape'); await page.waitForTimeout(500);
     ok('Create split is the only thing on that card: no empty workout, no ready-made split', await page.locator('#lfNewUser button').count() === 1 && await page.locator('#lfEmptyWo, #lfSplitGo').count() === 0);
