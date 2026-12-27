@@ -262,8 +262,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await all.c.close();
     /* the shelf: their own heading before the hidden ones, and one not won yet does not say which day it is */
     const sf = await openF(['2025-12-24']); await sf.page.click('.lf-bar [data-v="you"]'); await settle(sf.page); await sf.page.click('#lfBadges'); await settle(sf.page);
-    const sh = await sf.page.evaluate(() => { const c = [...document.querySelectorAll('.lf-bcol')].map((x) => x.dataset.col), g = document.getElementById('lfBgfest'); return { at: c.indexOf('hid') - c.indexOf('fest'), n: g.children.length, tx: [...g.children].map((x) => x.querySelector('b').textContent), cnt: document.querySelector('.lf-bcol[data-col="fest"] .lf-num').textContent, xm: [...g.children].slice(6).map((x) => x.dataset.id).join(), lab: [...g.querySelectorAll('.lf-hidq')].map((x) => x.getAttribute('aria-label')).join(), col: getComputedStyle(g.querySelector('.lf-bdi[data-r="x"] b')).color, scene: !!g.querySelector('.lf-coin.is-scene.rar-x') }; });
-    ok('Festive sits before Hidden with the six holiday badges, the one won named and the other five not, then the eleven Christmas medals', sh.at === 1 && sh.n === 17 && /^\d+ \/ 17$/.test(sh.cnt) && sh.xm === 'tree,stocking,gingerbread,candycane,bauble,wreath,hat,gift,bell,star,snowflake' && sh.tx[0] === 'Christmas Eve' && sh.tx.slice(1, 6).every((x) => x === '???') && !/Day|Eve|Season/.test(sh.lab) && sh.scene, sh);
+    const sh = await sf.page.evaluate(() => { const c = [...document.querySelectorAll('.lf-bcol')].map((x) => x.dataset.col), g = document.getElementById('lfBgfest'); return { at: c.indexOf('hid') - c.indexOf('fest'), n: g.children.length, tx: [...g.children].map((x) => x.querySelector('b').textContent), cnt: document.querySelector('.lf-bcol[data-col="fest"] .lf-num').textContent, xm: [...g.children].slice(8).map((x) => x.dataset.id).join(), lab: [...g.querySelectorAll('.lf-hidq')].map((x) => x.getAttribute('aria-label')).join(), col: getComputedStyle(g.querySelector('.lf-bdi[data-r="x"] b')).color, scene: !!g.querySelector('.lf-coin.is-scene.rar-x') }; });
+    ok('Festive sits before Hidden: what is won first, on request, then the holiday badges not won, which say nothing, then the Christmas medals', sh.at === 1 && sh.n === 17 && /^\d+ \/ 17$/.test(sh.cnt) && sh.xm === 'stocking,gingerbread,candycane,bauble,hat,gift,bell,star,snowflake' && sh.tx[0] === 'Christmas Eve' && sh.tx.filter((x) => x === '???').length === 5 && !/Day|Eve|Season/.test(sh.lab) && sh.scene, sh);
     await sf.c.close();
   }
   /* a workout finished on Christmas Eve: the festive drop-in, with no question mark in front of it */
@@ -2046,36 +2046,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* Monday twice and Tuesday once is two days */
     const o = await open({ goal: 4, wo: [mk(26, 0, 7), mk(26, 1, 18), mk(27, 2, 9)] }, '2026-10-30T18:00:00');
     const p = o.page;
-    const card = await p.evaluate(() => document.querySelector('#lfPgr').getAttribute('aria-label'));
+    const card = await p.evaluate(() => document.querySelector('#lfWkS').getAttribute('aria-label'));
     ok('two workouts on Monday and one on Tuesday read as two of four, not three', /2 of 4 workouts this week/.test(card), card);
     const gl = await p.evaluate(() => ({ k: window.__ft ? 1 : 0 }));
     await o.c.close();
     /* and a week of three days with doubles never reaches four */
     const o2 = await open({ goal: 4, wo: [mk(26, 0, 7), mk(26, 1, 18), mk(27, 2, 9), mk(27, 3, 19), mk(28, 4, 9), mk(28, 5, 19)] }, '2026-10-30T18:00:00');
-    const card2 = await o2.page.evaluate(() => document.querySelector('#lfPgr').getAttribute('aria-label'));
+    const card2 = await o2.page.evaluate(() => document.querySelector('#lfWkS').getAttribute('aria-label'));
     ok('six workouts over three days is three of four: the goal is not hit by doubling up', /3 of 4 workouts this week/.test(card2), card2);
     await o2.c.close();
   }
 
-  /* ── LET IT COMPOUND FIRST: no change figure against a month with next to nothing in it ── */
-  {
-    const day = (n) => { const d = new Date(2026, 9, 30 - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-    const wo = (n, i) => ({ id: 'dw' + i + '_' + n, d: day(n), s: new Date(2026, 9, 30 - n, 9).getTime(), e: new Date(2026, 9, 30 - n, 10).getTime(), n: 'Push', x: [{ id: 'bench', n: 'Barbell bench press', sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }] }] });
-    const deltas = async (prevDays, old = true) => {
-      const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map(wo).concat(prevDays.map((n, i) => wo(n, i + 50))).concat(old ? [wo(100, 99)] : []) });
-      await page.waitForTimeout(900);
-      const r = await page.$$eval('.lf-stat .lf-delta', (a) => a.map((x) => x.textContent));
-      await c.close(); return r;
-    };
-    const one = await deltas([40]), few = await deltas([35, 38, 41, 44]);
-    ok('with one workout in the month before, the tiles show no percentage change', one.length === 0, one);
-    /* enough before it, but still far too big to mean anything: 656 sets against 90 is +629% and is not shown */
-    const huge = await (async () => { const { c, page } = await open({ wo: [1, 3, 5, 7, 9, 11, 13].map((n) => Object.assign(wo(n, 1), { x: [{ id: 'bench', n: 'Barbell bench press', sets: Array.from({ length: 12 }, () => ({ w: 60, r: 8 })) }] })).concat([35, 38, 41, 44].map((n, i) => wo(n, i + 50))).concat([wo(100, 99)]) }); await page.waitForTimeout(900); const r = await page.$$eval('.lf-stat .lf-delta', (a) => a.map((x) => x.textContent)); await c.close(); return r; })();
-    ok('a change past +250% is never drawn, even with a month before it to compare with', huge.every((x) => parseInt(x, 10) <= 250), huge);
-    const young = await deltas([35, 38, 41, 44], false);
-    ok('under three months of history the monthly percentages are not drawn at all', young.length === 0, young);
-    ok('with four or more before it, they do', few.length >= 1 && few.every((x) => /^[+-]\d+%$/.test(x)), few);
-  }
 
   /* ── A SPLIT AND THE WEEKLY TARGETS AGREE: a split with its own sets asks before it rewrites custom targets ── */
   {
@@ -2527,64 +2508,15 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await hx.c.close();
   }
 
-  /* ── THE WEEKLY CARD IS THE EARNED TAGS AND THE WEEK: the thirty days are not on Home, the Calendar tab has them ── */
+  /* ── THE WEEK IS A LINE OF SEVEN ON HOME, on request: no thirty days, no card of figures, no tags ── */
   {
     const mk = (n, i) => { const s = new Date(2026, 9, n, 9).getTime(); return { id: 'f' + i, d: '2026-10-' + String(n).padStart(2, '0'), s, e: s + 45 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; };
     const o = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00');
-    const p = o.page;
-    const f = await p.evaluate(() => {
-      const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
-      const card = document.querySelector('#lfPgCard'), tags = document.querySelector('#lfTags'), pgr = document.querySelector('#lfPgr');
-      return {
-        strip: document.querySelectorAll('#lfGrid, #lfHome .lf-days, #lfHome .lf-day').length, cards: document.querySelectorAll('#lfHome > .lf-pgc').length,
-        inside: !!card && card.contains(tags) && card.contains(pgr), parts: card ? card.children.length : 0,
-        tagText: tags ? [...tags.children].map((x) => x.textContent) : [], tagBg: tags ? getComputedStyle(tags.firstChild).backgroundColor : '',
-        above: tags ? R(tags).b <= R(pgr).t + 0.5 : false, tagsBare: tags ? [...tags.children].every((x) => getComputedStyle(x).paddingLeft === '0px') : false,
-      };
-    });
-    ok('the 30 days are gone from Home: the weekly card is only the earned tags and the week', f.strip === 0 && f.cards === 1 && f.inside && f.parts === 2, f);
-    ok('the earned tags sit at the top of that card as a plain caption line, above the week, with no chip behind them', f.above && f.tagText.join('|') === 'Week goal hit|3-day streak' && f.tagBg === 'rgba(0, 0, 0, 0)' && f.tagsBare, f);
-    await p.click('#lfPgr'); await settle(p);
-    ok('and pressing the week still opens the goal sheet', await p.locator('#lfGsDays').count() === 1);
+    const f = await o.page.evaluate(() => ({ old: document.querySelectorAll('#lfGrid, #lfHome .lf-days, #lfPgCard, #lfTags, #lfHome .lf-stat').length, n: document.querySelectorAll('#lfWkS > span').length, on: [...document.querySelectorAll('#lfWkS > span')].map((x) => +x.classList.contains('is-on')).join('') }));
+    ok('Home has the week as seven days, the trained ones marked, and none of the old card', f.old === 0 && f.n === 7 && f.on === '0011100', f);
+    await o.page.click('#lfWkS'); await settle(o.page);
+    ok('and pressing the week opens the goal sheet', await o.page.locator('#lfGsDays').count() === 1);
     await o.c.close();
-    /* THE CAPTION LINE NEVER GOES DOWNWARDS: on a narrow phone, and with more tags than usual, it keeps to one line */
-    const nar = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00', { viewport: { width: 320, height: 760 } });
-    const nf = await nar.page.evaluate(() => {
-      const row = document.querySelector('#lfTags'), fit = () => window.dispatchEvent(new Event('resize'));
-      const grow = (n) => { while (row.children.length < n) { const g = row.lastElementChild.cloneNode(true); g.dataset.full = 'New best week'; g.dataset.short = 'Best week'; row.appendChild(g); } };
-      const read = () => { const tg = [...row.querySelectorAll('.lf-tag')], tops = new Set(tg.map((x) => Math.round(x.getBoundingClientRect().top))); return { n: tg.length, lines: tops.size, words: tg.map((x) => x.textContent), tight: row.classList.contains('is-tight'), bare: row.classList.contains('is-bare'), cut: tg.some((x) => { const q = x.querySelector('span'); return q.getBoundingClientRect().width < q.scrollWidth - 0.5; }), pane: document.documentElement.scrollWidth <= window.innerWidth }; };
-      const two = read(); grow(3); fit(); const three = read(); grow(4); fit(); const four = read();
-      return { two, three, four };
-    });
-    ok('on a 320px phone the earned tags stay on one line: two keep their full words, three and four drop to the short words, and nothing is cut at three', nf.two.lines === 1 && !nf.two.tight && nf.three.lines === 1 && nf.three.tight && !nf.three.cut && nf.four.lines === 1 && nf.three.pane && nf.four.pane, nf);
-    await nar.c.close();
-    /* only ever three at a time: with a goal hit, a week streak, a day streak and a best week all earned, the goal is left to the ring and the other three stay */
-    const wk = (n, i) => { const s0 = new Date(2026, 9, n, 9).getTime(); return { id: 'q' + i, d: '2026-10-' + String(n).padStart(2, '0'), s: s0, e: s0 + 45 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; };
-    const o4 = await open({ goal: 1, wo: [wk(24, 0), wk(28, 1), wk(29, 2), wk(30, 3)] }, '2026-10-30T18:00:00');
-    const f4 = await o4.page.evaluate(() => { const row = document.querySelector('#lfTags'), tg = [...row.querySelectorAll('.lf-tag')]; return { n: tg.length, kinds: tg.map((x) => x.dataset.k), lines: new Set(tg.map((x) => Math.round(x.getBoundingClientRect().top))).size }; });
-    ok('even with four earned there are only ever three tags, on one line, and the week goal is the one left out', f4.n === 3 && f4.kinds.join('|') === 'streak|dstreak|bestwk' && f4.lines === 1, f4);
-    /* pressing the caption line opens every tag you have earned, the one left off the line included, in full words */
-    await o4.page.click('#lfTags'); await settle(o4.page);
-    const sh4 = await o4.page.evaluate(() => { const sh = [...document.querySelectorAll('.lf-sheet')].pop(); return sh ? { title: sh.querySelector('h2').textContent, rows: [...sh.querySelectorAll('.lf-ts-r b')].map((x) => x.textContent), why: [...sh.querySelectorAll('.lf-ts-w')].every((x) => x.textContent.length > 10), icons: sh.querySelectorAll('.lf-ts-r svg').length } : null; });
-    ok('pressing the tags opens a sheet with all four, week goal included, in full words and each with what it means', !!sh4 && sh4.rows.length === 4 && /Week goal hit/.test(sh4.rows.join('|')) && /2-week streak/.test(sh4.rows.join('|')) && /New best week/.test(sh4.rows.join('|')) && sh4.why && sh4.icons === 4, sh4);
-    const hl = await o4.page.evaluate(() => { const ic = [...document.querySelectorAll('.lf-sheet .lf-ts-r .lf-ts-ic')]; return { n: ic.length, round: ic.every((x) => getComputedStyle(x).borderTopLeftRadius === '50%' && x.tagName === 'SPAN' && x.querySelector('svg') && getComputedStyle(x.querySelector('svg')).animationName === 'none'), name: new Set(ic.map((x) => getComputedStyle(x).animationName)).size === 1 && getComputedStyle(ic[0]).animationName === 'none', flat: ic.every((x) => getComputedStyle(x).boxShadow === 'none') }; });
-    /* no halo on a streak, on request */
-    ok('in the sheet each icon sits in a round tile, and nothing glows or moves round it', hl.n === 4 && hl.round && hl.name && hl.flat, hl);
-    await o4.page.keyboard.press('Escape'); await settle(o4.page);
-    await o4.c.close();
-    /* and nor does the card, on request */
-    const pc = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00');
-    const cd = await pc.page.evaluate(() => { const ic = [...document.querySelectorAll('#lfTags .lf-ic')]; const tg = [...document.querySelectorAll('#lfTags .lf-tag')]; const pe = tg.map((x) => getComputedStyle(x, '::before')); return { n: ic.length, still: pe.every((x) => x.content === 'none' || x.animationName === 'none' && x.boxShadow === 'none') && ic.concat(tg).every((x) => getComputedStyle(x).animationName === 'none' && getComputedStyle(x).boxShadow === 'none'), slot: tg.map((x) => Math.round(x.getBoundingClientRect().height)), clipped: getComputedStyle(document.querySelector('#lfTags')).overflow === 'visible' }; });
-    ok('the earned tags on the card have no halo either, and the row is one line of text high', cd.n >= 2 && cd.still && cd.clipped && cd.slot.every((h) => h <= 18), cd);
-    await pc.c.close();
-    /* and none of it moves for anyone who has asked for less motion */
-    const rm = await open({ goal: 1, wo: [mk(28, 0), mk(29, 1), mk(30, 2)] }, '2026-10-30T18:00:00', { reducedMotion: 'reduce' });
-    ok('with reduced motion the halos hold still', await rm.page.evaluate(() => [...document.querySelectorAll('#lfTags .lf-tag')].every((x) => getComputedStyle(x, '::before').animationName === 'none')));
-    await rm.c.close();
-    /* a day with nothing earned has no caption line at all */
-    const o2 = await open({ goal: 3, wo: [mk(20, 0)] }, '2026-10-30T18:00:00');
-    ok('with nothing earned there is no caption line, only the week', await o2.page.evaluate(() => !document.querySelector('#lfTags') && !!document.querySelector('#lfPgCard #lfPgr') && document.querySelector('#lfPgCard').children.length === 1));
-    await o2.c.close();
   }
 
   /* ── THE MONTH IS ONE CARD: the streak, the totals, the days, and a foot with the key, the rest days and the freezes ── */
@@ -2598,7 +2530,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await pm.click('.lf-bar [data-v="cal"]'); await settle(pm); await pm.click('#lfCal .lf-seg button:nth-child(2)'); await pm.waitForTimeout(2000);
       const m = await pm.evaluate(() => {
         const R = (e) => e.getBoundingClientRect(), cal = document.querySelector('#lfCal'), card = cal.querySelector(':scope > .lf-card'), k = R(card);
-        const inside = [...card.querySelectorAll('*')].filter((e) => R(e).width && (R(e).right > k.right + 0.5 || R(e).left < k.left - 0.5)).length;
+        const inside = [...card.querySelectorAll('*')].filter((e) => !e.matches('canvas') && R(e).width && (R(e).right > k.right + 0.5 || R(e).left < k.left - 0.5)).length;
         const tot = card.querySelector('.lf-calt'), grid = card.querySelector('#lfMonth'), foot = card.querySelector('.lf-calf'), sk = card.querySelector('#lfSk');
         return {
           cards: cal.querySelectorAll(':scope > .lf-card').length, after: [...cal.children].filter((e) => R(e).top > k.bottom - 1).length,

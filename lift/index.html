@@ -92,11 +92,13 @@ body {
   margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
   font: 400 14px/1.35 'Inter', -apple-system, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
-  padding: calc(var(--safe-t) + 14px) 16px calc(var(--bar-h) + var(--safe-b) + 40px);
+  --foot: calc(var(--bar-h) + var(--safe-b) + 40px); padding: calc(var(--safe-t) + 14px) 16px var(--foot);
 }
 body.lf-lock { overflow: hidden; }
+/* what you scroll goes under the clock, not through it */
+body::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: calc(var(--safe-t) + 34px); z-index: 18; pointer-events: none; background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 88%, transparent) 52%, color-mix(in srgb, var(--bg) 42%, transparent) 78%, transparent); opacity: 0; transition: opacity .2s; } body.is-down::before { opacity: 1; }
 /* The resume bar sits over the foot of the page, so the page makes room for it. */
-body.lf-has-live { padding-bottom: calc(var(--bar-h) + var(--safe-b) + 104px); }
+body.lf-has-live { --foot: calc(var(--bar-h) + var(--safe-b) + 104px); }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 input { font: inherit; color: inherit; }
 svg { display: block; }
@@ -753,19 +755,18 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-wk .lf-wn span { font-size: 12px; color: var(--dim); }
 .lf-wk.is-rest .lf-wn b { color: var(--quiet); font-weight: 500; }
 
-/* ── the bar ── */
-.lf-bar {
-  position: fixed; left: 50%; bottom: calc(var(--safe-b) + 14px); transform: translateX(-50%); z-index: 20;
-  display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: var(--pill);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: 0 10px 30px var(--shade), inset 0 0 0 1px var(--edge);
-}
-.lf-bar button { width: 58px; height: 46px; border-radius: 999px; display: grid; place-items: center; color: var(--quiet); }
-.lf-bar button .lf-ic { width: 20px; height: 20px; }
-.lf-bar button { position: relative; }
-.lf-fb { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--log); color: #17130d; font: 700 11px/18px inherit; text-align: center; box-shadow: 0 0 0 2px var(--pill); }
+/* ── the bar ── on request ("make that match the theme"): it was a grey pill. The icons stand on the page, the one you are on is white with the app's light under it, and the light slides to where you press. The page goes dark behind them so a list never runs through them, and clears at the very end of it, where the ash lies */
+.lf-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; height: calc(var(--safe-b) + 66px); padding: 0 14px calc(var(--safe-b) + 6px); pointer-events: none; }
+.lf-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% + 46px); background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 60%, transparent) 20%, color-mix(in srgb, var(--bg) 95%, transparent) 38%, var(--bg) 46%); transition: opacity .35s; }
+body.is-end .lf-bar::before { opacity: 0; }
+.lf-bar button { position: relative; flex: 0 1 74px; height: 60px; display: grid; place-items: center; color: color-mix(in srgb, var(--ink) 46%, transparent); pointer-events: auto; transition: color .3s; }
+.lf-bar button .lf-ic { width: 23px; height: 23px; stroke-width: 1.6; }
+.lf-bar button[aria-current="page"] { color: var(--ink); }
+.lf-bar > i { position: absolute; left: 50%; bottom: calc(var(--safe-b) - 52px); width: 150px; height: 116px; margin-left: -75px; pointer-events: none; transform: translateX(calc((var(--at, 0) - 2) * var(--bw, 74px))); transition: transform .5s cubic-bezier(.3, .9, .25, 1); background: radial-gradient(20% 2.2px at 50% 50%, color-mix(in srgb, var(--log) 45%, #fff), transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 46%, transparent), color-mix(in srgb, var(--log) 15%, transparent) 50%, transparent); }
+@media (max-width: 398px) { .lf-bar { --bw: calc((100vw - 28px) / 5); } }
+@media (prefers-reduced-motion: reduce) { .lf-bar > i { transition: none; } }
+.lf-fb { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--log); color: #17130d; font: 700 11px/18px inherit; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
 .lf-fb[hidden] { display: none; }
-.lf-bar button[aria-current="page"] { background: var(--card3); color: var(--ink); }
 
 .lf-live {
   position: fixed; left: 16px; right: 16px; bottom: calc(var(--safe-b) + 76px); z-index: 19; max-width: 520px; margin: 0 auto;
@@ -792,7 +793,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
      is redone whenever the filtered element's own contents repaint, and the
      award repaints every frame it turns — that was the stutter on iPhone */
   .lf-cv { background: transparent; }
-  .lf-cvb { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.4); backdrop-filter: blur(30px) saturate(1.4); }
+  .lf-cvb { background: color-mix(in srgb, var(--bg) 93%, transparent); }
 }
 .lf-scrim.is-up { opacity: 1; }
 /* a question over a sheet has its shade over that sheet: under it, the sheet stayed bright and a tap above the question pressed it */
@@ -831,7 +832,7 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
    button floats in the corner and the content starts under the grab. */
 .lf-sheet.no-title .lf-sh-hd { position: absolute; top: 12px; right: 8px; padding: 0; z-index: 2; }
 /* THE CLOSE BUTTON OF A SHEET WITH NO TITLE FLOATS OVER WHAT SCROLLS UNDER IT, so it is a disc of its own: a figure running up to the corner no longer printed over it. */
-.lf-sheet.no-title .lf-sh-hd .lf-x { background: color-mix(in srgb, var(--card2) 88%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.lf-sheet.no-title .lf-sh-hd .lf-x { background: color-mix(in srgb, var(--card2) 94%, transparent); }
 .lf-sheet.no-title .lf-sh-hd h2 { display: none; }
 .lf-x { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; color: var(--dim); flex: none; }
 
@@ -1790,7 +1791,8 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cdk.is-on { display: flex; }
 .lf-cdk-b { flex: 1 1 calc(33.333% - 6px); min-width: 0; padding: 0 6px; min-height: 44px; border-radius: 14px; background: var(--card); color: var(--dim); font-size: 14px; font-weight: 600; }
 .lf-cdk-b[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-.lf-session .lf-add { min-height: 44px; margin-top: 4px; background: none; color: var(--dim); justify-content: flex-start; padding: 0 4px; font-size: 14px; }
+/* the two ways to add are lines like the exercises over them, on request: they were still the old grey pills */
+.lf-sheet.lf-session #lfExList > .lf-add { min-height: 58px; margin: 0; padding: 0; border-radius: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); justify-content: flex-start; gap: 12px; font-size: 15px; font-weight: 550; letter-spacing: -.016em; } .lf-sheet.lf-session #lfExList > .lf-add > .lf-ic { width: 18px; height: 18px; padding: 0; color: var(--log-i); stroke-width: 2; } .lf-sheet.lf-session #lfExList > #lfAddEx { margin-top: 26px; } .lf-sheet.lf-session #lfExList > .lf-add.is-set { justify-content: space-between; } .lf-sheet.lf-session #lfExList > .lf-add.is-set span { font-weight: 450; }
 .lf-ex-ft { display: flex; gap: 18px; margin-top: 2px; }
 /* THE SUPERSET CARD: a line down the left through numbered rounds, a row for each exercise, one tall tick a round */
 .lf-ssc-ic { width: 16px; height: 16px; flex: none; margin-right: -2px; fill: none; stroke: var(--quiet); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1919,6 +1921,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin.rar-e { --gc: #a259ff; --gr: 13px; --ga: 58%; } .lf-coin.rar-l { --gc: #ffc02e; --gr: 15px; --ga: 62%; } .lf-coin.rar-m { --gc: #ff4f8b; } .lf-coin.rar-x { --gc: #f2b94a; --gr: 5px; --ga: 45%; } .lf-coin.rar-h { --gc: #d946ef; --gr: 13px; --ga: 55%; } .lf-coin.rar-o { --gc: #ff7a1a; } .lf-coin.rar-g { --gc: #19e07c; }
 .lf-coin[class*="rar-"]:not(.is-fx) img { filter: drop-shadow(0 0 var(--gr) var(--gc)) drop-shadow(0 0 calc(var(--gr) * 2) color-mix(in srgb, var(--gc) 55%, transparent)) drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 .lf-coin[class*="rar-"]:not(.is-fx)::before { content: ''; position: absolute; inset: -22%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) var(--ga), transparent), transparent); }
+/* ON A SHELF THE GLOW IS A PLAIN PATCH OF LIGHT, on report ("super laggy", and black gaps while it was scrolled): three shadows cut to the shape of every medal were worked out again for each one that came into view, ninety on a page, and the phone could not keep up */
+.lf-bdg .lf-coin img, .lf-bdg .lf-coin.is-fx img { filter: none !important; animation: none !important; } .lf-bdg .lf-coin[class*="rar-"]::before { inset: -30%; filter: none !important; animation: none !important; -webkit-mask: none; mask: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 62%, transparent), color-mix(in srgb, var(--gc) 26%, transparent) 58%, transparent); }
 .lf-coin .lf-bdlive { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; pointer-events: none; }
 .lf-coin.is-sc::after { content: ''; position: absolute; right: -2%; bottom: 2%; width: 22%; height: 22%; border-radius: 50%; background: var(--log-g, var(--log)); box-shadow: 0 0 0 2px var(--card);
   -webkit-mask: none; }
@@ -2064,7 +2068,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .tu-f { position: absolute; left: 0; top: 0; z-index: 12; width: 38px; height: 38px; margin: -19px 0 0 -19px; opacity: 0; transition: transform .5s cubic-bezier(.3, .1, .2, 1), opacity .24s ease; will-change: transform, opacity; }
 .tu-f::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: color-mix(in srgb, var(--log) 40%, transparent); box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px rgba(0,0,0,.5), 0 6px 18px rgba(0,0,0,.4); transition: transform .16s ease; } .tu-f.is-tap::before { transform: scale(.7); }
 .tu-o { position: absolute; left: 0; top: 0; z-index: 11; box-shadow: 0 0 0 2.5px var(--log); opacity: 0; transition: opacity .22s ease; } .tu-o.is-on { opacity: .95; }
-.tu-bar { position: absolute; left: 28px; right: 28px; bottom: 10px; display: flex; justify-content: space-between; padding: 5px; border-radius: 99px; background: var(--card2); box-shadow: inset 0 0 0 1px var(--line); } .tu-bar span { display: grid; place-items: center; width: 48px; height: 38px; border-radius: 99px; color: var(--dim); } .tu-bar span.is-on { background: var(--card3); color: var(--ink); } .tu-bar .lf-ic { width: 21px; height: 21px; }
+.tu-bar { position: absolute; left: 14px; right: 14px; bottom: 6px; display: flex; justify-content: space-between; padding: 5px; } .tu-bar span { position: relative; display: grid; place-items: center; width: 48px; height: 38px; color: var(--quiet); } .tu-bar span.is-on { color: var(--ink); background: radial-gradient(50% 60% at 50% 100%, color-mix(in srgb, var(--log) 60%, transparent), transparent); } .tu-bar .lf-ic { width: 21px; height: 21px; }
 .tu-c { padding: 13px 14px; margin-bottom: 9px; border-radius: 20px; background: var(--card); box-shadow: var(--card-shadow); } .tu-c > small, .tu-sh small { font-size: 12px; font-weight: 500; color: var(--dim); }
 .tu-c > b { display: block; margin: 3px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; } .tu-c .lf-go { height: 44px; margin-top: 13px; font-size: 15px; } .tu-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tu-pg .lf-q2 { gap: 8px; } .tu-pg .lf-q2b { min-height: 47px; border-radius: 16px; padding: 0 13px; gap: 10px; } .tu-pg .lf-q2b b { font-size: 14px; } .tu-pg .lf-q2b .lf-ic { width: 21px; height: 21px; }
@@ -3320,6 +3324,9 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-add.is-set span { color: var(--dim); font-size: 13px; font-weight: 500; }
 .lf-cdp { margin-top: 8px; padding: 12px; border-radius: var(--r); background: var(--card); }
 .lf-cdp[hidden] { display: none; }
+/* in a workout the choices are words on the page and only the one picked is filled, on request: the panel was still a grey card */
+.lf-sheet.lf-session .lf-cdp { margin: 0; padding: 2px 0 18px; border-radius: 0; background: none !important; } .lf-sheet.lf-session .lf-cdp .lf-pill { min-height: 44px; border-radius: 14px; font-size: 14px; font-weight: 500; } .lf-sheet.lf-session .lf-cdp .lf-pill:not([aria-pressed="true"]) { background: none; color: var(--quiet); } .lf-sheet.lf-session .lf-cdp .lf-cd-m { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 359px) { .lf-sheet.lf-session .lf-cdp .lf-cd-m { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .lf-sheet.lf-session .lf-cdp .lf-cd-m > * { width: 100%; } }
 .lf-cdp .lf-cd { margin-top: 0; }
 .lf-cdc .lf-ex-hd { justify-content: space-between; min-height: 24px; }
 .lf-cdc b { font-size: 15px; font-weight: 600; }
@@ -3402,7 +3409,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pv-g i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; box-shadow: 0 0 6px 1px var(--pc), 0 0 16px 3px color-mix(in srgb, var(--pc) 45%, transparent); }
 .lf-pv-g em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--dim); margin-left: auto; }
 .lf-pv-g em + .lf-ic { margin-left: 2px; }
-.lf-pv-g.is-up { --pc: var(--log); } .lf-pv-g.is-stall { --pc: #f5a524; }
+.lf-pv-g.is-up { --pc: var(--log); } .lf-pv-g.is-stall { --pc: color-mix(in srgb, var(--log) 45%, #fff); }
 .lf-pv-r.is-up { --pc: var(--good); } .lf-pv-r.is-stall { --pc: #f5a524; }
 .lf-pv-n { min-width: 0; }
 .lf-pv-n b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3575,7 +3582,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-l1 { position: relative; height: 96px; margin: 26px 0 6px; } .lf-l1 svg { width: 100%; height: 100%; overflow: visible; } .lf-l1 path { fill: none; stroke: var(--log); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .lf-l1 i { position: absolute; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 2.4px var(--log); } .lf-l1 b { position: absolute; right: 0; margin-top: -30px; font-size: 13px; font-weight: 600; } .lf-l1 em { position: absolute; left: 0; margin-top: -26px; font-style: normal; font-size: 12.5px; color: var(--quiet); }
 /* what you have lifted, in ash, across the whole foot of the page */
-#lfMain .lf-ash { position: relative; padding: 0; margin: 10px -16px 0; width: auto; height: 300px; overflow: hidden; } .lf-ash canvas { display: block; width: 100%; height: 300px; } .lf-ash span { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 13.5px; color: var(--dim); opacity: 0; }
+#lfMain .lf-ash { position: relative; padding: 0; margin: 10px -16px calc(var(--foot) * -1); width: auto; height: calc(270px + var(--foot)); overflow: hidden; } .lf-ash canvas { display: block; width: 100%; height: 100%; } .lf-agl { position: absolute; pointer-events: none; } .lf-ash span { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 13.5px; color: var(--dim); opacity: 0; }
 #lfCal > .lf-seg, #lfLib .lf-q2 { margin-left: 10px; margin-right: 10px; }
 #lfMain .lf-sum { gap: 10px; }
 #lfMain .lf-sum div { background: none; padding: 10px 4px; }
@@ -3663,6 +3670,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfFr .fr-rg-c { padding: 4px 10px 12px; }
 /* ═══ THE PAGES, to the mock-up's own measure ═══ */
 .lf-sheet.is-page { top: 0; max-width: none; max-height: none; height: 100dvh; padding-top: var(--safe-t); border-radius: 0; background-color: var(--bg) !important; box-shadow: none !important; opacity: 0; transform: translateY(16px); transition: opacity .24s ease, transform .42s var(--ease); }
+body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up) .lf-bar { visibility: hidden; transition: visibility 0s .45s; }
 .lf-sheet.is-page.is-up { opacity: 1; transform: none; transition: opacity .24s ease, transform .42s var(--ease); }
 .lf-sheet.is-page .lf-grab, .lf-sheet.is-page::after { display: none; }
 .lf-sheet.is-page .lf-sh-hd, .lf-sheet.is-page.no-title .lf-sh-hd { position: static; flex-wrap: wrap; gap: 0; padding: 8px max(26px, calc(50vw - 254px)) 0; }
@@ -3679,7 +3687,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfColBody .lf-skn { display: flex; justify-content: center; gap: 0; margin: 0 0 26px; } #lfColBody .lf-skn button { display: grid; place-items: center; width: 34px; height: 44px; padding: 0; } #lfColBody .lf-skn i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); transition: transform .3s var(--ease); } #lfColBody .lf-skn [aria-checked="true"] i { transform: scale(1.8); }
 #lfColBody .lf-skn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Badges and medals */
-.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; }
+.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; } .bh .lf-coin[class*="rar-"]::before { inset: -4%; opacity: .5; }
 .bh em { position: absolute; right: 26px; top: 14px; font-style: normal; font-size: 13.5px; color: var(--dim); } .bh > b { position: relative; display: block; margin-top: 12px; font-size: 22px; font-weight: 650; letter-spacing: -.032em; } .bh > span { position: relative; display: block; margin-top: 5px; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
 .lf-sheet.is-page .lf-bdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; } .lf-sheet.is-page .lf-bdi > b, .lf-sheet.is-page .lf-bdi > span:not(.lf-nkp), .lf-sheet.is-page .lf-bdi > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; }
@@ -3690,9 +3698,13 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfGoal { padding: 0; background: none; } #lfGoal button { height: 44px; border-radius: 14px; font-size: 14px; font-weight: 450; color: var(--quiet); } #lfGoal button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 10%, transparent); font-weight: 600; color: var(--ink); }
 /* Friends and Quick actions open on their picture, so their names are small */
 #lfFr .lf-h1, #lfLib .lf-h1 { margin: 6px 10px 0; font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; }
-#lfFr .fr-rg-c > .lf-hd, #lfFr .fr-lg { display: none; } #lfFr .fr-rg-c { padding: 10px 0 18px; } #lfFr .fr-top { margin: 0; } #lfFr .fr-top .fr-rg-w > svg { width: 196px; height: 196px; }
-#lfFr #frBoard .fr-row { grid-template-columns: 8px minmax(0, 1fr) auto; gap: 13px; min-height: 66px; padding: 12px 10px; align-items: center; } .fr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
-#lfFr #frBoard .fr-t { display: grid; justify-items: start; gap: 2px; } #lfFr #frBoard .fr-t > b { font-size: 15px; font-weight: 570; letter-spacing: -.018em; } #lfFr #frBoard .fr-t > span { font-size: 12.5px; } #lfFr #frBoard .fr-wk, #lfFr #frBoard .fr-strip, #lfFr #frBoard .fr-live::before { display: none; }
+#lfFr .fr-rg-c > .lf-hd { display: none; } #lfFr .fr-rg-c { padding: 14px 10px 22px; } #lfFr .fr-top { margin: 0; gap: 24px; } #lfFr .fr-top .fr-rg-w > svg { width: 148px; height: 148px; }
+/* who is winning, beside the ring, on request: it had been taken off with the names */
+#lfFr .fr-lg { gap: 5px; } #lfFr .fr-lg-r { font-size: 14.5px; } #lfFr .fr-lg-r i { width: 8px; height: 8px; } #lfFr .fr-lg-r span { font-weight: 550; letter-spacing: -.016em; } #lfFr .fr-lg-r b { font-size: 13px; font-weight: 500; }
+@media (max-width: 359px) { #lfFr .fr-top { gap: 16px; } #lfFr .fr-top .fr-rg-w > svg { width: 116px; height: 116px; } #lfFr .fr-lg-r { font-size: 13px; } }
+/* a person: their name, what they wear, how many of their days are done, and under the name the week as seven bars in their colour, on request */
+#lfFr #frBoard .fr-row { grid-template-columns: 8px minmax(0, 1fr) auto auto; gap: 11px 13px; min-height: 66px; padding: 15px 10px 18px; align-items: center; } #lfFr #frBoard .fr-strip { grid-column: 2 / -1; } .fr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
+#lfFr #frBoard .fr-t > b { font-size: 16px; font-weight: 570; letter-spacing: -.018em; } #lfFr #frBoard .fr-t > span:empty { display: none; } #lfFr #frBoard .fr-t > span { font-size: 12.5px; } #lfFr #frBoard .fr-live::before { display: none; }
 #lfFr #frBoard .fr-bg { gap: 4px; margin: 0; }
 /* a friend's page */
 .lf-sheet.fr-prof .fr-ban { margin: 0; padding: 40px 0 0; background: none; } .lf-sheet.fr-prof .fr-ban::before, .lf-sheet.fr-prof .fr-ban::after { display: none; } .lf-sheet.fr-prof .fr-ban:not(.has-emblem) .fr-ban-av { display: none; }
@@ -3706,7 +3718,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfHome { gap: 44px; } #lfHome .lf-today:not(.is-rest) > .lf-lab:first-child { margin-bottom: 118px; } #lfHome .lf-today .lf-sub { margin: 8px 0 0; } #lfHome .lf-today .lf-gorow { margin-top: 28px; } #lfHome .lf-wks { margin-top: -10px; }
 #lfHome #lfTgEdit { font-weight: 400; color: var(--quiet); }
 /* the bar at the foot */
-.lf-bar { gap: 0; padding: 4px; } .lf-bar button { width: 54px; height: 44px; } .lf-bar button .lf-ic { width: 18px; height: 18px; stroke-width: 1.7; }
+
 /* ═══ THE CALENDAR ═══ */
 #lfCal > .lf-h1 { margin: 6px 10px 0; font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; } #lfCal { gap: 22px; }
 #lfCal > .lf-seg { display: flex; align-self: flex-end; margin: -66px 4px 0 0; padding: 0; background: none; } #lfCal > .lf-seg button { height: 34px; margin: 5px 0; padding: 0 13px; border-radius: 17px; font-size: 13.5px; font-weight: 500; } #lfCal > .lf-seg button::before { inset: -5px 0; } #lfCal > .lf-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 11%, transparent); }
@@ -3728,15 +3740,15 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-ss-hd .lf-ss-fin.lf-btn { height: 34px; padding: 0 15px; background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink); font-size: 13.5px; font-weight: 550; } .lf-ss-hd .lf-ss-fin::after { inset: -6px -4px; }
 .lf-sheet.lf-session .lf-ex:not(.is-lift) { background: none !important; box-shadow: none !important; border-radius: 0; margin: 0; padding: 4px 0; border-top: 1px solid var(--line); } .lf-sheet.lf-session .lf-ex.is-lift { background: var(--card2) !important; }
 .lf-sheet.lf-session .lf-ex.is-live:not(.is-lift), .lf-sheet.lf-session .lf-ex:not(.is-fold):not(.is-lift) { box-shadow: none !important; margin: 0; padding: 22px 0 16px; border-top: 0; } .lf-sheet.lf-session .lf-ex:not(.is-fold) + .lf-ex.is-fold { border-top: 0; } .lf-sheet.lf-session .lf-ex:first-child { border-top: 0; }
-.lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 32px; line-height: 1.08; font-weight: 650; letter-spacing: -.042em; } .lf-session .lf-ex:not(.is-fold) .lf-ex-hd { align-items: flex-start; } .lf-session .lf-ex:not(.is-fold) .lf-tg { margin: 8px 0 14px; font-size: 14px; }
+.lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 32px; line-height: 1.08; padding-bottom: 4px; font-weight: 650; letter-spacing: -.042em; } .lf-session .lf-ex:not(.is-fold) .lf-ex-hd { align-items: flex-start; } .lf-session .lf-ex:not(.is-fold) .lf-tg { margin: 8px 0 14px; font-size: 14px; }
 .lf-session .lf-ex.is-fold { min-height: 50px; } .lf-session .lf-ex.is-fold .lf-ex-hd button.lf-ex-n { font-size: 14.5px; font-weight: 450; min-height: 42px; display: flex; align-items: center; } .lf-session .lf-more { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-session .lf-set { min-height: 56px; font-size: 14px; } .lf-sheet.lf-session .lf-ex .lf-set input, .lf-sheet.lf-session .lf-ex.is-live .is-next input { height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 8%, transparent) !important; font-size: 17px; font-weight: 600; letter-spacing: -.02em; } .lf-sheet.lf-session .lf-ex .lf-set.is-done input { background: none !important; }
 .lf-session .lf-chk span { width: 32px; height: 32px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 26%, transparent); color: transparent; } .lf-session .is-live .is-next .lf-chk span { box-shadow: inset 0 0 0 1.5px var(--ink); } .lf-session .lf-set.is-done .lf-chk span, .lf-session .lf-ssr.is-done .lf-ssr-chk span { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 .lf-session .is-live .is-next > .lf-sn { color: var(--ink); }
 .lf-session .lf-sh-ft { border: 0; padding-left: 26px; padding-right: 26px; } .lf-session .lf-ss-rest { align-items: flex-end; padding: 0 0 6px; } .lf-session .lf-rs-c { min-width: 0; font-size: 56px; letter-spacing: -.05em; margin-left: -3px; } .lf-session .lf-rs-side { padding-bottom: 6px; } .lf-session .lf-rs-btn { min-height: 44px; padding: 0 18px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font-size: 14px; font-weight: 550; }
-#lfFr #frBoard .fr-row:not(:has(.fr-bg .lf-coin)) .fr-wk { display: block; font-size: 13px; font-weight: 400; color: var(--quiet); }
+#lfFr #frBoard .fr-wk { min-width: 30px; font-size: 15px; font-weight: 600; text-align: right; color: var(--ink); } #lfFr #frBoard .fr-wk s { font-weight: 450; color: var(--quiet); }
 /* ═══ as near the mock-up as it goes ═══ */
-.lf-glow::before { transition: opacity .3s; } body[data-v="cal"] .lf-glow::before, body[data-v="fr"] .lf-glow::before { opacity: 0; } body[data-v="lib"] .lf-glow::before { opacity: .42; } body[data-v="you"] .lf-glow::before { opacity: .8; }
+.lf-glow::before { transition: opacity .3s; } body[data-v="cal"] .lf-glow::before, body[data-v="fr"] .lf-glow::before { opacity: .45; } body[data-v="lib"] .lf-glow::before { opacity: .42; } body[data-v="you"] .lf-glow::before { opacity: .8; }
 #lfCal .lf-calnav b.is-turn::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 0 .22em 11px; border: solid var(--quiet); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); vertical-align: middle; } #lfCal[data-m="month"] .lf-calnav b.is-turn::after { margin-bottom: -.05em; transform: rotate(225deg); } #lfCal[data-m="week"] .lf-calnav b.is-turn::after { width: 6px; height: 6px; margin-left: 8px; }
 #lfCal .lf-wk .lf-wd { display: block; } #lfCal .lf-wk .lf-wd em { font-size: 13.5px; font-weight: 400; letter-spacing: -.008em; color: var(--quiet); text-transform: none; } #lfCal .lf-wk .lf-wd b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #lfCal .lf-wk.is-now .lf-wd em { color: var(--ink); }
 #lfCal .lf-wk { min-height: 50px; } #lfCal .lf-wk .lf-li-r { font-size: 13px; font-weight: 400; color: var(--quiet); } #lfCal .lf-wk .lf-wn b { font-weight: 550; letter-spacing: -.016em; } #lfCal .lf-wk.is-did .lf-wn span, #lfCal .lf-wk.is-did .lf-li-r { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -3745,14 +3757,13 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfCal #lfSk { min-height: 52px; padding: 0; border-top: 1px solid var(--line); display: grid; align-items: center; } #lfCal .lf-sk-h { width: 100%; } #lfCal .lf-sk-h .lf-sk-w { margin-left: auto; }
 /* medals stand on the page with nothing behind them, side by side */
 #lfFr .fr-bg .lf-coin::before, .lf-sheet.fr-prof .lf-coin::before { display: none !important; } #lfFr .fr-bg .lf-coin img, .lf-sheet.fr-prof .lf-coin img { filter: none; } #lfFr #frBoard .fr-bg .lf-coin { margin-left: 0; }
-.lf-sheet.is-page .lf-bdg .lf-coin::before { opacity: .5; } .lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
+.lf-sheet.is-page .lf-bdg .lf-coin::before { opacity: .72; } .lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
 #lfCal .lf-calf > * { width: 100%; min-width: 0; } #lfCal .lf-calf .lf-calz { display: flex; } #lfCal .lf-calf .lf-rd-key:first-child, #lfCal .lf-calf .lf-rd-key svg { display: none; } #lfCal .lf-calf .lf-rd-key, #lfCal .lf-calf .lf-rd-key b { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); }
-#lfFr #frBoard .fr-row:not(:has(.fr-bg .lf-coin)) .fr-wk { grid-column: 3; grid-row: 1; align-self: center; }
 /* your profile, from Friends */
 .fr-hd-b { display: flex; gap: 2px; } #lfFr .fr-hd-b .fr-plus { margin-top: 6px; } #frMeEd { position: relative; margin-right: 0; } #frMeEd .lf-ic { width: 22px; height: 22px; } #frMeEd.is-nk::after { content: ''; position: absolute; right: 7px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--log); }
 #lfMe { display: grid; gap: 34px; } #lfMe .lf-nmb, #lfMe .lf-cu-r { margin: 0; } #lfMe .lf-cu-pv { padding: 0 2px 6px; } #lfMe .lf-cu-pv b { font-size: 23px; letter-spacing: -.032em; }
 /* your stats in ash, under the icons */
-.lf-sa { display: block; width: 100%; margin: 4px 0 0; text-align: center; } .lf-sa canvas { display: block; width: 100%; height: 150px; touch-action: pan-y; } .lf-sa b { display: block; margin-top: 2px; font-size: 19px; font-weight: 640; letter-spacing: -.026em; } .lf-sa b.is-in { animation: lf-sain .7s var(--ease); } @keyframes lf-sain { from { opacity: 0; } }
+.lf-sa { position: relative; display: block; width: calc(100% + 32px); height: calc(250px + var(--foot)); margin: 4px -16px calc(var(--foot) * -1); text-align: center; } .lf-sa canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; } .lf-sa b { position: absolute; left: 0; right: 0; top: 152px; font-size: 19px; font-weight: 640; letter-spacing: -.026em; } .lf-sa b.is-in { animation: lf-sain .7s var(--ease); } @keyframes lf-sain { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lf-sa b.is-in { animation: none; } }
 /* supersets, moving and swapping, in the same hand as the rest */
 .lf-session .lf-ex.is-ssc:not(.is-fold) .lf-ex-hd { align-items: center; } .lf-session .lf-ex.is-ssc:not(.is-fold) .lf-ssc-ic { width: 24px; height: 24px; margin: 0 2px 0 0; stroke: var(--log-i); stroke-width: 2; }
@@ -3946,7 +3957,7 @@ return { pal: pal, page: page, get on() { return on; }, kept: kept, shown: shown
   <section id="lfFr" aria-label="Friends" hidden></section>
 </main>
 <button id="lfLive" class="lf-live" type="button" hidden></button>
-<nav class="lf-bar" aria-label="Sections">
+<nav class="lf-bar" aria-label="Sections"><i aria-hidden="true"></i>
   <button type="button" data-v="home" aria-label="Home" aria-current="page"><svg class="lf-ic" viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg></button>
   <button type="button" data-v="cal" aria-label="Calendar"><svg class="lf-ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
   <button type="button" data-v="lib" aria-label="Quick actions"><svg class="lf-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.500" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="13.500" width="6.5" height="6.5" rx="2"/></svg></button>
@@ -5300,6 +5311,8 @@ var lfLampN = 0;
 function lfLamp(host, key, title, bad) {
   if (!key && !title) key = 'sum'; var q = LF_LAMP[key] || LF_LAMP[title], h = 0, t = title || key || '', me = lfSknKey(), o = LF_OBW[me]; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973;
   if (!q) q = LF_LAMPS[h % LF_LAMPS.length]; if (bad) q = ['bad', 'bad', ['bl', 'br', 'l', 'r'][h % 4]];
+  /* A PAGE IS THE APP'S COLOUR, on request: only a pop-up has colours of its own */
+  if (!bad && host.classList.contains('is-page')) q = ['log', 'log', q[2]];
   var a = q[0] === me ? o[0] : q[0], b = q[1] === me ? o[1] : q[1], c = function (k) { return k === 'bad' ? '#e02a1f' : k === 'log' ? 'var(--log)' : lfHex(lfRgb(LF_SKN[k || me].d).map(function (v) { return Math.round(255 * Math.pow(v / 255, 1.42)); })); };
   if (a === b && a && a !== 'bad') b = o[2]; var l = el('<div class="lf-lt s-' + q[2] + ' d' + (h + lfLampN++) % 3 + '" aria-hidden="true"><i></i></div>'); l.style.setProperty('--la', c(a)); l.style.setProperty('--lb', c(b)); if (bad) l.style.setProperty('--lo', '.5');
   host.insertBefore(l, host.firstChild); return l;
@@ -5964,6 +5977,7 @@ var lfAsh = {
   },
   /* one flake, turning over as it goes, or one star, brightening and dimming in its own time */
   put: function (g, i, k, x, y, s, a, turn) {
+    if (g === lfAshGl.on) { lfAshGl.add(i, k, x, y, s, a, turn); return; }
     if (k === 3) { i &= 15; var q = i < 8 ? 0 : i < 12 ? 1 : i < 15 ? 2 : 3, z = [7, 9.5, 14, 21][q] * (.45 + s * .2), tw = .5 + .5 * Math.sin(turn * 1.1 + i * 2.4); a *= q ? .3 + .9 * tw * tw : .45 + .5 * tw; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(this.S, q * 64, 0, 64, 64, x - z / 2, y - z / 2, z, z); return; }
     var w = s * (.3 + .7 * Math.abs(Math.cos(turn))), C = this.C; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(this.A, (i & 15) * C, k * C, C, C, x - w / 2, y - s / 2, w, s);
   },
@@ -5976,20 +5990,64 @@ var lfAsh = {
     return P;
   }
 };
+/* ALL THE FLAKES IN ONE GO, on report ("the ashes were super laggy"): a number is four thousand of them, and stamping each by itself was four thousand jobs a frame. They are written into one list and drawn by the graphics chip as one job. There is one canvas for it, moved to lie over whichever number is on the screen, since copying it onto theirs cost as much as it saved. open() before a frame, shut() after it; with no WebGL, open() says no and put() stamps as it did. */
+var lfAshGl = {
+  on: null, c: null, gl: null, no: 0, n: 0, MAX: 9000, V: null, key: '', W: 0, H: 0, D: 1,
+  up: function () {
+    if (this.no) return null; if (this.gl && !this.gl.isContextLost()) return this.gl; this.key = this.bx = ''; if (this.c && this.c.parentNode) this.c.parentNode.removeChild(this.c); this.c = document.createElement('canvas'); this.c.className = 'lf-agl'; this.c.setAttribute('aria-hidden', 'true'); var gl = null;
+    try { gl = this.c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) {}
+    var sh = function (t, x) { var q = gl.createShader(t); gl.shaderSource(q, x); gl.compileShader(q); return q; }, p = gl && gl.createProgram(); if (!p) { this.no = 1; return null; }
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec4 a;attribute vec4 b;uniform vec2 r;varying vec4 v;varying float l;void main(){gl_Position=vec4(a.x/r.x*2.-1.,1.-a.y/r.y*2.,0.,1.);gl_PointSize=a.z;l=a.w;v=b;}'));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;varying vec4 v;varying float l;void main(){vec2 p=gl_PointCoord-.5;p.x/=v.w;if(abs(p.x)>.5)discard;gl_FragColor=texture2D(t,(v.xy+(p+.5)*v.z)/vec2(512.,256.))*l;}'));
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.no = 1; return null; } gl.useProgram(p); this.V = new Float32Array(this.MAX * 8);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, this.V.byteLength, gl.DYNAMIC_DRAW); ['a', 'b'].forEach(function (k, i) { var q = gl.getAttribLocation(p, k); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 4, gl.FLOAT, false, 32, i * 16); });
+    this.r = gl.getUniformLocation(p, 'r'); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return this.gl = gl;
+  },
+  open: function (g, W, H, D) {
+    var cv = g.canvas;
+    lfAsh.sheet(); var gl = this.up(), w = Math.round(W * D), h = Math.round(H * D); this.on = null; if (!gl || !w || !h) return false;
+    if (this.key !== lfAsh.was) { this.key = lfAsh.was; var t = document.createElement('canvas'), x; t.width = 512; t.height = 256; x = t.getContext('2d'); x.drawImage(lfAsh.A, 0, 0); x.drawImage(lfAsh.S, 0, 136); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t); gl.generateMipmap(gl.TEXTURE_2D); }
+    var c = this.c, st = c.style; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (c.previousSibling !== cv) { cv.parentNode.insertBefore(c, cv.nextSibling); st.zIndex = getComputedStyle(cv).zIndex; }
+    var bx = [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight], bk = bx.join(); if (bk !== this.bx) { this.bx = bk; ['left', 'top', 'width', 'height'].forEach(function (k, i) { st[k] = bx[i] + 'px'; }); }
+    this.on = g; this.n = 0; this.W = w; this.H = h; this.D = D; return true;
+  },
+  add: function (i, k, x, y, s, a, turn) {
+    if (this.n >= this.MAX || a < .012) return; var V = this.V, o = this.n++ * 8, D = this.D; i &= 15;
+    if (k === 3) { var q = i < 8 ? 0 : i < 12 ? 1 : i < 15 ? 2 : 3, tw = .5 + .5 * Math.sin(turn * 1.1 + i * 2.4); a *= q ? .3 + .9 * tw * tw : .45 + .5 * tw; V[o + 2] = (q === 0 ? 7 : q === 1 ? 9.5 : q === 2 ? 14 : 21) * (.45 + s * .2) * D; V[o + 4] = q * 64; V[o + 5] = 136; V[o + 6] = 64; V[o + 7] = 1; }
+    else { V[o + 2] = s * D; V[o + 4] = i * 26; V[o + 5] = k * 26; V[o + 6] = 26; V[o + 7] = .3 + .7 * Math.abs(Math.cos(turn)); }
+    V[o] = x * D; V[o + 1] = y * D; V[o + 3] = a > 1 ? 1 : a;
+  },
+  shut: function () { if (!this.on) return; this.on = null; this.ink(); },
+  /* the last frame, drawn: again on its own when something wants to read it, since a chip's canvas is empty once it has been shown */
+  ink: function () {
+    var gl = this.gl, w = this.W, h = this.H; if (!gl || !this.c.isConnected) return; gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(this.r, w, h);
+    if (this.n) { gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.V.subarray(0, this.n * 8)); gl.drawArrays(gl.POINTS, 0, this.n); }
+  }
+};
+/* THE GROUND THE PAGE ENDS ON: ash lying all the way down to the foot of the screen, behind the bar, on request. It has no edge: the top of it rises and falls and thickens as it goes down, and the very last of it thins away, so a pull past the end shows no line */
+function lfAshBed(W, y0, H, n, seed) {
+  var r = lfAsh.rand(seed), B = [], sm = function (t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+  for (var i = 0; i < n; i++) {
+    var x = r() * (W + 20) - 10, t = y0 + 30 * Math.sin(x / W * 4.4 + 1.1) + 16 * Math.sin(x / W * 10.7 + 4) + 8 * Math.sin(x / W * 23 + 2), d = Math.pow(r(), .56), y = t + d * (H - t), q = r(), k = r();
+    B.push({ x: x, y: y, a: (.16 + .84 * q * q) * sm(d / .72) * sm((H - y) / 46), s: 1.7 + d * .9 + Math.pow(r(), 4) * 4.2, i: r() * 16 | 0, k: lfAsh.tone(k < .05 ? .85 : k * .79), u: r() * 40, v: .25 + r() * .6 });
+  }
+  return function (g, T) { for (var j = 0; j < n; j++) { var p = B[j]; lfAsh.put(g, p.i, p.k, p.x + Math.sin(T * .35 + p.u) * 2.2, p.y + Math.cos(T * .28 + p.u) * 1.3, p.s, p.a * 1.5, T * p.v + p.u); } };
+}
 /* A BREATH OF ASH round one thing: it puffs out from behind it, thins, and hangs there for as long as the page is open. at() is where, in the canvas's own points; puff() does it again */
 function lfDust(cv, at, w) {
-  var r = lfAsh.rand(5), N = [], P = [], g = cv.getContext('2d'), W = 0, H = 0, NP = 2300, DP = Math.min(3, window.devicePixelRatio || 1), t0 = -9, on = 0, still = lfReduced(), i; for (i = 0; i < 4096; i++) N.push(r());
+  var r = lfAsh.rand(5), N = [], P = [], g = cv.getContext('2d'), W = 0, H = 0, NP = 2300, DP = Math.min(3, window.devicePixelRatio || 1), t0 = -9, on = 0, lt = -9999, still = lfReduced(), i; for (i = 0; i < 4096; i++) N.push(r());
   var v = function (x, y) { var X = Math.floor(x), Y = Math.floor(y), u = x - X, q = y - Y, n = function (a, b) { return N[((a & 63) << 6) | (b & 63)]; }, s = function (t) { return t * t * (3 - 2 * t); }; return (n(X, Y) * (1 - s(u)) + n(X + 1, Y) * s(u)) * (1 - s(q)) + (n(X, Y + 1) * (1 - s(u)) + n(X + 1, Y + 1) * s(u)) * s(q); };
   for (i = 0; i < NP; i++) { var a = r() * 6.2832, h = Math.pow(r(), .72) * 178, x = Math.cos(a) * h, y = Math.sin(a) * h, n = v(x / 34 + 20, y / 34 + 20) * .62 + v(x / 13 + 9, y / 13 + 9) * .38; P.push({ a: a, h: h, n: Math.pow(Math.max(0, Math.min(1, (n - .2) * 1.7)), 1.35), q: r(), u: r(), i: r() * 16 | 0, k: r(), s: 1.7 + Math.pow(r(), 3) * 6.2 }); }
   function draw(T) {
-    if (!document.contains(cv)) { on = 0; return; } T /= 1000; if (cv.clientWidth !== W || cv.clientHeight !== H) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DP; cv.height = H * DP; }
+    if (!document.contains(cv)) { on = 0; return; } var bx = cv.getBoundingClientRect(); if (!still && (bx.bottom < 0 || window.__lfCalm && T - lt < 1500)) { requestAnimationFrame(draw); return; } lt = T; T /= 1000; if (cv.clientWidth !== W || cv.clientHeight !== H) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DP; cv.height = H * DP; }
     var c = at(W, H), t = still ? 9 : T - t0, up = Math.max(0, Math.min(1, t / .28)), lv = up * (.52 + .48 * Math.exp(-Math.pow(Math.max(0, t - .5) / .95, 1.6))); lfAsh.sheet();
-    g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H);
+    g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H); lfAshGl.open(g, W, H, DP);
     P.forEach(function (p) {
       var k0 = Math.max(0, Math.min(1, (t - p.u * .42) / 2.1)), k = 1 - Math.pow(1 - k0, 3.4), d = 24 * Math.sqrt(p.u) + p.h * k * w, a = p.a + (1 - k) * (p.q - .5) * 1.1 + T * .03 * (p.q - .35), L = (T / (5 + p.q * 6) + p.u) % 1;
       var al = lv * p.n * Math.pow(Math.max(0, 1 - d / (205 * w)), .8) * (.4 + .6 * p.q) * (.3 + .7 * Math.sin(Math.PI * L)) * 2.8; if (al < .02) return;
       lfAsh.put(g, p.i, lfAsh.tone(p.k), c[0] + Math.cos(a) * d + Math.sin(T * .5 + p.u * 40) * 3, c[1] + Math.sin(a) * d - (L - .5) * 22 * k, p.s, al, T * (.5 + p.q * 1.5) + p.u * 20);
-    });
+    }); lfAshGl.shut();
     g.globalAlpha = 1; if (still) { on = 0; return; } requestAnimationFrame(draw);
   }
   return { puff: function () { t0 = performance.now() / 1000; if (!on) { on = 1; requestAnimationFrame(draw); } } };
@@ -6002,20 +6060,20 @@ function lfStatAsh(root) {
   if (ds >= 2) M.push(['day', ds, 'days in a row']);
   if (!M.length) return; if (!M.some(function (m) { return m[0] === lfSaK; })) lfSaK = M[0][0];
   var c = el('<button type="button" class="lf-sa" id="lfSa"><canvas aria-hidden="true"></canvas><b></b></button>'), cv = $('canvas', c);
-  var H = 150, N = 4400, W0 = 0, P = null, t0 = 0, f = null, held = 0, seen = 0, rnd = lfAsh.rand(29);
+  var H = 150, N = 4400, W0 = 0, bed = null, bh = 0, o = [0, 0, 0], P = null, t0 = 0, f = null, held = 0, seen = 0, rnd = lfAsh.rand(29), still = lfReduced();
   function cur() { return M.filter(function (m) { return m[0] === lfSaK; })[0]; }
   function say(m) { return m[1] < 1e5 ? lfN(m[1]) : fmtBig(m[1]); }
   function words() { var m = cur(), w = m[1] === 1 ? m[2].replace('s,', ',') : m[2], b = $('b', c); b.textContent = w; b.classList.remove('is-in'); void b.offsetWidth; b.classList.add('is-in'); c.setAttribute('aria-label', say(m) + ' ' + w + (M.length > 1 ? '. Show the next one' : '')); }
-  function next() { if (M.length < 2) return; lfSaK = M[(M.indexOf(cur()) + 1) % M.length][0]; words(); if (lfReduced()) { P = null; lfAshLoop(cv, H, draw); } else aim(performance.now() / 1000, W0 || cv.clientWidth); }
+  function next() { if (M.length < 2) return; lfSaK = M[(M.indexOf(cur()) + 1) % M.length][0]; words(); if (lfReduced()) { P = null; lfAshLoop(cv, 0, draw); } else aim(performance.now() / 1000, W0 || cv.clientWidth); }
   /* the flakes are the same ones throughout: each is given a place in the new number and goes there from where it is */
   function aim(T, W) {
     var tx = say(cur()), T1 = lfAsh.word(tx, Math.min(112, W / tx.length * 1.5), Math.round(W), H, N); if (!T1.length) return; var old = P, now = T;
-    P = []; for (var i = 0; i < N; i++) { var q = T1[i % T1.length], o = old && old[i], at = o ? spot(o, now) : lfSaIn ? [q.x, q.y] : [(rnd() - .5) * W * 1.1, 40 + rnd() * 34]; P.push({ a: at, b: [q.x, q.y], e: q.e, q: q.q, u: q.u, i: q.i, k: q.k, d: rnd() * .3, w: (rnd() - .5) * 90, r: rnd() * 6.28 }); }
+    P = []; for (var i = 0; i < N; i++) { var q = T1[i % T1.length], o = old && old[i], at = o ? spot(o, now).slice() : lfSaIn ? [q.x, q.y] : [(rnd() - .5) * W * 1.1, 40 + rnd() * 34]; P.push({ a: at, b: [q.x, q.y], e: q.e, q: q.q, u: q.u, i: q.i, k: q.k, d: rnd() * .3, w: (rnd() - .5) * 90, r: rnd() * 6.28 }); }
     t0 = seen = T; W0 = W;
   }
-  function spot(p, T) { if (lfReduced()) return p.b; var k0 = Math.max(0, Math.min(1, (T - t0 - p.d) / .7)), k = k0 * k0 * (3 - 2 * k0), b = Math.sin(Math.PI * k); return [p.a[0] + (p.b[0] - p.a[0]) * k + Math.cos(p.r) * b * p.w, p.a[1] + (p.b[1] - p.a[1]) * k + Math.sin(p.r) * b * p.w * .55, b]; }
-  function draw(g, T, W) {
-    var b = cv.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) return; if (!P || Math.abs(W - W0) > 1) { P = null; aim(T, W); if (!P) return; }
+  function spot(p, T) { var k0 = still ? 1 : (T - t0 - p.d) / .7; if (k0 >= 1) { o[0] = p.b[0]; o[1] = p.b[1]; o[2] = 0; return o; } if (k0 < 0) k0 = 0; var k = k0 * k0 * (3 - 2 * k0), b = Math.sin(Math.PI * k); o[0] = p.a[0] + (p.b[0] - p.a[0]) * k + Math.cos(p.r) * b * p.w; o[1] = p.a[1] + (p.b[1] - p.a[1]) * k + Math.sin(p.r) * b * p.w * .55; o[2] = b; return o; }
+  function draw(g, T, W, CH) {
+    var b = cv.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) return; if (!bed || CH !== bh) { bh = CH; bed = lfAshBed(W, H + 62, CH, 2400, 37); } bed(g, T); if (!P || Math.abs(W - W0) > 1) { P = null; aim(T, W); if (!P) return; }
     /* loose on the ground until the number is clear of the bar, then it gathers */
     if (!lfSaIn) { if (b.top + H < innerHeight - 70 || lfReduced()) { lfSaIn = 1; t0 = T; buzz(8); } else t0 = T; seen = T; }
     /* on by itself, but not under a finger, a sheet, or before it can be read; Reduce Motion leaves it to the tap */
@@ -6029,25 +6087,24 @@ function lfStatAsh(root) {
   cv.addEventListener('pointermove', function (e) { var b = cv.getBoundingClientRect(); f = { x: e.clientX - b.left, y: e.clientY - b.top }; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { cv.addEventListener(k, function () { f = null; }); });
   c.addEventListener('pointerdown', function () { held = 1; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { c.addEventListener(k, function () { held = 0; if (!lfReduced() && lfSaIn) seen = performance.now() / 1000; }); });
   c.addEventListener('click', function () { buzz(8); next(); });
-  words(); root.appendChild(c); lfAshLoop(cv, H, draw);
+  words(); root.appendChild(c); lfAshLoop(cv, 0, draw);
 }
 /* THE FOOT OF HOME: what you lifted in the last thirty days lies about as ash, and the last of the scroll gathers it into the figure. It draws only while it is on screen and something is moving, and under Reduce Motion it is simply the figure. Pressing it opens Volume. */
 function lfAshCard() {
   var t = today(), kg = Math.round(toDisp(windowStats(addDays(t, -29), t).vol)); if (!(kg > 0)) return null;
-  var tx = lfN(kg), c = el('<button type="button" class="lf-card lf-tap lf-ash" id="lfVol"><canvas aria-hidden="true"></canvas><span></span></button>'), cv = $('canvas', c), g = cv.getContext('2d'), W = 0, H = 300, P = null, F = null, v = 0, on = 0, last = 0, DP = Math.min(3, window.devicePixelRatio || 1), still = lfReduced();
+  var tx = lfN(kg), c = el('<button type="button" class="lf-card lf-tap lf-ash" id="lfVol"><canvas aria-hidden="true"></canvas><span></span></button>'), cv = $('canvas', c), g = cv.getContext('2d'), W = 0, H = 300, P = null, bed = null, v = 0, on = 0, last = 0, DP = Math.min(3, window.devicePixelRatio || 1), still = lfReduced();
   $('span', c).textContent = S.unit + ' lifted in 30 days'; c.setAttribute('aria-label', tx + ' ' + S.unit + ' lifted in the last 30 days. Volume');
-  function make() { W = cv.clientWidth; cv.width = W * DP; cv.height = H * DP; P = lfAsh.word(tx, Math.min(64, W / tx.length * 1.62), Math.round(W), 100, 4200); var r = lfAsh.rand(31); F = []; for (var i = 0; i < 1700; i++) { var d = Math.pow(r(), 1.45); F.push({ x: r() * W, y: 150 + d * 150, d: d, q: r(), u: r(), i: r() * 16 | 0, k: r() }); } }
+  function make() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DP; cv.height = H * DP; P = lfAsh.word(tx, Math.min(64, W / tx.length * 1.62), Math.round(W), 100, 4200); P.forEach(function (p) { p.gy = 214 + Math.pow(p.u, .8) * (H - 260); }); bed = lfAshBed(W, 184, H, 2600, 31); }
   function draw(T) {
     if (!document.contains(c)) { on = 0; return; }
     var b = cv.getBoundingClientRect(), vh = innerHeight, seen = b.width > 0 && b.top < vh && b.bottom > 0, to = still ? 1 : Math.max(0, Math.min(1, (vh - b.top - 110) / 210));
-    if (!seen) { on = 0; return; } if (!P || Math.abs(cv.clientWidth - W) > 1) make();
+    if (!seen) { on = 0; return; } if (!P || Math.abs(cv.clientWidth - W) > 1 || cv.clientHeight !== H) make(); if (stack.length || T - last < (lfAshGl.no || window.__lfCalm ? 30 : 12)) { requestAnimationFrame(draw); return; }
     var dt = Math.min(.05, (T - last) / 1000 || .016), hw = v; last = T; v += (to - v) * (still ? 1 : 1 - Math.exp(-dt * 7)); T /= 1000; lfAsh.sheet();
-    var e = v * v * (3 - 2 * v); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H);
-    F.forEach(function (p) { var near = Math.exp(-Math.pow((p.x - W / 2) / 150, 2)) * Math.pow(1 - p.d, 1.4), up = Math.min(1, p.d / .16), dn = Math.min(1, (1 - p.d) / .3), a = (.12 + .7 * near * (.3 + .7 * e) + .16 * p.q) * (.45 + .55 * p.q) * up * up * (3 - 2 * up) * dn; lfAsh.put(g, p.i, lfAsh.tone(p.k), p.x + Math.sin(T * .4 + p.u * 40) * 2, p.y, 1.8 + p.d * 2 + Math.pow(p.u, 6) * 5, a * 1.4, T * (.3 + p.q * .8) + p.u * 20); });
-    P.forEach(function (p) { var k = Math.max(0, Math.min(1, e * 1.55 - p.u * .55)), m = k * k * (3 - 2 * k), x = W / 2 + p.x + (1 - m) * Math.sin(p.q * 40) * 90, gy = 170 + Math.pow(p.u, 1.6) * 110, y = gy + (74 + p.y - gy) * m; lfAsh.put(g, p.i, lfAsh.tone(p.k), x, y, 1.6 + Math.pow(p.q, 3) * 1.7, (.8 + .35 * p.q) * p.e * (.42 + .58 * m), T * (.4 + p.q) + p.u * 20); });
+    var e = v * v * (3 - 2 * v); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H); lfAshGl.open(g, W, H, DP); bed(g, T);
+    P.forEach(function (p) { var k = Math.max(0, Math.min(1, e * 1.55 - p.u * .55)), m = k * k * (3 - 2 * k), x = W / 2 + p.x + (1 - m) * Math.sin(p.q * 40) * 90, y = p.gy + (74 + p.y - p.gy) * m; lfAsh.put(g, p.i, lfAsh.tone(p.k), x, y, 1.6 + Math.pow(p.q, 3) * 1.7, (.8 + .35 * p.q) * p.e * (.42 + .58 * m), T * (.4 + p.q) + p.u * 20); }); lfAshGl.shut();
     g.globalAlpha = 1; $('span', c).style.opacity = Math.max(0, e * 1.6 - .6);
     if (Math.round(hw * 14) !== Math.round(v * 14) && to > .02) buzz(4);
-    if (still || Math.abs(to - v) < .002 && T * 1000 - ash0 > 2600) { on = 0; return; }
+    if (still || window.__lfCalm && Math.abs(to - v) < .002 && T * 1000 - ash0 > 2600) { on = 0; return; }
     requestAnimationFrame(draw);
   }
   var ash0 = 0; function wake() { if (!document.contains(c)) { window.removeEventListener('scroll', wake); return; } ash0 = performance.now(); if (!on && c.offsetParent) { on = 1; last = ash0; requestAnimationFrame(draw); } }
@@ -7763,6 +7820,18 @@ function lfTick() {
 var lfCurGo = 0, lfOrd = null, lfCurExId = '', lfOpenEx = '', lfKeep = [], lfShut = [];
 /* A FINISHED EXERCISE GOES TO THE BOTTOM, on request, and one unticked comes back above the finished. Ticking its last set does it in that same movement (lfPaintSession); anything else that finishes or reopens one (a set taken out, the Watch, an untick) waits a beat, and never while you are typing, dragging or in its menu. A superset goes down only when every exercise in it is done. */
 var lfSinkT = 0, lfHandAt = 0, lfHandDn = 0;
+/* A TICK ONLY TICKS, on report ("it shouldn't be undoing the one above it"): the list glided to put the exercise at the top after every tick, so the next tap, on its way already, met the row above and undid it. A tick inside an exercise moves nothing now (lfCurGo 4). And a press that lands on a ticked set within half a second of another tick, or while the next exercise is coming up, is the end of the last tap and never an undo */
+window.addEventListener('scroll', function () { lfFoot(); }, { passive: true });
+/* under the clock once you have scrolled, and at the very end of a page */
+function lfFoot() { var d = document.documentElement, y = window.pageYOffset; document.body.classList.toggle('is-down', y > 8); document.body.classList.toggle('is-end', y > 8 && y + window.innerHeight > d.scrollHeight - 70); }
+var lfTickAt = -9999, lfStillTo = 0;
+document.addEventListener('click', function (ev) {
+  var k = ev.isTrusted && ev.detail && ev.target.closest && ev.target.closest('#lfExList .lf-chk'); if (!k) return;
+  var now = performance.now(), row = k.closest('.lf-set, .lf-ssr'); if (now < lfStillTo || row && row.classList.contains('is-done') && now - lfTickAt < 500) { ev.stopPropagation(); ev.preventDefault(); return; }
+  lfTickAt = now;
+}, true);
+/* the row pressed stays exactly where it is on the screen, whatever the paint did above it */
+function lfHoldRow(row, id, si) { var y = row.getBoundingClientRect().top; return function () { var c = $('#lfExList .lf-ex[data-ex="' + id + '"]'), n = c && $$('.lf-set:not(.is-hd):not(.is-wu):not(.is-drop)', c)[si], bd = c && c.closest('.lf-sh-bd'); if (!n || !bd) return; var d = n.getBoundingClientRect().top - y; if (Math.abs(d) > .5) bd.scrollTop += d; }; }
 /* A CARD THAT MOVES UNDER A THUMB LOGS THE WRONG SET: the next exercise comes up by a row and a half, and a tap meant for its first set landed on its second. So nothing slides while a finger is down, nor for a beat after the last touch or scroll, and a tap during the slide itself is not taken. */
 document.addEventListener('pointerdown', function () { lfHandDn = lfHandAt = performance.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { lfHandDn = 0; lfHandAt = performance.now(); }, true); });
@@ -7818,7 +7887,7 @@ function lfResumeEx() {
   }
   return last.id;
 }
-function lfScrollCur(smooth) {
+function lfScrollCur(smooth, stay) {
   var list = $('#lfExList'), bd = list && list.closest('.lf-sh-bd'); if (!bd) return;
   var cards = $$('.lf-ex', list), cur = null;
   var openSet = function (c) { return $('.lf-set:not(.is-hd):not(.is-wu):not(.is-drop):not(.is-done)', c) || $('.lf-ssr:not(.is-done)', c); };
@@ -7827,6 +7896,8 @@ function lfScrollCur(smooth) {
   for (var j = 0; j < cards.length && want; j++) if (cards[j].dataset.ex === want && openSet(cards[j])) { cur = cards[j]; break; }
   for (var i = 0; i < cards.length && !cur; i++) if (openSet(cards[i])) cur = cards[i];
   if (!cur) return;
+  /* after a tick: nothing moves while the next set can be seen, and if it cannot the list comes up just far enough */
+  if (stay) { var nr = openSet(cur), bb = bd.getBoundingClientRect(), nb = nr.getBoundingClientRect(), by = nb.bottom > bb.bottom - 8 ? nb.bottom - bb.bottom + 28 : nb.top < bb.top ? nb.top - bb.top - 60 : 0; if (by) { lfStillTo = performance.now() + 450; try { bd.scrollBy({ top: by, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { bd.scrollTop += by; } } return; }
   /* on the first exercise, the line asking how you feel stays in view above it */
   var cyL = cur.previousElementSibling; if (cyL && cyL.classList.contains('lf-cy-top') && !$('.is-done', cur)) { bd.scrollTop = 0; return; }
   var to = Math.max(0, bd.scrollTop + cur.getBoundingClientRect().top - bd.getBoundingClientRect().top - 8);
@@ -8235,7 +8306,7 @@ function lfSsCard(g, openG) {
       act.rest = Date.now(); act.restEx = longest.id; act.rang = 0; lfLockStart();
       var all = g.every(function (m) { return m.sets.every(function (q) { return q.ok; }); }), nx = all ? lfSsNextOut(g) : null;
       lfKeep = lfKeep.filter(function (id) { return !g.some(function (m) { return m.id === id; }); });
-      lfGoLive(g[0], 1); if (nx) lfHandOn(nx); lfOpenEx = nx ? nx.id : g[0].id; lfCurExId = lfOpenEx; if (nx) lfUnshut(nx); lfCurGo = 1; lfPopAt = 'ss:' + g[0].id + ':' + i; lfSaveAct(); if (!cheer) buzz(14);
+      lfGoLive(g[0], 1); if (nx) lfHandOn(nx); lfOpenEx = nx ? nx.id : g[0].id; lfCurExId = lfOpenEx; if (nx) { lfUnshut(nx); lfStillTo = performance.now() + 600; } lfCurGo = nx ? 1 : 4; lfPopAt = 'ss:' + g[0].id + ':' + i; lfSaveAct(); if (!cheer) buzz(14);
       lfPaintSession(); lfTick(); if (cheer) lfCheer(cheer, at);
     });
     rounds.appendChild(rd);
@@ -8322,7 +8393,7 @@ function lfPaintSessionNow() {
      Where you were is kept and put back before anything is placed. */
   var bdK = list.closest('.lf-sh-bd'), keepTop = bdK ? bdK.scrollTop : 0;
   var ord = lfSessOrder(lfCurGo === 2);
-  if (lfCurGo) { var cg = lfCurGo; lfCurGo = 0; requestAnimationFrame(function () { if (cg === 3) { var bd0 = list.closest('.lf-sh-bd'); if (bd0) try { bd0.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { bd0.scrollTop = 0; } return; } lfScrollCur(cg === 1 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); });
+  if (lfCurGo) { var cg = lfCurGo; lfCurGo = 0; requestAnimationFrame(function () { if (cg === 3) { var bd0 = list.closest('.lf-sh-bd'); if (bd0) try { bd0.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { bd0.scrollTop = 0; } return; } lfScrollCur((cg === 1 || cg === 4) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), cg === 4); });
     /* on opening, the sheet is still sliding up a frame later: placed again once it has arrived */
     if (cg === 2) [180, 420].forEach(function (t) { setTimeout(function () { lfScrollCur(false); }, t); }); }
   list.textContent = '';
@@ -8479,7 +8550,8 @@ function lfPaintSessionNow() {
         if (ssn) { act.rest = 0; act.rang = 0; } else { act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); }
         var at = s.pr || s.rp ? $('.lf-sn', row).getBoundingClientRect() : null;
         lfPopAt = ei + ':' + si; if (!at) buzz(14); var offer = lfGoLive(e, 1), nxE = !ssn && e.sets.every(function (q) { return q.ok; }) ? lfNextOpen(e) : null; if (nxE) lfHandOn(nxE); lfSaveAct();
-        lfKeep = lfKeep.filter(function (id) { return id !== e.id; }); lfOpenEx = nxE ? nxE.id : e.id; if (nxE) lfUnshut(nxE); lfCurExId = ssn ? ssn.id : nxE ? nxE.id : e.id; lfCurGo = 1; lfPaintSession(); lfTick();
+        lfKeep = lfKeep.filter(function (id) { return id !== e.id; }); lfOpenEx = nxE ? nxE.id : e.id; if (nxE) lfUnshut(nxE); lfCurExId = ssn ? ssn.id : nxE ? nxE.id : e.id; lfCurGo = nxE || ssn ? 1 : 4; if (nxE) lfStillTo = performance.now() + 600;
+        var hold = nxE || ssn ? null : lfHoldRow(row, e.id, si); lfPaintSession(); if (hold) hold(); lfTick();
         if (at) lfCheer(s, at); if (offer) offer();
       });
       lfSwipe(row, function () { return lfCutRow(e, e.sets, s); }, 'Set removed');
@@ -13651,8 +13723,8 @@ var calMode = 'month', calAt = today(), calPlayed = '';
 function lfAshLoop(cv, h, draw) {
   var g = cv.getContext('2d'), DP = Math.min(3, window.devicePixelRatio || 1), last = -99, W = 0;
   function go(T) {
-    if (!document.contains(cv)) return; if (T !== undefined && !lfReduced()) requestAnimationFrame(go); T = T === undefined ? performance.now() : T; if (T - last < 30 || !cv.offsetParent) return; last = T;
-    var w = cv.clientWidth, H = h || cv.clientHeight; if (w !== W) { W = w; cv.width = w * DP; cv.height = H * DP; } lfAsh.sheet(); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, w, H); draw(g, T / 1000, w, H); g.globalAlpha = 1;
+    if (!document.contains(cv)) return; if (T !== undefined && !lfReduced()) requestAnimationFrame(go); T = T === undefined ? performance.now() : T; if (T - last < (window.__lfCalm ? 1500 : lfAshGl.no ? 30 : 12) || !cv.offsetParent || last > 0 && stack.length && !cv.closest('.lf-sheet')) return; last = T; /* __lfCalm is the suite's: thousands of flakes a frame are drawn by the processor there */
+    var w = cv.clientWidth, H = h || cv.clientHeight; if (w !== W) { W = w; cv.width = w * DP; cv.height = H * DP; } lfAsh.sheet(); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, w, H); lfAshGl.open(g, w, H, DP); draw(g, T / 1000, w, H); lfAshGl.shut(); g.globalAlpha = 1;
   }
   go(); if (!lfReduced()) requestAnimationFrame(go);
 }
@@ -13686,7 +13758,7 @@ function lfCalNum(from) {
 function lfAshInk(sec, W, H, n) {
   var c = document.createElement('canvas'), g, out = [], S = []; c.width = W; c.height = H; g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.textBaseline = 'middle';
   $$(':scope > :not(.lf-seg):not(.lf-h1)', sec).forEach(function (q) {
-    $$('canvas', q).forEach(function (x) { var b = x.getBoundingClientRect(); if (b.width && x.width) g.drawImage(x, b.left, b.top, b.width, b.height); });
+    $$('canvas', q).forEach(function (x) { if (x === lfAshGl.c) lfAshGl.ink(); var b = x.getBoundingClientRect(); if (b.width && x.width) g.drawImage(x, b.left, b.top, b.width, b.height); });
     var w = document.createTreeWalker(q, NodeFilter.SHOW_TEXT), R = document.createRange(); while (w.nextNode()) { var t = w.currentNode, s = t.data.trim(); if (!s) continue; R.selectNodeContents(t); var b = R.getBoundingClientRect(); if (!b.width || b.top > H || b.bottom < 0) continue; var y = getComputedStyle(t.parentElement); g.font = y.fontWeight + ' ' + y.fontSize + ' Inter, system-ui, sans-serif'; g.fillText(s, b.left, b.top + b.height / 2); }
   });
   var d = g.getImageData(0, 0, W, H).data, r = lfAsh.rand(41), i; for (var y2 = 0; y2 < H; y2++) for (var x2 = 0; x2 < W; x2++) if (d[(y2 * W + x2) * 4 + 3] > 90) S.push([x2, y2]); if (!S.length) return [];
@@ -14726,7 +14798,9 @@ function lfLookPick() {
 /* the order they sit in, neighbours that suit each other */
 var LF_APR = ['teal', 'green', 'gold', 'ember', 'pink', 'violet', 'graphite', 'chocolate'];
 /* kept, and the phone's own icon asked for: only once you have stopped on one. The page you are on is not drawn again under your finger */
-function lfAprWear(k) { lfSknSet(k); var rs = lfRowShown; lfRowShown = null; lfRender(); lfRowShown = rs; }
+function lfAprWear(k) { lfSknSet(k); lfAprDue = 1; if (window.__lfInline) lfAprDone(); }
+var lfAprDue = 0;
+function lfAprDone() { if (!lfAprDue) return; lfAprDue = 0; var rs = lfRowShown; lfRowShown = null; lfRender(); lfRowShown = rs; }
 function lfAprRoll(c) {
   var host = $('.ap-r', c), box = $('.ap', c), im = LF_APR.map(function (k) { var x = new Image(); x.alt = ''; x.draggable = false; x.src = k === 'ember' ? 'icon-512.png' : 'icons/' + k + '.png'; host.appendChild(x); return x; });
   var p = Math.max(0, LF_APR.indexOf(lfSknKey())), t = p, set = p, f = null, on = 0, last = 0, g0 = 0, p0 = 0, far = 0, hit = 0, dust = lfDust($('canvas', c), function (W) { return [W / 2, 190]; }, 1.15), wt = 0;
@@ -14845,7 +14919,7 @@ function lfRow(id, title, side, fill, open, cls) {
     if (open) { open(); return; }
     var w = el('<div class="lf-rowbody"></div>'); w.id = id + 'Body'; fill(w);
     lfRowShown = { id: id, w: w };
-    lfSheet({ title: title, body: w, cls: cls, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; lfNkRefresh(); } });
+    lfSheet({ title: title, body: w, cls: cls, onClose: function () { if (lfRowShown && lfRowShown.w === w) lfRowShown = null; lfNkRefresh(); if (lfAprDue) setTimeout(lfAprDone, 460); } });
   });
   return b;
 }
@@ -17986,7 +18060,7 @@ function frRings(rows) {
       var th = Math.min(x.k, .999) * 2 * Math.PI, hx = 75 + rr * Math.cos(th), hy = 75 + rr * Math.sin(th);
       /* over the svg, not in it (see .fr-rg-p): the drawing is turned a quarter back, so its x is up the box and its y is across it */
       /* whole even pixels, or the screen rounds the two sides apart and the light is an egg; 112 is the ring on a phone under 360 wide */
-      var at = function (d) { var px = Math.round(d * (innerWidth < 360 ? 160 : 196) / 300) * 2; return 'left:' + (hy / 1.5).toFixed(2) + '%;top:' + ((150 - hx) / 1.5).toFixed(2) + '%;width:' + px + 'px;height:' + px + 'px'; };
+      var at = function (d) { var px = Math.round(d * (innerWidth < 360 ? 116 : 148) / 300) * 2; return 'left:' + (hy / 1.5).toFixed(2) + '%;top:' + ((150 - hx) / 1.5).toFixed(2) + '%;width:' + px + 'px;height:' + px + 'px'; };
       $('.fr-rg-w', c).insertAdjacentHTML('beforeend', '<i class="fr-rg-p" style="' + at(sw) + ';--rc:' + col + '"></i><i class="fr-rg-h" style="' + at(sw - 4) + '"></i>');
     }
   });
@@ -18087,7 +18161,6 @@ function frRings(rows) {
         sub.textContent = ''; sub.appendChild(lb);
       }
     }
-    else sub.textContent = x.w.n >= x.w.g ? 'Goal closed' : (x.w.g - x.w.n) + ' to go';
     if (!f.gone) $('.fr-wk', row).innerHTML = x.w.n + '<s>/' + x.w.g + '</s>';
     /* their week and their latest badges */
     if (!f.gone) {
@@ -23054,7 +23127,7 @@ function bdLiveFrame(now) {
   if (bdViewOn || document.hidden || bdScrolling()) { bdLiveFrame.l = 0; return; }
   /* THE ONE THAT HAS WAITED LONGEST GOES FIRST, two in a frame at most (three where the page itself only comes round thirty times a second), and none more than thirty times a second. All four in the same frame, twenty-five times a second, was four frames' work landing at once. HOW LONG THE DRAWING TOOK SETS THE REST AFTER IT, so a phone that finds it hard is asked less often; it is never judged by the gap between frames, which a phone saving its battery makes long without being slow. */
   var F = bdLiveFrame, gap = F.l ? now - F.l : 16; F.l = now; if (now < (F.free || 0)) return;
-  var t = now / 1000, St = bdLiveSt, t0 = performance.now(), n = 0, most = gap > 25 ? 3 : 2;
+  var t = now / 1000, St = bdLiveSt, t0 = performance.now(), n = 0, most = 1;
   Array.from(bdLiveMap.keys()).sort(function (a, b) { a = bdLiveMap.get(a); b = bdLiveMap.get(b); return (a.l || 0) - (b.l || 0) || (a.k || 0) - (b.k || 0); }).forEach(function (coin) {
     var it = bdLiveMap.get(coin); if (!it) return; if (!coin.isConnected) { bdLiveOff(coin); return; }
     if (n >= most || now - (it.l || 0) < 30 || (n && performance.now() - t0 > 7)) return; n++; it.l = now; it.k = (it.k || 0) + 1;
@@ -23953,6 +24026,8 @@ function lfDayTurn() {
   lfCyMemo = null; lfRender();
 }
 setInterval(lfDayTurn, 20000);
+/* the graphics chip is readied while nothing is happening, so the first page of ash does not wait for it */
+setTimeout(function () { if (!lfReduced()) lfAshGl.up(); }, 1600);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) lfDayTurn(); });
 window.addEventListener('pageshow', function (ev) { if (ev.persisted) lfDayTurn(); });
 function lfRender() {
@@ -23961,8 +24036,9 @@ function lfRender() {
   lfFillRest();
   VIEWS.forEach(function (v) { $('#' + IDS[v]).hidden = v !== view; });
   document.body.classList.toggle('lf-v-home', view === 'home'); document.body.dataset.v = view; if (view !== 'you') { lfSaIn = 0; lfSaK = 'vol'; } lfThemeCol();
-  $$('.lf-bar button').forEach(function (b) { if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $$('.lf-bar button').forEach(function (b, i) { if (b.dataset.v === view) $('.lf-bar').style.setProperty('--at', i); if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   frBadge();
+  setTimeout(lfFoot, 0);
   if (view === 'home') lfRenderHome();
   else if (view === 'cal') lfRenderCal();
   else if (view === 'lib') lfRenderLib();

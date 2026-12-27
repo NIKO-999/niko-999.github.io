@@ -213,6 +213,13 @@ Single-file apps that share a design system:
   for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
   A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`
   and the block under it). A bloom under the finger was built and taken out on request. Both are still with motion off.
+  A PAGE IS THE APP'S COLOUR AND ONLY A POP-UP HAS ITS OWN, on request (`lfLamp`, `.is-page`). THE BAR IS ICONS ON THE PAGE, on request, lit from
+  under where you are (`--at`); the dark behind it clears at the end of a page (`is-end`), where the ash lies to the foot with no edge (`lfAshBed`).
+  NOTHING MAY LAG, on report with a recording. The ash is one job for the graphics chip on one canvas that moves to the number on screen (`lfAshGl`),
+  never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
+  icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
+  press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
+  FRIENDS: the ring smaller with who is winning beside it, and a person is a name, what they wear, 3/6, and the week as seven bars under the name.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever
