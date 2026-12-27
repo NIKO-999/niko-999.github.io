@@ -919,6 +919,12 @@ const freeze = (at) => `(() => {
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfVol'); await settle(page);
     ok('and so does the volume card', await top(page).locator('#lfVolTrend').count() === 1);
+    /* on request: no ash lies along the floor behind the bar. What is left of it, the number, ends above the bar with the page scrolled right down */
+    await page.keyboard.press('Escape'); await settle(page);
+    const floor = async (id) => { await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForTimeout(250); return page.evaluate((id) => { const top = document.querySelector('.lf-bar').getBoundingClientRect().top, c = [...document.querySelectorAll('canvas')].filter((e) => e.offsetParent && !e.classList.contains('lf-agl')).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 100); return document.querySelectorAll(id + ' canvas').length > 0 && c.length > 0 && c.every((r) => r.bottom <= top); }, id); };
+    ok('nothing in ash is behind the bar at the foot of Home', await floor('#lfVol'));
+    await page.evaluate(() => document.querySelector('.lf-bar [data-v="you"]').click()); await settle(page);
+    ok('or at the foot of Settings', await floor('#lfSa'));
     await c.close();
   }
   /* ── MOVING TO THE APP: everything comes across, friends included, and the copy that moved stops posting under that identity ── */
