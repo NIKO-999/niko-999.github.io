@@ -1640,7 +1640,7 @@ const freeze = (at) => `(() => {
     const page = await c.newPage(); const pe = []; page.on('pageerror', (e) => pe.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(500);
     await page.click('.lf-bar [data-v="you"]'); await settle(page); await page.click('#lfHealthRow'); await settle(page);
-    ok('not connected, it asks which watch you wear first', await page.locator('.lf-wcp .lf-wcb').count() === 3 && await page.locator('#lfHiAllow').count() === 0);
+    ok('not connected, it asks which watch you wear first', /* two while Garmin is put away */ (await page.locator('.lf-wcp .lf-wcb').allTextContents()).join() === 'Apple Watch,Just my phone' && await page.locator('#lfHiAllow').count() === 0);
     await page.click('.lf-wcb[data-w="apple"]'); await settle(page);
     ok('the first time it asks once, in a sentence, before reading anything', await page.locator('#lfHiAllow').count() === 1 && !(await store(page)).hkr);
     await page.click('#lfHiAllow'); await settle(page);
