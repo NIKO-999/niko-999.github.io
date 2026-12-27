@@ -3964,6 +3964,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-cyk-d { width: 14px; height: 14px; margin: 0 -2px; } .lf-cyk-d.is-mens { background: radial-gradient(circle, #fff 0 1px, var(--cy) 2.4px, transparent 7px); } .lf-cyk-d.is-ovu { background: radial-gradient(circle, #fff 0 1px, var(--cyo) 2.4px, transparent 7px); } .lf-cyk-d.is-fol { background: radial-gradient(circle, color-mix(in srgb, var(--cyo) 70%, transparent) 0 2px, transparent 5px); } .lf-cyk-d.is-lut { background: radial-gradient(circle, color-mix(in srgb, var(--cy) 70%, transparent) 0 2px, transparent 5px); }
 .lf-cyk-b s, .lf-cyk-b s.is-up, .lf-cyk-b s.is-dn { --lc: var(--cyo); top: 3px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 12%, transparent), var(--lc) 58%, color-mix(in srgb, var(--lc) 25%, #fff)); } .lf-cyk-b s.is-dn { --lc: var(--cy); transform: scaleX(-1); } .lf-cyk-b s::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; background: radial-gradient(50% 50% at 62% 50%, color-mix(in srgb, var(--lc) 58%, transparent), transparent); }
 .lf-cys-s .is-x { box-shadow: none; background: linear-gradient(color-mix(in srgb, var(--ink) 17%, transparent), color-mix(in srgb, var(--ink) 17%, transparent)) 50% 50% / 60% 1px no-repeat; }
+.lf-cyk-b s:not([class]) { display: none; } /* no change is no light */
 .lf-cyc-band { fill: url(#lfCcB); opacity: .1; } .lf-cyc-line { stroke: url(#lfCcL); stroke-width: 1.6; } .lf-cyc-dot { fill: url(#lfCcD); }
 /* ═══ end of the light ═══ */
 </style>
@@ -13491,9 +13492,9 @@ function lfCyHistView(root) {
     });
     var labels = recent.map(function (c) { return lfCyShort(c.k); }), vals, o, cap;
     if (calCyT === 'len') { vals = lens; o = { lo: Math.min(20, lo - 2), hi: Math.max(40, hi + 2), band: [21, 35], label: 'Cycle length in days' }; cap = 'Usually ' + lfCyMed(lens) + ' days. Shaded: 21 to 35 is common.'; }
-    else if (calCyT === 'per') { vals = recent.map(function (c) { return c.pl; }); o = { lo: 0, hi: Math.max.apply(null, vals) + 2, label: 'Period length in days' }; cap = 'Usually ' + lfCyAvg(vals) + ' days.'; }
-    else if (calCyT === 'sx') { vals = recent.map(lfCySxDays); o = { lo: 0, hi: Math.max.apply(null, vals) + 2, label: 'Days with a symptom logged' }; cap = Math.max.apply(null, vals) ? 'Usually ' + lfCyAvg(vals) + ' days a cycle with something logged.' : 'Nothing logged yet.'; }
-    else { vals = recent.map(function (c) { return lfCyWork(c).wo; }); o = { lo: 0, hi: Math.max.apply(null, vals) + 2, label: 'Workouts in each cycle' }; cap = 'Usually ' + lfCyAvg(vals) + ' workouts a cycle.'; }
+    else if (calCyT === 'per') { vals = recent.map(function (c) { return c.pl; }); o = { lo: 0, hi: Math.max.apply(null, vals) + 2, label: 'Period length in days' }; cap = 'Usually ' + lfCyAvg(vals) + (lfCyAvg(vals) === 1 ? ' day.' : ' days.'); }
+    else if (calCyT === 'sx') { vals = recent.map(lfCySxDays); o = { lo: 0, hi: Math.max.apply(null, vals) + 2, label: 'Days with a symptom logged' }; var sxN = vals.reduce(function (a, b) { return a + b; }, 0), sxA = lfCyAvg(vals); cap = !sxN ? 'Nothing logged yet.' : sxA >= 1 ? 'Usually ' + sxA + (sxA === 1 ? ' day' : ' days') + ' a cycle with something logged.' : sxN + (sxN === 1 ? ' day' : ' days') + ' with something logged across these cycles.'; }
+    else { vals = recent.map(function (c) { return lfCyWork(c).wo; }); o = { lo: 0, hi: Math.max.apply(null, vals) + 2, label: 'Workouts in each cycle' }; cap = 'Usually ' + lfCyAvg(vals) + (lfCyAvg(vals) === 1 ? ' workout' : ' workouts') + ' a cycle.'; }
     $('.lf-cyc-g', tc).innerHTML = lfCyChart(vals, labels, o); $('.lf-cyc-c', tc).textContent = cap;
     if (calCyT === 'tr') {
       var res = lfCyStrength(0, 3), any = Object.keys(res).some(function (k) { return res[k] !== null; });
