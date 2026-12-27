@@ -48,6 +48,10 @@ def curves(d):
     try: return list(a.fcurves)
     except AttributeError: return [f for l in a.layers for s in l.strips for cb in s.channelbags for f in cb.fcurves]
 H_=.55/30
+if os.environ.get('STILL'):      # him at the top of the second one, four times as large, for the camera to go in to his back: STILL=1 ... reps.py out/ 1600 3760 16 3.5
+    X=XS[0]; pose(X); bx,by=[v*q for v,q in zip(seen((0,-.2,2.09)),(1080,1920))]; r.use_motion_blur=False; him(X,0); fl.energy*=E('FILL',.10); bg.inputs[1].default_value*=E('AMB',.2); sl.energy*=E('RIM',2.6); cam_.dof.aperture_fstop*=6
+    w0,h0=400,940; cx,cy=bx,by-330+h0/2; cam_.lens*=1920/h0; cam_.shift_x=(cx-540)/h0; cam_.shift_y=-(cy-960)/h0      # a window on the picture, w0 by h0 of its points
+    r.filepath='%sstill.png'%OUT; bpy.ops.render.render(write_still=True); XS=[]
 for X in XS:
     f='%s%07.4f.png'%(OUT,X)
     if os.path.exists(f): continue
