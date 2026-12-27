@@ -122,3 +122,31 @@ The friends part and the finish were made again before it was sent, once `docs/B
 In the record every lift's best set comes first, so the coach has a step up ready for the first one: the 152.5 that is ticked at the start is the one the graph leads to.
 
 `play/post.html` is the photo for the feed, 1080 by 1350, asked for the same day: "a post just saying coming to google play". As it opens it has the phone with the real workout on it (`node play/grab.js post`); `?v=words` is the words alone. It is set in the same folder as the film, with `AppIcon-Ember.png` as `img/icon1024.png`.
+
+## The calisthenics film
+
+Asked for on 27 December 2026: "a calisthenics ad ... at the park w the blurred background like race track one". The owner was asked four things first and chose: a park built here and not stock footage, all four of the app's parts (moving up a level, logging a set, the plan, friends), "All you need is a bar." to open on, and a slow start that turns fast. It is in `cali/`, 25 seconds, 120 beats a minute, made by the same `film.js` and `join.py`.
+
+**The park is a real scene, rendered** (`cali/park.py`, Blender), as the running track is. Its first light was a true evening, blue going to gold. Then: "I want it like orange background and black trees just like the race track one". So the sky is orange down to gold, near black only at the very top where the words are, and trees and ground are black. Nobody is in it, on purpose: a made-up person would look it.
+
+**The bar and its two posts are the iPhone's own shape.** That is how the phone gets there: light runs along the bar and down the posts, and at the beat it is a phone standing in them, lined up by the scene's own camera (`INP` in `cali.js`, from `park.json`).
+
+| Beat | |
+|---|---|
+| 0 | All you need / is a bar.: close to the bar, chalk on it, the sun behind; the camera draws back until it is square on |
+| 8 | And a plan.: the posts light up, and the phone comes out of them with the plan's own poster |
+| 12 | Its four days, one to a beat, off the poster; at 16.5 they close up into the one that is today |
+| 19 | Log every single rep.: four sets of pull-ups, one to a beat, 9 9 8 8 last time and 10 every time today |
+| 22.6 | The ring round L2 leaves the card, the camera goes along with it to a ladder of six bars |
+| 25 | Then move up a level.: a rung lights to a beat, knee push-ups to one-arm, which are the app's own six (`CAL_LAD`) |
+| 31.4 | The top rung is the button, Train with Maya now; it is pressed and the camera goes back |
+| 37 | Train together, set for set.: the two phones as `docs/BEST-FEATURES.md` has them |
+| 41 | They go in to the icon while the camera goes in to the bar. The last picture is the first |
+
+**No green**, on request ("Don't have it green and have it the accent colour"). Calisthenics is green in the app (`--cal`); `grab.js` turns it the app's orange for the film.
+
+    PYTHONPATH=lib python3 cali/park.py work/open/ 864 1536 16 0 .0333 .0667 ... 4      a picture for each thirtieth of a second. bpy==5.2.6, about 40 s each on four cores
+    SHOT=focus|rungs|whip ... cali/park.py work/hi/focus- ...                          the focus pull, the ladder with 0 to 6 lit, and the camera's way over to it. SCR=45 is the phone's light on the ground
+    OUT=work/img node cali/grab.js                                                     the app's part, over a lift/ that has the plan
+    python3 cali/grade.py work/img work/open work/hi                                   the park's pictures at the film's size, and park.json
+    SITE=work OUT=work/f node film.js && python3 join.py work/f cali.mp4
