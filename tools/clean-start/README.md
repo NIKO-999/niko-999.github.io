@@ -6,7 +6,7 @@ It is made of three things: **one light in the app colour, big type, and ash.** 
 
 | Where | What happens |
 |---|---|
-| Intro | Ash builds the icon from its foot up, Solva comes out from behind it, the two go to the corner as the light rises, and "Guesswork, gone." writes itself. A press skips it |
+| Intro | Ash builds the icon from its foot up, Solva comes out from behind it in the one burst of ash, softly lit, the two go to the corner as the light rises, and "Guesswork, gone." writes itself. A press skips it |
 | How to start | Built for you, said in a sentence, or a split you already have |
 | Questions | How long lifting, where, what to grow, what to go easy on, how long, how often. None about a goal. What is picked is said back on the plan |
 | Apple Health | A chain link at the foot of the two icons |

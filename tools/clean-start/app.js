@@ -51,9 +51,10 @@ function drawDust(T, dt) {
   dx.globalAlpha = 1;
 }
 
-/* THE INTRO. Ash drifts in from all over and builds the icon from its foot up; Solva comes out from behind it; the two go up to the corner as the light rises; and the words write themselves, each letter shaking a little ash loose. A press goes straight to the end */
+/* THE INTRO. Ash drifts in from all over and builds the icon from its foot up; Solva comes out from behind it; the two go up to the corner as the light rises; in one burst of ash, and the words write themselves. A press goes straight to the end */
 const iv = { P: [], M: [], t0: -1, out: -1, fast: 0 };
-const spray = (x, y, w, h, n, up = 1) => { for (let i = 0; i < n; i++) iv.M.push({ x: x + R() * w, y: y + R() * h, vx: (R() - .5) * 46, vy: -(8 + R() * 44) * up, t: 0, l: .55 + R() * .9, s: 1.5 + Math.pow(R(), 3) * 3.6, i: R() * 16 | 0, k: R(), u: R() * 9 }); };
+/* the one burst, out from behind the icon as the name leaves it: quick at first, then hanging in the air */
+const boom = (x, y, n) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, v = 90 + Math.pow(R(), 1.6) * 760; iv.M.push({ x: x + Math.cos(a) * 34, y: y + Math.sin(a) * 34, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, g: 3.4 + R() * 1.6, t: 0, l: 1 + R() * 1.5, s: 1.7 + Math.pow(R(), 3) * 5.2, i: R() * 16 | 0, k: R(), u: R() * 9 }); } };
 async function buildFrom(im, cy) {
   try { await im.decode(); } catch (e) {} const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 96, 96); const d = g.getImageData(0, 0, 96, 96).data, r = rand(17), P = [], rad = 22;
   for (let n = 0; n < 9000 && P.length < 3000; n++) { const x = r() * 96, y = r() * 96, ex = Math.max(rad - x, x - 96 + rad, 0), ey = Math.max(rad - y, y - 96 + rad, 0); if (ex * ex + ey * ey > rad * rad) continue; const o = ((y | 0) * 96 + (x | 0)) * 4, hi = Math.max(d[o], d[o + 1], d[o + 2]), lo = Math.min(d[o], d[o + 1], d[o + 2]), white = lo > 170, l = hi / 255; if (!white && r() > .25 + l) continue;
@@ -62,20 +63,19 @@ async function buildFrom(im, cy) {
 }
 function drawIntro(T, dt) {
   if (iv.t0 >= 0 && iv.P.length) { const t = T - iv.t0, o = iv.out < 0 ? 0 : (T - iv.out) / .8; if (o >= 1) iv.P = []; else for (const p of iv.P) { const k0 = clamp((t - .35 - p.d) / 1.05), k = k0 * k0 * (3 - 2 * k0), b = Math.sin(Math.PI * k), dx1 = p.x - p.sx, dy1 = p.y - p.sy, m = Math.hypot(dx1, dy1) + 1, away = (1 - k0) * (T * 9 + p.u * 6), x = p.sx + dx1 * k - dy1 / m * b * p.w * .6 + p.ox * o * .55, y = p.sy + dy1 * k + dx1 / m * b * p.w * .6 - (away % 40) * (1 - k) + p.oy * o * .55 - o * o * 16; ash(dx, p.i, p.k, x, y, p.s * (1 + (1 - k) * (.5 + p.u * .16)), clamp(t / .5) * (p.al * k + .55 * (1 - k)) * (1 - o), k < 1 ? T * (1 + p.u * .2) + p.u : p.u); } }
-  if (iv.M.length) { iv.M = iv.M.filter((p) => (p.t += dt) < p.l); for (const p of iv.M) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy = p.vy * .985 - 6 * dt; const q = p.t / p.l; ash(dx, p.i, tone(p.k), p.x, p.y, p.s, Math.sin(Math.PI * Math.min(1, q * 1.25 + .2)) * .85, T * 2 + p.u); } } dx.globalAlpha = 1;
+  if (iv.M.length) { iv.M = iv.M.filter((p) => (p.t += dt) < p.l); for (const p of iv.M) { p.x += p.vx * dt; p.y += p.vy * dt; const f = Math.exp(-(p.g || .9) * dt); p.vx *= f; p.vy = p.vy * f - 9 * dt; const q = p.t / p.l; ash(dx, p.i, tone(p.k), p.x, p.y, p.s, Math.sin(Math.PI * Math.min(1, q * 1.25 + .2)) * .85, T * 2 + p.u); } } dx.globalAlpha = 1;
 }
 $('#gg').innerHTML = 'Guesswork,|gone.'.split('|').map((l) => [...l].map((c) => `<span aria-hidden="true">${c}</span>`).join('')).join('<br>');
 async function intro(me, o) {
   const w = $('#wel'), G1 = $$('#gg span'), cy = Math.round(AH / 2 - 92), go = async (ms) => { const n = Math.ceil(ms / 40); for (let i = 0; i < n && !iv.fast && me === run; i++) await wait(ms / n); return me === run; };
   root.style.setProperty('--cy', cy + 'px'); iv.P = []; iv.M = []; iv.out = iv.t0 = -1; iv.fast = 0; w.classList.remove('i1', 'i2', 'i3', 'i4'); G1.forEach((x) => x.classList.remove('w')); light({});
-  if (o.now || calm) { w.classList.add('at', 'i1', 'i2', 'i3', 'i4'); G1.forEach((x) => x.classList.add('w')); light({ top: 1.02 }); du.at = 3; puff(316, 96, 2.2); setTimeout(() => w.classList.remove('at'), 60); return; }
+  if (o.now || calm) { w.classList.add('at', 'i1', 'i2', 'i3', 'i4'); G1.forEach((x) => x.classList.add('w')); light({ top: 1.02 }); setTimeout(() => w.classList.remove('at'), 60); return; }
   w.classList.add('at'); void w.offsetWidth; w.classList.remove('at'); const P = await buildFrom($('#wel img'), cy); if (me !== run) return; iv.P = P; iv.t0 = performance.now() / 1000;
-  const box = (e) => { const a = app.getBoundingClientRect(), q = e.getBoundingClientRect(); return [(q.left - a.left) / K, (q.top - a.top) / K, q.width / K, q.height / K]; };
   for (let i = 0; i < 7; i++) { if (!await go(270)) return; if (i > 1) feel('tick'); }
   w.classList.add('i1'); iv.out = performance.now() / 1000 + .12; feel('lock'); if (!await go(620)) return;
-  w.classList.add('i2'); feel('tick'); if (!iv.fast) spray(150, cy + 20, 190, 60, 90, .7); if (!await go(1150)) return;
-  w.classList.add('i3'); light({ top: 1.02 }); du.at = 1.2; puff(316, 96, 2.2); if (!iv.fast) spray(60, cy + 6, 280, 84, 130); if (!await go(850)) return;
-  for (const s of G1) { if (me !== run) return; s.classList.add('w'); if (!iv.fast) { const q = box(s); spray(q[0], q[1] + q[3] * .3, q[2], q[3] * .5, 11, .8); feel('tick'); } if (!await go(s.textContent === ',' ? 260 : 62)) return; }
+  w.classList.add('i2'); feel('tick'); feel('thud'); if (!iv.fast) boom(201, cy + 48, 620); if (!await go(1250)) return;
+  w.classList.add('i3'); light({ top: 1.02 }); if (!await go(850)) return;
+  for (const s of G1) { if (me !== run) return; s.classList.add('w'); if (!iv.fast) feel('tick'); if (!await go(s.textContent === ',' ? 260 : 62)) return; }
   if (!await go(260)) return; w.classList.add('i4'); feel('press');
 }
 $('#wel').addEventListener('pointerdown', () => { if (!$('#wel').classList.contains('i4')) iv.fast = 1; });
