@@ -16217,9 +16217,9 @@ function frAgoT(t) {
   return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
 }
 function frAgo(d) {
-  if (!d) return 'nothing logged yet';
+  if (!d) return 'Nothing logged yet';
   var n = Math.round((parseYmd(ymd(today())) - parseYmd(d)) / 864e5);
-  return n <= 0 ? 'trained today' : n === 1 ? 'trained yesterday' : 'trained ' + n + ' days ago';
+  return n <= 0 ? 'Trained today' : n === 1 ? 'Trained yesterday' : 'Trained ' + n + ' days ago';
 }
 /* A FRIEND'S DASHBOARD, drawn the way your own home is: the same
    tiles, the same thirty marks, the same bars - only what they send. */
