@@ -87,6 +87,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       return r.fulfill({ status: p ? 200 : 404, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(p ? { status: 1, product: p } : { status: 0 }) });
     });
     await c.route(WORKER + '/**', viaWorker);
+    /* the lists of foods that come with the app are held back here, so every check below reads the app without
+       them, as it is where they could not be read; their own section reads the real ones */
+    if (!opts.foods) await c.route('**/foods-*.txt*', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '' }));
     const page = await c.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
@@ -1137,7 +1140,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       await page.click('#fuRowAck'); await settle(page);
       const ack = await page.evaluate(() => [...document.querySelectorAll('#fuAck .fu-ackr')].map((a) => ({ b: a.querySelector('b').textContent, s: a.querySelector('span').textContent, href: a.getAttribute('href'), t: a.target, h: Math.round(a.getBoundingClientRect().height) })));
       const by = (n) => ack.find((a) => a.b === n) || {};
-      ok('You > Acknowledgements credits Open Food Facts (ODbL), fatsecret, the Australian Food Composition Database (FSANZ, CC BY 4.0) and Inter (SIL OFL 1.1), each linked out at a 44px target', ack.length === 4 && by('Powered by fatsecret').href === 'https://www.fatsecret.com' && /Open Database Licence \(ODbL\)/.test(by('Open Food Facts').s) && by('Open Food Facts').href === 'https://world.openfoodfacts.org' && /Food Standards Australia New Zealand, CC BY 4\.0/.test(by('Australian Food Composition Database').s) && /^https:\/\/www\.foodstandards\.gov\.au\//.test(by('Australian Food Composition Database').href) && /SIL Open Font License 1\.1/.test(by('Inter').s) && by('Inter').href === 'https://niko-999.github.io/arc/fonts/OFL.txt' && ack.every((a) => a.t === '_blank' && a.h >= 44), ack);
+      ok('You > Acknowledgements credits Open Food Facts (ODbL), fatsecret, Food Standards Australia New Zealand (CC BY 4.0), the places and packets, and Inter (SIL OFL 1.1), each linked out at a 44px target', ack.length === 5 && by('Restaurants, cafes and packets').href === 'https://niko-999.github.io/fuel2/foods-credits.txt' && by('Powered by fatsecret').href === 'https://www.fatsecret.com' && /Open Database Licence \(ODbL\)/.test(by('Open Food Facts').s) && by('Open Food Facts').href === 'https://world.openfoodfacts.org' && /CC BY 4\.0/.test(by('Food Standards Australia New Zealand').s) && /^https:\/\/www\.foodstandards\.gov\.au/.test(by('Food Standards Australia New Zealand').href) && /SIL Open Font License 1\.1/.test(by('Inter').s) && by('Inter').href === 'https://niko-999.github.io/arc/fonts/OFL.txt' && ack.every((a) => a.t === '_blank' && a.h >= 44), ack);
       const ofl = await page.evaluate(() => fetch('/arc/fonts/OFL.txt').then((r) => r.ok ? r.text() : ''));
       ok('and the licence it links is the one that ships beside the font', /The Inter Project Authors/.test(ofl) && /SIL OPEN FONT LICENSE Version 1\.1/.test(ofl));
       await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
@@ -2433,6 +2436,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     await c.addInitScript(`(() => { localStorage.setItem('fuel2.asked.v1', '1'); if (!localStorage.getItem('fuel2.cel.v1')) localStorage.setItem('fuel2.cel.v1', '0'); if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify({ v: 1, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 }, log }))}); })()`);
     await c.addInitScript(() => { window.__cf = []; (function f() { const t = document.querySelector('#fuToday'); window.__cf.push({ kids: t ? t.children.length : 0, cel: !!document.querySelector('.fu-dbd') }); if (window.__cf.length < 400) requestAnimationFrame(f); })(); });
     await c.route(WORKER + '/**', viaWorker);
+    await c.route('**/foods-*.txt*', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: '' }));
     const page = await c.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(URL); await page.waitForTimeout(900);
@@ -5836,6 +5840,153 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('the switch under Solva Food takes it back, and the next summary has no mark in it', on === 'true' && await lp.getAttribute('#lfFuelFelt', 'aria-checked') === 'false' && !/"f":/.test(puts[puts.length - 1]) && await lp.evaluate(() => JSON.parse(localStorage.getItem('lift.fuel.v1')).f === false), puts[puts.length - 1]);
     ok('nothing threw in Solva over it', errors.slice(e1).length === 0, errors.slice(e1));
     await lc.close();
+  }
+
+  /* ── THE FOODS THAT COME WITH THE APP, on request ("try add all fast food", "pull as many figures as you can"):
+     what places to eat publish, everyday foods, and packets by barcode, all looked through on the phone ── */
+  {
+    console.log('\n  the foods that come with the app');
+    const dir = path.resolve(__dirname, '..', 'fuel2'), crypto = require('crypto'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    const file = { eat: fs.readFileSync(path.join(dir, 'foods-eat.txt'), 'utf8'), shop: fs.readFileSync(path.join(dir, 'foods-shop.txt'), 'utf8') };
+    const L = { eat: file.eat.split('\n').map((x) => x.split('\t')), shop: file.shop.split('\n').map((x) => x.split('\t')) };
+    const stamp = (k) => crypto.createHash('sha1').update(file[k]).digest('hex').slice(0, 8), bkv = html.match(/var BKV = \{ eat: '(\w+)', shop: '(\w+)' \}/) || [];
+    ok('each list is asked for by a stamp of what is in it, so a new one is never an old one kept', bkv[1] === stamp('eat') && bkv[2] === stamp('shop'), [bkv[1], stamp('eat'), bkv[2], stamp('shop')]);
+    const bad = [].concat(...['eat', 'shop'].map((k) => L[k].filter((x) => !x[0] || !/^(g|m|[sv]\d+)$/.test(x[2]) || [3, 4, 5, 6].some((i) => !(+x[i] >= 0)) || (/^[gm]$/.test(x[2]) && +x[4] + +x[5] + +x[6] > 105) || (x[8] && !/^[1-9]\d{4,13}$/.test(x[8]))).map((x) => k + ': ' + x.slice(0, 7).join(','))));
+    ok('every line is a name, a unit and four figures that can be', bad.length === 0, bad.slice(0, 5));
+    /* energy that its own protein, carbohydrate and fat do not come to is a line typed wrong; alcohol and fibre are the
+       everyday list's to have, so only what the places and the packets print is held to it */
+    const off = [].concat(...['eat', 'shop'].map((k) => L[k].filter((x) => x[1] && !/calories only/.test(x[0])).filter((x) => { const m = 17 * x[4] + 17 * x[5] + 37 * x[6]; return m - x[3] > Math.max(90, 0.16 * x[3]) || x[3] - m > Math.max(140, 0.3 * x[3]); }).map((x) => x.slice(0, 7).join(','))));
+    ok('a place\'s energy, and a packet\'s, is what its macros come to', off.length < 60, { n: off.length, some: off.slice(0, 6) });
+    const twice = {}; L.eat.filter((x) => x[1]).forEach((x) => { const k = x[0].toLowerCase() + '|' + x[1]; twice[k] = (twice[k] || 0) + 1; });
+    const codes = L.shop.map((x) => x[8]).filter(Boolean), cr = fs.readFileSync(path.join(dir, 'foods-credits.txt'), 'utf8');
+    ok('nothing is there twice, by name in a place or by barcode', !Object.values(twice).some((n) => n > 1) && new Set(codes).size === codes.length, Object.keys(twice).filter((k) => twice[k] > 1).slice(0, 5));
+    ok('and whose they are is said beside them, licence and all', /Open Database Licence \(ODbL\) 1\.0/.test(cr) && /CC BY 4\.0/.test(cr) && /AUSNUT 2023/.test(cr) && /each place publishes/.test(cr));
+
+    const { c, page } = await ctx({ v: 1, seen: true, off: false, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } }, { foods: true }), e0 = errors.length, r0 = offReq.length + workerReq.length;
+    const load = await page.evaluate(async () => { const a = performance.now(); await fuBkLoad('eat'); await fuBkLoad('shop'); return { ms: Math.round(performance.now() - a), eat: BKL.eat.L.length, shop: BKL.shop.L.length, places: fuBkBrands().length }; });
+    ok('both are read in a moment, twenty places and over fifty thousand packets', load.ms < 4000 && load.places >= 21 && load.shop > 50000 && load.eat > 5000, load);
+    const table = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'fuel2-foods.json'), 'utf8'));
+    const say = () => page.evaluate((qs) => qs.map((q) => { const t = performance.now(), it = fuSayItems(q); return [q, it.map((x) => x.water != null ? 'water ' + x.water : x.quick ? 'quick ' + x.quick : x.fd ? (x.on ? '' : x.near ? '? ' : '- ') + x.fd.n + (x.fd.br ? ' (' + x.fd.br + ')' : '') + ' = ' + Math.round(fuEntMac({ fd: x.fd, sm: x.ent.sm, q: x.ent.q }).k) : 'none').join(' | '), performance.now() - t, it.some((x) => x.near && x.on)]; }), table.map((x) => x[0]));
+    const got = await say(), wrong = got.filter((x, i) => x[1] !== table[i][1]).map((x) => x[0] + ' => ' + x[1]);
+    ok(table.length + ' things said read as they did when each was looked at: places, sizes, meals, pieces, halves, names run together', wrong.length === 0, wrong.slice(0, 8));
+    const is = (q) => (table.find((x) => x[0] === q) || [])[1];
+    ok('the two sentences it was asked for in are two foods and one', is('log mcchicken from McDonalds and latte') === 'McChicken (McDonald\u2019s) = 431 | Latte, medium (McDonald\u2019s) = 160' && is('sushi 10 pieces') === 'Sushi, chicken = 503', [is('log mcchicken from McDonalds and latte'), is('sushi 10 pieces')]);
+    ok('a closest match is never ticked', !got.some((x) => x[3]));
+    const ms = got.map((x) => x[2]).sort((a, b) => a - b); ok('and a sentence is read before a finger is lifted', ms[Math.floor(ms.length / 2)] < 60 && ms[ms.length - 1] < 600, [ms[Math.floor(ms.length / 2)], ms[ms.length - 1]].map(Math.round));
+    ok('nothing of it left the phone', offReq.length + workerReq.length === r0, offReq.concat(workerReq).slice(-3));
+    /* yours go first, whatever a place calls it */
+    const own = await page.evaluate(() => { const mk = (n, k) => fuCleanFood({ id: fuId(), n, per: { g: 100, p: 1, c: 1, f: 1, k }, sv: [{ n: '100 g', m: 1 }], src: 'mine' }); S.mine = [mk('Whopper', 11), mk('Iced latte', 12), mk('Hash brown', 13)]; const o = ['a whopper', 'iced latte', 'hash brown', 'whopper from hungry jacks'].map((q) => fuSayItems(q)[0].fd).map((f) => f.n + ' ' + Math.round(f.per.k)); S.mine = []; return o; });
+    ok('a food of your own by that name is still yours', own.slice(0, 3).join() === 'Whopper 11,Iced latte 12,Hash brown 13', own);
+
+    /* WHAT AN AGENT SENT TO TRIP IT UP FOUND, before it went live. Each of these ticked something wrong or lost something said */
+    const trip = await page.evaluate(() => { S.recent = []; S.mine = []; const f = (q) => fuSayItems(q).map((x) => x.water != null ? 'water' : x.fd ? (x.on ? '' : '-') + x.fd.n.split(',')[0] + ' ' + Math.round(fuEntMac({ fd: x.fd, sm: x.ent.sm, q: x.ent.q }).k) : 'none').join(' | ');
+      return ['coffee with two sugars', 'a scone with jam and cream', 'peas', 'chicken nuggets', 'last night i smashed a parmi with chips at the pub', 'around ten i had a latte', 'toast at half past seven', 'five or six slices of pizza', 'mayo', 'feta', 'two freddos', 'good morning', 'yes', 'latte no sugar', 'toast and eggs no wait no toast', 'a flat white no a latte', 'six nuggets from kfc', 'half a chicken breast', 'mic chicken and a flat wide', 'to eggs and a sausage role', 'i went to maccas and got a big mac', 'i shared a pizza with my girlfriend'].map((q) => q + ': ' + f(q)); });
+    const want = ['Black coffee 4 | Sugar 31', 'Scone 217 | Jam 53 | Cream 68', 'Peas 50', 'Chicken nuggets 285', 'Chicken parmigiana 548 | Hot chips 346', 'Latte 167', 'Wholemeal bread 86', 'Pizza 1199', 'Mayonnaise 127', 'Feta 77', '-Freddo 536', '', '', 'Latte 167', 'Egg 69', 'Latte 167', 'Nuggets 311', 'Chicken breast 133', 'McChicken 431 | Flat white 114', 'Egg 139 | Sausage roll 370', 'Big Mac 621', '-Pizza 1826'], miss = trip.filter((x, i) => x.split(': ')[1] !== want[i]);
+    ok('a spoon of sugar and not a cup, a time and not an amount, a mishearing put right, and a greeting is no food', miss.length === 0, miss);
+    /* A PAUSE AND A NEW START keeps what came before; the same words said further, or put right, do not double */
+    const joins = await page.evaluate(() => { const run = (L) => { const st = {}; let out = ''; const D = Date.now; let at = D.call(Date); Date.now = () => at; try { L.forEach(([gap, t]) => { at += gap; out = fuSayJoin(st, t); }); } finally { Date.now = D; } return out; };
+      return [run([[0, 'I had'], [200, 'I had two eggs'], [300, 'I had two eggs on toast'], [1500, 'I had a flat white'], [900, '']]), run([[0, 'banana'], [1400, 'and yoghurt']]), run([[0, 'mic'], [200, 'mic chicken'], [250, 'McChicken'], [300, 'McChicken and a latte']]), run([[0, 'two eggs'], [400, '2 eggs and'], [300, '2 eggs and toast']]), run([[0, 'a large flat white'], [1300, 'a large flat white and a muffin']])]; });
+    ok('a pause that starts the phone\'s reader again keeps both halves, and words put right are not said twice', /two eggs on toast.*a flat white/.test(joins[0]) && /banana.*yoghurt/.test(joins[1]) && joins[2] === 'McChicken and a latte' && joins[3] === '2 eggs and toast' && joins[4] === 'a large flat white and a muffin', joins);
+    const halves = await page.evaluate((j) => fuSayItems(j).map((x) => (x.fd ? x.fd.n.split(',')[0] : 'none')).join(' | '), joins[0]); ok('and both halves are on the list', halves === 'Egg | Wholemeal bread | Flat white', halves);
+    /* REMOVING takes the thing itself, by what it is called or what was said */
+    const rem = await page.evaluate(() => { const k = tk(), mk = (q, i) => { const it = fuSayItems(q)[0]; return { id: 'r' + i, fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q, m: 'l', t: 1000 + i }; }; const keep = S.log[k]; S.log[k] = { e: ['egg', 'milk', 'bacon and egg roll', 'latte', 'fries', 'banana', 'chicken parmigiana'].map(mk), w: [] }; const f = (q) => (fuSayRmItems(q, 'l', k) || []).map((x) => (x.x ? x.x.fd.n.split(',')[0] : 'none')).join(' | '); const o = ['delete the eggs', 'remove the milk', 'remove the fries', 'i want to remove the banana', 'take off the parmi', 'delete the latte', 'remove the pizza'].map(f); if (keep) S.log[k] = keep; else delete S.log[k]; return o; });
+    ok('"delete the eggs" is the eggs and not the roll with one in it, the milk not the latte, and the fries the Hot chips they went in as', rem.join() === 'Egg,Milk,Hot chips,Banana,Chicken parmigiana,Latte,none', rem);
+
+    /* TYPED: the add page, with nothing sent */
+    await page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(page);
+    const typed = async (q) => { await page.fill('#fuQ', q); await page.waitForTimeout(520); return page.evaluate(() => [...document.querySelectorAll('#fuLocal .fu-plus')].map((x) => x.parentElement).map((e) => e.innerText.replace(/\s*\n\s*/g, ' | '))); };
+    const t1 = await typed('mcchick'), t2 = await typed('starbucks'), t3 = await typed('smiths original');
+    ok('typing finds them: the start of a name, a place\'s whole menu under its name, and a packet by its maker', /McChicken/.test(t1[0] || '') && t2.filter((x) => /Starbucks/.test(x)).length >= 40 && t3.some((x) => /Smith/.test(x)), [t1.slice(0, 2), t2.length, t3.slice(0, 2)]);
+    await page.fill('#fuQ', 'big mac, fries and a coke zero'); await page.waitForTimeout(600);
+    const go = await page.evaluate(() => { const b = document.getElementById('fuTypeGo'); return b ? b.innerText.replace(/\s*\n\s*/g, ' | ') : ''; });
+    ok('a whole order typed is one row to press', /Big Mac/.test(go) && /3 foods/.test(go), go);
+    ok('and still nothing left the phone', offReq.length + workerReq.length === r0);
+    await page.evaluate(() => fuCloseAll()); await settle(page);
+
+    /* SCANNED WITH NO SIGNAL: a packet on the list is found with the server and Open Food Facts both out of reach */
+    await c.route(OFF + '/**', (r) => r.abort()); await c.route(WORKER + '/**', (r) => r.abort());
+    const pk = L.shop.find((x) => x[8] && x[8].length === 13 && x[8].slice(0, 2) === '93'), scan = await page.evaluate(async (code) => { S.off = true; const t = performance.now(); const a = await fuLookup(code).catch(() => null), z = await fuLookup('9300000000001').then((x) => (x.none ? 'none' : 'found'), () => 'failed'); return { n: a && a.fd && a.fd.n, bc: a && a.fd && a.fd.bc, k: a && a.fd && a.fd.per.k, ms: performance.now() - t, z }; }, pk[8]);
+    ok('a packet scans with no signal, by its own barcode, and one nobody has is not made up', scan.n === pk[0] && scan.bc === pk[8] && Math.abs(scan.k - pk[3] / 4.184) < 0.6 && scan.z !== 'found', { scan, pk: pk.slice(0, 9) });
+    const e1 = errors.splice(e0).filter((x) => !/ERR_FAILED|Failed to load/.test(x)); ok('nothing threw over them', e1.length === 0, e1); errors.push(...e1);
+    await c.close();
+    /* and where they cannot be read the app is what it was */
+    const N = await ctx({ v: 1, seen: true, off: false, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } }, { foods: true });
+    await N.c.route('**/foods-*.txt*', (r) => r.abort()); const e2 = errors.length; await N.page.reload(); await N.page.waitForTimeout(1700);
+    const nl = await N.page.evaluate(async () => { const a = await fuBkLoad('eat'), it = fuSayItems('2 eggs and a whopper'); return { a, s: it.map((x) => (x.fd ? x.fd.n : 'none')).join(' | ') }; });
+    ok('with the lists out of reach the everyday foods are still found and the rest is left to look up', nl.a === null && /^Egg.* \| none$/.test(nl.s), nl); errors.splice(e2);
+    await N.c.close();
+  }
+
+  /* ── THE PLUS AS A MICROPHONE, on request with a picture: a glowing round button, turned on in Settings,
+     that listens the moment it is pressed ── */
+  {
+    console.log('\n  the plus as a microphone');
+    const seed = (o) => Object.assign({ v: 1, seen: true, off: true, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1, own: { p: 150, c: 200, f: 60 } } }, o || {});
+    const W = await ctx(seed({ orb: true })); 
+    ok('on the website, which cannot listen, the plus is the plus whatever was chosen', await W.page.evaluate(() => { const b = document.getElementById('fuBarAdd'); return !b.classList.contains('is-orb') && b.getAttribute('aria-label') === 'Add food'; }));
+    await W.page.evaluate(() => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await settle(W.page);
+    ok('and there is nothing in Settings to turn on', await W.page.locator('#fuSetOrb').count() === 0); await W.c.close();
+    const phone = (c, dark) => c.addInitScript(() => {
+      window.__ls = []; window.__hears = 0; window.__stops = 0; window.__mode = 'text'; window.__said = '';
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { setSnapshot: async () => {}, caps: async () => ({ group: false }), setIcon: async () => {}, tap: async () => {},
+        addListener: (n, f) => { const h = { n, f }; window.__ls.push(h); return Promise.resolve({ remove() { window.__ls = window.__ls.filter((x) => x !== h); } }); },
+        hear: () => { window.__hears++; if (window.__mode !== 'text') return Promise.resolve(window.__mode === 'denied' ? { denied: true } : window.__mode === 'none' ? { unavailable: true } : { text: '' }); return new Promise((res) => { window.__res = res; }); },
+        hearStop: async () => { window.__stops++; const q = window.__res; window.__res = null; if (q) q({ text: window.__said }); } } } };
+      window.fuN = () => fuDayOf(tk()).e.length;
+      window.__word = (t) => window.__ls.filter((x) => x.n === 'heard').forEach((x) => x.f({ text: t }));
+    });
+    const { c, page } = await ctx(seed(), { foods: true }), e0 = errors.length; await phone(c); await page.reload(); await page.waitForTimeout(1700);
+    const bar = () => page.evaluate(() => { const b = document.getElementById('fuBarAdd'), r = b.getBoundingClientRect(); return { orb: b.classList.contains('is-orb'), l: b.getAttribute('aria-label'), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(innerWidth - r.right), rings: b.querySelectorAll('ellipse').length, wave: b.querySelectorAll('.fu-wv i').length }; });
+    const b0 = await bar(); ok('in the app it is off until it is asked for', !b0.orb && b0.l === 'Add food', b0);
+    await page.evaluate(() => fuYouSheet('Settings', 'fuYouSet', fuYouSet, null, true)); await settle(page);
+    const tile = async () => page.evaluate(() => { const t = document.getElementById('fuSetOrb'); return { on: t.getAttribute('aria-checked'), t: t.innerText.replace(/\s*\n\s*/g, ' | '), l: t.getAttribute('aria-label') }; });
+    const s0 = await tile(); await page.click('#fuSetOrb'); await page.waitForTimeout(250); const s1 = await tile(), b1 = await bar();
+    ok('Mic button in Settings turns it on, says so, and the button changes under it there and then', s0.on === 'false' && s1.on === 'true' && /^Mic button \| On/.test(s1.t) && /plus/i.test(s1.l) && b1.orb && b1.l === 'Say what you ate' && b1.rings >= 3 && b1.wave === 6 && b1.w === b0.w && b1.h === b0.h && b1.r === b0.r, { s0, s1, b0, b1 });
+    await page.evaluate(() => fuCloseAll()); await settle(page); ok('it is kept, and in the backup', (await store(page)).orb === true); await page.reload(); await page.waitForTimeout(1700); ok('and there next time', (await bar()).orb);
+    const r0 = offReq.length + workerReq.length;
+    await page.click('#fuBarAdd'); await page.waitForTimeout(700);
+    const o1 = await page.evaluate(() => { const r = (q) => { const e = document.querySelector(q), b = e.getBoundingClientRect(); return { w: b.width, h: b.height, l: b.left, t: b.top, b: b.bottom }; }; return { up: document.querySelectorAll('.fu-orbs.is-up.is-live').length, op: getComputedStyle(document.getElementById('fuOrbs')).opacity, t: document.getElementById('fuOrbT').textContent, h: window.__hears, sheets: document.querySelectorAll('.fu-sheet').length, x: r('.fu-orbs .fu-x'), m: r('#fuOrbM'), a: r('#fuOrbA'), orb: r('.fu-orbw'), foc: document.activeElement.id }; });
+    ok('one press and it is listening, with nothing else to press', o1.up === 1 && o1.op === '1' && o1.h === 1 && o1.t === 'Say what you ate' && o1.sheets === 0 && o1.foc === 'fuOrbM', o1);
+    ok('everything on it is there to press, and the round of it is on the screen', [o1.x, o1.m, o1.a].every((z) => z.w >= 40 && z.h >= 40) && o1.m.w >= 60 && o1.a.h >= 44 && o1.orb.l >= 0 && o1.orb.l + o1.orb.w <= 390 && o1.a.b <= 844, o1);
+    await page.evaluate(() => window.__word('Log')); await page.waitForTimeout(200); await page.evaluate(() => window.__word('Log McChicken from McDonalds')); await page.waitForTimeout(200);
+    ok('the words come up in it as they are heard', await page.evaluate(() => document.getElementById('fuOrbT').textContent) === 'Log McChicken from McDonalds');
+    await page.evaluate(() => { window.__word('Log McChicken from McDonalds and latte'); window.__bare = 0; const t0 = performance.now(); (function f() { const e = document.elementFromPoint(195, 420); if (!e || !e.closest('.fu-sheet, .fu-orbs')) window.__bare++; if (performance.now() - t0 < 4600) requestAnimationFrame(f); })(); });
+    await page.waitForTimeout(4700);
+    const o2 = await page.evaluate(() => ({ orb: document.querySelectorAll('.fu-orbs').length, id: [...document.querySelectorAll('.fu-sheet')].map((x) => x.id).join(), t: (document.getElementById('fuSay') || { innerText: '' }).innerText.replace(/\s*\n\s*/g, ' | '), bare: window.__bare, log: fuN(), hears: window.__hears, stops: window.__stops, left: window.__ls.length }));
+    ok('a pause ends it, and the list is up to be checked before anything is logged', o2.orb === 0 && o2.id === 'fuSay' && /McChicken \| McDonald\u2019s/.test(o2.t) && /Latte, medium/.test(o2.t) && /Log both/.test(o2.t) && o2.log === 0 && o2.hears === 1 && o2.stops === 1 && o2.left === 0, o2);
+    ok('with no frame of the page behind between the two', o2.bare === 0, o2.bare); ok('and nothing sent', offReq.length + workerReq.length === r0, workerReq.slice(-2));
+    await page.evaluate(() => [...document.querySelectorAll('#fuSay button')].find((x) => /^Try again/.test(x.textContent)).click()); await page.waitForTimeout(800);
+    ok('Try again is this page again, listening', await page.evaluate(() => document.querySelectorAll('.fu-orbs.is-live').length === 1 && document.querySelectorAll('.fu-sheet').length === 0 && window.__hears === 2));
+    await page.evaluate(() => { window.__said = 'two eggs and a banana'; }); await page.click('#fuOrbM'); await page.waitForTimeout(900);
+    ok('the soundwave pressed ends it at once with the words it had', /Egg.*Banana/s.test(await page.evaluate(() => (document.getElementById('fuSay') || { innerText: '' }).innerText)));
+    await page.evaluate(() => [...document.querySelectorAll('#fuSay button')].find((x) => /^Log /.test(x.textContent)).click()); await page.waitForTimeout(900);
+    const lg = await page.evaluate(() => ({ n: fuN(), sheets: document.querySelectorAll('.fu-sheet').length })); ok('one press logs them and Today is there', lg.n === 2 && lg.sheets === 0, lg);
+    const press = async (mode, wait) => { await page.evaluate((m) => { window.__mode = m; window.__said = ''; }, mode); await page.click('#fuBarAdd'); await page.waitForTimeout(wait || 600); return page.evaluate(() => ({ t: (document.getElementById('fuOrbT') || { textContent: '' }).textContent, live: document.querySelectorAll('.fu-orbs.is-live').length, l: (document.getElementById('fuOrbM') || document.body).getAttribute('aria-label'), n: document.querySelectorAll('.fu-orbs').length })); };
+    const none = await press('empty'); await page.evaluate(() => { window.__mode = 'text'; }); const h1 = await page.evaluate(() => window.__hears); await page.click('#fuOrbM'); await page.waitForTimeout(300);
+    ok('nothing caught says so and stays, and the soundwave goes again', /Didn\u2019t catch that/.test(none.t) && none.live === 0 && none.l === 'Try again' && await page.evaluate((h) => window.__hears === h + 1 && document.querySelectorAll('.fu-orbs.is-live').length === 1, h1), none);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+    ok('Escape stops it listening and puts it away', await page.evaluate(() => document.querySelectorAll('.fu-orbs, .fu-sheet').length === 0 && window.__ls.length === 0 && window.__res === null));
+    const den = await press('denied'); await page.click('.fu-orbs .fu-x'); await page.waitForTimeout(500); const una = await press('none'); await page.click('.fu-orbs .fu-x'); await page.waitForTimeout(500);
+    ok('not allowed, and not able, each say what to turn on', /Allow the microphone and Speech Recognition/.test(den.t) && /Turn on Dictation/.test(una.t) && await page.locator('.fu-orbs').count() === 0, [den.t, una.t]);
+    await press('text'); await page.click('#fuOrbA'); await page.waitForTimeout(700);
+    ok('Search or scan is the add page the plus always was, and it stops listening', await page.evaluate(() => !!document.getElementById('fuQ') && document.querySelectorAll('.fu-orbs').length === 0 && window.__ls.length === 0));
+    await page.evaluate(() => fuCloseAll()); await settle(page);
+    await press('text'); await page.evaluate(() => window.__word('remove the banana')); await page.click('#fuOrbM'); await page.waitForTimeout(1400);
+    ok('and it removes as it logs, shown first', await page.evaluate(() => /banana/i.test((document.querySelector('.fu-sheet') || { innerText: '' }).innerText) && /Remove/.test((document.querySelector('.fu-sheet') || { innerText: '' }).innerText) && fuN() === 2)); await page.evaluate(() => fuCloseAll()); await settle(page);
+    await page.click('.fu-meal[data-meal="l"] .fu-add'); await settle(page); ok('the plus on a meal is still a plus', await page.locator('#fuQ').count() === 1 && await page.locator('.fu-orbs').count() === 0); await page.evaluate(() => fuCloseAll()); await settle(page);
+    /* pressed twice it is one page, and the second half of a double tap ends nothing */
+    await page.evaluate(() => { const b = document.getElementById('fuBarAdd'); b.click(); b.click(); }); await page.waitForTimeout(500); ok('a double press is one page', await page.locator('.fu-orbs').count() === 1); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    const col = await page.evaluate(async () => { const g = () => getComputedStyle(document.querySelector('#fuBarAdd .fu-orb'), '::before').borderTopColor, a = g(); fuIcoSet('violet'); await new Promise((q) => setTimeout(q, 250)); return [a, g()]; }).catch((e) => String(e).slice(0, 160));
+    ok('its colour is the app\'s, so it is the icon\'s', Array.isArray(col) && col[0] !== col[1], col);
+    ok('nothing threw over it', errors.slice(e0).length === 0, errors.slice(e0)); await c.close();
+    /* THE SMALLEST PHONE, a long sentence, and Reduce Motion */
+    const M = await ctx(seed({ orb: true }), { ctx: { viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' } }); await phone(M.c); await M.page.reload(); await M.page.waitForTimeout(600);
+    await M.page.click('#fuBarAdd'); await M.page.waitForTimeout(400);
+    const still = await M.page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.fu-orbs') && a.playState === 'running').length);
+    await M.page.evaluate(() => window.__word('log mcchicken from McDonalds and latte and 10 pieces of sushi and a chicken burrito from guzman y gomez with a coke zero and a hash brown and a banana and two eggs on toast')); await M.page.waitForTimeout(250);
+    const sm = await M.page.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), t = b('#fuOrbT'), m = b('#fuOrbM'), a = b('#fuOrbA'), w = b('.fu-orbw'), r = document.createRange(); r.selectNodeContents(document.getElementById('fuOrbT')); const l = [...r.getClientRects()].pop(); return { over: t.bottom - m.top, last: l.bottom - m.top, a: a.bottom, w: [w.left, w.right], sc: document.documentElement.scrollWidth }; });
+    ok('at 320 a long sentence keeps its newest words and never runs under the soundwave', sm.over <= 0.5 && sm.last <= 1 && sm.a <= 568 && sm.w[0] >= 0 && sm.w[1] <= 320 && sm.sc <= 320, sm);
+    ok('with Reduce Motion it stands still', still === 0, still); await M.c.close();
   }
 
   await browser.close();

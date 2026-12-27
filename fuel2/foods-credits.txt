@@ -1,0 +1,24 @@
+THE FOODS THAT COME WITH SOLVA FOOD
+
+foods-shop.txt
+  Packets sold in Australia, by barcode. Taken from Open Food Facts (https://world.openfoodfacts.org), made by its
+  contributors, on 27 December 2026. Only products whose energy agrees with their protein, carbohydrate and fat are
+  here, and names and brands are tidied. At its end are packets from Costco's Australian site, as printed there.
+  This list is a database derived from Open Food Facts and is made available under the Open Database Licence (ODbL) 1.0:
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Its contents are under the Database Contents Licence: https://opendatacommons.org/licenses/dbcl/1-0/
+  One product a line, tabs between: name, brand, g or m (per 100 g or per 100 ml), kJ, protein, carbohydrate, fat,
+  serving size, barcode.
+
+foods-eat.txt
+  Everyday foods and what a portion of them weighs: adapted from the Australian Food Composition Database (Release 3) and
+  AUSNUT 2023, Food Standards Australia New Zealand, https://www.foodstandards.gov.au, licensed under CC BY 4.0:
+  https://creativecommons.org/licenses/by/4.0/
+  Names are shortened, drinks are worked out per 100 ml, and a few dishes are two of its foods added together. Food
+  Standards Australia New Zealand does not endorse Solva Food.
+  Restaurant and cafe items: the figures each place publishes for its own menu in Australia. The names belong to them, and
+  none of them is connected with Solva Food. An item marked "calories only" is one whose place prints no more than that.
+  Red Rooster's are from its tables of December 2023 and January 2024, the last it has put out. Sushi Hub says nothing of
+  what a roll weighs, so its items are by the roll, piece or box. Kirkland Signature is Costco's own.
+  Hungry Jack's items with mayonnaise carry the energy their printed protein, carbohydrate and fat come to, because the
+  energy printed for its mayonnaise is a quarter of what its fat alone holds.
