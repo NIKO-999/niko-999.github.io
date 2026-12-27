@@ -438,7 +438,7 @@ svg { display: block; }
 .lf-wkdone.is-swap.is-out { opacity: 0; transition: opacity .3s; }
 @keyframes lf-bnin { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .lf-wkdone.is-swap > * { animation: none; } }
-body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 76px); }
+body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-wkdone::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%); transform: translateX(-100%); }
 .lf-wkdone.is-up::after { animation: lf-sweep 1.2s .3s var(--ease) forwards; }
 .lf-wkd-ic { width: 36px; height: 36px; border-radius: 50%; background: var(--log-g, var(--log)); color: var(--on-log); display: grid; place-items: center; flex: none; }
@@ -8045,7 +8045,7 @@ function lfSwap(e) {
     if (id === e.id) return;
     if (act.x.some(function (q) { return q !== e && q.id === id; })) { lfToast('That one is already in this workout'); return; }
     lfSwapTo(e, id);
-  }, 'Swap ' + e.n, e.from);
+  }, 'Swap ' + e.n, e.from, e.id);
 }
 /* MOVING AN EXERCISE. The workout is as long as it is and nobody does it in the order a program wrote it down: HOLD ONE AND DRAG IT to where you will do it. Move up and Move down were taken off its menu on request, and this is the way that took their place. The workout's own order follows, so it is saved, and logged, the way you set it. */
 /* The finger is down for a third of a second without moving, and the card lifts: anything sooner is a scroll. Every card shuts to its name while one is in the air, so the list is short enough to see where it is going, and the page is scrolled by the difference so the card stays under the finger. A superset is one card and moves as one. */
@@ -10358,7 +10358,8 @@ function lfGrouped(list) {
   return out;
 }
 
-function lfPicker(onPick, title, orig) {
+/* A SWAP STARTS WITH WHAT TRAINS THE SAME MUSCLE (like), then everything else as before. The one being swapped is not in it, since choosing it does nothing, and nor is anything this workout already has among the first ones. */
+function lfPicker(onPick, title, orig, like) {
   var b = el('<div><input class="lf-field" type="search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off" /><div class="lf-pplw"></div><div class="lf-list lf-sec"></div></div>');
   var mk = el('<button type="button" class="lf-btn is-full">' + IC.plus + 'Create exercise</button>');
   var s = lfSheet({ title: title || 'Add exercise', body: b, foot: [mk] });
@@ -10367,7 +10368,7 @@ function lfPicker(onPick, title, orig) {
   function paint() {
     list.textContent = '';
     var t = q.value.trim().toLowerCase();
-    var all = allEx().filter(function (e) { return e.id !== orig && (t ? e.n.toLowerCase().indexOf(t) >= 0 : grp === 'all' || lfPpl(e) === grp); });
+    var all = allEx().filter(function (e) { return e.id !== orig && e.id !== like && (t ? e.n.toLowerCase().indexOf(t) >= 0 : grp === 'all' || lfPpl(e) === grp); });
     /* THE EXERCISE THIS ONE STANDS IN FOR is at the top, marked, so going back to it is one press */
     var ox = orig && exById(orig);
     if (ox && (!t || ox.n.toLowerCase().indexOf(t) >= 0)) {
@@ -10378,7 +10379,9 @@ function lfPicker(onPick, title, orig) {
       list.appendChild(ol);
     }
     if (!all.length && !(ox && (!t || ox.n.toLowerCase().indexOf(t) >= 0))) { list.appendChild(el('<div class="lf-empty"><b>' + (allEx().length ? 'No match' : 'No exercises yet') + '</b>' + (allEx().length ? 'Try another word, or create it.' : 'Create one and it is here every time.') + '</div>')); return; }
-    lfGrouped(all).forEach(function (G) {
+    var gs = lfGrouped(all), lk = like && !t && grp === 'all' && exById(like), same = !lk || lk.m === 'Other' ? [] : all.filter(function (e) { return e.m === lk.m && !(act && act.x.some(function (q) { return q.id === e.id; })); });
+    if (same.length) { gs = lfGrouped(all.filter(function (e) { return same.indexOf(e) < 0; })); gs.unshift({ n: 'Also for ' + lk.m.toLowerCase(), es: same }); }
+    gs.forEach(function (G) {
       var h = el('<div class="lf-cap lf-pick-h"></div>'); h.textContent = G.n; list.appendChild(h);
       G.es.forEach(function (e) {
         var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div>' + IC.plus + '</button>');

@@ -906,6 +906,20 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
+  /* ── A SWAP STARTS WITH THE SAME MUSCLE. A hack squat was offered push-ups first ── */
+  {
+    const { c, page } = await ctx({ unit: 'kg', prog: 'ul' });
+    await page.click('#lfGo'); await settle(page);
+    const cur = (await page.locator('.lf-session .lf-ex:not(.is-fold) .lf-ex-n').first().textContent()).trim(), inWo = (await page.$$eval('.lf-session .lf-ex-n', (x) => x.map((e) => e.textContent.trim())));
+    await page.locator('.lf-session .lf-ex:not(.is-fold) .lf-more').first().click(); await settle(page); await page.locator('#lfExMenu .lf-xm-c', { hasText: 'Swap' }).click(); await page.waitForTimeout(700);
+    const sw = await top(page).evaluate((s) => { const l = [...s.querySelectorAll('.lf-list > *')], h = l.map((x, i) => x.classList.contains('lf-pick-h') ? i : -1).filter((i) => i >= 0), nm = (x) => x.querySelector('b').textContent, names = l.filter((x) => x.classList.contains('lf-li')).map(nm), first = l.slice(h[0] + 1, h[1]); return { cap: l[h[0]].textContent, first: first.map(nm), m: [...new Set(first.map((x) => x.querySelector('span').textContent.split(/ \u00b7 |, /)[0]))], names, twice: names.length - new Set(names).size }; });
+    ok('Swap opens on what trains the same muscle, leaves out itself and what the workout has from that part, and lists nothing twice', sw.m.length === 1 && sw.cap === 'Also for ' + sw.m[0].toLowerCase() && sw.first.length > 1 && !sw.first.some((n) => inWo.includes(n)) && !sw.names.includes(cur) && sw.twice === 0 && sw.names.length > 60, { cap: sw.cap, m: sw.m, first: sw.first, cur, n: sw.names.length, twice: sw.twice });
+    await page.keyboard.press('Escape'); await settle(page);
+    const bn = await page.evaluate(async () => { const b = document.createElement('div'); b.className = 'lf-wkdone is-up'; b.innerHTML = '<span class="lf-wkd-ic"></span><div><b>In sync</b><span class="lf-wkd-s">Maya is training too</span></div>'; document.body.appendChild(b); await new Promise((r) => setTimeout(r, 700)); const q = b.getBoundingClientRect(), f = document.querySelector('#lfFinHd').getBoundingClientRect(), n = document.querySelector('.lf-session .lf-ex:not(.is-fold) .lf-ex-n').getBoundingClientRect(); b.remove(); return { fin: f.bottom, top: q.top, bot: q.bottom, name: n.top }; });
+    ok('a banner in a workout covers neither Finish nor the exercise you are on', bn.top >= bn.fin && bn.bot <= bn.name + 1 && bn.bot > bn.top, bn);
+    await c.close();
+  }
+
   /* ── VOLUME OPENS ON ITS OWN SHEET ── */
   {
     const wo = (id, d, w, r) => ({ id, d, s: 1, e: 2, n: 'Legs', x: [{ id: 'hack', n: 'Hack squat', sets: [{ w, r }, { w, r }] }] });
