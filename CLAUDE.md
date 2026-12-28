@@ -231,6 +231,9 @@ Single-file apps that share a design system:
   number, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
+  START COUNTS YOU IN (`lfCount`), on request: one tap, never a hold ("without holding"), 3, 2, 1 in ash with the light climbing, over the workout
+  that is already open. A tap skips it; the Watch and Reduce Motion have none. Each number shakes the whole phone (`lfBig`, `count` and `go` in the
+  plugin, Core Haptics held at full strength), asked for as "not a small buzz". It is for starting a workout and nothing else.
   EACH AREA USES THE LIGHT ITS OWN WAY, on request ("different variations of the same language ... to match the area"), after one oval had ended up behind
   everything. Home's week stands up, a thin line a day as tall as what you moved (`#lfWkS`, `--h`); a set done lights its row, the last one brightest, and nothing else
   on that page is lit but the rest; a set count is words ("3 sets", "1 of 3", `.lf-ex-dots`); a setting that is on is dark glass lit from inside; Progress is every lift

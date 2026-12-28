@@ -3,6 +3,8 @@ import Capacitor
 import UIKit
 import UserNotifications
 import AVFoundation
+import AudioToolbox
+import CoreHaptics
 import Vision
 import ImageIO
 import PDFKit
@@ -107,12 +109,31 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 let g = UIImpactFeedbackGenerator(style: .heavy)
                 for i in 0..<3 { DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.16) { g.impactOccurred() } }
             case "medium": self.feelMedium.impactOccurred(); self.feelMedium.prepare()
+            case "count": self.shake(0.34)
+            case "go": self.shake(0.8)
             // a slide's own tick, the one the wheels in iOS give: a press repeated twenty times a second is a rattle
             case "notch": self.feelNotch.selectionChanged(); self.feelNotch.prepare()
             default: self.feelLight.impactOccurred(); self.feelLight.prepare()
             }
         }
         call.resolve()
+    }
+    // The whole phone, not a tap: the motor held at full strength, low and deep, with a hard knock at the front of it. A phone that cannot do that gets the buzz it gives for a call.
+    private var shaker: CHHapticEngine?
+    private func shake(_ secs: TimeInterval) {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate); return }
+        do {
+            let e = try shaker ?? CHHapticEngine()
+            if shaker == nil { e.playsHapticsOnly = true; e.isAutoShutdownEnabled = true; shaker = e }
+            try e.start()
+            let full = CHHapticEventParameter(parameterID: .hapticIntensity, value: 1)
+            let knock = CHHapticEvent(eventType: .hapticTransient, parameters: [full, CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.6)], relativeTime: 0)
+            let hum = CHHapticEvent(eventType: .hapticContinuous, parameters: [full, CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.2)], relativeTime: 0, duration: secs)
+            try e.makePlayer(with: CHHapticPattern(events: [knock, hum], parameters: [])).start(atTime: CHHapticTimeImmediate)
+        } catch {
+            shaker = nil
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        }
     }
     // Kept, and got ready again after each one: a new one made for every tick comes late, and some never come.
     private lazy var feelLight = UIImpactFeedbackGenerator(style: .light)

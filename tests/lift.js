@@ -2805,6 +2805,28 @@ const freeze = (at) => `(() => {
     await c8.close();
   }
 
+  /* ── 3, 2, 1: one tap on Start counts you in, shaking the whole phone, over a workout that is already open. ── */
+  {
+    const run = async (o, how) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, o)); await c.addInitScript(freeze('2026-11-02T07:00:00'));
+      await c.addInitScript(`window.__lfCount = 1; window.__h = []; try { localStorage.setItem('lift.frames.v1', '1'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, wkSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, tour: true }))}); } catch (e) {}
+        window.__fire = {}; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({ addListener: (n, f) => { window.__fire[n] = f; return Promise.resolve({ remove() {} }); }, haptic: (a) => { window.__h.push(a.kind); return Promise.resolve({}); } }, { get: (t, k) => t[k] || (() => Promise.resolve({})) }) } };
+        new MutationObserver(() => { const q = document.querySelector('#lfCount'); if (q && q.dataset.n && (window.__n = window.__n || []).indexOf(q.dataset.n) < 0) window.__n.push(q.dataset.n); }).observe(document, { subtree: true, childList: true, attributes: true });`);
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(URL); await pg.waitForSelector('#lfGo');
+      const v = await how(pg); await c.close(); return v;
+    };
+    const see = (pg) => pg.evaluate(() => ({ up: !!document.querySelector('#lfCount:not(.is-out)'), open: !!document.querySelector('.lf-session'), n: window.__n || [], h: window.__h }));
+    const gone = (pg) => pg.waitForFunction(() => !document.querySelector('#lfCount'), null, { timeout: 30000 }).catch(() => {});
+    const a = await run({}, async (pg) => { await pg.click('#lfGo'); const w = await see(pg); await gone(pg); return [w, await see(pg)]; });
+    ok('one tap on Start counts you in, with the workout already open behind it', a[0].up && a[0].open && !a[1].up && a[1].open && a[1].n.join() === '3,2,1', a);
+    ok('three big shakes and a longer one for the go', a[1].h.filter((k) => k === 'count').length === 3 && a[1].h.filter((k) => k === 'go').length === 1, a[1].h);
+    const b = await run({}, async (pg) => { await pg.click('#lfGo'); await pg.waitForFunction(() => (window.__n || []).length, null, { timeout: 20000 }).catch(() => {}); await pg.click('#lfCount', { timeout: 5000 }).catch(() => {}); await gone(pg); await pg.waitForTimeout(400); return see(pg); });
+    ok('a tap skips the count, and nothing goes off after it', b.open && !b.up && b.h.indexOf('go') < 0, b);
+    const d = await run({ reducedMotion: 'reduce' }, async (pg) => { await pg.click('#lfGo'); return see(pg); });
+    ok('Reduce Motion has no count', d.open && !d.up && d.h.indexOf('count') < 0, d);
+    const e = await run({}, async (pg) => { await pg.evaluate(() => window.__fire.watchMsg({ t: 'start' })); await pg.waitForTimeout(400); return see(pg); });
+    ok('nor has a workout started on the Watch', e.open && !e.up && e.h.indexOf('count') < 0, e);
+  }
   /* ── THE IPHONE APP'S HOOKS: haptics, a screen that stays on, the set sent to the Watch and a set logged from it. The plugin is stood in for by a recorder. ── */
   {
     const c2 = await browser.newContext(PHONE);
