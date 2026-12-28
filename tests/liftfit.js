@@ -34,7 +34,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 (async () => {
   const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
   /* THE APP STARTS ON LIGHT NOW and every figure in this file was measured on the dark face, so a context starts on dark unless it says freshMode: the one place that asks what a phone with nothing stored gets. Seeded only when ABSENT, so a context that stores a choice of its own keeps it. */
-  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); await c.addInitScript('window.__lfCalm = 1'); /* nothing in this file ever reaches the live worker: a block that answers for it adds a route of its own, and the later route wins */ await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' })); await c.addInitScript('window.__lfNoCyAsk = 1;'); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
+  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { o = Object.assign({}, o); const fresh = o.freshMode; delete o.freshMode; const c = await nc(o); await c.addInitScript('window.__lfCalm = 1; window.__lfLegs = 1'); /* nothing in this file ever reaches the live worker: a block that answers for it adds a route of its own, and the later route wins */ await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' })); await c.addInitScript('window.__lfNoCyAsk = 1;'); if (!fresh) await c.addInitScript(`try { if (!localStorage.getItem('lift.mode.v1')) localStorage.setItem('lift.mode.v1', 'dark'); } catch (e) {}`); return c; }; }
   const errors = [];
 
   async function open(seed, at, ctxo) {
@@ -1713,7 +1713,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* shoulders and back, in their parts, with nothing counted twice */
     const bar = (m) => p.evaluate((m) => parseFloat(document.querySelector('#lfLegs .lf-vr[data-m="' + m + '"] em').textContent), m);
     ok('a face pull counts once: for Rear delts, not for Shoulders as well', await bar('Rear delts') === 3 && await bar('Shoulders') === 6, [await bar('Rear delts'), await bar('Shoulders')]);
-    await p.evaluate(() => { const b = document.querySelector('#lfVMore'); if (b && document.querySelector('#lfLegs .lf-vr[data-m="Shoulders"]').hidden) b.click(); }); await p.click('#lfLegs .lf-vr[data-m="Shoulders"]'); await settle(p); await p.click('#lfMsStats'); await p.waitForTimeout(200);
+    await p.click('#lfLegs .lf-vr[data-m="Shoulders"]'); await settle(p); await p.click('#lfMsStats'); await p.waitForTimeout(200);
     const sh = await parts();
     ok('Shoulders opens into front delts, side delts and rear delts, and the rear delts are the face pulls only', sh.length === 3 && /^Front delts=/.test(sh[0]) && /^Side delts=/.test(sh[1]) && /^Rear delts=3/.test(sh[2]), sh);
     ok('the parts add up to the parent: front plus side plus the press is the 6 on the list, with the rear delts held apart', await p.evaluate(() => { const v = (k) => { const r = [...document.querySelectorAll('.lf-ms-parts .lf-sb')].find((x) => x.querySelector('span').textContent === k); return parseFloat(r.querySelector('em').textContent.replace('\u00bd', '.5')) || 0; }; return v('Front delts') + v('Side delts') === 6; }));

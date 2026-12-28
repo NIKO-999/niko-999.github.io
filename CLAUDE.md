@@ -80,6 +80,7 @@ Single-file apps that share a design system:
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.
+  Four pieces of lit glass over a plain list was built and turned down ("Leave it to how it was").
   ANOTHER MACHINE IS ONE RECORD HOWEVER THE EXERCISE IS SPELLED, on report: a split saying
   "Tricep push downs" made its own copy of "Triceps pushdowns", and every machine logged on
   the first said Not used yet. `lfExKey` reads a name without spaces, dashes and plurals;
@@ -233,7 +234,7 @@ Single-file apps that share a design system:
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
-  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: a flame lit from inside, its number in white, "days". THE FLAME HAS TWO TONGUES AND A WIDE FOOT, on report ("That looks like a period"): with one point it was the calendar's own drop. A number that went from white to orange was turned down. ONLY A DAY
+  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: a flame lit from inside and its number in white, nothing else. A press opens a card in the middle that plays (`lfStreakCard`), on request: the flame catches, the number counts up, then the week lights a day at a time, each by a spark off the flame. The flame is the only light on it, and How streaks work is a line of words at its foot. THE FLAME HAS TWO TONGUES AND A WIDE FOOT, on report ("That looks like a period"): with one point it was the calendar's own drop. A number that went from white to orange was turned down. ONLY A DAY
   YOU TRAINED ADDS ONE, on request (`lfDayStreakNow`): a rest day, a day off the split and a freeze add nothing and keep it going, and a missed workout ends it unless its week still reached the goal (`lfWkHeld`).
   WHEN IT HAS GONE UP, THE NEXT OPEN SHOWS IT (`lfStkHi`), on request, chosen off six that could be played: yesterday's number in sand falls apart, today's
   comes out of it and flies to its place. Once a rise, over Home and nothing else, a tap skips it, and the number last shown is `lift.stk.v1`, this phone's own.
@@ -251,6 +252,7 @@ Single-file apps that share a design system:
   START COUNTS YOU IN (`lfCount`), on request: one tap, never a hold ("without holding"), 3, 2, 1 in sand with the light climbing, over the workout
   that is already open. A tap skips it; the Watch and Reduce Motion have none. Each number shakes the whole phone (`lfBig`, `count` and `go` in the
   plugin, Core Haptics held at full strength), asked for as "not a small buzz". It is for starting a workout and nothing else.
+  THE MUSCLES ARE ONE LINE ON HOME, on request (`lfLegCard`): Weekly set targets and the sets so far. A press opens the list under it, bars growing in one after the other, with the cardio and Edit targets at its foot. A test sets `__lfLegs` to find it open.
   EACH AREA USES THE LIGHT ITS OWN WAY, on request ("different variations of the same language ... to match the area"), after one oval had ended up behind
   everything. Home's week stands up, a thin line a day as tall as what you moved (`#lfWkS`, `--h`); a set done lights its row, the last one brightest, and nothing else
   on that page is lit but the rest; a set count is words ("3 sets", "1 of 3", `.lf-ex-dots`); a setting that is on is dark glass lit from inside; Progress is every lift

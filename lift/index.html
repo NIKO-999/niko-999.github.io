@@ -3991,6 +3991,28 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-lab u { text-decoration: none; } .lf-lab.has-stk { display: flex; align-items: baseline; white-space: nowrap; } @media (max-width: 359px) { .has-stk > span u { display: none; } } #lfHome .lf-today.is-done > .lf-lab:first-child { margin-bottom: 58px; } #lfHome .lf-today > #lfDone { position: static; display: inline-flex; margin: 0 0 4px; padding: 0; background: none; font-size: 14px; } .lf-stk { position: relative; margin-left: auto; flex: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font: inherit; color: var(--dim); } #lfHome .lf-today .lf-stk span { margin: 0; } #lfHome .lf-today .lf-stk b { margin: 0; } .lf-stk b { position: relative; font-size: 19px; line-height: 1; letter-spacing: -.02em; font-weight: 600; color: var(--ink); } .lf-stk::before { content: ''; position: absolute; inset: -14px -8px; }
 /* the number is lit itself, nothing behind it */
 .lf-stk b { color: #fff; } .lf-stk .lf-flm { width: 17px; height: 20px; align-self: center; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--log) 45%, rgba(255, 255, 255, .8))); } .lf-flm .f1 { stop-color: color-mix(in srgb, var(--log) 22%, #fff); } .lf-flm .f2 { stop-color: color-mix(in srgb, var(--log) 52%, #fff); } .lf-flm .f3 { stop-color: color-mix(in srgb, var(--log) 74%, #fff); }
+/* the streak, opened: a flame that breathes, its light behind it, and the week it lights */
+.lf-fk { position: relative; text-align: center; padding: 6px 0 2px; } .lf-fk > b { display: block; margin-top: 14px; font-size: 76px; line-height: 1; font-weight: 650; letter-spacing: -.05em; color: #fff; } .lf-fk > span { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.lf-fk-f { position: relative; width: 104px; height: 124px; margin: 0 auto; } .lf-fk-f > i { position: absolute; inset: 0; transform-origin: 50% 96%; opacity: .16; transform: scale(.72, .5); filter: grayscale(1); transition: transform .7s cubic-bezier(.2, 1.5, .4, 1), opacity .5s ease; } .lf-fk-f svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 96%; }
+.lf-fk-f > u { position: absolute; left: 50%; top: 58%; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; opacity: 0; transform: scale(.5); background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 52%, transparent), color-mix(in srgb, var(--log) 17%, transparent) 48%, transparent); transition: opacity 1s ease, transform 1.3s var(--ease); }
+.lf-fk.is-lit .lf-fk-f > i { opacity: 1; transform: none; filter: none; } .lf-fk.is-lit .lf-fk-f > i + i { transition-delay: .12s; } .lf-fk.is-lit .lf-fk-f > u { opacity: 1; transform: none; }
+.lf-fk .k1 { stop-color: color-mix(in srgb, var(--log) 34%, #fff); } .lf-fk .k2 { stop-color: var(--log); } .lf-fk .k3 { stop-color: color-mix(in srgb, var(--log) 74%, #000); }
+.lf-fk.is-lit .lf-fk-f > i svg { animation: lf-fkA 3.1s ease-in-out infinite; } .lf-fk.is-lit .lf-fk-f > i + i svg { animation: lf-fkB 2.3s ease-in-out infinite; }
+@keyframes lf-fkA { 0%, 100% { transform: none; } 28% { transform: skewX(2.4deg) scale(.985, 1.035); } 61% { transform: skewX(-2deg) scale(1.015, .98); } } @keyframes lf-fkB { 0%, 100% { transform: none; } 34% { transform: skewX(-3.4deg) scale(.95, 1.07); } 70% { transform: skewX(3deg) scale(1.03, .94); } }
+.lf-fk-f > s { position: absolute; left: 50%; top: 30%; width: 3px; height: 3px; border-radius: 50%; background: color-mix(in srgb, var(--log) 45%, #fff); opacity: 0; } .lf-fk.is-lit .lf-fk-f > s { animation: lf-fkC 3.4s linear infinite; } .lf-fk-f > s:nth-of-type(2) { --x: 22px; animation-delay: .7s !important; } .lf-fk-f > s:nth-of-type(3) { --x: -30px; animation-delay: 1.4s !important; } .lf-fk-f > s:nth-of-type(4) { --x: 34px; animation-delay: 2.1s !important; } .lf-fk-f > s:nth-of-type(5) { --x: -8px; animation-delay: 2.7s !important; }
+@keyframes lf-fkC { 0% { opacity: 0; transform: translate3d(0, 20px, 0); } 14% { opacity: .9; } 62% { opacity: .5; } 100% { opacity: 0; transform: translate3d(var(--x, -16px), -74px, 0) scale(.4); } }
+.lf-fk-w { display: grid; grid-template-columns: repeat(7, 1fr); margin: 26px 0 0; } .lf-fk-w > span { display: grid; justify-items: center; gap: 9px; } .lf-fk-w u { text-decoration: none; font-size: 13px; font-weight: 500; color: var(--quiet); transition: color .4s; } .lf-fk-w i { position: relative; isolation: isolate; width: 14px; height: 14px; display: grid; place-items: center; } .lf-fk-w i::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 30%, transparent); transition: transform .45s cubic-bezier(.2, 1.7, .4, 1), background .3s; } .lf-fk-w i::after { content: ''; position: absolute; z-index: -1; left: -15px; top: -15px; width: 44px; height: 44px; border-radius: 50%; opacity: 0; transform: scale(.3); background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 70%, transparent), transparent); transition: opacity .5s, transform .7s var(--ease); }
+.lf-fk-w .is-to i::before { opacity: .5; } .lf-fk-w .is-on.is-in i::before { transform: scale(2.4); background: #fff; } .lf-fk-w .is-on.is-in i::after { opacity: 1; transform: none; } .lf-fk-w .is-on.is-in u, .lf-fk-w .is-now u { color: var(--ink); } .lf-fk-w .is-fz i::before { content: none; } .lf-fk-w .is-fz i { opacity: .25; transition: opacity .5s; } .lf-fk-w .is-fz.is-in i { opacity: 1; } .lf-fk-w i svg { width: 15px; height: 15px; }
+.lf-fk-s { position: absolute; width: 0; height: 0; z-index: 2; } .lf-fk-s i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, #fff 0 22%, color-mix(in srgb, var(--log) 75%, transparent) 40%, transparent); }
+.lf-sheet.lf-fks .lf-sh-bd { overflow: visible; -webkit-mask: none !important; mask: none !important; } .lf-sheet.lf-fks .lf-sh-hd { position: relative; z-index: 1; } .lf-sheet.lf-fks .lf-sh-bd { padding-bottom: 6px !important; } .lf-sheet.lf-fks .lf-sh-ft { padding-top: 4px; padding-bottom: 14px !important; } .lf-sheet.lf-fks .lf-sh-ft .lf-btn.lf-fk-h { background: none; box-shadow: none; font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--ink) 82%, transparent); }
+@media (max-width: 359px) { .lf-fk > b { font-size: 64px; } .lf-fk-f { width: 90px; height: 107px; } }
+@media (prefers-reduced-motion: reduce) { .lf-fk *, .lf-fk *::before, .lf-fk *::after { animation: none !important; transition: none !important; } }
+/* the muscles on one line, and the list it opens */
+.lf-lgl { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; text-align: left; color: var(--ink); } .lf-lgl b { flex: 1; font-size: 15.5px; font-weight: 600; letter-spacing: -.018em; } .lf-lgl span { font-size: 13.5px; color: var(--dim); } .lf-lgl .lf-ic { width: 15px; height: 15px; margin-right: -2px; color: var(--quiet); transform: rotate(90deg); transition: transform .45s var(--ease); } .lf-lgl[aria-expanded="true"] .lf-ic { transform: rotate(270deg); }
+.lf-lgd > .lf-vol { margin-top: 8px; } .lf-lgd > .lf-vr-ed { display: block; margin: 6px 0 0; padding: 0; color: var(--quiet); font-size: 13.5px; font-weight: 450; }
+.lf-lgd.is-in .lf-vr, .lf-lgd.is-in > .lf-cd-wk, .lf-lgd.is-in > .lf-vr-ed { animation: lf-lgI .55s calc(60ms + var(--k, 11) * 38ms) var(--ease) backwards; } .lf-lgd.is-in .lf-vr i b { transform-origin: 0 50%; animation: lf-lgB .8s calc(160ms + var(--k, 11) * 38ms) var(--ease) backwards; }
+@keyframes lf-lgI { from { opacity: 0; transform: translate3d(0, 10px, 0); } } @keyframes lf-lgB { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .lf-lgd.is-in * { animation: none !important; } }
 /* words on the light are whiter than words on black */
 #lfHome .has-stk > span, #lfHome .lf-stk > span { color: rgba(255, 255, 255, .8) !important; }
 .lf-cyc-band { fill: url(#lfCcB); opacity: .1; } .lf-cyc-line { stroke: url(#lfCcL); stroke-width: 1.6; } .lf-cyc-dot { fill: url(#lfCcD); }
@@ -6628,6 +6650,31 @@ function lfFreezeSheet() {
     sh = lfSheet({ title: 'Streak freezes', body: body, foot: [done], key: 'freezes' });
     done.addEventListener('click', function () { sh.close(); });
 }
+/* YOUR STREAK, OPENED, on request ("have it come up with a card body with animation"), in the order they picked: the flame catches, the number counts up beside it, then this week's seven days light one by one, each by a spark thrown off the flame. A trained day is a point of light, a frozen one is ice, a day with nothing is a speck. Everything moves by transform and opacity alone, and with Reduce Motion it is simply there. How streaks work is a line of words under it */
+var LF_FLB = '<svg viewBox="3 1 18 21.5"><defs><radialGradient id="lfFk1" cx=".5" cy=".9" r=".98"><stop offset="0" stop-color="#fff"/><stop offset=".2" class="k1"/><stop offset=".5" class="k2"/><stop offset="1" class="k3"/></radialGradient></defs><path d="M13.6 1.6c.5 3.7 2.3 5.3 4 7.3 1.7 2 2.9 3.9 2.9 6.3 0 4-3.6 6.9-8.4 6.9-5 0-8.6-3-8.6-7.2 0-2.9 1.5-5.1 3.3-7.3.3 1.6.9 2.7 2 3.4C8.4 7.4 9.9 3.9 13.6 1.6z" fill="url(#lfFk1)"/></svg>',
+  LF_FLC = '<svg viewBox="3 1 18 21.5"><defs><radialGradient id="lfFk2" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="12" cy="16" rx="4.6" ry="6.2" fill="url(#lfFk2)"/></svg>';
+function lfStreakCard() {
+  var n = lfDayStreakNow(), mon = monday(today()), tk = ymd(today()), calm = lfReduced() || !document.body.animate, off = {}, did = []; if (!n) { lfStreakHow(); return; }
+  lfProg().days.forEach(function (d) { off[d.dow] = 1; });
+  var b = el('<div class="lf-fk" role="img"><div class="lf-fk-f"><u></u><i>' + LF_FLB + '</i><i>' + LF_FLC + '</i><s></s><s></s><s></s><s></s><s></s></div><b class="lf-num"></b><span>day streak</span><div class="lf-fk-w"></div></div>'), num = $('b', b), wk = $('.lf-fk-w', b), fl = $('.lf-fk-f', b);
+  for (var i = 0; i < 7; i++) { var d = addDays(mon, i), k = ymd(d), x = el('<span><i></i><u></u></span>'); $('u', x).textContent = 'MTWTFSS'[i]; if (woOn(k).length) { x.className = 'is-on'; did.push(DOW_LONG[d.getDay()]); } else if (lfFz(k)) { x.className = 'is-fz'; $('i', x).innerHTML = lfFzI(); } else if (k > tk) x.className = 'is-to'; if (k === tk) x.classList.add('is-now'); wk.appendChild(x); }
+  b.setAttribute('aria-label', n + ' day streak. ' + (did.length ? 'Trained ' + did.join(', ') + ' this week.' : 'Not trained yet this week.'));
+  var how = el('<button type="button" class="lf-btn lf-fk-h">How streaks work</button>'), s = lfSheet({ title: 'Your streak', body: b, foot: [how], cls: 'is-mid lf-fks', key: 'streakc' }); /* no lamp from the side: the flame is the light in this one */
+  how.addEventListener('click', function () { s.close(true); lfStreakHow(); });
+  var day = $$('.lf-fk-w > span', b); num.textContent = n; if (calm) { b.classList.add('is-lit'); day.forEach(function (x) { x.classList.add('is-in'); }); return; }
+  num.textContent = 0; setTimeout(function () { if (!b.isConnected) return; b.classList.add('is-lit'); buzz(14); }, 220);
+  var t0 = 0, ms = Math.min(1500, 620 + n * 60), tick = -1; function count(T) { if (!b.isConnected) return; if (!t0) t0 = T; var p = Math.min(1, (T - t0) / ms), v = Math.round(n * (1 - Math.pow(1 - p, 3))), q = Math.floor(Math.min(n, 12) * (1 - Math.pow(1 - p, 3))); if (+num.textContent !== v) num.textContent = v; if (q !== tick) { tick = q; buzz(4); } if (p < 1) requestAnimationFrame(count); else week(); }
+  setTimeout(function () { requestAnimationFrame(count); }, 420);
+  function week() { day.forEach(function (x, i) { setTimeout(function () { if (!b.isConnected) return; if (!x.classList.contains('is-on')) { x.classList.add('is-in'); return; } spark(x); }, 120 + i * 130); }); }
+  /* one spark: across at an even speed, up and over and then down, so it falls on the day it lights */
+  function spark(x) {
+    var a = $('i', fl).getBoundingClientRect(), z = $('i', x).getBoundingClientRect(), p = b.getBoundingClientRect(), X0 = a.left + a.width / 2 - p.left, Y0 = a.top + a.height * .62 - p.top, dx = z.left + z.width / 2 - p.left - X0, dy = z.top + z.height / 2 - p.top - Y0, o = el('<em class="lf-fk-s"><i></i></em>');
+    o.style.left = X0 + 'px'; o.style.top = Y0 + 'px'; b.appendChild(o);
+    o.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + dx + 'px,0,0)' }], { duration: 520, easing: 'linear', fill: 'forwards' });
+    $('i', o).animate([{ transform: 'translate3d(0,0,0) scale(.4)', opacity: 0, easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: 'translate3d(0,-26px,0) scale(1)', opacity: 1, offset: .3, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: 'translate3d(0,' + dy + 'px,0) scale(.8)', opacity: 1 }], { duration: 520, fill: 'forwards' });
+    setTimeout(function () { o.remove(); x.classList.add('is-in'); buzz(10); }, 520);
+  }
+}
 function lfStreakHow() {
   var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>'), sn = lfDayStreakNow(), wn = lfStreakNow();
   /* yours first: it is opened from the streak itself */
@@ -6782,12 +6829,12 @@ function lfRenderHome() {
   var ac = lfAshCard(); if (ac) root.appendChild(ac);
 }
 
-/* YOUR STREAK, on request, at the top right of Home: a flame lit from inside, its number in white and the word days, picked off five. TWO TONGUES AND A WIDE FOOT, on report ("that looks like a period"): with one point and a round bottom it was the calendar's own drop. It was the number alone, white into the app's colour, and that was the part not liked. Nothing until there is one. Pressing it says how it works */
+/* YOUR STREAK, on request, at the top right of Home: a flame lit from inside and its number in white, nothing else (the word days was there and went, on request). A press opens it as a card that plays (`lfStreakCard`). TWO TONGUES AND A WIDE FOOT, on report ("that looks like a period"): with one point and a round bottom it was the calendar's own drop. It was the number alone, white into the app's colour, and that was the part not liked. Nothing until there is one */
 var LF_FLM = '<svg class="lf-flm" viewBox="3 1 18 21.5" aria-hidden="true"><defs><radialGradient id="lfFlm" cx=".5" cy=".82" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".34" class="f1"/><stop offset=".72" class="f2"/><stop offset="1" class="f3"/></radialGradient></defs><path d="M13.6 1.6c.5 3.7 2.3 5.3 4 7.3 1.7 2 2.9 3.9 2.9 6.3 0 4-3.6 6.9-8.4 6.9-5 0-8.6-3-8.6-7.2 0-2.9 1.5-5.1 3.3-7.3.3 1.6.9 2.7 2 3.4C8.4 7.4 9.9 3.9 13.6 1.6z" fill="url(#lfFlm)"/></svg>';
 function lfStkTop(c) {
   var n = lfDayStreakNow(), l = $('.lf-lab', c), dn = $('#lfDone', c); if (dn && l) l.parentNode.insertBefore(dn, l.nextSibling); /* Completed stands over the name it is about, clear of the streak */ if (!n || !l) return;
-  var b = el('<button type="button" class="lf-stk" id="lfRunTop">' + LF_FLM + '<b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = n === 1 ? 'day' : 'days';
-  b.setAttribute('aria-label', n + ' day streak. How streaks work'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakHow(); });
+  var b = el('<button type="button" class="lf-stk" id="lfRunTop">' + LF_FLM + '<b class="lf-num"></b></button>'); $('b', b).textContent = n;
+  b.setAttribute('aria-label', n + ' day streak'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakCard(); });
   l.classList.add('has-stk'); l.appendChild(b);
 }
 /* YOUR STREAK, WHEN THE APP OPENS AND IT HAS GONE UP, chosen by the user off six that could be played ("I like that streak thing when you open the app"): yesterday's number in sand falls apart, today's comes out of it, and it flies to its own place at the top right of Home. Only over Home with nothing else on the screen, once for each time it goes up, never for a first day, and a tap skips it. The number it last showed is this phone's own (lift.stk.v1), in no backup. None with Reduce Motion */
@@ -7267,17 +7314,20 @@ function lfSubSets(from, to) {
   if (act && ymd(new Date(act.s)) >= a) act.x.forEach(function (e) { add(e.id, e.sets.filter(function (s) { return s.ok; }).length); });
   return out;
 }
+/* YOUR MUSCLES ARE ONE LINE ON HOME, on request ("Muscles on one line"): the name and the sets so far. A press opens the list under it, every muscle with its bar growing in after the one above, the cardio, and Edit targets at its foot. It stays open until you leave the app. Lower back, the order and the targets are as they were */
 var lfVAll = false;
 function lfLegCard() {
   var nBefore = S.focus.length, aBefore = S.aux; lfAuxMig(); if (S.focus.length !== nBefore || aBefore) lfSave();
   var m = monday(today()), got = lfMuscleSets(m, addDays(m, 6));
-  var c = el('<div class="lf-card" id="lfLegs"><div class="lf-hd"><span class="lf-lab">Weekly set targets</span><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div><div class="lf-vol"></div></div>');
-  /* THE TARGETS ARE YOURS: a row opens its own, the header the list. */
+  var c = el('<div class="lf-card" id="lfLegs"><button type="button" class="lf-lgl" id="lfLegO" aria-controls="lfLegD"><b>Weekly set targets</b><span class="lf-num"></span>' + IC.chev + '</button><div class="lf-lgd" id="lfLegD"><div class="lf-vol"></div><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div></div>'), line = $('#lfLegO', c), draw = $('#lfLegD', c), open = function () { return lfVAll || !!window.__lfLegs; };
+  draw.hidden = !open(); line.setAttribute('aria-expanded', open() ? 'true' : 'false');
+  line.addEventListener('click', function () { lfVAll = !open(); line.setAttribute('aria-expanded', lfVAll ? 'true' : 'false'); draw.classList.toggle('is-in', lfVAll); lfDrawer(draw, lfVAll); });
+  /* THE TARGETS ARE YOURS: a row opens its own, Edit targets the list. */
   $('#lfTgEdit', c).addEventListener('click', lfZonesSheet);
   var ts = lfTargets(), cdm = 0, a0 = ymd(m), a1 = ymd(addDays(m, 6));
   S.wo.forEach(function (w) { if (w.cd && w.d >= a0 && w.d <= a1) cdm += w.cd.m; });
   if (act && act.cd && ymd(new Date(act.s)) >= a0) cdm += act.cd.m;
-  var sd = 0, sg = 0; ts.forEach(function (t) { sd += Math.min(got[t[0]] || 0, t[2]); sg += t[2]; }); if (sg) { $('#lfTgEdit', c).textContent = lfSetsN(sd) + ' of ' + sg; $('#lfTgEdit', c).setAttribute('aria-label', 'Edit targets, ' + lfSetsN(sd) + ' of ' + sg + ' sets this week'); }
+  var sd = 0, sg = 0; ts.forEach(function (t) { sd += Math.min(got[t[0]] || 0, t[2]); sg += t[2]; }); if (sg) $('.lf-num', line).textContent = lfSetsN(sd) + ' of ' + sg; line.setAttribute('aria-label', 'Weekly set targets' + (sg ? ', ' + lfSetsN(sd) + ' of ' + sg + ' sets this week' : ''));
   if (!ts.length) $('.lf-vol', c).appendChild(el('<div class="lf-lab">No muscles picked yet. Tap Edit targets to add one.</div>'));
   /* LOWER BACK IS A PART OF BACK on this list: it keeps its own target and its own bar, and you see both on Back's page, but it is not a line of its own here */
   ts.filter(function (t) { return t[0] !== 'Lower back'; }).forEach(function (t, i) {
@@ -7294,15 +7344,10 @@ function lfLegCard() {
     $('em', row).textContent = lfSetsN(n) + ' / ' + lfRange(t[1], t[2]);
     $('.lf-vol', c).appendChild(row);
   });
-  /* SIX, THEN THE REST A PRESS AWAY, on request: the ones this week is about first, and it stays open until you leave the app */
-  var vr = $$('.lf-vol > *', c), nr = $$('.lf-vr', c), rest = nr.length > 7 ? vr.slice(vr.indexOf(nr[6])) : [];
-  if (rest.length) {
-    var fb = el('<button type="button" class="lf-vmore" id="lfVMore"><span></span>' + IC.chev + '</button>'), fs = function () { rest.forEach(function (x) { x.hidden = !lfVAll; }); $('span', fb).textContent = lfVAll ? 'Show fewer' : 'All ' + nr.length + ' muscles'; fb.setAttribute('aria-expanded', lfVAll ? 'true' : 'false'); };
-    fb.addEventListener('click', function () { lfVAll = !lfVAll; fs(); }); fs(); $('.lf-vol', c).appendChild(fb);
-  }
+  $$('.lf-vr', c).forEach(function (x, k) { x.style.setProperty('--k', k); });
   var cl = el('<div class="lf-hd lf-cd-wk"><span class="lf-lab">Cardio</span><span class="lf-lab lf-num"></span></div>');
   $('.lf-num', cl).textContent = cdm ? cdm + ' min this week' : 'none this week';
-  c.appendChild(cl);
+  draw.insertBefore(cl, $('#lfTgEdit', c));
   return c;
 }
 
