@@ -37,6 +37,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "idleSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "idleClear", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "remindSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notesSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthSave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthWeight", returnType: CAPPluginReturnPromise),
@@ -177,8 +178,22 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         }
     }
 
-    // NO NOTIFICATION WHEN A REST ENDS: the rest is its Live Activity countdown and the in-app tones. A notification that an older build scheduled is still cancelled below, so it cannot go off after a workout.
-    private func cancelRestNote() { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"]) }
+    // THE REST IS OVER, on a phone that is locked or in another app, and only when the page sends the words for it, which it does only once somebody has said yes to notifications. iOS does not show it while the app is open. Every rest replaces the one before, and the end of a rest or of the workout takes it back.
+    private func cancelRestNote() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"])
+        center.removeDeliveredNotifications(withIdentifiers: ["lift.rest.over"])
+    }
+    private func bookRestNote(_ endMs: Double, _ body: String) {
+        cancelRestNote()
+        let wait = endMs / 1000 - Date().timeIntervalSince1970
+        guard !body.isEmpty, wait > 1 else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Rest is over"
+        content.body = body
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "lift.rest.over", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)))
+    }
 
 
     // ── A story: the card's video goes straight into Instagram's or Facebook's story editor as the background, or into the share sheet.
@@ -369,6 +384,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
 
     @objc func startRest(_ call: CAPPluginCall) {
         saveRest(call.getDouble("end") ?? 0, call.getString("next") ?? "", call.getString("accent") ?? "#e1d4c2")
+        bookRestNote(call.getDouble("end") ?? 0, call.getString("note") ?? "")
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
             let ms = call.getDouble("end") ?? 0
@@ -378,7 +394,6 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let startMs = call.getDouble("start") ?? 0
             let start = startMs > 0 && startMs < ms ? Date(timeIntervalSince1970: startMs / 1000) : Date()
             toWatch("next", next); toWatch("restStart", start.timeIntervalSince1970 * 1000); toWatch("restEnd", ms)
-            cancelRestNote()
             Task {
                 for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
                 guard ActivityAuthorizationInfo().areActivitiesEnabled, end > Date() else { call.resolve(); return }
@@ -431,9 +446,13 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     }
 
     // THE CYCLE REMINDER: up to two dated notices, booked with the phone and worded by the page. Every call replaces the ones before it, so an empty list takes them all back. Permission is asked only when the switch is pressed ("ask"), and ok says whether they can be shown.
-    @objc func remindSet(_ call: CAPPluginCall) {
+    @objc func remindSet(_ call: CAPPluginCall) { bookNotes(call, ["lift.cycle.0", "lift.cycle.1"]) }
+
+    // THE TWO ALERTS ABOUT YOUR TRAINING (a workout day, the week closing on Sunday), booked and worded the same way and kept apart from the cycle's, so neither list takes the other's back.
+    @objc func notesSet(_ call: CAPPluginCall) { bookNotes(call, (0..<12).map { "lift.note.\($0)" }) }
+
+    private func bookNotes(_ call: CAPPluginCall, _ ids: [String]) {
         let center = UNUserNotificationCenter.current()
-        let ids = ["lift.cycle.0", "lift.cycle.1"]
         let items = (call.getArray("items") ?? []).compactMap { $0 as? [String: Any] }
         let ask = call.getBool("ask") ?? false
         center.removePendingNotificationRequests(withIdentifiers: ids)

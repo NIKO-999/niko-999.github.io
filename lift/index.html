@@ -3634,6 +3634,13 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-lt.is-bad { background: radial-gradient(120% 60% at 20% 0%, #a30f0c, #4a0304 48%, transparent); } .lf-lt.is-bad.is-gl { background: none; }
 .lf-sheet.is-rm .lf-sh-hd { padding-top: min(27vh, 196px) !important; } .lf-sheet.is-rm .lf-sh-hd .lf-x { position: absolute; top: 12px; right: 14px; margin: 0 !important; } .lf-sheet.is-rm .lf-sh-hd .lf-x svg { background: rgba(0, 0, 0, .28); }
 .lf-sheet.is-rm .lf-sh-hd h2 { font-size: 32px !important; letter-spacing: -.045em !important; } .lf-sheet.is-rm .lf-sh-bd p { max-width: 320px; } .lf-sheet.is-rm { --bar: rgba(255, 255, 255, .4); } @media (max-height: 640px) { .lf-sheet.is-rm:not(.is-page) .lf-sh-hd { padding-top: 88px !important; } }
+/* THE NOTIFICATIONS CARD floats clear of the edges with Home out of focus behind it. Home is blurred once and stands still while it is up */
+body.is-nt #lfMain, body.is-nt .lf-bar { filter: blur(9px) brightness(.36); transition: filter .4s; } body.is-nt .lf-glow { opacity: .3; }
+.lf-sheet.is-note { left: 8px; right: 8px; bottom: max(8px, calc(var(--safe-b) - 14px)); border-radius: 36px; --sheet: #141415; background-color: #141415; transform: translateY(calc(100% + 60px)); box-shadow: inset 0 1px rgba(255, 255, 255, .07); } .lf-sheet.is-note.is-up { transform: none; } .lf-sheet.is-note::after, .lf-sheet.is-note .lf-grab { display: none; }
+.lf-sheet.is-note .lf-sh-hd { display: block; padding: 30px 22px 8px !important; } .lf-sheet.is-note .lf-sh-hd h2 { font-size: 32px !important; letter-spacing: -.045em !important; } .lf-sheet.is-note .lf-sh-bd { padding: 0 22px !important; -webkit-mask: none !important; mask: none !important; } .lf-sheet.is-note .lf-sh-ft { padding: 10px 22px 10px !important; }
+.nt-b { display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 20px; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #26211f, #151515 68%); box-shadow: 0 14px 34px rgba(0, 0, 0, .6), inset 0 1px rgba(255, 255, 255, .08); } .nt-b svg { width: 28px; height: 28px; fill: #fff; }
+.nt-r { display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid rgba(255, 255, 255, .075); animation: lf-pop-in .5s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms + .16s) backwards; } .nt-r:last-child { border: 0; } .nt-r svg { width: 22px; height: 22px; fill: none; stroke: var(--log); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .nt-r b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.015em; } .nt-r small { font-size: 13.5px; color: var(--dim); }
+@media (max-height: 740px) { .lf-sheet.is-note .lf-sh-hd { display: flex; justify-content: flex-start !important; align-items: center !important; padding-top: 20px !important; } .nt-b { flex: none; width: 44px; height: 44px; margin: 0 14px 0 0; } .nt-b svg { width: 20px; height: 20px; } .lf-sheet.is-note .lf-sh-hd h2 { font-size: 28px !important; } .nt-r { padding: 10px 0; } } @media (max-width: 359px) { .nt-r small { font-size: 12.5px; letter-spacing: -.012em; } } @media (prefers-reduced-motion: reduce) { .nt-r { animation: none; } }
 /* a question: what it does in white, and the way out of it as words under that */
 .lf-sheet.is-q .lf-sh-ft { flex-direction: column; gap: 4px; } .lf-sheet.is-q .lf-sh-ft > * { flex: none; width: 100%; } .lf-sheet.is-q .lf-sh-ft > :is(.is-log, .is-ink) { order: -1; } .lf-sheet.is-q .lf-sh-ft .lf-btn:not(.is-log):not(.is-ink) { background: none; min-height: 44px; font-weight: 500; font-size: 14px; color: color-mix(in srgb, var(--ink) 82%, transparent); }
 .lf-sheet.is-q .lf-sh-bd p { font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
@@ -5486,7 +5493,7 @@ function lfBreath() {
   }
   function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return view === 'home' && !act_() && window.pageYOffset < c.offsetHeight ? 1 : 0; return 1; }
   /* nobody sees it under a page or a workout */
-  function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full'); }) || !!$('#lfOb, #lfCount'); }
+  function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full') || x.key === 'note'; }) || !!$('#lfOb, #lfCount'); }
   function lean() { if (H.className.indexOf('lf-glow') >= 0) return [parseFloat(H.style.getPropertyValue('--gx')) || 0, parseFloat(H.style.getPropertyValue('--gy')) || 0]; var i = $('i', H), q = i && i.style.translate ? i.style.translate.split(' ') : []; return [parseFloat(q[0]) || 0, parseFloat(q[1]) || 0]; }
   function draw() {
     if (!g || !H) return; var w = c.width, h = c.height, m = lean(), W = c.offsetWidth || 1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / W, m[1] / W); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
@@ -5913,7 +5920,7 @@ function lfOb() {
     [1, 2, 3, 4, 5, 6, 0].forEach(function (w, i) { var d = week.filter(function (q) { return q.w === w; })[0], r = el('<div class="is-wt"><em></em><b></b><span></span></div>'); $('em', r).textContent = DOW_LONG[w].slice(0, 3); $('b', r).textContent = d ? d.n : 'Rest'; if (d) $('span', r).textContent = lfObSets([d]) + ' sets'; else r.classList.add('is-off'); g.appendChild(r); setTimeout(function () { if (me !== run) return; r.classList.remove('is-wt'); buzz(6); }, calm ? 0 : 420 + i * 120); });
   }
   /* ── the ways out ── */
-  function shut(fn) { if (dead) return; dead = 1; S.setup = true; lfSave(); main.forEach(function (x) { x.inert = false; }); window.removeEventListener('resize', size); lfGo('home'); lfRender(); o.classList.add('is-out'); setTimeout(function () { o.remove(); try { var x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {} }, o.classList.contains('is-in') ? 1900 : 460); if (fn) setTimeout(fn, o.classList.contains('is-in') ? 1500 : 240); }
+  function shut(fn) { if (dead) return; dead = 1; S.setup = true; lfSave(); main.forEach(function (x) { x.inert = false; }); window.removeEventListener('resize', size); lfGo('home'); lfRender(); o.classList.add('is-out'); setTimeout(function () { o.remove(); try { var x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {} }, o.classList.contains('is-in') ? 1900 : 460); if (fn) setTimeout(fn, o.classList.contains('is-in') ? 1500 : 240); else setTimeout(lfNtAsk, o.classList.contains('is-in') ? 3000 : 900); }
   /* GOING INTO THE APP, on request, moves as theirs does: the light comes up from the foot under a few words, the words go, it fills the screen, and Home comes up through it as it lifts away to the top, where Home's own light is */
   function enter(fn, quick) {
     if (dead) return; if (calm) { shut(fn); return; } show('go'); var h = $('h1', P.go), me = run, q = quick ? 1200 : 0, ok = function (ms, f) { setTimeout(function () { if (me === run) f(); }, Math.max(0, ms - q)); }; h.className = 'sw'; dye('', 'pink'); au.th = .55; au.r = quick ? 2.6 : 1.25; lamp(-.30, 1.25);
@@ -12851,6 +12858,42 @@ function lfCyRemSync(then) {
   var l = lfCyRemList(), sig = JSON.stringify(l); if (sig === lfCyRemSig && !then) return; lfCyRemSig = sig;
   try { var pr = LF_WGT.remindSet({ items: l, ask: !!then }); if (pr && pr.then) pr.then(function (r) { if (then) then(!r || r.ok !== false); }, function () { if (then) then(false); }); } catch (e) {}
 }
+/* ═══════════ NOTIFICATIONS ═══════════
+   On request, off a recording: one card that comes up once, over Home, says what the alerts are and asks. Four of them: a rest that is over, half an hour before you usually train on a day your split has, your week as it closes on Sunday, and the workout left running that was there already. All are booked with the phone itself by the app and sent by nobody. Only in an iPhone build that can book them (`notesSet`). The answer is this phone's own (`lift.note.v1`), in no backup, because the permission is. */
+var LF_NT = 'lift.note.v1', lfNt = (function () { try { var q = JSON.parse(localStorage.getItem(LF_NT)); if (q && typeof q === 'object') return { s: 1, r: q.r ? 1 : 0, d: q.d ? 1 : 0, w: q.w ? 1 : 0 }; } catch (e) {} return { s: 0, r: 0, d: 0, w: 0 }; })(), lfNtSig = '', lfNtOn = 0;
+function lfNtOk() { return !!(LF_WGT && LF_WGT.notesSet); }
+function lfNtKeep() { lfNt.s = 1; try { localStorage.setItem(LF_NT, JSON.stringify({ r: lfNt.r, d: lfNt.d, w: lfNt.w })); } catch (e) {} }
+/* when you usually start, in minutes of the day: the middle one of the last eight weeks, on that weekday if there are three of it. Nothing until there are three workouts to go on */
+function lfNtUsual(dow) {
+  var a = [], b = [], from = Date.now() - 56 * 864e5; S.wo.forEach(function (w) { if (!(w.s > 1e11) || w.s < from) return; var d = new Date(w.s), m = d.getHours() * 60 + d.getMinutes(); a.push(m); if (d.getDay() === dow) b.push(m); });
+  var q = b.length > 2 ? b : a; if (q.length < 3) return null; q.sort(function (x, y) { return x - y; }); return q[q.length >> 1];
+}
+function lfNtList() {
+  var out = [], t0 = today(), now = Date.now(), last = S.wo.reduce(function (m, w) { return w.d > m ? w.d : m; }, ''), dows = {}, first = 1; if (!last || last < ymd(addDays(t0, -21))) return out; /* three weeks away is long enough: it stops asking */
+  if (!S.fresh) lfProg().days.forEach(function (x) { if (!x.choice) dows[x.dow] = 1; });
+  for (var i = 0; i < 7; i++) {
+    var d = addDays(t0, i), k = ymd(d), at = function (m) { var q = new Date(d.getTime()); q.setHours(0, 0, 0, 0); q.setMinutes(m); return q.getTime(); }, u = lfNtUsual(d.getDay()), rt = i ? null : lfToday();
+    if (woOn(k).length) first = 0; else if (lfNt.d && dows[d.getDay()] && !lfIsRest(k) && !lfFz(k) && !(act && !i) && u !== null) { if (at(u - 30) > now) out.push({ at: at(u - 30), title: rt && !rt.choice ? rt.n + ' today' : 'Workout day', body: 'You usually start around ' + fmtMinOfDay(u) + '.' }); }
+    if (lfNt.w && d.getDay() === 0 && at(19 * 60) > now) { var n = wkDays(monday(d)), g = lfGoalAt(monday(d)); if (n) out.push({ at: at(19 * 60), title: 'Your week', body: g && n >= g ? 'Goal closed, ' + n + ' of ' + g + '. See how it went.' : g ? n + ' of ' + g + ' done. It closes tonight.' : n + (n === 1 ? ' workout' : ' workouts') + ' this week. See how it went.' }); }
+  }
+  return out.sort(function (a, b) { return a.at - b.at; });
+}
+function lfNtSync(then) {
+  if (!lfNtOk()) return; var l = lfNt.s ? lfNtList() : [], sig = JSON.stringify(l); if (sig === lfNtSig && !then) return; lfNtSig = sig;
+  try { var pr = LF_WGT.notesSet({ items: l, ask: !!then }); if (pr && pr.then) pr.then(function (q) { if (then) then(!q || q.ok !== false); }, function () { if (then) then(false); }); } catch (e) { if (then) then(false); }
+}
+function lfNtNo() { lfNt.r = lfNt.d = lfNt.w = 0; lfNtKeep(); lfNtSync(); lfToast('Turn on notifications for Solva in your iPhone\u2019s Settings first'); }
+/* once, over Home with nothing else on it, after the start or on the next open */
+function lfNtAsk() {
+  if (!lfNtOk() || lfNt.s || lfNtOn || window.__lfNoIntro && !window.__lfNote || !S.setup && !S.wo.length || document.hidden || view !== 'home' || act || sessSheet || stack.length || lfStkOn || $('#lfOb, .lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, .lf-xmenu')) return false;
+  var R = [['<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>', 'Rest is over', 'When it\u2019s time for your next set'], ['<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>', 'Workout days', '30 minutes before you usually train'], ['<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>', 'Your week', 'When it closes on Sunday'], ['<path d="M6 12.500l4 4L18.500 8"/><circle cx="12" cy="12" r="9.500"/>', 'Left running', 'If you forget to finish a workout']];
+  var b = el('<div>' + R.map(function (q, i) { return '<div class="nt-r" style="--i:' + (i + 1) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + q[0] + '</svg><span><b>' + q[1] + '</b><small>' + q[2] + '</small></span></div>'; }).join('') + '</div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="lfNtGo">Continue</button>'), no = el('<button type="button" class="lf-btn is-full" id="lfNtNo">Not now</button>');
+  var s = lfSheet({ title: 'Notifications', body: b, foot: [no, go], q: 1, cls: 'is-note', key: 'note', x: false, onClose: function () { lfNtOn = 0; document.body.classList.remove('is-nt'); lfNtKeep(); } }); lfNtOn = 1; document.body.classList.add('is-nt'); buzz(12);
+  $('.lf-sh-hd', s.el).insertBefore(el('<i class="nt-b" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.500a6.300 6.300 0 0 0-6.300 6.300v3.500L4.300 15.600c-.5 1 .2 2.100 1.300 2.100h12.800c1.100 0 1.800-1.100 1.300-2.100l-1.400-3.300V8.800A6.300 6.300 0 0 0 12 2.500zM9.300 19.200a2.800 2.800 0 0 0 5.400 0z"/></svg></i>'), $('h2', s.el));
+  no.addEventListener('click', function () { s.close(); });
+  go.addEventListener('click', function () { lfNt.r = lfNt.d = lfNt.w = 1; s.close(); lfNtSync(function (ok) { if (!ok) lfNtNo(); }); });
+  return true;
+}
 /* THE CYCLE THAT JUST CLOSED, once, in the first days of the next one: how long, how many workouts, and where they felt best and hardest. Only what the log can say; a row with nothing behind it is not drawn. */
 function lfCyRecapOf() {
   var all = lfCyDone(), cs = lfCyCycles(), c = cs[cs.length - 2]; if (!c || c.gap || c.len < 15 || c.len > 100) return null;
@@ -14732,6 +14775,9 @@ function lfIi(k) { return '<svg class="lf-ic" viewBox="0 0 24 24">' + (LF_II[k] 
 /* a thing you pick: its picture, its name, and lit while it is the one */
 function lfIiPick(ic, name, full) { var b = el('<button type="button" class="st-t is-pk"><i aria-hidden="true">' + lfIi(ic) + '</i><b></b></button>'); $('b', b).textContent = name; if (full && full !== name) b.setAttribute('aria-label', full); return b; }
 var lfSetSub = null, LF_SETI = {
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/>',
+  day: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+  bars: '<path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/>',
   sex: '<circle cx="12" cy="8" r="3.700"/><path d="M5 20c.6-4 3.300-6 7-6s6.400 2 7 6"/>',
   bell: '<path d="M6.500 16.500V11a5.500 5.500 0 0111 0v5.500l1.500 1.500H5z"/><path d="M10.200 20.500h3.600"/>',
   lock: '<rect x="5.500" y="10.500" width="13" height="9.500" rx="2.600"/><path d="M8.500 10.500V7.700a3.500 3.500 0 017 0v2.800"/>',
@@ -14987,7 +15033,13 @@ function lfSetFill(bd) {
       b.addEventListener('click', function () { if (b.dataset.s) S.sex = b.dataset.s; else delete S.sex; lfCyMemo = null; lfSave(); lfRender(); shut(); });
     });
   });
-  sw('lfRa', 'bell', 'Rest alert', 'Rest alert', S.ra, function (v) { S.ra = v; }, 'Tells you when your rest is up');
+  sw('lfRa', 'clock', 'Rest alert', 'Rest alert', S.ra, function (v) { S.ra = v; }, 'Tells you when your rest is up');
+  if (lfNtOk()) more('lfNtT', 'bell', 'Alerts', 'Notifications', lfNt.r || lfNt.d || lfNt.w ? 'On' : 'Off', 'Notifications', function (w) {
+    var q = el('<div class="st-g"></div>'); w.appendChild(q);
+    [['r', 'clock', 'Rest over', 'When your rest is over'], ['d', 'day', 'Workout days', 'Before you usually train'], ['w', 'bars', 'Your week', 'When your week closes']].forEach(function (x) {
+      q.appendChild(lfSetTile('lfNt' + x[0], x[1], x[2], x[3], lfNt[x[0]] ? 'On' : 'Off', !!lfNt[x[0]], function () { var on = lfNt[x[0]] = lfNt[x[0]] ? 0 : 1; lfNtKeep(); lfNtSync(on ? function (ok) { if (!ok) { lfNtNo(); if (lfSetSub) lfSetSub.draw(); } } : null); if (lfSetSub) lfSetSub.draw(); lfRender(); }));
+    });
+  });
   sw('lfRl', 'lock', 'Lock screen', 'Rest on lock screen', S.rl, function (v) { S.rl = v; if (!v) lfLockStop(); }, 'Your rest counts down on the lock screen');
   sw('lfAf', 'flag', 'Auto finish', 'Finish a forgotten workout', S.af !== false, function (v) { S.af = v; lfIdleSync(); }, 'A workout you forget about finishes itself');
   /* the phone is asked inside this press, and only a yes lights it */
@@ -15819,7 +15871,7 @@ function lfWidgetPush() {
 function lfWidgetSoon() { if (!LF_WGT) return; clearTimeout(lfWgT); lfWgT = setTimeout(lfWidgetPush, 900); }
 function lfWidgetRestStart(end, nx) {
   if (!LF_WGT || !act) return; lfWRest = 1;
-  try { LF_WGT.startRest({ end: end, start: act.rest || Date.now(), title: 'Rest', next: '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
+  try { LF_WGT.startRest({ end: end, start: act.rest || Date.now(), title: 'Rest', next: '', note: lfNt.r ? 'Time for your next set.' : '', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2' }); } catch (e) {}
 }
 /* force: the rest alert is scheduled by the phone, so it outlives the page. A reload mid-rest forgets lfWRest, and a workout that then ends would leave "Next: ..." to go off after it was over. Ending a workout asks it to clear whatever the phone is holding whether or not this page started it. */
 function lfWidgetRestEnd(force) { if (!LF_WGT || !(lfWRest || force)) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
@@ -18700,7 +18752,7 @@ function lfPushPut(q) {
   return fetch(FR_URL + '/v1/push/' + LPU.id, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + LPU.tok }, body: JSON.stringify({ ep: LPU.ep, q: q }) });
 }
 var lfRpSeq = 0;
-/* NO ALERT WHEN A REST ENDS: a notification at the end of a rest ("Rest is up · Next: ...") was taken out. The rest is shown by its countdown, on the screen and as the Live Activity, and rung by the in-app tones; nothing is sent to the phone to go off when it is over. What is queued on a server by an older version is still cleared when a workout ends (lfRestPushClear). */
+/* THE REST'S OWN ALERT is the phone's, booked with the rest (`note` on startRest) and only for somebody who has said yes to it (`lfNt.r`). What is queued on a server by an older version is still cleared when a workout ends (lfRestPushClear). */
 /* THE REST ON THE LOCK SCREEN: a web page cannot draw its own live widget
    there, but it can be the thing that is "playing", so the phone shows a
    countdown bar with the next exercise under it. That takes a silent sound
@@ -24339,7 +24391,7 @@ function lfRender() {
   else if (view === 'fr') lfRenderFr();
   else lfRenderYou();
   if (typeof lfRowRefresh === 'function') lfRowRefresh();
-  lfCyRemSync(); clearTimeout(lfCyRemT); lfCyRemT = setTimeout(lfCyRecapSoon, 1100);
+  lfCyRemSync(); lfNtSync(); clearTimeout(lfCyRemT); lfCyRemT = setTimeout(lfCyRecapSoon, 1100);
   var live = $('#lfLive');
   var showLive = !!act && !sessSheet; lfFadeTo(live, showLive);
   document.body.classList.toggle('lf-has-live', showLive);
@@ -24387,7 +24439,7 @@ lfProgLink();
 lfSetupFirst();
 setTimeout(lfCyAskSoon, 3400);
 addEventListener('hashchange', lfProgLink);
-lfStkHi(); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(lfStkHi, 60); });
+if (!lfStkHi()) setTimeout(lfNtAsk, 900); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { if (!lfStkHi()) setTimeout(lfNtAsk, 700); }, 60); });
 /* An open counts for the board, a beat after the first paint. */
 if (FRS.on) setTimeout(frPush, 1500);
 /* A workout left open when the app was closed comes back up where it was. */
