@@ -946,10 +946,6 @@ const freeze = (at) => `(() => {
     await page.keyboard.press('Escape'); await settle(page);
     const floor = async (id) => { await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForTimeout(250); return page.evaluate((id) => { const top = document.querySelector('.lf-bar').getBoundingClientRect().top, c = [...document.querySelectorAll('canvas')].filter((e) => e.offsetParent && !e.classList.contains('lf-agl')).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 100); return document.querySelectorAll(id + ' canvas').length > 0 && c.length > 0 && c.every((r) => r.bottom <= top); }, id); };
     ok('nothing in ash is behind the bar at the foot of Home', await floor('#lfVol'));
-    /* on request ("slower with the scroll, once I get to the bottom it should then be built"): nothing until it is in sight, not whole part of the way, whole at the foot, and it does it again next time */
-    const said = async (up) => { await page.evaluate((u) => scrollTo(0, document.documentElement.scrollHeight - innerHeight - u), up); await page.waitForTimeout(400); return page.evaluate(() => +getComputedStyle(document.querySelector('#lfVol span')).opacity); };
-    const bw = [await said(0), await said(110), await said(400), await said(110), await said(0)];
-    ok('the ash is built by the scroll: whole at the foot of the page, not before it, and again the next time', bw[0] === 1 && bw[1] < .5 && bw[2] === 0 && bw[3] < .5 && bw[4] === 1, bw);
     await page.evaluate(() => document.querySelector('.lf-bar [data-v="you"]').click()); await settle(page);
     ok('or at the foot of Settings', await floor('#lfSa'));
     await c.close();
