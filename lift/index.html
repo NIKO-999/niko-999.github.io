@@ -800,10 +800,10 @@ body.is-end .lf-bar::before { opacity: 0; }
 .lf-sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 60px; background: var(--sheet); pointer-events: none; }
 /* A TAB ARRIVES from the side it sits on in the bar, a short slide and a fade */
 /* ONE PAGE GOES AS THE NEXT COMES, on request ("every transition should be smooth"): the old one used to vanish in a single frame. It is held where it was, fades and slides off the way you are going, and the new one comes in after it from the other side */
-#lfMain > section.lf-in-r { animation: lf-in-r .4s cubic-bezier(.22, .8, .24, 1) .05s both; }
-#lfMain > section.lf-in-l { animation: lf-in-l .4s cubic-bezier(.22, .8, .24, 1) .05s both; }
-#lfMain > section.lf-out { position: fixed; z-index: 0; margin: 0; pointer-events: none; animation: lf-gone-by .24s ease both; } @keyframes lf-gone-by { to { opacity: 0; transform: translateX(calc(var(--od, 1) * -18px)); } }
-.lf-ghost { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; animation: lf-gone-by .24s ease both; } .lf-xin > :not(.lf-ghost) { animation: lf-cross-in .36s cubic-bezier(.22, .8, .24, 1) .05s both; } @keyframes lf-cross-in { from { opacity: 0; transform: translateX(calc(var(--od, 1) * 18px)); } }
+#lfMain > section.lf-in-r { animation: lf-in-r .46s cubic-bezier(.22, .8, .24, 1) .13s both; } /* WHAT WAS THERE GOES, THEN WHAT IS NEW COMES, on request ("transition into the next cleanly"): the two lay over each other for a moment and could be read at once */
+#lfMain > section.lf-in-l { animation: lf-in-l .46s cubic-bezier(.22, .8, .24, 1) .13s both; }
+#lfMain > section.lf-out { position: fixed; z-index: 0; margin: 0; pointer-events: none; animation: lf-gone-by .17s cubic-bezier(.4, 0, .7, .6) both; } @keyframes lf-gone-by { to { opacity: 0; transform: translateX(calc(var(--od, 1) * -18px)); } }
+.lf-ghost { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; animation: lf-gone-by .17s cubic-bezier(.4, 0, .7, .6) both; } .lf-xin > :not(.lf-ghost) { animation: lf-cross-in .42s cubic-bezier(.22, .8, .24, 1) .13s both; } @keyframes lf-cross-in { from { opacity: 0; transform: translateX(calc(var(--od, 1) * 18px)); } }
 @keyframes lf-in-r { from { opacity: 0; transform: translateX(22px); } }
 @keyframes lf-in-l { from { opacity: 0; transform: translateX(-22px); } }
 @media (prefers-reduced-motion: reduce) { #lfMain > section.lf-in-r, #lfMain > section.lf-in-l, #lfMain > section.lf-out, .lf-ghost, .lf-xin > :not(.lf-ghost) { animation: none; } .lf-sheet.is-up { transition-timing-function: var(--ease); } }
@@ -3676,9 +3676,11 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfFr #frBoard .fr-row + .fr-row::before { content: ''; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--line); }
 #lfFr .fr-rg-c { padding: 4px 10px 12px; }
 /* ═══ THE PAGES, to the mock-up's own measure ═══ */
-.lf-sheet.is-page { top: 0; max-width: none; max-height: none; height: 100dvh; padding-top: var(--safe-t); border-radius: 0; background-color: var(--bg) !important; box-shadow: none !important; opacity: 0; transform: translateY(16px); transition: opacity .24s ease, transform .42s var(--ease); }
+.lf-sheet.is-page { top: 0; max-width: none; max-height: none; height: 100dvh; padding-top: var(--safe-t); border-radius: 0; background-color: var(--bg) !important; box-shadow: none !important; opacity: 0; transform: none; transition: opacity .21s ease .1s; }
 body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up) .lf-bar { visibility: hidden; transition: visibility 0s .45s; }
-.lf-sheet.is-page.is-up { opacity: 1; transform: none; transition: opacity .24s ease, transform .42s var(--ease); }
+.lf-sheet.is-page.is-up { opacity: 1; transition: opacity .21s ease; }
+/* THE LIGHT STAYS WHERE IT IS and only the words change: nothing darkens it on the way (`is-pg`) and the page itself does not slide. Its words wait for the page under it to go, and are gone before that one is back */
+.lf-scrim.is-pg { background: none; } .lf-sheet.is-page > :is(.lf-sh-hd, .lf-sh-bd, .lf-sh-ft) { opacity: 0; transform: translateY(16px); transition: opacity .12s ease, transform 0s .3s; } .lf-sheet.is-page.is-up > :is(.lf-sh-hd, .lf-sh-bd, .lf-sh-ft) { opacity: 1; transform: none; transition: opacity .32s ease .13s, transform .5s var(--ease) .1s; }
 .lf-sheet.is-page .lf-grab, .lf-sheet.is-page::after { display: none; }
 .lf-sheet.is-page .lf-sh-hd, .lf-sheet.is-page.no-title .lf-sh-hd { position: static; flex-wrap: wrap; gap: 0; padding: 8px max(26px, calc(50vw - 254px)) 0; }
 .lf-sheet.is-page .lf-sh-hd .lf-x { order: -1; margin: 0 auto 0 -4px; background: none; color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -5491,11 +5493,19 @@ var lfLampN = 0;
 /* THE SHAPE OF THE LIGHT ON EACH TAB AND HOW IT FLOWS THERE. Shape: the side it hangs from (1 left, -1 right), how deep, how strong, its edge bowed. Flow: how big the wave going along it is and which way it goes (a minus is to the left), how far it swings from side to side, how much its edge ripples, and how fast. Home rolls to the right, the calendar to the left with a wide swing, Quick actions ripples like a horizon, Friends is the quickest, Settings drifts. `page` is the three the big pages take turns with, so no two in a row hang or flow the same */
 var LF_SKY = { home: [1, 1, 1, 0, .17, .4, .02, 1], cal: [-.75, .64, .95, 0, -.16, .65, .025, .95], lib: [0, .54, .95, .4, .22, .7, .06, 1.1], fr: [-.6, .8, .95, .2, .18, .45, .035, 1.25], you: [.7, .64, .95, -.3, -.19, .8, .02, .85],
   page: [[-.85, .54, .95, .2, .16, .7, .03, 1], [.9, .58, .95, 0, -.17, .5, .025, .95], [0, .54, .95, .4, -.2, .7, .05, 1.05]] };
-/* THE LIGHT THAT FLOWS, on request ("it's not breathing, but it's like kind of just like moving and flowing, but still looks exactly the same. But like looks different throughout"). It breathed first, coming down and drawing back, and rays, curtains, layered waves and one that follows the finger were shown and turned down: the light is the same soft burning edge it always was, and only its shape moves. IT NEVER GETS BIGGER, SMALLER, BRIGHTER OR DIMMER: every wave in it goes a whole number of times across the page, so what goes down in one place comes up in another, and the suite holds the total. EVERY TAB AND EVERY BIG PAGE HAS IT, on request ("background improvements ... in general across the app"), off a film of it, where for a day only Home did: one light that changes shape as you go from tab to tab (`LF_SKY`), never the same one put everywhere, and it runs a little quicker while it does. Whatever discards or removes something has it in red, the few pop-ups that are an occasion (`LF_LAMP`) keep a light of their own, and the other pop-ups and the workout are black. One small picture drawn by the graphics chip thirty times a second, held still while it cannot be seen. A phone without the chip gets the plain light behind it. */
+/* THE LIGHT THAT FLOWS, on request ("it's not breathing, but it's like kind of just like moving and flowing, but still looks exactly the same. But like looks different throughout"). It breathed first, coming down and drawing back, and rays, curtains, layered waves and one that follows the finger were shown and turned down: the light is the same soft burning edge it always was, and only its shape moves. IT NEVER GETS BIGGER, SMALLER, BRIGHTER OR DIMMER: every wave in it goes a whole number of times across the page, so what goes down in one place comes up in another, and the suite holds the total. EVERY TAB AND EVERY BIG PAGE HAS IT, on request ("background improvements ... in general across the app"), off a film of it, where for a day only Home did: one light that changes shape as you go from tab to tab (`LF_SKY`), never the same one put everywhere. It flowed twice as fast for a day and ran quicker still between tabs: SLOW is what was asked for, and an easy glide from one shape to the next. Whatever discards or removes something has it in red, the few pop-ups that are an occasion (`LF_LAMP`) keep a light of their own, and the other pop-ups and the workout are black. One small picture drawn by the graphics chip thirty times a second, held still while it cannot be seen. A phone without the chip gets the plain light behind it. */
 function lfFlow() {
-  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0, sure = 0, miss = 0, no = 0, Zn = LF_SKY.home.slice(), Zt = LF_SKY.home, swl = 0, dtD = .033, W0 = [-.31, 1.9, 4, .5, 2.4, .6], W = W0.slice();
+  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0, sure = 0, miss = 0, no = 0, Zn = LF_SKY.home.slice(), Zt = LF_SKY.home, Zv = [0, 0, 0, 0, 0, 0, 0, 0], mv = 0, off = 0, offV = 0, W0 = [-.31, 1.9, 4, .5, 2.4, .6], W = W0.slice();
   /* where each wave has got to. Added up a step at a time, never the clock times a speed: a page with another speed would throw them all somewhere else at once */
-  function flow(dt) { var v = dt * Zn[7] * (1 + 2.4 * (swl > 0 ? Math.sin(Math.PI * swl) : 0)), d = Math.max(-1, Math.min(1, Zn[4] / .08)); [d, 1.42 * d, -1.06 * d, .56, .72, .85].forEach(function (k, j) { W[j] = (W[j] + v * k) % 6.283185307; }); }
+  function flow(dt) { var v = dt * Zn[7] * .48 /* slow, on request */, d = Math.max(-1, Math.min(1, Zn[4] / .08)); [d, 1.42 * d, -1.06 * d, .56, .72, .85].forEach(function (k, j) { W[j] = (W[j] + v * k) % 6.283185307; }); }
+  /* FROM ONE SCREEN TO THE NEXT IT SETS OFF GENTLY AND SETTLES GENTLY, on request ("have it transition into the next cleanly"): a spring that never overshoots and keeps its speed, so a second press half way through turns it instead of starting it again. `off` is how far up it is held, for a page that was scrolled when it was left */
+  function ease(dt) {
+    if (!mv) return; var k = 3, e = Math.exp(-k * dt), more = 0; function to(x, v, z) { var d = x - z, q = (v + k * d) * dt; return [z + (d + q) * e, (v - k * q) * e]; }
+    for (var j = 0; j < 8; j++) { var a = to(Zn[j], Zv[j], Zt[j]); Zn[j] = a[0]; Zv[j] = a[1]; if (Math.abs(a[0] - Zt[j]) > .002 || Math.abs(a[1]) > .004) more = 1; } var b = to(off, offV, 0); off = b[0]; offV = b[1]; if (Math.abs(off) > .3) more = 1;
+    if (!more) { mv = 0; Zn = Zt.slice(); Zv = Zv.map(function () { return 0; }); off = offV = 0; } hold();
+  }
+  function hold() { if (c) c.style.transform = off ? 'translate3d(0,' + (-off).toFixed(1) + 'px,0)' : ''; }
+  function still() { return lfReduced() || !!window.__lfCalm; }
   function make() {
     if (no || window.__lfCalm && !window.__lfBr) return false; /* the suite has no chip */ if (c) return !!g; c = document.createElement('canvas'); c.className = 'lf-br'; c.setAttribute('aria-hidden', 'true');
     try { g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); } catch (e) { g = null; } if (!g) return false;
@@ -5512,37 +5522,50 @@ function lfFlow() {
     var q = lfRgb(getComputedStyle(H && H.isConnected ? H : document.documentElement).getPropertyValue('--log').trim() || '#ff6b35').map(function (v) { return v / 255; }), mx = Math.max.apply(null, q), A = q.map(function (v) { return Math.pow(v / mx, 1.6) * Math.pow(mx, .7); }), L = lfLum(A.map(function (v) { return v * 255; })), k = Math.min(1, Math.pow(.235 / L, 1 / 2.2));
     C = { A: A.map(function (v) { return v * k; }), D: q.map(function (v) { return Math.pow(v / mx, 2.7) * .62 * k; }), P: q.map(function (v) { return (v / mx * .45 + .55) * (.35 + .65 * k); }) };
   }
-  function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return !act_() && window.pageYOffset < c.offsetHeight ? 1 : 0; return 1; }
+  function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return !act_() && window.pageYOffset + off < c.offsetHeight ? 1 : 0; return 1; }
   /* nobody sees it under a page or a workout */
   function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full'); }) || !!$('#lfOb, #lfCount'); }
   function lean() { if (H.className.indexOf('lf-glow') >= 0) return [parseFloat(H.style.getPropertyValue('--gx')) || 0, parseFloat(H.style.getPropertyValue('--gy')) || 0]; var i = $('i', H), q = i && i.style.translate ? i.style.translate.split(' ') : []; return [parseFloat(q[0]) || 0, parseFloat(q[1]) || 0]; }
   function draw() {
-    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), ow = c.offsetWidth || 1, sl, k1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / ow, m[1] / ow); for (var j = 0; j < 8; j++) Zn[j] += (Zt[j] - Zn[j]) * (run ? 1 - Math.exp(-dtD * 2.3) : 1); g.uniform4f(U.Z, Zn[0], Zn[1], Zn[2], Zn[3]); sl = Math.max(-1.25, Math.min(1.25, Zn[0] + Zn[5] * Math.sin(W[3]))); k1 = Math.max(-1, Math.min(1, sl * 2)); g.uniform3f(U.M, Math.abs(Zn[4]), sl, Zn[6]); g.uniform4f(U.T, W[0], W[1], W[2], W[3]); /* the pale patch goes along it as well */ g.uniform2f(U.Q, .5 + k1 * (.27 + .27 * Math.sin(W[4])) + (1 - Math.abs(k1)) * .34 * Math.sin(W[4]), -.05 + .05 * Math.sin(W[5])); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
+    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), ow = c.offsetWidth || 1, sl, k1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / ow, m[1] / ow); g.uniform4f(U.Z, Zn[0], Zn[1], Zn[2], Zn[3]); sl = Math.max(-1.25, Math.min(1.25, Zn[0] + Zn[5] * Math.sin(W[3]))); k1 = Math.max(-1, Math.min(1, sl * 2)); g.uniform3f(U.M, Math.abs(Zn[4]), sl, Zn[6]); g.uniform4f(U.T, W[0], W[1], W[2], W[3]); /* the pale patch goes along it as well */ g.uniform2f(U.Q, .5 + k1 * (.27 + .27 * Math.sin(W[4])) + (1 - Math.abs(k1)) * .34 * Math.sin(W[4]), -.05 + .05 * Math.sin(W[5])); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
     /* A CHIP CAN TAKE THE JOB AND DRAW NOTHING (an iPhone did, with the ash), and here that is a black Home: the first whole frame is looked at in its brightest corner, and nothing there twice over means the plain light from then on */
     if (!sure && up >= 1 && !m[0] && !m[1]) { var q = new Uint8Array(4); g.readPixels(2, h - 3, 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); if (q[3] > 8) { sure = 1; miss = 0; } else { if (++miss > 1) no = 1; var a = H; drop(); if (!no && a.className.indexOf('lf-glow') >= 0) setTimeout(lfHomeLight, 60); } }
   }
   function loop(T) {
     raf = 0; if (!run || !c) return; if (!H || !H.isConnected) { run = 0; return; } if (!seen()) { last = 0; clearTimeout(wait); wait = setTimeout(function () { if (run && !raf) raf = requestAnimationFrame(loop); }, 260); return; }
-    odd = !odd; if (odd || up < 1 || swl > 0) { var dt = last ? Math.min(.1, (T - last) / 1000) : .016; last = T; tm = (tm + dt) % 64; dtD = dt; flow(dt); swl = Math.max(0, swl - dt / 1.7); up = Math.min(1, up + dt / .9); draw(); } raf = requestAnimationFrame(loop);
+    odd = !odd; if (odd || up < 1 || mv) { var dt = last ? Math.min(.1, (T - last) / 1000) : .016; last = T; tm = (tm + dt) % 64; ease(dt); flow(dt); up = Math.min(1, up + dt / .9); draw(); } raf = requestAnimationFrame(loop);
   }
-  function fit(h) { var w = H.offsetWidth || innerWidth; c.style.height = h + 'px'; c.width = Math.max(2, Math.round(w / 2)); c.height = Math.max(2, Math.round(h / 2)); }
+  function fit(h) { var w = H.offsetWidth || innerWidth, a = Math.max(2, Math.round(w / 2)), b = Math.max(2, Math.round(h / 2)); c.style.height = h + 'px'; if (c.width !== a) c.width = a; if (c.height !== b) c.height = b; }
   return {
-    show: function (host, h, red) {
-      if (!make()) return; var again = H === host && c.isConnected; H = host; bad = red; ink(); if (!again) { host.appendChild(c); tm = 1.2; up = 0; last = 0; } host.classList.add('is-gl'); fit(h);
-      if (lfReduced() || window.__lfCalm) { tm = 2.6; W = W0.slice(); up = 1; run = 0; draw(); return; } run = 1; if (!raf) raf = requestAnimationFrame(loop); if (again) draw();
+    show: function (host, h, red, on) {
+      if (!make()) return; var again = H === host && c.isConnected, k;
+      /* the page it is leaving keeps a picture of it, so nothing goes dark under the one that is coming in */
+      if (on && !again && H && H !== host && H.isConnected && c.isConnected && up > 0) { draw(); k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); k.className = 'lf-br'; k.style.cssText = c.style.cssText; H.appendChild(k); H._st = k; }
+      if (host._st) { host._st.remove(); host._st = null; } H = host; bad = red; ink(); if (!again) { host.appendChild(c); tm = 1.2; if (!on) up = 0; last = 0; } hold(); host.classList.add('is-gl'); fit(h);
+      if (still()) { tm = 2.6; W = W0.slice(); Zn = Zt.slice(); mv = off = 0; hold(); up = 1; run = 0; draw(); return; } run = 1; if (!raf) raf = requestAnimationFrame(loop); if (again) draw();
     },
     /* where the light is going; `now` for one that is not on the screen yet */
-    aim: function (z, now) { if (z !== Zt && !now) swl = 1; /* it runs quicker while it goes from one page to the next, and never bigger */ Zt = z; if (now) Zn = z.slice(); },
+    aim: function (z, now) { if (z !== Zt) mv = 1; Zt = z; if (now) { Zn = z.slice(); Zv = [0, 0, 0, 0, 0, 0, 0, 0]; } },
+    /* held `y` further up than where it belongs, and let down from there */
+    slip: function (y) { if (!c || !y || still()) return; off = Math.max(-c.offsetHeight, Math.min(c.offsetHeight, off + y)); mv = 1; hold(); },
+    /* ONE LIGHT, HANDED ON: a page that opens over a tab starts from the very light the tab had, and gives it back when it closes, so it never goes out and comes on again */
+    get now() { return { Z: Zn.slice(), V: Zv.slice(), W: W.slice(), up: up, off: off }; },
+    take: function (o, y) { if (still() || !o || !o.el) return 0; var q = o.now; if (!q.up) return 0; Zn = q.Z; Zv = q.V; W = q.W; up = Math.max(up, q.up); off = q.off; offV = 0; mv = 1; if (c) { c.style.height = o.el.style.height; } off += y || 0; var m = o.el.offsetHeight || 600; off = Math.max(-m, Math.min(m, off)); hold(); return 1; },
     ink: function () { if (c && H) { ink(); if (!run) draw(); } },
     /* an iPhone throws the chip's pictures away while the app sleeps and does not always say so */
     wake: function () { if (c) drop(); },
-    get el() { return c; }, step: function (dt) { flow(dt); draw(); }
+    get el() { return c; }, step: function (dt) { ease(dt); flow(dt); draw(); }
   };
 }
 var lfBrHome = lfFlow(), lfBrBad = lfFlow(), lfBrPage = lfFlow(), lfSkyH = function () { return Math.round(Math.min(innerHeight * .66, Math.min(innerWidth, 560) * 1.32)); };
 function lfHomeLight() { var h = $('.lf-glow'); lfBrHome.aim(LF_SKY[view]); if (h && !lfBali.on) lfBrHome.show(h, lfSkyH(), 0); }
-/* THE SAME ON A BIG PAGE, in the colour of whoever the page is about. It goes up with what you scroll, as it does on a tab, and one page over another hands it on and takes it back */
-function lfPageLight() { var t = stack.filter(function (x) { return x.sky && x.sky.isConnected; }).pop(); if (!t || lfBali.on) return; lfBrPage.aim(LF_SKY.page[t.sky._n], lfBrPage.on !== t.sky); lfBrPage.on = t.sky; lfBrPage.show(t.sky, lfSkyH(), 0); }
+/* THE SAME ON A BIG PAGE, in the colour of whoever the page is about. It goes up with what you scroll, as it does on a tab, and one page over another hands it on and takes it back. `gone` is the page that has just been put away */
+function lfPageLight(gone) {
+  if (lfBali.on) return; var t = stack.filter(function (x) { return x.sky && x.sky.isConnected; }).pop(), was = lfBrPage.on, y = function (k) { return k && k._y || 0; }, bare = !sessSheet && !stack.some(function (x) { return x !== t && (x.el.classList.contains('is-page') || x.el.classList.contains('is-full')); });
+  if (!t) { if (gone && gone === was && bare && lfBrHome.el && lfBrHome.take(lfBrPage, y(gone) - window.pageYOffset)) lfHomeLight(); return; }
+  var on = was && was.isConnected && was !== t.sky ? 1 : 0; if (on) lfBrPage.slip(y(was) - y(t.sky)); else if (was !== t.sky && bare) on = lfBrPage.take(lfBrHome, window.pageYOffset - y(t.sky));
+  lfBrPage.aim(LF_SKY.page[t.sky._n], was !== t.sky && !on); lfBrPage.on = t.sky; lfBrPage.show(t.sky, lfSkyH(), 0, on);
+}
 window.addEventListener('resize', function () { lfHomeLight(); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfBrBad.wake(); lfBrHome.wake(); lfBrPage.wake(); lfHomeLight(); lfPageLight(); } });
 function lfLamp(host, key, title, bad) {
@@ -5561,7 +5584,7 @@ function lfSheet(o) {
   if (o.full) sh.classList.add('is-full');
   if (o.cls) o.cls.split(' ').forEach(function (c) { sh.classList.add(c); });
   /* THE BIG ONES ARE PAGES, as the mock-up had them: the whole screen, a round way back and the light over them. 2 is one whose name is not written, because what it is fills the top of it */
-  var pg = o.page || LF_PAGE[o.title]; if (pg) { sh.classList.add('is-page'); if (pg === 2) sh.classList.add('is-bare'); }
+  var pg = o.page || LF_PAGE[o.title]; if (pg) { sh.classList.add('is-page'); scrim.classList.add('is-pg'); if (pg === 2) sh.classList.add('is-bare'); }
   if (!o.title && !o.head) sh.classList.add('no-title');
   $('h2', sh).textContent = o.title || ''; if (/\S-\S/.test(o.title)) $('h2', sh).innerHTML = $('h2', sh).innerHTML.replace(/\S+-\S+/g, '<span style="white-space:nowrap">$&</span>');
   sh.setAttribute('aria-label', o.title || 'Sheet');
@@ -5577,7 +5600,7 @@ function lfSheet(o) {
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
   if (o.over && stack.length) scrim.classList.add('is-on');
   var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !pg) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q'); if (o.bad) sh.classList.add('is-rm');
-  var sky = pg && !gw ? el('<div class="lf-pgl" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky.style.transform = 'translate3d(0,' + -Math.min(560, bd.scrollTop) + 'px,0)'; }, { passive: true }); }
+  var sky = pg && !gw ? el('<div class="lf-pgl" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky._y = Math.min(560, bd.scrollTop); sky.style.transform = 'translate3d(0,' + -sky._y + 'px,0)'; }, { passive: true }); }
   document.body.appendChild(scrim); document.body.appendChild(sh);
   document.body.classList.add('lf-lock');
   var gone = false;
@@ -5588,11 +5611,11 @@ function lfSheet(o) {
       if (!quiet && o.onClose && o.onClose() === false) { gone = false; return; }
       sh.classList.remove('is-up'); scrim.classList.remove('is-up');
       var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
-      if (!stack.length) document.body.classList.remove('lf-lock'); if (sky) setTimeout(lfPageLight, 360);
+      if (!stack.length) document.body.classList.remove('lf-lock'); if (sky) lfPageLight(sky);
       setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
     }
   };
-  stack.push(api); if (sky) setTimeout(lfPageLight, 0);
+  stack.push(api); if (sky) setTimeout(function () { lfPageLight(); }, 0);
   var born = performance.now();
   scrim.addEventListener('click', function (e) {
     /* the second half of a double tap on what asked the question does not put the question away */
@@ -24397,7 +24420,7 @@ function lfOutGo(old, at, dir) {
 function lfCross(root, dir, go) {
   if (lfReduced() || document.hidden || !root.offsetHeight) { go(); return; }
   var g = el('<div class="lf-ghost" aria-hidden="true" inert></div>'), was = Array.prototype.slice.call(root.childNodes), top = root.getBoundingClientRect().top; go(); was.forEach(function (n) { if (!n.isConnected) g.appendChild(n); });
-  g.style.cssText = 'top:' + (top - root.getBoundingClientRect().top) + 'px'; root.style.position = 'relative'; root.style.setProperty('--od', dir); root.classList.add('lf-xin'); root.appendChild(g); setTimeout(function () { g.remove(); }, 250); clearTimeout(root._xi); root._xi = setTimeout(function () { root.classList.remove('lf-xin'); root.style.removeProperty('--od'); root.style.removeProperty('position'); }, 460);
+  g.style.cssText = 'top:' + (top - root.getBoundingClientRect().top) + 'px'; root.style.position = 'relative'; root.style.setProperty('--od', dir); root.classList.add('lf-xin'); root.appendChild(g); setTimeout(function () { g.remove(); }, 250); clearTimeout(root._xi); root._xi = setTimeout(function () { root.classList.remove('lf-xin'); root.style.removeProperty('--od'); root.style.removeProperty('position'); }, 600);
 }
 function lfGo(v) {
   if (VIEWS.indexOf(v) < 0) v = 'home';
@@ -24408,7 +24431,7 @@ function lfGo(v) {
   view = v;
   try { localStorage.setItem(VIEWK, v); } catch (e) {}
   if (lfOutEnd) lfOutEnd(); var old = was !== v && !lfReduced() && !document.hidden && $('#' + IDS[was]), at = old && old.getBoundingClientRect();
-  lfRender(); window.scrollTo(0, 0);
+  var y0 = window.pageYOffset; lfRender(); window.scrollTo(0, 0); if (was !== v) lfBrHome.slip(y0 - window.pageYOffset);
   if (old && at.width) lfOutGo(old, at, VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 1 : -1);
   if (was !== v) {
     var sec = $('#' + IDS[v]); sec.classList.remove('lf-in-l', 'lf-in-r'); void sec.offsetWidth;
