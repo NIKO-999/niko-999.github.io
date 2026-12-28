@@ -346,11 +346,6 @@ svg { display: block; }
 }
 .lf-sub { color: var(--dim); font-size: 12.5px; margin: 2px 0 12px; }
 /* A REST DAY IS A QUIET, CENTRED CARD: a moon on a soft disc, the day's name, one sentence and the way back to training */
-.lf-today.is-rest { text-align: center; padding-top: 22px; }
-.lf-rd-moon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: var(--card2); color: #c9b6ff; }
-.lf-rd-moon .lf-ic { width: 30px; height: 30px; stroke-width: 1.8; }
-.lf-today.is-rest .lf-title-box { text-align: center; margin-top: 2px; }
-.lf-today.is-rest .lf-sub { margin: 2px 12px 18px; font-size: 14px; line-height: 1.35; }
 .lf-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .lf-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--card2); color: var(--dim); font-size: 12px; font-weight: 500; }
 .lf-chip .lf-ic { width: 13px; height: 13px; }
@@ -3548,7 +3543,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 /* today's workout is the page's headline, low enough to stand clear of the light */
 #lfHome .lf-today { padding-top: 14px; }
 #lfHome .lf-today > .lf-lab:first-child { font-size: 14px; }
-#lfHome .lf-today:not(.is-rest) > .lf-lab:first-child { margin-bottom: 84px; }
+#lfHome .lf-today > .lf-lab:first-child { margin-bottom: 84px; }
 #lfHome .lf-today .lf-title-box { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
 #lfHome .lf-today .lf-sub { font-size: 14px; margin: 6px 0 10px; }
 #lfHome .lf-today .lf-chips { gap: 16px; margin-bottom: 0; }
@@ -3714,7 +3709,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfLib .lf-qwk { margin: 26px 4px 30px; gap: 0; font-size: 12.5px; font-weight: 500; } #lfLib .lf-qwk span { display: grid; justify-items: center; gap: 7px; color: var(--quiet); } #lfLib .lf-qwk i { order: 2; width: 5px; height: 5px; margin: 0; border-radius: 50%; background: none; } #lfLib .lf-qwk .is-on i { background: var(--log); }
 #lfLib .lf-q2b { height: 58px; min-height: 0; border-radius: 18px; } #lfLib .lf-q2b .lf-ic { width: 20px; height: 20px; stroke-width: 1.7; } #lfLib .lf-q2b b { font-size: 14.5px; font-weight: 550; letter-spacing: -.014em; }
 /* the front page's own spaces */
-#lfHome { gap: 44px; } #lfHome .lf-today:not(.is-rest) > .lf-lab:first-child { margin-bottom: 118px; } #lfHome .lf-today .lf-sub { margin: 8px 0 0; } #lfHome .lf-today .lf-gorow { margin-top: 28px; } #lfHome .lf-wks { margin-top: -10px; }
+#lfHome { gap: 44px; } #lfHome .lf-today > .lf-lab:first-child { margin-bottom: 118px; } #lfHome .lf-today .lf-sub { margin: 8px 0 0; } #lfHome .lf-today .lf-gorow { margin-top: 28px; } #lfHome .lf-wks { margin-top: -10px; }
 #lfHome #lfTgEdit { font-weight: 400; color: var(--quiet); }
 /* the bar at the foot */
 
@@ -3862,7 +3857,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
    miss). Gradients only: nothing here is blurred, filtered or animated, so none of it can lag. ═══ */
 .lf-vr i, #lfHome .lf-vr i, .lf-lvc-b, .lf-lvs-bar, .fr-lvb, .lf-cv-bar, .lf-ws-mr > i, .lf-ex-pb, .lf-dl-bar, .lf-hi-b, .pl-bar, .lf-bcol > i { position: relative; height: 2px; border-radius: 0; overflow: visible; background: linear-gradient(color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 13%, transparent)) 0 50% / 100% 1px no-repeat; }
 .lf-vr i b, .lf-lvc-b i, .lf-lvs-bar i, .fr-lvb i, .lf-cv-bar u, .lf-ws-mr > i i, .lf-ex-pb i, .lf-dl-bar i, .lf-hi-b i, .pl-bar b, .lf-bcol > i i, #lfHome .lf-vr i b, .lf-vr.is-aux i b, .lf-vr.is-met i b { position: relative; display: block; height: 2px; border-radius: 1px; box-shadow: none; background: linear-gradient(90deg, color-mix(in srgb, var(--lc, var(--log)) 12%, transparent), var(--lc, var(--log)) 58%, color-mix(in srgb, var(--lc, var(--log)) 25%, #fff)); }
-:is(.lf-vr i b, .lf-lvc-b i, .lf-lvs-bar i, .fr-lvb i, .lf-cv-bar u, .lf-ws-mr > i i, .lf-ex-pb i, .lf-dl-bar i, .lf-hi-b i, .pl-bar b, .lf-bcol > i i)::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; pointer-events: none; background: radial-gradient(50% 50% at 62% 50%, color-mix(in srgb, var(--lc, var(--log)) 58%, transparent), transparent); }
+:is(.lf-vr i b, .lf-lvc-b i, .lf-lvs-bar i, .fr-lvb i, .lf-cv-bar u, .lf-ws-mr > i i, .lf-ex-pb i, .lf-dl-bar i, .lf-hi-b i, .pl-bar b, .lf-bcol > i i)::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; pointer-events: none; background: radial-gradient(38% 50% at 62% 50%, color-mix(in srgb, var(--lc, var(--log)) 58%, transparent), transparent); }
 :is(.lf-vr i b, .lf-lvc-b i, .lf-lvs-bar i, .fr-lvb i, .lf-cv-bar u, .lf-ws-mr > i i, .lf-ex-pb i, .lf-dl-bar i, .lf-hi-b i, .pl-bar b, .lf-bcol > i i):is([style*="width: 0%"], [style*="width:0%"], [style*="width: 0px"])::after { display: none; }
 .lf-ws-mr { --lc: #ff5a4a; } .lf-bcol { --lc: var(--cc); } .pl-r.is-low { --lc: #e0a060; } .pl-bar b { position: absolute; bottom: auto; }
 /* the days of a week */
@@ -3870,7 +3865,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-wks .is-on i, .lf-ws-days .is-on i, #lfLib .lf-qwk .is-on i { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--log) 25%, #fff), color-mix(in srgb, var(--log) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 46%, transparent), transparent); }
 .lf-wks .is-off i, #lfLib .lf-qwk span:not(.is-on) i { background: none; } .lf-wks .is-fz i { width: auto; height: auto; background: none; }
 .lf-wks span { gap: 2px; } .lf-ws-days > div { gap: 5px; } #lfLib .lf-qwk span { gap: 3px; }
-.lf-wks .is-now { background: radial-gradient(50% 50% at 50% 38%, color-mix(in srgb, var(--log) 34%, transparent), transparent); }
+.lf-wks .is-now { background: radial-gradient(50% 38% at 50% 38%, color-mix(in srgb, var(--log) 34%, transparent), transparent); }
 /* a choice */
 :is(.lf-seg, .cl-seg, #lfGoal, #lfCal > .lf-seg, .lf-sheet .lf-seg, .lf-sheet .cl-seg) button[aria-pressed="true"] { box-shadow: none; color: var(--ink); background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--log) 25%, #fff), color-mix(in srgb, var(--log) 92%, #fff) 45%, transparent) 50% 100% / min(56px, 86%) 14px no-repeat, radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 50%, transparent), transparent) 50% 100% / min(74px, 100%) 14px no-repeat; }
 /* pills to pick from: a faint one, and the one you are on lit from its foot */
@@ -3919,12 +3914,12 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-tgn { border-radius: 24px; background: radial-gradient(60% 90% at 12% 100%, color-mix(in srgb, var(--log) 30%, transparent), transparent), radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--log) 25%, #fff), color-mix(in srgb, var(--log) 92%, #fff) 45%, transparent) 50% 100% / 82% 8px no-repeat, #0b0b0c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 18px 40px rgba(0, 0, 0, .55); }
 .lf-tgn-r circle:first-child { stroke-width: 1; } .lf-tgn-f { stroke-width: 2; filter: none; } .lf-tgn-r path { stroke: color-mix(in srgb, var(--log) 25%, #fff); stroke-width: 2.4; }
 /* somebody's page: their week, their days in a row and the two of you side by side, all in their colour */
-.lf-sheet.fr-prof .lf-wks .is-on i { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--rc) 30%, #fff), color-mix(in srgb, var(--rc) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc) 46%, transparent), transparent); } .lf-sheet.fr-prof .lf-wks .is-now { background: radial-gradient(50% 50% at 50% 38%, color-mix(in srgb, var(--rc) 34%, transparent), transparent); }
+.lf-sheet.fr-prof .lf-wks .is-on i { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--rc) 30%, #fff), color-mix(in srgb, var(--rc) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc) 46%, transparent), transparent); } .lf-sheet.fr-prof .lf-wks .is-now { background: radial-gradient(50% 38% at 50% 38%, color-mix(in srgb, var(--rc) 34%, transparent), transparent); }
 #frGrid .lf-days { gap: 6px 2px; } #frGrid .lf-day:not(.is-fz) { height: 18px; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 42%, transparent), transparent); } #frGrid .lf-day.is-on:not(.is-fz) { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--rc) 30%, #fff), color-mix(in srgb, var(--rc) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc) 46%, transparent), transparent); }
 #frGrid .lf-day.is-now:not(.is-fz), #frGrid .lf-day.is-now.is-on:not(.is-fz) { box-shadow: none; } #frGrid .lf-day.is-now:not(.is-fz) { background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 42%, transparent), transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--ink) 26%, transparent), transparent); } #frGrid .lf-day.is-now.is-on:not(.is-fz) { background: radial-gradient(50% 1.4px at 50% 50%, #fff 60%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc) 85%, transparent), transparent); }
 .fr-vs-t { gap: 5px; } .fr-vs-t i { height: 2px; border-radius: 0; overflow: visible; background: linear-gradient(color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 13%, transparent)) 0 50% / 100% 1px no-repeat; }
 .fr-vs-t u, .fr-vs-t i.is-me u { --lc: var(--rc); position: relative; height: 2px; border-radius: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 12%, transparent), var(--lc) 58%, color-mix(in srgb, var(--lc) 25%, #fff)); } .fr-vs-t i.is-me u { --lc: var(--me-c, #e1d4c2); transform: scaleX(-1); }
-.fr-vs-t u::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; pointer-events: none; background: radial-gradient(50% 50% at 62% 50%, color-mix(in srgb, var(--lc) 58%, transparent), transparent); }
+.fr-vs-t u::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; pointer-events: none; background: radial-gradient(38% 50% at 62% 50%, color-mix(in srgb, var(--lc) 58%, transparent), transparent); }
 .fr-vs-t u[style*="width: 0%"]::after { display: none; }
 /* a day's reps stand up as thin lines, brightest at the top */
 .lf-bars i, .lf-bars .is-now i { width: 14px; border-radius: 0; background: linear-gradient(0deg, transparent, var(--lc, var(--log)) 60%, color-mix(in srgb, var(--lc, var(--log)) 25%, #fff)) 50% 0 / 2px 100% no-repeat, radial-gradient(50% 16px at 50% 0, color-mix(in srgb, var(--lc, var(--log)) 50%, transparent), transparent); } .fr-prof .lf-bars { --lc: var(--rc); } .fr-prof .lf-bars .is-0 i { height: 1px !important; min-height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 34%, transparent), transparent); } .lf-sheet.fr-prof .lf-area { margin: 10px 0 0; border-radius: 0; overflow: visible; } .fr-wo-b { width: 100%; } .fr-wo-b[hidden] { display: none; } .lf-sheet.fr-prof #frWeek .lf-pct { font-size: 13px; font-weight: 500; color: var(--quiet); }
@@ -3951,9 +3946,12 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-cys-s .is-n { background: linear-gradient(color-mix(in srgb, var(--ink) 18%, transparent), color-mix(in srgb, var(--ink) 18%, transparent)) 50% 50% / 60% 1px no-repeat; } .lf-cys-s .is-m { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--cy) 30%, #fff), color-mix(in srgb, var(--cy) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--cy) 60%, transparent), transparent); } .lf-cys-s .is-o { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--cyo) 30%, #fff), color-mix(in srgb, var(--cyo) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--cyo) 50%, transparent), transparent); }
 .lf-cylock-s { gap: 2px; margin-left: -4px; } .lf-cylock-s i { width: 40px; height: 14px; border-radius: 0; background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 60%, transparent), transparent); } .lf-cylock-s i.is-on { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--cyo) 30%, #fff), color-mix(in srgb, var(--cyo) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--cyo) 46%, transparent), transparent); } .lf-cyf-p { margin-left: 8px; }
 .lf-cyk-d { width: 14px; height: 14px; margin: 0 -2px; } .lf-cyk-d.is-mens { background: radial-gradient(circle, #fff 0 1px, var(--cy) 2.4px, transparent 7px); } .lf-cyk-d.is-ovu { background: radial-gradient(circle, #fff 0 1px, var(--cyo) 2.4px, transparent 7px); } .lf-cyk-d.is-fol { background: radial-gradient(circle, color-mix(in srgb, var(--cyo) 70%, transparent) 0 2px, transparent 5px); } .lf-cyk-d.is-lut { background: radial-gradient(circle, color-mix(in srgb, var(--cy) 70%, transparent) 0 2px, transparent 5px); }
-.lf-cyk-b s, .lf-cyk-b s.is-up, .lf-cyk-b s.is-dn { --lc: var(--cyo); top: 3px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 12%, transparent), var(--lc) 58%, color-mix(in srgb, var(--lc) 25%, #fff)); } .lf-cyk-b s.is-dn { --lc: var(--cy); transform: scaleX(-1); } .lf-cyk-b s::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; background: radial-gradient(50% 50% at 62% 50%, color-mix(in srgb, var(--lc) 58%, transparent), transparent); }
+.lf-cyk-b s, .lf-cyk-b s.is-up, .lf-cyk-b s.is-dn { --lc: var(--cyo); top: 3px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 12%, transparent), var(--lc) 58%, color-mix(in srgb, var(--lc) 25%, #fff)); } .lf-cyk-b s.is-dn { --lc: var(--cy); transform: scaleX(-1); } .lf-cyk-b s::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; background: radial-gradient(38% 50% at 62% 50%, color-mix(in srgb, var(--lc) 58%, transparent), transparent); }
 .lf-cys-s .is-x { box-shadow: none; background: linear-gradient(color-mix(in srgb, var(--ink) 17%, transparent), color-mix(in srgb, var(--ink) 17%, transparent)) 50% 50% / 60% 1px no-repeat; }
 .lf-cyk-b s:not([class]) { display: none; } /* no change is no light */
+/* the streak at the top of Home */
+.lf-lab u { text-decoration: none; } .lf-lab.has-stk { display: flex; align-items: baseline; white-space: nowrap; } @media (max-width: 359px) { .has-stk > span u { display: none; } } #lfHome .lf-today.is-done > .lf-lab:first-child { margin-bottom: 58px; } #lfHome .lf-today > #lfDone { position: static; display: inline-flex; margin: 0 0 4px; padding: 0; background: none; font-size: 14px; } .lf-stk { position: relative; margin-left: auto; flex: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font: inherit; color: var(--dim); } #lfHome .lf-today .lf-stk span { margin: 0; } #lfHome .lf-today .lf-stk b { margin: 0; } .lf-stk b { position: relative; font-size: 15px; font-weight: 600; color: var(--ink); } .lf-stk::before { content: ''; position: absolute; inset: -14px -8px; }
+.lf-stk b::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 36px; height: 14px; margin-left: -18px; background: radial-gradient(50% 1.2px at 50% 50%, #fff, var(--log) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 50%, transparent), transparent); }
 .lf-cyc-band { fill: url(#lfCcB); opacity: .1; } .lf-cyc-line { stroke: url(#lfCcL); stroke-width: 1.6; } .lf-cyc-dot { fill: url(#lfCcD); }
 /* ═══ end of the light ═══ */
 </style>
@@ -6674,7 +6672,7 @@ function lfRenderHome() {
   else if (cyn || cys) root.appendChild(cyn || cys);
   /* FOOD IS HIDDEN FOR NOW: the pill and Fuel's door stay in the code and come back by turning LF_FOOD on. The suite turns it on with window.__lfFood to keep its checks running. */
   var tc = lfTodayCard(); root.appendChild(LF_FOOD || window.__lfFood ? lfFoodPill(tc) : tc);
-  lfCdRow(tc); root.appendChild(lfWkStrip());
+  lfStkTop(tc); lfCdRow(tc); root.appendChild(lfWkStrip());
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
   setTimeout(lfLvCheck, 600);
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
@@ -6689,9 +6687,16 @@ function lfRenderHome() {
   var ac = lfAshCard(); if (ac) root.appendChild(ac);
 }
 
+/* YOUR STREAK, on request, at the top right of Home: the weeks in a row on goal that the calendar counts, its number on the bar's own line of light. No flame, on request. Nothing until there is one. Pressing it says how it works */
+function lfStkTop(c) {
+  var n = lfStreakNow(), l = $('.lf-lab', c), dn = $('#lfDone', c); if (dn && l) l.parentNode.insertBefore(dn, l.nextSibling); /* Completed stands over the name it is about, clear of the streak */ if (!n || !l) return;
+  var b = el('<button type="button" class="lf-stk" id="lfStk"><b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = 'week streak';
+  b.setAttribute('aria-label', n + ' week streak. How streaks work'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakHow(); });
+  l.classList.add('has-stk'); l.appendChild(b);
+}
 /* cardio is a round button beside Start, and stays a line of its own on a day with no Start */
 function lfCdRow(c) {
-  var go = $('#lfGo', c), cq = $('#lfCdq', c); if (!go || !cq || c.classList.contains('is-rest')) return;
+  var go = $('#lfGo', c), cq = $('#lfCdq', c); if (!go || !cq) return;
   var row = go.parentNode.classList.contains('lf-gorow') ? go.parentNode : null; if (!row) { row = el('<div class="lf-gorow"></div>'); go.parentNode.insertBefore(row, go); row.appendChild(go); }
   cq.textContent = ''; cq.setAttribute('aria-label', 'Log cardio'); cq.innerHTML = '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.500" r="1.800"/><path d="M8.500 21l3-5.500M15.500 21l-1.500-4.500-3-2.500 1.500-5 3 2.500 3 .5M12.500 9L9 10l-1.500 3"/></svg>'; row.appendChild(cq);
 }
@@ -6812,16 +6817,18 @@ function lfTodayCard() {
     + '<div><button type="button" class="lf-title-box" id="lfPick"></button></div>'
     + '<div class="lf-sub"></div><div class="lf-chips"></div>'
     + '<button type="button" class="lf-go" id="lfGo"><span></span></button></div>');
+  /* the date and the week stand at the top whatever the day is */
+  var gl = S.goal > 0 ? S.goal : 0, td = today(); $('.lf-lab', c).innerHTML = '<b></b><span></span>'; $('.lf-lab b', c).textContent = td.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''); if (gl) $('.lf-lab span', c).innerHTML = Math.min(wkDays(monday(td)), gl) + ' of ' + gl + '<u> this week</u>';
   if (!act && !trained) {
     var cq = el('<button type="button" class="lf-cdq" id="lfCdq">Log cardio</button>');
     cq.addEventListener('click', function () { lfActSheet(true); });
     c.appendChild(cq);
   }
   /* A REST DAY IS THE DAY'S PLAN, not a gap in it: the card says so and
-     the one control is the way back to training. */
+     the one control is the way back to training. It is laid out as any other
+     day is: a moon on a disc over centred words was the old look. */
   if (!act && !trained && lfIsRest()) {
     c.classList.add('is-rest'); c.id = 'lfRestDay';
-    c.insertBefore(el('<span class="lf-rd-moon" aria-hidden="true">' + IC.moon + '</span>'), c.firstChild);
     $('#lfPick', c).textContent = 'Rest day';
     $('#lfPick', c).setAttribute('aria-label', 'Today: rest day. Choose a routine');
     $('#lfPick', c).addEventListener('click', lfRoutinePicker);
@@ -6855,7 +6862,6 @@ function lfTodayCard() {
   var off = !act && !last && !rt && lfProg().days.length > 0 && lfProgVisible().indexOf(S.prog || 'ul') >= 0;
   var title = act ? act.n : last ? last.n : (rt ? rt.n : off ? 'Rest day' : 'Workout');
   $('#lfPick', c).textContent = title;
-  var gl = S.goal > 0 ? S.goal : 0, td = today(); $('.lf-lab', c).innerHTML = '<b></b><span></span>'; $('.lf-lab b', c).textContent = td.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''); if (gl) $('.lf-lab span', c).textContent = Math.min(wkDays(monday(td)), gl) + ' of ' + gl + ' this week';
   if (doneWs.length) {
     c.classList.add('is-done');
     c.insertBefore(el('<span class="lf-done" id="lfDone">' + IC.check + 'Completed</span>'), c.firstChild);
