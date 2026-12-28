@@ -221,21 +221,22 @@ Single-file apps that share a design system:
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
-  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: the DAYS in a row, never the weeks (a week on goal keeps all seven, `lfWkHeld`), its number on a line of light, never a flame.
+  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: the DAYS in a row, never the weeks (a week on goal keeps all seven, `lfWkHeld`), its number lit from behind, never a flame.
   A profile's workouts are a list like the rest of its page, on request: the last three and a line for the others, where they were a grey pill.
   THE ASH IS CHECKED AND STARTED AGAIN (`lfAshGl`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
   waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.
-  A DAY YOU TRAINED HAS THE BAR'S OWN LINE OF LIGHT UNDER ITS NUMBER, on request ("I want it to match our new theme"), longer and brighter
-  the more you did, and the weeks in a row are the same line, twelve of them. Rings of ash, then flat bars and dots, were turned down.
+  A DAY YOU TRAINED HAS A BLOOM BEHIND ITS NUMBER, on request, wider and warmer
+  the more you did, and the weeks in a row are twelve points of light. Rings of ash, flat bars and dots, then a line of light under each were turned down.
   Today is a soft light behind its number, a day of the period has a small drop over its
-  number, lit from inside like the line under it (a flat orange one was not enough of the theme), filled when logged and an outline when
+  number, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
-  EVERY BAR, DOT AND CHOICE IS THAT SAME LIGHT, on request ("replace anything that has the old look to match the new look"): one block
-  at the end of the styles, THE LIGHT. A bar is a hair-thin track and a line white where it has got to, a day a short line, and what is
-  picked a white word over a line, never a grey pill. Gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
-  A new bar or dot joins that block. Friends' ring, share cards and medals keep theirs.
-  IN A WORKOUT THE COACH IS A WHITE FIGURE ON A LINE OF LIGHT (`.lf-aim-t`), on request, a quiet word before it: orange capitals and a sparkle were the old look. The page is a
+  NO STRIP UNDER THINGS, on request ("I don't like how we have that like strip under like everything ... that little bloom effect, but behind it"). What is picked,
+  the tab you are on, the streak, the coach and a day you trained are white with a soft bloom BEHIND them; one of a row (a set, a week, a day of a friend's) is a
+  small point of light and a speck when unlit. Today, not trained yet, is white light. A bar is still a hair-thin track and a line white where it has got to. One
+  block at the end of the styles, THE LIGHT: gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
+  A new mark joins that block. Friends' ring, share cards and medals keep theirs.
+  IN A WORKOUT THE COACH IS A WHITE FIGURE WITH A BLOOM BEHIND IT (`.lf-aim-t`), on request, a quiet word before it: orange capitals and a sparkle were the old look. The page is a
   size down, on request ("feels like it's so zoomed in"), with every press as big as it was and the figures you type at 16 or an iPhone zooms.
   FRIENDS: the ring smaller with who is winning beside it, and a person is a name, what they wear, 3/6, and the week as seven bars under the name.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
