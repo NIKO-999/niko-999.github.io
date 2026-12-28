@@ -221,6 +221,9 @@ Single-file apps that share a design system:
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
+  A profile's workouts are a list like the rest of its page, on request: the last three and a line for the others, where they were a grey pill.
+  THE ASH IS CHECKED AND STARTED AGAIN (`lfAshGl`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
+  waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.
   A DAY YOU TRAINED HAS THE BAR'S OWN LINE OF LIGHT UNDER ITS NUMBER, on request ("I want it to match our new theme"), longer and brighter
   the more you did, and the weeks in a row are the same line, twelve of them. Rings of ash, then flat bars and dots, were turned down.
   Today is a soft light behind its number, a day of the period has a small drop over its

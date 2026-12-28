@@ -3577,7 +3577,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
           let lines = 0, over = false;
           if (lb) { g.selectNodeContents(lb); const q = [...g.getClientRects()].filter((x) => x.width > 3); const mid = q.map((x) => (x.top + x.bottom) / 2); lines = Math.max(...mid) - Math.min(...mid) < 6 ? 1 : 2; g.selectNodeContents(lb.firstChild); over = hit(g.getBoundingClientRect(), bg); }
           const nr = document.createRange(); nr.selectNodeContents(b);
-          return { n: r.dataset.n, h: Math.round(r.getBoundingClientRect().height), lines, over, name: b.clientWidth >= b.scrollWidth, nameOver: hit(b.getBoundingClientRect(), bg), wkIn: wk.right <= innerWidth, anim: lb ? getComputedStyle(lb, '::before').animationName : '' };
+          return { n: r.dataset.n, h: Math.round(r.getBoundingClientRect().height), lines, over, name: b.clientWidth >= b.scrollWidth, nameOver: hit(b.getBoundingClientRect(), bg), wkIn: wk.right <= innerWidth, anim: lb ? getComputedStyle(lb, '::before').animationName : '', dark: [...r.querySelectorAll('.fr-bg .lf-coin')].filter((c) => { const g = getComputedStyle(c, '::before'); return g.display === 'none' || !/radial-gradient/.test(g.backgroundImage) || g.animationName !== 'none'; }).length, coins: r.querySelectorAll('.fr-bg .lf-coin').length };
         }).concat([{ n: 'PAGE', cut, seen: new Set(seen).size, sw: document.documentElement.scrollWidth <= innerWidth, ring: [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((x) => x.name === 'fr-live-c').some((x) => /box-shadow/.test(x.cssText)) }]);
       }, [n, NOWF, day]);
       await c.close(); return out;
@@ -3585,6 +3585,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const at = await Promise.all([[320, 4], [375, 4], [390, 4], [320, 6], [390, 6]].map((a) => rowsAt(a[0], a[1])));
     const all = [].concat(...at), rows = all.filter((x) => x.n !== 'PAGE'), liv = rows.filter((x) => x.lines), pg = all.filter((x) => x.n === 'PAGE');
     ok('Training now is one line at 320, 375 and 390 wide, whatever badges they wear', liv.length === 15 && liv.every((x) => x.lines === 1), liv);
+    ok('every medal on the list stands in a light of its own, and none of the lights moves', rows.reduce((q, x) => q + x.coins, 0) > 20 && rows.every((x) => !x.dark), rows.map((x) => [x.n, x.coins, x.dark]));
     ok('and it never runs into the badges, nor does the name', rows.length === 24 && rows.every((x) => !x.over && !x.nameOver), rows.filter((x) => x.over || x.nameOver));
     ok('a name as long as Christopher is never cut, even beside six badges and stickers', rows.filter((x) => x.n === 'Christopher').length === 5 && rows.every((x) => x.name && x.wkIn), rows.filter((x) => !x.name || !x.wkIn));
     ok('no row is more than a line taller than another, and nothing runs off the side', at.every((a) => { const h = a.filter((x) => x.h && x.n !== 'Christopher').map((x) => x.h), c = a.find((x) => x.n === 'Christopher').h; return Math.max(...h) - Math.min(...h) <= 20 && c - h[0] <= 20; }) && pg.every((x) => x.sw), at.map((a) => a.map((x) => x.h)));

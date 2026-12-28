@@ -1469,7 +1469,8 @@ const freeze = (at) => `(() => {
     await T.locator('#frVol').click(); await settle(A.page);
     ok('and their volume', await top(A.page).locator('#lfVolTrend').count() === 1 && /600/.test(await top(A.page).textContent()));
     await A.page.keyboard.press('Escape'); await settle(A.page);
-    await T.locator('#frWo .fr-wo-b').click(); await settle(A.page);
+    /* their last three stand on the page; the line for the rest is only there when there are more */
+    ok('one workout needs no line for the rest', await T.locator('#frWo .fr-wo-b').isHidden() && await T.locator('#frWo .lf-hd .lf-num').textContent() === '1 in 30 days');
     ok('and their workouts', (await T.locator('#frWo .lf-li b').allTextContents()).join() === 'Lower A' && /1 sets · 600 kg/.test(await T.locator('#frWo .lf-li span').first().textContent()));
     await T.locator('#frWo .lf-li').first().click(); await settle(A.page);
     ok('a workout opens on its sets', /Hack squat/.test(await top(A.page).textContent()) && /60 × 10/.test(await top(A.page).textContent()), await top(A.page).textContent());
