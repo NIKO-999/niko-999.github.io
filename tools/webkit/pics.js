@@ -1,0 +1,13 @@
+/* six screens on one small sheet, sent back as notes on the run since its files cannot be read from here */
+const K = require('./kit.js');
+const SETS = { a: [['today', ''], ['cal', "fuGo('cal')"], ['prog', "fuGo('prog')"], ['you', "fuGo('you');scrollTo(0,99999)"], ['streak', "fuGo('today');$('#fuStk').click()"], ['ask', "fuCloseAll();fuAsk('Delete lunch?','3 foods, 612 kcal.','Delete',()=>{})"]],
+  b: [['add', "fuAddSheet('l',tk(),{})"], ['food', "fuCloseAll();fuFoodSheet(fuBaseFood(BASE[0]),{meal:'l',day:tk()})"], ['recipe', "fuCloseAll();fuRecipeSheet(S.recipes[0],{})"], ['settings', "fuCloseAll();fuGo('you');$('#fuRowSet').click()"], ['calories', "fuCloseAll();fuGo('today');fuCalSheet(tk())"], ['look', "fuCloseAll();fuGo('you');$('#fuRowLook').click()"]] };
+(async () => {
+  const p = await K.open({ mode: 'dark', vp: process.env.VP || 'p', native: true, look: { 'fuel2.cel.v1': '100000' } }), out = [], info = [];
+  for (const [n, x] of SETS[process.env.SET || 'a']) { const e = await p.evaluate((x) => { try { (0, eval)(x); return ''; } catch (e) { return e.message; } }, x); if (e) info.push(n + ': ' + e); await p.waitForTimeout(2300); out.push((await p.screenshot({ type: 'jpeg', quality: 80, scale: 'css' })).toString('base64')); }
+  const q = await p.evaluate(() => { const c = document.createElement('canvas'), g = c.getContext('webgl'), o = { chip: !!g, sum: !!document.querySelector('#fuGlow.is-gl'), conic: 'createConicGradient' in CanvasRenderingContext2D.prototype, round: 'roundRect' in CanvasRenderingContext2D.prototype, mix: CSS.supports('color', 'color-mix(in srgb, red 50%, blue)'), clip: CSS.supports('overflow', 'clip'), ua: navigator.userAgent.replace(/.*Version/, 'Version') }; return o; });
+  const url = await p.evaluate(async (L) => { const I = []; for (const b of L) { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); I.push(i); } const w = 150, h = Math.round(w * I[0].height / I[0].width), c = document.createElement('canvas'); c.width = w * 6; c.height = h; const g = c.getContext('2d'); I.forEach((i, k) => g.drawImage(i, k * w, 0, w - 2, h)); return c.toDataURL('image/jpeg', .5); }, out);
+  console.log('::notice title=engine::' + JSON.stringify({ q, info, errs: p.__errs, size: url.length }));
+  const s = url.split(',')[1]; for (let i = 0, n = 0; i < s.length && n < 9; i += 4000, n++) console.log('::notice title=pic ' + (process.env.SET || 'a') + ' ' + n + '::' + s.slice(i, i + 4000));
+  await K.close();
+})().catch((e) => { console.log('::notice title=engine::' + JSON.stringify(e.message.slice(0, 900))); process.exit(0); });

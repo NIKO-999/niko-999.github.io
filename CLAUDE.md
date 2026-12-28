@@ -937,20 +937,32 @@ Single-file apps that share a design system:
   website's icons, the picker, the app's colour and the widgets of a phone
   that has chosen nothing. So nothing stored is Ember, and Gold (`gold`) is
   written down when picked.
-  The Home Screen icon is one of Solva's eight, on request, with the flame in
+  THE WHOLE APP HAS SOLVA'S NEW LOOK, on request ("switch that theme over onto our food app"), agreed on a mock-up of
+  every page first. DARK ONLY, as Solva is: `data-mode` is always `dark`, the shell says so, and `tests/names.js` holds
+  both apps to it (the light face last stood in 51f90724). Pages are black and only Today is lit, by Solva's own breathing
+  light in the app's colour (`fuBreath`, `#fuGlow`); a card that takes something away has the same light in red (`fuAsk`,
+  `.is-rm`: the white button does it, Keep it is words under it). The streak's number and the totals at the foot of You
+  are Solva's sand (`fuSand`). BOTH ARE SOLVA'S CODE BROUGHT OVER, so a change to `lfBreath` or `lfSand` is made here too.
+  They stop when they cannot be seen, are still under Reduce Motion, and with no graphics chip a plain light stands in.
+  Lists are hairlines and never cards, a pop-up is near black with its title large on the left, a page's title is under its
+  arrow, a foot is one white button with the other way as words under it, an icon that is on is lit from inside (`.fu-it`).
+  The bar is icons on the page with no words, the plus or the microphone in the very middle of it. The suite holds light and
+  sand still (`window.__fuCalm`) but for the one section that passes `live: true`.
+  Where a note below says a light face, a card round a list, a bar or a dash, this is what replaced it.
+  The Home Screen icon is one of Solva's, on request, with the flame in
   the bar's place (`FU_ICO`, `fuel2.icon.v1`, drawn by `make-icons.js colours
   fuel2`): picked in Appearance and asked of the phone by `setIcon` only ever on
   a press. THE APP'S COLOUR IS THE ICON'S AND THERE IS NO OTHER WAY TO PICK ONE,
   on request ("the colors should just be used with the icons now"): `fuIcoCol`
-  in the head works it out from the icon, a hue for five, grey for Graphite, the
-  cream for Gold, which is Lift's own pairing. The bar of hues and the four plain
+  in the head has three figures an icon, Solva's own: the colour, and the two lighter shades the macros
+  are drawn in, held equal to the widgets' by `tests/names.js`. The bar of hues and the four plain
   colours were taken out of Appearance "for now", so a colour somebody had off
   the bar is still on their phone under `fuel2.accent.v1` and nothing reads it.
-  Solvas is the whole Solvas LOOK
+  SOLVAS IS PUT AWAY, as in Solva: Appearance offers seven, whoever had it is on Ember with the choice
+  kept, and `fuel2.lookshow.v1` = `1` shows it on one phone. It is the whole Solvas LOOK
   (`fuSolvas`, built in the head while `fuel2.icon.v1` is `solvas`, so there is
   one choice and no second key), Lift's own terraces, frond and night map
-  character for character, cream paper by day and black with green hills by
-  night, Lexend from the app's own folder. It owns every colour while it is on,
+  character for character, black with green hills, Lexend from the app's own folder. It owns every colour while it is on,
   and a tracked day on the calendar is a leaf. Another
   icon's press takes it off whole. THE WIDGETS WEAR WHAT THE APP WEARS, on
   request, as Solva's do (`fuWidgetLook`): the snapshot carries `tint` for the
@@ -965,21 +977,19 @@ Single-file apps that share a design system:
   fed by `capacitor-fuel-widgets` through `group.<bundle id>`: the page
   sends today's totals already worded in your units, and tomorrow's empty
   day so a widget turns over at midnight unopened. Never a food's name.
-  Its light face is warm (an off-white page, near-black type, a golden
-  cream), on request, after six restyles were drawn and turned down for the
-  design as it is. It is colour alone, and it is where Fuel and Lift differ;
-  the dark face is still Lift's.
-  A streak mark is a message, not a card, on request (`fuDbd`), chosen off three that
-  could be played: it springs out of the streak beside Today, seven days tick one by one,
+  THE STREAK IS A FLAME AND ITS NUMBER AND NOTHING ELSE, on request, at the end of Today's line, and a press opens
+  a card (`fuStreakOpen`): the days in a row in sand, this week, the best and how many days are logged. It counts days
+  logged, and is about food only: a mock-up with Solva's period days on it was sent back. A streak mark, the day one is
+  reached, is still the message chosen off three (`fuDbd`): it springs out of the streak, seven days tick one by one,
   today lands last and the count goes up with it, then it goes back in. It dims nothing and
-  a tap sends it away. Pressing the streak plays it on any day, on request (`fuStreakSay`). Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The card
+  a tap sends it away. Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The friends' card
   stays only on a friend's page, one plain colour a rarity (`FU_MYTHC`): the rainbow and the
   foil shine were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the
   top of Today puts it on (`S.cheat`, a list of dates, in the backup, never
-  sent), and it is pink on the button, the ring, the day's bar in the week and
-  the calendar's bar, whose Cheat days icon shows them alone (a slice in the
-  bar's place was turned down). `--ch` goes teal when your
+  sent), and it is pink on the button, the ring, the day's point in the week and
+  the light behind its date on the calendar, whose Cheat days icon shows them alone (a slice or
+  any symbol there was turned down). `--ch` goes teal when your
   accent is near the pink, the way training goes blue near its purple.
   Today is the week's dates, a gauge and open meals, chosen off pictures of
   another app's logger: seven dates, each in a ring that fills with its day
@@ -1010,15 +1020,15 @@ Single-file apps that share a design system:
   card, a slim bar, the week as bars). It replaces the summary card and the
   week card above, and the meals under it were left alone on request. What is
   left in a wide thin ring on the page itself, no card, and the macros as three
-  figures under it with no bars (`fuMacFigs`; the target card keeps
-  `fuMacBars`). THE RING IS A PRESS, on request: it opens a card in the middle
+  figures under it with no bars (`fuMacFigs`). The ring is one thin line of light on a canvas
+  (`fuRingDraw`), white at its head with a bloom there. THE RING IS A PRESS, on request: it opens a card in the middle
   (`fuCalSheet`, figures from `fuCalFigs`) with Eaten, Food goal, Training and
   the cheat day, an icon each; the figures go to the diary, the goals and Solva,
   and the slice lights. PAST THE GOAL IT SAYS WHAT WAS EATEN, on request ("the actual
   calories consumed"), where it said how far over; up to it, what is left. The widgets
   say the same. An arrow under the ring that dropped the same four down
-  the page was built first and replaced by it. The week is seven letters with a mark each, a dash under the
-  day shown, and the day's own name (`#fuDates`) turns them into their dates
+  the page was built first and replaced by it. The week is seven letters with a point of light each, the
+  day shown the brightest, and the day's own name (`#fuDates`) turns them into their dates
   with the weeks before behind an arrow; the day arrows went. The streak is a
   flame and its number at the end of that line. An arrow here is ONLY the
   arrow, on request: no circle, box or shadow round it. The dates open
@@ -1035,12 +1045,11 @@ Single-file apps that share a design system:
   and gives it back (`youOpen` is handed down and back). Also icons: every menu
   (`fuPopMenu`, a card with a heading and a shade), which meal (`fuMealTap`,
   laid over the select that still holds the answer), the goal, the activity
-  level, light/dark/auto, water's bottles in its sheet, and the backup. Numbers
+  level, water's bottles in its sheet, and the backup. Numbers
   stay numbers, and Body, Units and the serving size stay words.
-  A MEAL'S MENU ENDS IN A BIN, on request, pressed twice (`fuTwice`): the first press
-  turns it red and says Tap again, the second takes out all of that meal, and the toast
-  has Undo for six seconds. A double tap is only the first press, four seconds alone and
-  it goes back, and Undo keeps anything logged since.
+  A MEAL'S MENU ENDS IN A BIN, on request, which asks on the red card and says what goes ("2 foods,
+  689 kcal"), as every delete here does now. The toast has Undo for six seconds, and Undo keeps
+  anything logged since. It was a bin pressed twice.
   A CARD IN THE MIDDLE IS SIZED BY WHAT IS IN IT (`.is-mid .fu-sh-bd { flex: 0 1 auto }`),
   on report: Calories came up on the iPhone as its title and the tops of three icons. With
   `flex: 1` the body is a share of the card, the card is held top and bottom, and WebKit up to
@@ -1060,16 +1069,14 @@ Single-file apps that share a design system:
   charts down two screens. `fuProgAll` works the six out for the range, `fuProgHero` draws the
   one picked (`progV`), and an icon or a range changes the chart in place with a fade, never
   the page. The figure, its line and the chart keep one height, so the icons do not move under
-  the finger. Protein's lit bars are the days that reached it. Training against rest days
+  the finger. The days stand up as thin lines of light (`fuChartDraw`, one canvas that keeps what it drew in `_x`), today
+  white, a day short of its protein dim; the weight is one line that climbs. Training against rest days
   (`fuTrainVs`) goes under the icons while Training is up; with no Solva its icon connects it.
-  THE CALENDAR IS ONE THIN BAR A DAY AND FOUR ICONS THAT CHANGE WHAT THE BARS SHOW, on request.
-  Rings, filled days and one dot were drawn first and the answer was "keep the thin bars": 22 by 4,
-  as they were. The glow off them, the training dot, the outline round today, the totals and the
-  list of cheat days all went. The month is the heading, its arrows are only arrows, today is a
-  soft square. Calories and Protein fill towards that day's goal, Training and Cheat days light
-  only their days (`calV`, `share` in `fuRenderCal`). A day with nothing on it has no bar, a day
-  with food that is not what is shown has an empty one. There is always room for six weeks, so
-  the icons do not move. In Solvas the page starts under the frond, or the arrows are lost in it.
+  THE CALENDAR IS A SOFT LIGHT BEHIND EACH DATE, as Solva's is, AND FOUR ICONS THAT CHANGE WHAT IT SHOWS, on request.
+  It was a thin bar a day ("keep the thin bars"), chosen before the new look and gone with it. The light is as strong as the
+  day was full of its goal (`share`, `--o` and `--s` in `fuRenderCal`) and never says so in a colour; today is white, a cheat
+  day pink. Training and Cheat days light only their days (`calV`). There is always room for six weeks, so the icons do not
+  move. In Solvas the page starts under the frond, or the arrows are lost in it.
   Friends is put away for now (`FR_HIDE`; `fuel2.frshow.v1` shows it on one
   phone, which is how the suite reaches it) while its layout is chosen.
   Behind that switch it is a card a person, and the card is their TODAY

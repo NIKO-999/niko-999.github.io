@@ -404,6 +404,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-std :is(.is-half, .is-ch) i { background: radial-gradient(circle, var(--pt) 0 1.5px, color-mix(in srgb, var(--pt) 30%, transparent) 2.6px, transparent 4.6px); }
 .fu-std .is-on i { background: radial-gradient(circle, #fff 0 1.1px, var(--pt) 2.3px, color-mix(in srgb, var(--pt) 40%, transparent) 3.8px, transparent 6.8px); }
 .fu-std .is-sel i { background: radial-gradient(circle, #fff 0 1.7px, rgba(255, 255, 255, .34) 3px, transparent 6.4px); }
+.fu-std .is-sel.is-ch i { background: radial-gradient(circle, #fff 0 1.7px, var(--ch) 3px, color-mix(in srgb, var(--ch) 40%, transparent) 4.4px, transparent 7.2px); }
 .is-dates > .fu-std button { padding: 8px 0 6px; border-radius: 16px; font-size: 11px; color: rgba(255, 255, 255, .72); }
 .fu-wkr { position: relative; width: 32px; height: 32px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink); }
 .fu-wkr svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -481,7 +482,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-exc > .fu-ic { width: 14px; height: 14px; color: var(--quiet); }
 /* the water row: a meal row whose head is one button, the name and the
    figure on one line, the bottle where Log is */
-.fu-wrow { padding-bottom: 6px; padding: 14px 0 12px; }
+.fu-wrow { padding: 14px 0 8px; }
 .fu-wrow .fu-mh { margin-bottom: 0; }
 /* the drop sits in the column the meals' plus has, so the five names start on one line */
 .fu-wrow .fu-mi { width: 34px; place-items: center; }
@@ -676,9 +677,8 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .has-tap { position: relative; } .fu-mealtap { position: absolute; inset: 0; border-radius: 12px; }
 .fu-amb select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; border: 0; }
 .fu-anone { padding: 26px 18px; }
-.fu-rcft { flex-wrap: wrap; row-gap: 6px; }
-.fu-rcft .fu-btn { flex: 1 1 0; width: auto; }
-.fu-rcper { flex: 0 0 100%; text-align: center; font-size: 13px; color: var(--dim); margin: 0; }
+.fu-rcft { flex-direction: column; row-gap: 2px; }
+.fu-rcper { flex: none; text-align: center; font-size: 13px; color: var(--dim); margin: 0 0 8px; }
 .fu-rcnone { text-align: center; padding: 88px 28px 20px; }
 .fu-rcnone .fu-ic { width: 44px; height: 44px; color: var(--log-ink); stroke-width: 1.5; }
 .fu-rcnone b { display: block; font-size: 19px; font-weight: 700; margin-top: 14px; }
@@ -957,7 +957,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-scan-ft { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(var(--safe-b) + 12px); background: #141417; }
 .fu-scan-ft input { width: 100%; background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; padding: 0 14px; font-size: 16px; min-height: 46px; outline: none; }
 .fu-scan-ft input::placeholder { color: rgba(255,255,255,.5); }
-.fu-scan-ft input:focus { border-color: #e1d4c2; }
+.fu-scan-ft input:focus { border-color: rgba(255, 255, 255, .7); }
 /* sent by the keyboard's Go; kept for a keyboard with none */
 .fu-scan-ft button { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -1049,7 +1049,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
   .fu-fv.fu-fvn { width: 150px; }
   /* FOUR TABS GO ACROSS: with Water the fourth they were 304px in a 280px
      row, so the row scrolled and Water was cut at the edge */
-  .fu-atab { padding: 0 9px; font-size: 13.5px; }
+  .fu-atabs { margin: 12px -9px 0; } .fu-atab { padding: 0 9px; font-size: 13.5px; }
 }
 .fu-tcard { display: block; width: 100%; text-align: left; padding: 22px 0 0; border-top: 0; }
 .fu-tcard .fu-lab { font-size: 14px; } .fu-tcard .fu-mac { margin-top: 18px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; } .fu-tcard .fu-mv { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.035em; color: var(--ink); } .fu-tcard .fu-mv small { font-size: 13.5px; font-weight: 400; letter-spacing: -.01em; color: var(--quiet); } .fu-tcard .fu-mn { font-size: 13px; font-weight: 400; color: var(--dim); }
@@ -1382,7 +1382,9 @@ function css(dark) {
     + '[data-look="solvas"] .fu-grid button.is-lit>span::before{opacity:1}[data-look="solvas"] .fu-grid button>span{transition:color .3s}'
     + '[data-look="solvas"] .fu-grid button.is-lit>span{color:#fff;font-weight:500}'
     + '[data-look="solvas"] .fu-grid:is([data-v="k"],[data-v="c"]) button.is-ch>span::before{background:var(--ch)}[data-look="solvas"] .fu-grid:is([data-v="k"],[data-v="c"]) button.is-lit.is-ch>span{color:var(--on-ch)}'
-    + '[data-look="solvas"] .fu-sbar{background:var(--sv-sky)}';
+    + '[data-look="solvas"] .fu-sbar{background:var(--sv-sky)}'
+    /* its sun and its leaves are its light, so Solva's own is off */
+    + '[data-look="solvas"] .fu-glow,[data-look="solvas"] .fu-grid button::before{display:none}';
 }
 var svEl = null;
 function paint() {
@@ -1954,7 +1956,7 @@ function fuSum(list) {
   return t;
 }
 function fuDayTot(k) { return fuSum(fuDayOf(k).e); }
-function fuWaterOf(k) { return fuDayOf(k).w.reduce(function (a, v) { return a + v; }, 0); }
+function fuWaterOf(k) { return (fuDayOf(k).w || []).reduce(function (a, v) { return a + v; }, 0); }
 /* A CHEAT DAY IS A MARK YOU PUT ON A DATE AND NOTHING ELSE. The calories,
    the average, the week and the streak are what they would have been: a
    day left out of them would be the app keeping two sets of books. It is
@@ -2072,10 +2074,11 @@ function fuToastAt() {
   if (y - 58 >= fuSafeT + 6) return { c: 'is-top', tt: Math.round(y - 58), dy: dy, rem: rem };
   var hd = $('.fu-sh-hd', top), hr = hd.getBoundingClientRect(), mid = hr.left + hr.width / 2, l = hr.left + 12, r = hr.right - 12;
   $$('button:not(.fu-mealtap)', hd).forEach(function (x) { var b = x.getBoundingClientRect(); if (!b.width) return; if (b.left + b.width / 2 < mid) l = Math.max(l, b.right + 8); else r = Math.min(r, b.left - 8); });
-  /* over a title at the left it starts where the title does and covers all
-     of it: centred, a short message left the title's first word peeking out
-     beside it. A title in the middle of a bar keeps it centred */
-  return { c: 'is-top is-hd', tt: Math.round(y + hd.offsetTop + (hd.offsetHeight - 48) / 2), l: Math.round(l), r: Math.round(r), mid: hd.classList.contains('is-bar'), dy: dy, rem: rem };
+  /* IT GOES IN THE ROW THE ARROW OR THE X IS IN. A page's title stands under that row, so nothing is
+     covered. Where the title is in the row itself, at the left, it starts where the title does and
+     covers all of it: centred, a short message left the first word peeking out beside it */
+  var kr = $('.fu-hbk, .fu-x', hd), ky = kr ? kr.getBoundingClientRect() : hr;
+  return { c: 'is-top is-hd', tt: Math.round(y + hd.offsetTop + (ky.top - hr.top) + (ky.height - 48) / 2), l: Math.round(l), r: Math.round(r), mid: hd.classList.contains('is-bar'), dy: dy, rem: rem };
 }
 /* A MESSAGE ALREADY UP SOMEWHERE ELSE is taken down and comes in again at
    the new place, rather than staying where the last screen put it: a
@@ -8751,8 +8754,8 @@ function fuRecipeSheet(dr, o) {
     }); });
     b.appendChild(del);
   }
-  /* SAVE AND SAVE & LOG IT, side by side: the one
-     you press most is filled, and the other saves the same way and then
+  /* SAVE AND SAVE & LOG IT, one over the other: the one
+     you press most is the white button, and the words under it save the same way and then
      hands the page to the recipe's own serving page, on the meal the add
      page was on, to log it there */
   function save() {
@@ -10944,7 +10947,7 @@ function frReport(p, m, back) {
 }
 /* a friend's colour: their hue, or the cream */
 function frCol(ac) {
-  return ac >= 0 && ac < 360 ? 'hsl(' + ac + ' 62% 72%)' : '#e1d4c2';
+  return ac >= 0 && ac < 360 ? 'hsl(' + ac + ' 62% 72%)' : '#d3a566';
 }
 function frMe() { var b = frBody(); b.me = 1; b.at = Date.now(); return b; }
 /* the week, Monday first, as states, and how many of them were on target */
