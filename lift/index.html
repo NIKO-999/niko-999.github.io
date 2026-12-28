@@ -3516,12 +3516,14 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lb-shut, .lb-shut body { background: #000 !important; overflow: hidden; }
 .lb-shut body > :not(#lbShut) { transition: scale .6s cubic-bezier(.5, 0, .75, .4); scale: .8; transform-origin: 50vw 50vh; }
 @keyframes lb-dark { to { opacity: 1; } }
-#lfCount { position: fixed; inset: 0; z-index: 380; background: #000; overflow: hidden; touch-action: none; animation: lf-cdin .16s ease; }
-#lfCount.is-out { pointer-events: none; animation: lf-cdout .6s ease-in forwards; }
+#lfCount { position: fixed; inset: 0; z-index: 380; background: #000; overflow: hidden; touch-action: none; animation: lf-cdin .45s ease; }
+#lfCount.is-out { pointer-events: none; animation: lf-cdout .38s ease forwards; }
+#lfCount.is-end { animation: lf-cdout .75s ease .9s forwards; }
+#lfCount.is-end canvas, #lfCount.is-end > i { animation: lf-cdout .85s ease forwards; }
 /* the workout opens behind it, and must not be seen through it while it comes in */
 .is-cdin .lf-session, .is-cdin .lf-scrim { opacity: 0 !important; }
 #lfCount canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-#lfCount > i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.2, .8, .3, 1); background: linear-gradient(0deg, var(--log), color-mix(in srgb, var(--log) 55%, #000) 24%, color-mix(in srgb, var(--log) 18%, #000) 52%, transparent 82%); }
+#lfCount > i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 100%; transition: transform 3.2s cubic-bezier(.4, 0, .5, 1); background: linear-gradient(0deg, var(--log), color-mix(in srgb, var(--log) 55%, #000) 24%, color-mix(in srgb, var(--log) 18%, #000) 52%, transparent 82%); }
 @keyframes lf-cdin { from { opacity: 0; } }
 @keyframes lf-cdout { to { opacity: 0; } }
 #lbHi { position: fixed; inset: 0; z-index: 390; background: #000; overflow: hidden; }
@@ -7423,25 +7425,25 @@ function lfSwapEl(e) {
 }
 /* SESSIONS WITH SETS TODAY. Cardio and a class count as workouts and are not what the limit is for: after a run, the day's weights were refused. */
 function lfLiftsToday() { return woOn(ymd(today())).filter(function (w) { return !lfNoSets(w); }).length; }
-/* 3, 2, 1, on request, from one tap on Start: ash comes in from all round and makes the number, each one is thrown out for the next, the light climbs from the foot, and the last one bursts on to your workout, which is already open behind it. A tap skips it. One started on the Watch has none, nor Reduce Motion */
+/* 3, 2, 1, on request, from one tap on Start: ash comes in from all round and makes the number, each one loosens and settles into the next, the light climbs from the foot in one long glide, and the last one drifts apart. Cleaner, slower and smoother, on request: ONE THING AT A TIME, Home to black, the count, back to black, then your workout, which has been open behind it all along; the two are never seen through each other. A tap skips it. One started on the Watch has none, nor Reduce Motion */
 var lfNoCd = 0;
 function lfCount() {
   if (lfReduced() || window.__lfCalm && !window.__lfCount) return false; var was = $('#lfCount'); if (was) was.remove();
-  var c = el('<div id="lfCount" aria-hidden="true"><i></i><canvas></canvas></div>'), cv = $('canvas', c), li = $('i', c), g = cv.getContext('2d'), DP = Math.min(3, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, R = lfAsh.rand(41), N = 4400, BT = .76, L = [.34, .6, .92], at = -1, t0 = 0, done = 0;
+  var c = el('<div id="lfCount" aria-hidden="true"><i></i><canvas></canvas></div>'), cv = $('canvas', c), li = $('i', c), g = cv.getContext('2d'), DP = Math.min(3, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, R = lfAsh.rand(41), N = 4400, BT = 1.05, IN = .4, at = -1, t0 = 0, done = 0;
   cv.width = W * DP; cv.height = H * DP; var px = Math.min(380, W * .98, H * .5), box = Math.min(W, 460), cx = W / 2, cy = H * .42;
   var D = ['3', '2', '1'].map(function (t) { return lfAsh.word(t, px, Math.round(box), Math.round(px * 1.1), N); }), P = [];
   for (var i = 0; i < N; i++) { var q = D[0][i % D[0].length], a = R() * 6.283, m = Math.max(W, H) * (.35 + R() * .5); P.push({ i: q.i, k: q.k, u: R(), q: R(), e: q.e, x: cx + Math.cos(a) * m, y: cy + Math.sin(a) * m, vx: 0, vy: 0, s: 2.3 + Math.pow(R(), 3) * 3 }); }
   function hit(f) { P.forEach(function (p) { var dx = p.x - cx, dy = p.y - cy, m = Math.sqrt(dx * dx + dy * dy) + 1, v = f * (.35 + p.u); p.vx += dx / m * v + (p.q - .5) * f * .6; p.vy += dy / m * v + (p.u - .5) * f * .6; }); }
-  function out() { if (done) return; done = 1; c.classList.add('is-out'); setTimeout(function () { if (lfAshGl.c && c.contains(lfAshGl.c)) lfAshGl.c.remove(); c.remove(); }, 640); }
-  function step(n) { at = n; if (n < 3) { c.dataset.n = 3 - n; if (n) hit(620); lfBig('count'); li.style.transform = 'scaleY(' + L[n] + ')'; } else { hit(2300); lfBig('go'); out(); } }
+  function out(end) { if (done) return; done = 1; c.classList.add('is-out'); if (end) c.classList.add('is-end'); setTimeout(function () { if (lfAshGl.c && c.contains(lfAshGl.c)) lfAshGl.c.remove(); c.remove(); }, end ? 1700 : 400); }
+  function step(n) { at = n; if (n < 3) { c.dataset.n = 3 - n; if (n) hit(110); else li.style.transform = 'scaleY(.84)'; lfBig('count'); } else { hit(420); lfBig('go'); out(1); } }
   var last = 0; function frame(T) {
-    if (!c.isConnected) return; T /= 1000; if (!t0) { t0 = T; last = T; } var t = T - t0, dt = Math.min(.034, T - last), n = Math.min(3, Math.floor(t / BT)); last = T; if (!done && n > at) step(n);
-    var Q = D[Math.min(2, Math.max(0, at))], since = t - at * BT, pull = at < 3 && since > (at ? .07 : 0), z = Math.exp(-dt * (pull ? 19 : 2.6));
+    if (!c.isConnected) return; T /= 1000; if (!t0) { t0 = T; last = T; } var t = T - t0, dt = Math.min(.034, T - last), n = Math.min(3, Math.floor((t - IN) / BT)); last = T; if (!done && n > at) step(n);
+    var Q = D[Math.min(2, Math.max(0, at))], since = t - IN - at * BT, pull = at < 3 ? at < 1 ? 1 : Math.max(0, Math.min(1, since / .22)) : 0, z = Math.exp(-dt * 1.4);
     g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H); lfAshGl.open(g, W, H, DP);
-    P.forEach(function (p, i) { if (pull) { var q = Q[i % Q.length], k = 260 + p.u * 320; p.vx += (cx + q.x - p.x) * k * dt; p.vy += (cy + q.y - p.y) * k * dt; } p.vx *= z; p.vy *= z; p.x += p.vx * dt; p.y += p.vy * dt; lfAsh.put(g, p.i, lfAsh.tone(p.k), p.x, p.y, p.s, (.55 + .45 * p.q) * 1.15, T * (.4 + p.q) + p.u * 20); });
+    P.forEach(function (p, i) { if (pull) { var q = Q[i % Q.length], k = (85 + p.u * 60) * pull; z = Math.exp(-dt * 2 * Math.sqrt(k)); p.vx += (cx + q.x - p.x) * k * dt; p.vy += (cy + q.y - p.y) * k * dt; } p.vx *= z; p.vy *= z; p.x += p.vx * dt; p.y += p.vy * dt; lfAsh.put(g, p.i, lfAsh.tone(p.k), p.x, p.y, p.s, (.55 + .45 * p.q) * 1.15, T * (.4 + p.q) + p.u * 20); });
     lfAshGl.shut(); g.globalAlpha = 1; requestAnimationFrame(frame);
   }
-  c.addEventListener('click', function (e) { e.stopPropagation(); out(); }); document.body.appendChild(c); var de = document.documentElement; de.classList.add('is-cdin'); setTimeout(function () { de.classList.remove('is-cdin'); }, 240); requestAnimationFrame(frame); return true;
+  c.addEventListener('click', function (e) { e.stopPropagation(); out(); }); document.body.appendChild(c); var de = document.documentElement; de.classList.add('is-cdin'); setTimeout(function () { de.classList.remove('is-cdin'); }, 520); requestAnimationFrame(frame); return true;
 }
 function lfStart(rt) {
   rt = lfKept(rt);
@@ -7475,8 +7477,8 @@ function lfStart(rt) {
   });
   /* the day's superset groups, from the plan: those exercises are linked from the start */
   (rt && rt.ss || []).forEach(function (g, gi) { var mem = act.x.filter(function (q) { return g.indexOf(q.from || q.id) >= 0; }); if (mem.length > 1) mem.forEach(function (q) { q.ss = 'p' + gi; }); });
-  lfSaveAct(); if (lfNoCd || !lfCount()) buzz(15); lfNoCd = 0;
-  lfRender(); lfOpenSession();
+  lfSaveAct(); var cd = !lfNoCd && lfCount(); lfNoCd = 0; if (!cd) buzz(15);
+  if (cd) setTimeout(lfRender, 500); else lfRender(); /* Home stays as it was while it fades */ lfOpenSession();
   if (!S.tour) { S.tour = true; lfSave(); setTimeout(function () { if (sessSheet && !stack.some(function (x) { return x !== sessSheet; })) lfTour(); }, 2400); }
 }
 /* A new exercise comes in with the program's set count, or as many as
