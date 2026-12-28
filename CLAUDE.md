@@ -235,6 +235,8 @@ Single-file apps that share a design system:
   at the end of the styles, THE LIGHT. A bar is a hair-thin track and a line white where it has got to, a day a short line, and what is
   picked a white word over a line, never a grey pill. Gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
   A new bar or dot joins that block. Friends' ring, share cards and medals keep theirs.
+  IN A WORKOUT THE COACH IS A WHITE FIGURE ON A LINE OF LIGHT (`.lf-aim-t`), on request, a quiet word before it: orange capitals and a sparkle were the old look. The page is a
+  size down, on request ("feels like it's so zoomed in"), with every press as big as it was and the figures you type at 16 or an iPhone zooms.
   FRIENDS: the ring smaller with who is winning beside it, and a person is a name, what they wear, 3/6, and the week as seven bars under the name.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas

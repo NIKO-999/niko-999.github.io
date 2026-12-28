@@ -485,6 +485,9 @@ const freeze = (at) => `(() => {
       const ph = await ex.locator('.lf-set:not(.is-hd) input').evaluateAll((i) => i.map((x) => x.placeholder));
       ok('under the top of the range, the aim is the same weight and one more rep', ph.join() === '80,9,80,9,80,8,80,8', ph);
       ok('and it says so in four words', (await ex.locator('.lf-aim').textContent()) === 'Try 80 × 9');
+      { const lk = await ex.evaluate((x) => { const t = x.querySelector('.lf-aim-t'), g = (e) => getComputedStyle(e), ink = document.createElement('i'); ink.style.color = 'var(--ink)'; x.appendChild(ink); const c = g(ink).color; ink.remove();
+        return { white: g(t).color === c, light: /radial-gradient/.test(g(t).backgroundImage), word: g(x.querySelector('.lf-aim'), 0) && getComputedStyle(x.querySelector('.lf-aim'), '::before').content, svg: x.querySelectorAll('.lf-aim svg').length, sets: x.querySelector('.lf-tg b').textContent, bold: g(x.querySelector('.lf-tg b')).color === c, rest: g(x.querySelector('.lf-tg')).color !== c, h: x.querySelector('.lf-aim').getBoundingClientRect().height }; });
+        ok('the coach is a white figure on a line of light, a quiet word before it and no sparkle, and the sets stand out from the rest of their line', lk.white && lk.light && lk.word === '"Coach"' && !lk.svg && lk.sets === '4 × 6–10' && lk.bold && lk.rest && lk.h >= 40, JSON.stringify(lk)); }
       await ex.locator('.lf-chk').first().click();
       ok('ticking an empty set logs the aim', (await ex.locator('.lf-set:not(.is-hd) input').nth(1).inputValue()) === '9');
       ok('the rest clock names its target', /target 2–3 min/.test(await page.textContent('#lfRest')));

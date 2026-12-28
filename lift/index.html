@@ -492,15 +492,13 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-vr.is-aux i b { background: color-mix(in srgb, var(--log-g, var(--good)) 50%, var(--card3)); }
 .lf-vr.is-met i b { background: var(--good); }
 .lf-vr em { font-style: normal; text-align: right; color: var(--dim); }
-.lf-tg { font-size: 12px; color: var(--dim); margin: -6px 0 2px; }
+.lf-tg { font-size: 12px; color: var(--quiet); margin: -6px 0 2px; } .lf-tg b { font-weight: 550; color: var(--ink); }
 .lf-rcm { grid-column: 1 / -1; display: block; margin: 2px 0 6px; font-size: 9.5px; font-weight: 600; color: var(--log-i); line-height: 1.5; }
 .lf-rcm > * { display: inline-block; vertical-align: middle; }
 .lf-rcm b { font-size: 9.5px; font-weight: 600; letter-spacing: .06em; margin-right: 7px; }
-.lf-rcm .lf-aim-s { margin-right: 4px; }
 .lf-ex.is-2l .lf-tg { margin-top: 3px; }
-.lf-rcm-b { position: relative; background: none; border: 0; padding: 0; margin-right: 9px; font: inherit; font-size: 9.5px; font-weight: 600; color: var(--dim); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.lf-rcm-b { position: relative; border: 0; margin-right: 9px; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .lf-rcm > .lf-rcm-b { display: inline-block; margin: 0; }
-.lf-rcm.is-sw > .lf-rcm-b { display: inline-block; margin: 0; color: var(--log-i); }
 .lf-sp-pk { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
 .lf-sp-ab { appearance: none; border: 1px solid var(--line, rgba(255,255,255,.18)); background: var(--card2, transparent); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; min-height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer; }
 .lf-sp-ab.is-new { border-style: dashed; color: var(--log-i); }
@@ -512,16 +510,15 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-li.is-off { opacity: .5; }
 .lf-orig-h { color: var(--log-i); }
 .lf-orig b { color: var(--log-i); }
-.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; font-weight: 600; color: var(--log-i); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; }
-.lf-aim::before { content: 'COACH'; order: -1; margin-right: 7px; font-size: 9.5px; font-weight: 600; letter-spacing: .06em; color: var(--log-i); }
-.lf-aim-s { order: -2; flex: none; width: 11px; height: 11px; margin-right: 4px; fill: none; stroke: var(--log-i); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; color: var(--quiet); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
+/* THE COACH IS A WHITE FIGURE ON A LINE OF LIGHT, on request ("match our theme a little bit better"), where it was orange capitals and a sparkle: a quiet word, then what to lift, lit because it can be pressed. With nothing to press there is no light */
+.lf-aim::before { content: 'Coach'; order: -1; font-weight: 450; color: var(--quiet); }
+.lf-aim-t { font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.lf-aim:not(.is-info) .lf-aim-t, .lf-rcm-b { padding: 4px 0; background: radial-gradient(50% .9px at 50% 50%, color-mix(in srgb, var(--log) 25%, #fff), color-mix(in srgb, var(--log) 92%, #fff) 45%, transparent) 50% 100% / 100% 6px no-repeat, radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 34%, transparent), transparent) 50% 100% / 100% 6px no-repeat; }
 .lf-aim.is-stall::before { display: none; }
-.lf-aim:not(.is-info)::after { content: '›'; order: 1; margin-left: 4px; color: var(--dim); }
-.lf-aim.is-info { color: var(--dim); cursor: default; }
-.lf-aim.is-up { color: var(--good); }
+.lf-aim.is-info { cursor: default; } .lf-aim.is-info .lf-aim-t { color: var(--dim); font-weight: 500; }
 /* A STALLED LIFT is a tag and the figure, never a sentence: the tag says what, the figure says what to do. Neutral, because a stall is not a failure. */
-.lf-aim.is-stall { display: flex; align-items: center; gap: 8px; }
-.lf-aim-k { font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--dim); line-height: 1.2; }
+.lf-aim-k { font-style: normal; font-weight: 450; color: var(--quiet); }
 .lf-ss-rest.is-ready { color: var(--good); }
 
 /* ── the day: steps, food, water ── */
@@ -3757,7 +3754,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 25px; line-height: 1.12; padding-bottom: 2px; font-weight: 650; letter-spacing: -.042em; } .lf-session .lf-ex:not(.is-fold) .lf-ex-hd { align-items: flex-start; } .lf-session .lf-ex:not(.is-fold) .lf-tg { margin: 2px 0 8px; font-size: 12px; }
 @media (max-width: 359px) { .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 22px; line-height: 1.14; } } /* two lines hold the longest name there is */
 /* A SIZE DOWN, on request ("not like it feels so zoomed in"): the name, the two lines under it, the row of adds and the rest clock. The press on each is as big as it was, and the figures you type stay over 16, or an iPhone zooms in on them */
-.lf-session .lf-ex:not(.is-fold) .lf-aim { min-height: 40px; margin: -8px 0 0; font-size: 12px; } .lf-session .lf-ex:not(.is-fold) .lf-aim::before { font-size: 10px; } .lf-session .lf-ex:not(.is-fold) .lf-aim-s { width: 12px; height: 12px; margin-right: 5px; }
+.lf-session .lf-ex:not(.is-fold) .lf-aim { min-height: 40px; margin: -8px 0 0; font-size: 12px; }
 .lf-session .lf-frlive { padding: 0 4px; border-radius: 0; background: none; border-top: 1px solid var(--line); }
 #frOff .lf-field { padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
 .lf-session .lf-ex.is-fold { min-height: 50px; } .lf-session .lf-ex.is-fold .lf-ex-hd button.lf-ex-n { font-size: 14.5px; font-weight: 450; min-height: 42px; display: flex; align-items: center; } .lf-session .lf-more { background: color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -5582,7 +5579,7 @@ function lfTour() {
     else if (i === 2) html = trCard('a', 'Lat pulldown', trRow('', 1, '70×10', '70', '10') + trRow('', 2, '70×9', '70', '9'), 1);
     else if (i === 3) html = trCard('a', 'Shoulder press', trRow('', 1, '24×10', '24', '10', 1) + trRow('', 2, '24×9', '24', '9') + trRow('', 3, '24×8', '24', '8'), 1);
     else if (i === 4) html = trCard('a', 'Hack squat', trRow('', 1, '80×10', '80', '10') + trRow('', 2, '80×9', '80', '9'), 1);
-    else if (i === 5) html = trCard('a', 'Hack squat', trRow('', 1, '100×10', '', '') + trRow('', 2, '100×9', '', '') + trRow('', 3, '100×9', '', ''), 1).replace('<div class="tr-rows">', '<button type="button" class="lf-aim" tabindex="-1"><svg class="lf-aim-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/></svg>Try 102.5 × 6</button><div class="tr-rows">');
+    else if (i === 5) html = trCard('a', 'Hack squat', trRow('', 1, '100×10', '', '') + trRow('', 2, '100×9', '', '') + trRow('', 3, '100×9', '', ''), 1).replace('<div class="tr-rows">', '<button type="button" class="lf-aim" tabindex="-1"><span class="lf-aim-t">Try 102.5 × 6</span></button><div class="tr-rows">');
     else html = '<div class="tr-slide">' + trCard('a', 'Seated calf raises', trRow('', 1, '40×16', '40', '17') + trRow('', 2, '60×12', '60', '13')) + trCard('b', 'Cable crunches', trRow('', 1, '64×15', '64', '15') + trRow('', 2, '68×15', '68', '15')) + '</div>';
     stage.innerHTML = html; f = el('<i class="lf-tr-f" aria-hidden="true"></i>'); stage.appendChild(f);
     f.style.transition = 'none'; f.style.transform = 'translate(' + (stage.clientWidth / 2 - 17) + 'px,' + (stage.clientHeight + 10) + 'px)'; void f.offsetWidth; f.style.transition = '';
@@ -7382,6 +7379,8 @@ function lfKept(rt) {
   if (!rt || rt.choice || rt.kept) return rt;
   return lfWithKeep(rt);
 }
+/* the line under a name: the sets and reps in white, the rest of it quiet */
+function lfTgIn(b, t) { var i = t.indexOf(' · '), k = document.createElement('b'); if (i < 0) { b.textContent = t; return; } k.textContent = t.slice(0, i); b.textContent = t.slice(i); b.insertBefore(k, b.firstChild); }
 function lfSwapKept(e) { return !!(act && act.rt && e.from && S.sw && S.sw[act.rt] && S.sw[act.rt][e.from] === e.id); }
 function lfSwapKeep(e) {
   if (!act || !act.rt || !e.from) return;
@@ -7391,7 +7390,7 @@ function lfSwapKeep(e) {
 }
 /* THE ROW UNDER A SWAPPED EXERCISE: one line that offers to keep the swap in the program. It says nothing about targets and recommends nothing. */
 function lfSwapEl(e) {
-  var r = el('<div class="lf-rcm is-sw"><svg class="lf-aim-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/></svg><button type="button" class="lf-rcm-b" data-k="keep">Keep in program</button></div>');
+  var r = el('<div class="lf-rcm is-sw"><button type="button" class="lf-rcm-b" data-k="keep">Keep in program</button></div>');
   $('[data-k="keep"]', r).addEventListener('click', function () { lfSwapKeep(e); });
   return r;
 }
@@ -8402,7 +8401,7 @@ function lfSsCard(g, openG) {
   var dEl = $('.lf-ex-dots', card);
   if (nDone === n) dEl.insertAdjacentHTML('beforeend', LF_TICK);
   for (var r0 = 0; r0 < n; r0++) { var dd = document.createElement('i'); if (rdone(r0)) dd.className = lfPopAt === 'ss:' + g[0].id + ':' + r0 ? 'on pop' : 'on'; dEl.appendChild(dd); }
-  $('.lf-tg', card).textContent = n + (n === 1 ? ' round' : ' rounds') + ' · rest ' + lfRestTxt(lfRestOf(longest.id));
+  lfTgIn($('.lf-tg', card), n + (n === 1 ? ' round' : ' rounds') + ' · rest ' + lfRestTxt(lfRestOf(longest.id)));
   var cyH = g.map(function (m) { return aims[m.id].hold; }).filter(Boolean)[0]; if (cyH) { var ch = el('<div class="lf-cy-hl"></div>'); ch.textContent = (g.every(function (m) { return aims[m.id].hold; }) ? 'Holding last time' : 'Holding ' + g.filter(function (m) { return aims[m.id].hold; }).map(function (m) { return m.n; }).join(', ')) + ' · ' + cyH; $('.lf-tg', card).insertAdjacentElement('afterend', ch); }
   $('.lf-more', card).setAttribute('aria-label', 'More for this superset');
   $('.lf-more', card).addEventListener('click', function (ev) { ev.stopPropagation(); lfSsMenu(g, ev.currentTarget); });
@@ -8584,15 +8583,13 @@ function lfPaintSessionNow() {
     var rs = lfRestOf(e.id);
     /* The plan's target where the day has one, the recommended dose
        for what the exercise is everywhere else. */
-    $('.lf-tg', card).textContent = (e.tg ? lfTgTxt(e.tg) + ' · ' + rs.rir : lfRecTxt(e.id)) + ' · rest ' + lfRestTxt(rs);
-    $('.lf-aim', card).textContent = aim.note;
-    /* the sparkle is a drawing in the accent, put in front of the words; it adds no text, so the line still reads as just the suggestion */
-    if (aim.note) $('.lf-aim', card).insertAdjacentHTML('afterbegin', '<svg class="lf-aim-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18 14l.8 2.200L21 17l-2.200.8L18 20l-.8-2.200L15 17l2.200-.8z"/></svg>');
+    lfTgIn($('.lf-tg', card), (e.tg ? lfTgTxt(e.tg) + ' · ' + rs.rir : lfRecTxt(e.id)) + ' · rest ' + lfRestTxt(rs));
+    $('.lf-aim', card).innerHTML = '<span class="lf-aim-t"></span>'; $('.lf-aim-t', card).textContent = aim.note;
     $('.lf-aim', card).classList.toggle('is-up', !!aim.up);
     if (aim.stall && aim.sets && aim.sets.length) {
       var aimEl = $('.lf-aim', card), aimF = (aim.fill || aim.sets)[0];
       aimEl.classList.add('is-stall'); aimEl.setAttribute('aria-label', aim.note);
-      aimEl.innerHTML = '<i class="lf-aim-k">Deload</i><span></span>'; $('span', aimEl).textContent = 'Try ' + fmtW(aimF.w) + ' × ' + aimF.r;
+      aimEl.innerHTML = '<i class="lf-aim-k">Deload</i><span class="lf-aim-t"></span>'; $('span', aimEl).textContent = 'Try ' + fmtW(aimF.w) + ' × ' + aimF.r;
     }
     if (!aim.note) $('.lf-aim', card).remove();
     var swOn = !!(e.from && act && act.rt && !lfSwapKept(e));
@@ -14687,7 +14684,7 @@ function tuAll() {
     { k: 'prog', ic: TU_Q.Progress, n: 'Progress', t: 'See your progress', go: function () { lfGo('lib'); lfProgressSheet(); }, s: [
       step('Open Progress', 'Tap the four squares at the bottom, then Progress.', tuFrom('Progress', tuSh('Progress', '<div class="tu-sum"><div><b>16</b>going up</div><div><b>4</b>stuck</div><div><b>1</b>holding</div></div>'))),
       step('What is going up', 'Tap Going up or Stuck to see which lifts.', { h: function () { return tuOn(tuQuick(), 'Progress', '<div class="tu-sum"><div><b>16</b>going up</div><div><b>4</b>stuck</div><div><b>1</b>holding</div></div><div style="height:9px"></div>' + tuFd('Going up', 16, 'up') + '<div class="tu-x"></div>' + tuFd('Stuck', 4, 'st')); }, r: function (A) { A.press('[data-b="up"]', 700, function () { A.q('[data-b="up"]').classList.add('is-open'); A.q('.tu-x').innerHTML = [['Hack squat', 'Up from 145 \u00d7 10', '+8%'], ['Bench press', 'Up from 95 \u00d7 8', '+6%']].map(function (r) { return tuL(r[0], r[1], '<em class="is-up">' + r[2] + '</em>'); }).join(''); A.q('.tu-x').classList.add('is-open'); }); } }),
-      step('Your coach', 'Done it before? Tap Coach in a workout to fill in what to lift.', { h: function () { return tuPg(trCard('a', 'Hack squat', trRow('', 1, '150\u00d79', '', '') + trRow('', 2, '150\u00d79', '', ''), 0).replace('<div class="tr-rows">', '<button type="button" class="lf-aim" tabindex="-1"><svg class="lf-aim-s" viewBox="0 0 24 24" aria-hidden="true">' + TU_Q.Create + '</svg>Try 150 \u00d7 10</button><div class="tr-rows">')); }, r: function (A) { A.press('.lf-aim', 900, function () { A.all('.lf-set').forEach(function (r) { var i = $$('input', r); i[0].value = '150'; i[1].value = '10'; i.forEach(function (x) { x.animate([{ opacity: 0 }, { opacity: 1 }], 360); }); }); }); } })] },
+      step('Your coach', 'Done it before? Tap Coach in a workout to fill in what to lift.', { h: function () { return tuPg(trCard('a', 'Hack squat', trRow('', 1, '150\u00d79', '', '') + trRow('', 2, '150\u00d79', '', ''), 0).replace('<div class="tr-rows">', '<button type="button" class="lf-aim" tabindex="-1"><span class="lf-aim-t">Try 150 \u00d7 10</span></button><div class="tr-rows">')); }, r: function (A) { A.press('.lf-aim', 900, function () { A.all('.lf-set').forEach(function (r) { var i = $$('input', r); i[0].value = '150'; i[1].value = '10'; i.forEach(function (x) { x.animate([{ opacity: 0 }, { opacity: 1 }], 360); }); }); }); } })] },
     { k: 'hist', ic: TU_Q.History, n: 'History', t: 'Look back at workouts', go: function () { lfGo('lib'); lfPrevSheet(); }, s: [
       step('Open History', 'Tap the four squares at the bottom, then History.', tuFrom('History', tuSh('Previous workouts', tuHist()))),
       step('Open a workout', 'Tap one to see every set and how it felt.', { h: function () { return tuOn(tuQuick(), 'Previous workouts', tuHist()); }, r: function (A) { A.press('[data-l="w1"]', 800, function () { A.add(tuSh(TU_WO, '<div class="tu-ft">' + LF_FT.slice(0, 5).map(function (f) { return '<span' + (/strong|easy/.test(f[0]) ? ' class="is-on"' : '') + '><i>' + tuSvg(f[3]) + '</i>' + f[1] + '</span>'; }).join('') + '</div><div style="height:12px"></div>' + tuL('Hack squat', '150 \u00d7 8 \u00b7 150 \u00d7 9 \u00b7 150 \u00d7 10', '', 'hs') + tuL('Leg press', '220 \u00d7 12 \u00b7 220 \u00d7 12'))); }); } }),
