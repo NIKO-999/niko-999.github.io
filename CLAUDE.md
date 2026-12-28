@@ -195,7 +195,7 @@ Single-file apps that share a design system:
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
   engraved it has no light. Never SOLVA.
-  THE ASH IS NEAR BLACK AND THE APP'S COLOUR IS THE STARS IN IT, on request (`lfAsh.put`, tone 3). The light
+  THE ASH IS NEAR BLACK AND THE APP'S COLOUR IS THE STARS IN IT, on request (`lfAsh.put`, tone 3). AT THE FOOT OF HOME AND SETTINGS THE SCROLL BUILDS IT OUT OF NOTHING, on request (`lfAshTo`): whole only at the very bottom, never in under a second. Lines, liquid, glass, focus, gathering lines, rising lines and drops were each drawn in its place and turned down: the number stays ash. The light
   at the foot of a workout is your rest running (`lfRestLit`), strongest once you are over, and never passes the middle. A WORKOUT IS THE
   WHOLE SCREEN, on request, where it was a sheet: the arrow at its top left puts it away and the bar brings it back.
   DARK ONLY, on request: light mode and its buttons are gone from Solva (`data-mode` is always `dark`, the iPhone shell says `UIUserInterfaceStyle` Dark). Share cards and photos keep their own light ones.

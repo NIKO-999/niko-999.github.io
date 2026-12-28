@@ -6210,6 +6210,12 @@ function lfDust(cv, at, w) {
   }
   return { puff: function () { t0 = performance.now() / 1000; if (!on) { on = 1; requestAnimationFrame(draw); } } };
 }
+/* HOW FAR A NUMBER IN ASH IS BUILT, on request ("slower with the scroll, once I get to the bottom it should then be built"): nothing where it first clears the bar, whole at the very end of the page, and never quicker than about a second however hard it is flung. On a page too short to scroll it simply builds. */
+function lfAshTo(c) {
+  var b = c.getBoundingClientRect(), y = window.scrollY, left = Math.max(0, document.documentElement.scrollHeight - innerHeight - y), from = Math.min(innerHeight - 74, b.top + y), end = b.top - left;
+  return left < 1.5 || lfReduced() || from - end < 40 ? 1 : Math.max(0, Math.min(1, (from - b.top) / (from - end)));
+}
+function lfAshEase(v, to, dt) { var d = (to - v) * (1 - Math.exp(-dt * 9)), m = dt / 1.15; return Math.abs(to - v) < .0015 || window.__lfCalm ? to : v + Math.max(-m * 1.6, Math.min(m, d)); }
 /* YOUR STATS, UNDER THE ICONS, IN ASH, on request: a number and what it is, and nothing under it. The kilos you have lifted first; a tap goes to the next, and so does five seconds of leaving it alone. The ash of the one you leave flies into the next, and a finger blows it about. */
 var lfSaK = 'vol', lfSaIn = 0;
 function lfStatAsh(root) {
@@ -6218,26 +6224,26 @@ function lfStatAsh(root) {
   if (ds >= 2) M.push(['day', ds, 'days in a row']);
   if (!M.length) return; if (!M.some(function (m) { return m[0] === lfSaK; })) lfSaK = M[0][0];
   var c = el('<button type="button" class="lf-sa" id="lfSa"><canvas aria-hidden="true"></canvas><b></b></button>'), cv = $('canvas', c);
-  var H = 150, N = 4400, W0 = 0, o = [0, 0, 0], P = null, t0 = 0, f = null, held = 0, seen = 0, rnd = lfAsh.rand(29), still = lfReduced();
+  var H = 150, N = 4400, W0 = 0, o = [0, 0, 0], P = null, t0 = 0, f = null, held = 0, seen = 0, rnd = lfAsh.rand(29), still = lfReduced(), v = 0, vt = 0;
   function cur() { return M.filter(function (m) { return m[0] === lfSaK; })[0]; }
   function say(m) { return m[1] < 1e5 ? lfN(m[1]) : fmtBig(m[1]); }
   function words() { var m = cur(), w = m[1] === 1 ? m[2].replace('s,', ',') : m[2], b = $('b', c); b.textContent = w; b.classList.remove('is-in'); void b.offsetWidth; b.classList.add('is-in'); c.setAttribute('aria-label', say(m) + ' ' + w + (M.length > 1 ? '. Show the next one' : '')); }
-  function next() { if (M.length < 2) return; lfSaK = M[(M.indexOf(cur()) + 1) % M.length][0]; words(); if (lfReduced()) { P = null; lfAshLoop(cv, 0, draw); } else aim(performance.now() / 1000, W0 || cv.clientWidth); }
+  function next() { if (M.length < 2 || !lfSaIn && !still) return; lfSaK = M[(M.indexOf(cur()) + 1) % M.length][0]; words(); if (lfReduced()) { P = null; lfAshLoop(cv, 0, draw); } else aim(performance.now() / 1000, W0 || cv.clientWidth); }
   /* the flakes are the same ones throughout: each is given a place in the new number and goes there from where it is */
   function aim(T, W) {
     var tx = say(cur()), T1 = lfAsh.word(tx, Math.min(112, W / tx.length * 1.5), Math.round(W), H, N); if (!T1.length) return; var old = P, now = T;
     P = []; for (var i = 0; i < N; i++) { var q = T1[i % T1.length], o = old && old[i], at = o ? spot(o, now).slice() : lfSaIn ? [q.x, q.y] : [(rnd() - .5) * W * 1.1, 40 + rnd() * 34]; P.push({ a: at, b: [q.x, q.y], e: q.e, q: q.q, u: q.u, i: q.i, k: q.k, d: rnd() * .3, w: (rnd() - .5) * 90, r: rnd() * 6.28 }); }
     t0 = seen = T; W0 = W;
   }
-  function spot(p, T) { var k0 = still ? 1 : (T - t0 - p.d) / .7; if (k0 >= 1) { o[0] = p.b[0]; o[1] = p.b[1]; o[2] = 0; return o; } if (k0 < 0) k0 = 0; var k = k0 * k0 * (3 - 2 * k0), b = Math.sin(Math.PI * k); o[0] = p.a[0] + (p.b[0] - p.a[0]) * k + Math.cos(p.r) * b * p.w; o[1] = p.a[1] + (p.b[1] - p.a[1]) * k + Math.sin(p.r) * b * p.w * .55; o[2] = b; return o; }
+  function spot(p, T) { var k0 = still ? 1 : !lfSaIn ? v * 1.9 - p.d * 3 : (T - t0 - p.d) / .7; if (k0 >= 1) { o[0] = p.b[0]; o[1] = p.b[1]; o[2] = 0; return o; } if (k0 < 0) k0 = 0; var k = k0 * k0 * (3 - 2 * k0), b = Math.sin(Math.PI * k); o[0] = p.a[0] + (p.b[0] - p.a[0]) * k + Math.cos(p.r) * b * p.w; o[1] = p.a[1] + (p.b[1] - p.a[1]) * k + Math.sin(p.r) * b * p.w * .55; o[2] = b; return o; }
   function draw(g, T, W) {
     var b = cv.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) return; if (!P || Math.abs(W - W0) > 1) { P = null; aim(T, W); if (!P) return; }
-    /* loose where it will stand until it is clear of the bar, then it gathers. No ash lies along the foot of a page any more, on request */
-    if (!lfSaIn) { if (b.top + H < innerHeight - 70 || lfReduced()) { lfSaIn = 1; t0 = T; buzz(8); } else t0 = T; seen = T; }
+    /* it comes out of nothing with the scroll and is whole at the foot of the page. No ash lies along the foot of a page any more, on request */
+    if (!lfSaIn) { var hv = v; v = still ? 1 : lfAshEase(v, lfAshTo(c), Math.min(.05, T - vt || .016)); if (Math.round(hv * 14) !== Math.round(v * 14)) buzz(4); if (v >= 1) { lfSaIn = 1; t0 = T - 9; buzz(8); } seen = T; $('b', c).style.opacity = v < 1 ? Math.max(0, v * 3 - 2) : ''; } vt = T;
     /* on by itself, but not under a finger, a sheet, or before it can be read; Reduce Motion leaves it to the tap */
     if (T - seen > 5) { seen = T; if (!held && !stack.length) { next(); if (!P) return; } }
     P.forEach(function (p) {
-      var s = spot(p, T), x = W / 2 + s[0] + Math.sin(T * .5 + p.u * 40) * .7, y = H / 2 + s[1], lit = lfSaIn ? 1 : .5;
+      var s = spot(p, T), x = W / 2 + s[0] + Math.sin(T * .5 + p.u * 40) * .7, y = H / 2 + s[1], lit = lfSaIn ? 1 : Math.min(1, v * 5) * (.42 + .58 * Math.min(1, Math.max(0, v * 1.9 - p.d * 3)));
       if (f) { var ex = x - f.x, ey = y - f.y, m = Math.sqrt(ex * ex + ey * ey); if (m < 46) { var z = (46 - m) * .75 / (m + 1); x += ex * z; y += ey * z; } }
       lfAsh.put(g, p.i, lfAsh.tone(p.k), x, y, (2.15 + Math.pow(p.q, 3) * 2.6) * (1 + (s[2] || 0) * .5), (.55 + .45 * p.q) * p.e * 1.2 * lit, T * (.4 + p.q) + p.u * 20);
     });
@@ -6247,20 +6253,20 @@ function lfStatAsh(root) {
   c.addEventListener('click', function () { buzz(8); next(); });
   words(); root.appendChild(c); lfAshLoop(cv, 0, draw);
 }
-/* THE FOOT OF HOME: what you lifted in the last thirty days is loose ash where the figure will be, and the last of the scroll gathers it into the figure. The ash that lay along the floor behind the bar was taken off on request, here and on Settings. It draws only while it is on screen and something is moving, and under Reduce Motion it is simply the figure. Pressing it opens Volume. */
+/* THE FOOT OF HOME: what you lifted in the last thirty days comes out of nothing as loose ash where the figure will be, and the last of the scroll gathers it into the figure, flake by flake, whole at the foot of the page and not before (`lfAshTo`). The ash that lay along the floor behind the bar was taken off on request, here and on Settings. It draws only while it is on screen and something is moving, and under Reduce Motion it is simply the figure. Pressing it opens Volume. */
 function lfAshCard() {
   var t = today(), kg = Math.round(toDisp(windowStats(addDays(t, -29), t).vol)); if (!(kg > 0)) return null;
-  var tx = lfN(kg), c = el('<button type="button" class="lf-card lf-tap lf-ash" id="lfVol"><canvas aria-hidden="true"></canvas><span></span></button>'), cv = $('canvas', c), g = cv.getContext('2d'), W = 0, H = 300, P = null, v = 0, on = 0, last = 0, DP = Math.min(3, window.devicePixelRatio || 1), still = lfReduced();
+  var tx = lfN(kg), c = el('<button type="button" class="lf-card lf-tap lf-ash" id="lfVol"><canvas aria-hidden="true"></canvas><span></span></button>'), cv = $('canvas', c), g = cv.getContext('2d'), W = 0, H = 300, P = null, v = 0, on = 0, last = 0, DP = Math.min(3, window.devicePixelRatio || 1), still = lfReduced(); if (performance.now() - (lfAshCard.t || -9999) < 400) v = lfAshCard.v;
   $('span', c).textContent = S.unit + ' lifted in 30 days'; c.setAttribute('aria-label', tx + ' ' + S.unit + ' lifted in the last 30 days. Volume');
   function make() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DP; cv.height = H * DP; P = lfAsh.word(tx, Math.min(64, W / tx.length * 1.62), Math.round(W), 100, 4200); if (!P.length) { P = null; return; } P.forEach(function (p) { p.gy = 38 + p.u * 72; }); }
   function draw(T) {
     if (!document.contains(c)) { on = 0; return; }
-    var b = cv.getBoundingClientRect(), vh = innerHeight, seen = b.width > 0 && b.top < vh && b.bottom > 0, to = still ? 1 : Math.max(0, Math.min(1, (vh - b.top - 100) / 120));
-    if (!seen) { on = 0; return; } if (!P || Math.abs(cv.clientWidth - W) > 1 || cv.clientHeight !== H) make(); if (!P || stack.length || T - last < (lfAshGl.no || window.__lfCalm ? 30 : 12)) { requestAnimationFrame(draw); return; }
-    var dt = Math.min(.05, (T - last) / 1000 || .016), hw = v; last = T; v += (to - v) * (still ? 1 : 1 - Math.exp(-dt * 7)); T /= 1000; lfAsh.sheet();
-    var e = v * v * (3 - 2 * v); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H); lfAshGl.open(g, W, H, DP);
-    P.forEach(function (p) { var k = Math.max(0, Math.min(1, e * 1.55 - p.u * .55)), m = k * k * (3 - 2 * k), x = W / 2 + p.x + (1 - m) * Math.sin(p.q * 40) * 90, y = p.gy + (74 + p.y - p.gy) * m; lfAsh.put(g, p.i, lfAsh.tone(p.k), x, y, 1.6 + Math.pow(p.q, 3) * 1.7, (.8 + .35 * p.q) * p.e * (.42 + .58 * m), T * (.4 + p.q) + p.u * 20); }); lfAshGl.shut();
-    g.globalAlpha = 1; $('span', c).style.opacity = Math.max(0, e * 1.6 - .6);
+    var b = cv.getBoundingClientRect(), vh = innerHeight, seen = b.width > 0 && b.top < vh && b.bottom > 0, to = lfAshTo(c);
+    if (!seen) { on = 0; v = 0; $('span', c).style.opacity = 0; return; } if (!P || Math.abs(cv.clientWidth - W) > 1 || cv.clientHeight !== H) make(); if (!P || stack.length || T - last < (lfAshGl.no || window.__lfCalm ? 30 : 12)) { requestAnimationFrame(draw); return; }
+    var dt = Math.min(.05, (T - last) / 1000 || .016), hw = v; last = T; v = still ? 1 : lfAshEase(v, to, dt); lfAshCard.v = v; lfAshCard.t = performance.now(); T /= 1000; lfAsh.sheet();
+    g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H); lfAshGl.open(g, W, H, DP);
+    P.forEach(function (p) { var k = Math.max(0, Math.min(1, v * 1.9 - p.u * .9)), m = k * k * (3 - 2 * k), x = W / 2 + p.x + (1 - m) * Math.sin(p.q * 40) * 90, y = p.gy + (74 + p.y - p.gy) * m; lfAsh.put(g, p.i, lfAsh.tone(p.k), x, y, 1.6 + Math.pow(p.q, 3) * 1.7, (.8 + .35 * p.q) * p.e * Math.min(1, v * 5) * (.42 + .58 * m), T * (.4 + p.q) + p.u * 20); }); lfAshGl.shut();
+    g.globalAlpha = 1; $('span', c).style.opacity = Math.max(0, v * 3 - 2);
     if (Math.round(hw * 14) !== Math.round(v * 14) && to > .02) buzz(4);
     if (still || window.__lfCalm && Math.abs(to - v) < .002 && T * 1000 - ash0 > 2600) { on = 0; return; }
     requestAnimationFrame(draw);
