@@ -1,0 +1,25 @@
+# Thrown away once it has answered: Solva Food's sand bubble as the iPhone's own engine draws it
+name: WebKit probe
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/webkit/**', '.github/workflows/webkit-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pw: '1.62.1', half: '1', vp: 'p' }
+          - { pw: '1.62.1', half: '2', vp: 'p' }
+          - { pw: '1.34.3', half: '1', vp: 'p' }
+          - { pw: '1.34.3', half: '2', vp: 's' }
+          - { pw: '1.44.1', half: '1', vp: 'p' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@${{ matrix.pw }} && npx playwright install --with-deps webkit
+      - run: APP=$PWD TOOLS=/tmp/pw BROWSER=webkit VP=${{ matrix.vp }} HALF=${{ matrix.half }} timeout 160 node tools/webkit/orb.js || true
