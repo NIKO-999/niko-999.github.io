@@ -1838,8 +1838,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-vs-h { display: flex; align-items: flex-end; gap: 10px; }
 .lf-vs-h .lf-hero { font-size: 52px; line-height: 1; }
 /* the change is a frosted green pill: glass tinted green, a lighter rim, the figure in a brighter green */
-.lf-vs-h .lf-delta { position: static; margin-bottom: 6px; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--good) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.1); -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); }
-.lf-vs-h .lf-delta.is-down { background: color-mix(in srgb, var(--card3) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.lf-vs-h .lf-delta { position: static; margin-bottom: 8px; padding: 0; background: none; box-shadow: none; font-size: 14px; font-weight: 600; }
 .lf-vs-t { font-size: 17px; font-weight: 600; margin: 8px 0 4px; }
 .lf-vs-s { margin: 0 0 14px; font-weight: 400; line-height: 1.4; }
 .lf-vs-c { background: var(--plot); box-shadow: none; }
@@ -6537,15 +6536,17 @@ function lfFreezeSheet() {
     done.addEventListener('click', function () { sh.close(); });
 }
 function lfStreakHow() {
-  var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>');
+  var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>'), sn = lfStreakNow();
+  /* yours first: it is opened from the streak itself */
+  if (sn) { var sm = lfSum([[sn, sn === 1 ? 'week now' : 'weeks now'], [Math.max(sn, lfStreakBest()), 'your best'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze ready' : 'freezes ready']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
   [['What counts', 'Train on ' + g + ' different days in a week to meet your goal. More than one workout on a day counts as one training day.', '<path d="M5 12.500l4.500 4.500L19 7"/>'],
    ['One week, Monday to Sunday', 'Weeks follow your phone’s clock. Only workouts you have logged count.', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
-   ['If you miss a week', 'A finished week below your goal breaks the streak unless freezes bring it up to the goal. You still have the rest of this week to reach your goal.', '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 0-3-1-5 1-8.500z"/>'],
+   ['If you miss a week', 'A finished week below your goal breaks the streak unless freezes bring it up to the goal. You still have the rest of this week to reach your goal.', '<path d="M4 12h5M15 12h5M10.500 8.500l3 7"/>'],
    ['Streak freeze', 'A freeze covers a whole week, which then counts as meeting your goal, so a week away keeps the streak. You earn one every month, and more at 4, 12, 26, 52 and 104 weeks.', FZ_ICE.replace(/^<svg[^>]*>|<\/svg>$/g, '')],
    ['Your weekly goal', 'Your goal sets which weeks qualify. Change it under Workouts a week in Settings.', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/>']].forEach(function (c) {
     var d = el('<div class="lf-card lf-sf-c"><svg viewBox="0 0 24 24" aria-hidden="true">' + c[2] + '</svg><div><b></b><span></span></div></div>'); $('b', d).textContent = c[0]; $('span', d).textContent = c[1]; b.appendChild(d);
   });
-  var back = el('<button type="button" class="lf-btn is-full">Done</button>'), s = lfSheet({ title: 'How streaks work', body: b, foot: [back], key: 'streak' });
+  var back = el('<button type="button" class="lf-btn is-full">Done</button>'), s = lfSheet({ title: sn ? 'Your streak' : 'How streaks work', body: b, foot: [back], key: 'streak' });
   back.addEventListener('click', function () { s.close(); });
 }
 function lfGoalSheet() {
@@ -6980,7 +6981,7 @@ function lfTrendSheet(k, src) {
   /* the card you pressed, day by day, sits above the eight weeks */
   /* the eight weeks, Monday first */
   var weeks = src.weeks.map(function (st) { return { d: st.d, v: K.v(st) }; });
-  var ch = el('<div class="lf-card lf-vs-c"><div class="lf-lab" style="display:flex;gap:6px;align-items:center">' + IC[K.ic] + '<span></span></div><div class="lf-vs-plot"></div><div class="lf-vs-x"></div></div>');
+  var ch = el('<div class="lf-card lf-vs-c"><div class="lf-lab" style="display:flex;gap:6px;align-items:center"><span></span></div><div class="lf-vs-plot"></div><div class="lf-vs-x"></div></div>');
   ch.id = K.id; $('.lf-lab span', ch).textContent = K.n;
   var plot = $('.lf-vs-plot', ch), max = Math.max.apply(null, weeks.map(function (w) { return w.v; }).concat([1]));
   var pts = weeks.map(function (w, i) { return [i / 7 * 100, 88 - w.v / max * 68]; });
@@ -6989,8 +6990,8 @@ function lfTrendSheet(k, src) {
   var d = 'M' + pts[0][0] + ' ' + pts[0][1];
   for (var j = 1; j < (part ? 7 : 8); j++) { var p0 = pts[j - 1], p1 = pts[j], mx = (p0[0] + p1[0]) / 2; d += ' C' + mx + ' ' + p0[1] + ' ' + mx + ' ' + p1[1] + ' ' + p1[0] + ' ' + p1[1]; }
   if (part) dl7 = '<path d="M' + pts[6].join(' ') + ' L' + pts[7].join(' ') + '" fill="none" class="lf-vs-nw" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6" vector-effect="non-scaling-stroke"/>';
-  plot.innerHTML = '<svg class="is-draw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lfVsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--log)" stop-opacity=".42"/><stop offset=".75" style="stop-color:var(--log)" stop-opacity=".08"/><stop offset="1" style="stop-color:var(--log)" stop-opacity="0"/></linearGradient><linearGradient id="lfVsN" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0" style="stop-color:var(--log)" stop-opacity=".25"/><stop offset=".55" style="stop-color:var(--log)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--log) 25%, #fff)"/></linearGradient><linearGradient id="lfVsL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0.35" style="stop-color:var(--log)" stop-opacity="0"/><stop offset="0.8" style="stop-color:var(--log)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--log)" stop-opacity=".95"/></linearGradient></defs>'
-    + '<path d="' + d + ' L' + pts[part ? 6 : 7][0] + ' 100 L0 100Z" fill="url(#lfVsG)"/><path d="' + d + '" fill="none" class="lf-vs-gl" stroke="url(#lfVsL)" stroke-opacity=".3" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+  plot.innerHTML = '<svg class="is-draw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lfVsF"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="' + (part ? '.86' : '1') + '" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="lfVsM" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#lfVsF)"/></mask><linearGradient id="lfVsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--log)" stop-opacity=".36"/><stop offset=".62" style="stop-color:var(--log)" stop-opacity=".07"/><stop offset="1" style="stop-color:var(--log)" stop-opacity="0"/></linearGradient><linearGradient id="lfVsN" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0" style="stop-color:var(--log)" stop-opacity=".25"/><stop offset=".55" style="stop-color:var(--log)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--log) 25%, #fff)"/></linearGradient><linearGradient id="lfVsL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0.35" style="stop-color:var(--log)" stop-opacity="0"/><stop offset="0.8" style="stop-color:var(--log)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--log)" stop-opacity=".95"/></linearGradient></defs>'
+    + '<path d="' + d + ' L' + pts[part ? 6 : 7][0] + ' 100 L0 100Z" fill="url(#lfVsG)" mask="url(#lfVsM)"/><path d="' + d + '" fill="none" class="lf-vs-gl" stroke="url(#lfVsL)" stroke-opacity=".3" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
     + '<path d="' + d + '" fill="none" class="lf-vs-ln" stroke="url(#lfVsN)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>' + dl7 + '</svg>';
   var best = 0; weeks.forEach(function (w, i) { if (w.v > weeks[best].v) best = i; });
   weeks.forEach(function (w, i) {
@@ -15141,7 +15142,7 @@ function lfFocusSheet(m) {
     var mon = monday(today()), got0 = lfMuscleSets(mon, addDays(mon, 6)), zn0 = S.zn === 0 || S.zn === 2 ? S.zn : 1, prog0 = lfVolWeek();
     var paintSay = function () {
       var hi = f.hi, a0 = lfVolAssess(f.m, hi, { zn: zn0, pri: pri === 1, prog: prog0 });
-      var sy = $('#lfMsSay', b); sy.className = 'lf-vnt is-' + a0.say.c; sy.textContent = a0.say.t;
+      var sy = $('#lfMsSay', b); sy.className = 'lf-vnt is-' + a0.say.c; sy.textContent = 'A target of ' + hi + ': ' + a0.say.t.charAt(0).toLowerCase() + a0.say.t.slice(1);
       lfSlide(sy, function () { var d0 = $('.lf-vnd', top); if (d0) d0.remove(); else { var q = el('<p class="lf-vnd"></p>'); q.textContent = a0.detail; top.appendChild(q); } });
       $('#lfMsWk', b).textContent = lfSetsN(got0[f.m] || 0) + ' / ' + hi + ' sets this week';
     };
