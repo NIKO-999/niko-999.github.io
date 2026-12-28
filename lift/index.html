@@ -6467,7 +6467,7 @@ function lfFzUndo(k) {
 /* ONE DAY: a day you did not train, inside the same reach as a week, not frozen already and not a rest day you planned (that one keeps the streak already), with a freeze ready */
 function lfFzOneCan(k) {
   var d = parseYmd(k), t0 = today(), m0 = monday(t0);
-  if (k > ymd(t0) || d < addDays(m0, -7 * LF_FZ_BACK) || woOn(k).length || lfFz(k) || S.rd[k] === 1 || lfFzAvail() < 1) return false;
+  if (k > ymd(t0) || d < addDays(m0, -7 * LF_FZ_BACK) || woOn(k).length || lfFz(k) || S.rd[k] === 1 || lfFzAvail() < 1 || lfWkOk(monday(d)) /* a week on goal keeps its days without one */) return false;
   return true;
 }
 function lfFzOneUse(k) {
@@ -6538,10 +6538,11 @@ function lfFreezeSheet() {
     done.addEventListener('click', function () { sh.close(); });
 }
 function lfStreakHow() {
-  var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>'), sn = lfStreakNow();
+  var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>'), sn = lfDayStreakNow(), wn = lfStreakNow();
   /* yours first: it is opened from the streak itself */
-  if (sn) { var sm = lfSum([[sn, sn === 1 ? 'week now' : 'weeks now'], [Math.max(sn, lfStreakBest()), 'your best'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze' : 'freezes']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
-  [['What counts', 'Train on ' + g + ' different days in a week to meet your goal. More than one workout on a day counts as one training day.', '<path d="M5 12.500l4.500 4.500L19 7"/>'],
+  if (sn) { var sm = lfSum([[sn, sn === 1 ? 'day now' : 'days now'], [wn, wn === 1 ? 'week on goal' : 'weeks on goal'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze' : 'freezes']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
+  [['Your days', 'Days you train and rest days both count. A week that reaches your goal keeps all seven of its days, so a missed workout is fine if you still get there.', '<path d="M12 4v8l5 3"/><circle cx="12" cy="12" r="9"/>'],
+   ['Your weeks', 'Train on ' + g + ' different days in a week to meet your goal. More than one workout on a day counts as one training day.', '<path d="M5 12.500l4.500 4.500L19 7"/>'],
    ['One week, Monday to Sunday', 'Weeks follow your phone’s clock. Only workouts you have logged count.', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
    ['If you miss a week', 'A finished week below your goal breaks the streak unless freezes bring it up to the goal. You still have the rest of this week to reach your goal.', '<path d="M4 12h5M15 12h5M10.500 8.500l3 7"/>'],
    ['Streak freeze', 'A freeze covers a whole week, which then counts as meeting your goal, so a week away keeps the streak. You earn one every month, and more at 4, 12, 26, 52 and 104 weeks.', FZ_ICE.replace(/^<svg[^>]*>|<\/svg>$/g, '')],
@@ -6690,11 +6691,11 @@ function lfRenderHome() {
   var ac = lfAshCard(); if (ac) root.appendChild(ac);
 }
 
-/* YOUR STREAK, on request, at the top right of Home: the weeks in a row on goal that the calendar counts, its number on the bar's own line of light. No flame, on request. Nothing until there is one. Pressing it says how it works */
+/* YOUR STREAK, on request, at the top right of Home: the DAYS in a row, on request (it was the weeks: "it would sound like more"), its number on the bar's own line of light. A planned rest day counts, a missed workout ends it. No flame, on request. Nothing until there is one. Pressing it says how it works */
 function lfStkTop(c) {
-  var n = lfStreakNow(), l = $('.lf-lab', c), dn = $('#lfDone', c); if (dn && l) l.parentNode.insertBefore(dn, l.nextSibling); /* Completed stands over the name it is about, clear of the streak */ if (!n || !l) return;
-  var b = el('<button type="button" class="lf-stk" id="lfRunTop"><b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = 'week streak';
-  b.setAttribute('aria-label', n + ' week streak. How streaks work'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakHow(); });
+  var n = lfDayStreakNow(), l = $('.lf-lab', c), dn = $('#lfDone', c); if (dn && l) l.parentNode.insertBefore(dn, l.nextSibling); /* Completed stands over the name it is about, clear of the streak */ if (!n || !l) return;
+  var b = el('<button type="button" class="lf-stk" id="lfRunTop"><b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = 'day streak';
+  b.setAttribute('aria-label', n + ' day streak. How streaks work'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakHow(); });
   l.classList.add('has-stk'); l.appendChild(b);
 }
 /* cardio is a round button beside Start, and stays a line of its own on a day with no Start */
@@ -6779,16 +6780,21 @@ var TAG_IC = {
    volume gain on the kg tile, the week goal and the streak on the 30
    days. */
 function lfTag(x) { var g = el('<span class="lf-tag">' + TAG_IC[x[0]] + '<span></span></span>'); g.dataset.k = x[0]; $('span', g).textContent = x[1]; return g; }
-/* THE DAYS IN A ROW YOU ARE ON, counted back from today (or from yesterday while today is still to come): a day you trained, a planned rest day, a frozen day, or a day your split does not have. The same rule the day badges used before they counted days tracked. */
+/* a week that reached its goal, or this one while it still can */
+function lfWkHeld(m) {
+  if (lfWkOk(m)) return true; var g = lfGoalAt(m), t = today(); if (!g || ymd(m) !== ymd(monday(t))) return false;
+  return lfWkCount(m) + 7 - (t.getDay() + 6) % 7 - (woOn(ymd(t)).length ? 1 : 0) >= g;
+}
+/* THE DAYS IN A ROW YOU ARE ON, counted back from today (or from yesterday while today is still to come): a day you trained, a planned rest day, a frozen day, or a day your split does not have. AND A WEEK THAT REACHED ITS GOAL KEEPS ALL SEVEN: one skipped workout took the count to nothing in a week that had done what was asked of it, so 79 weeks on goal read as 54 days. */
 function lfDayStreakNow() {
   var on = {}, dows = {}, n = 0, t0 = today(), first = '9999';
   S.wo.forEach(function (w) { on[w.d] = 1; if (w.d < first) first = w.d; }); lfProg().days.forEach(function (x) { dows[x.dow] = 1; });
   if (first === '9999') return 0;
-  var hasP = Object.keys(dows).length > 0;
-  for (var i = 0; i < 2000; i++) {
+  var hasP = Object.keys(dows).length > 0, wk = {}, held = function (d) { var m = monday(d), q = ymd(m); return q in wk ? wk[q] : wk[q] = lfWkHeld(m); };
+  for (var i = 0; i < 4000; i++) {
     var d = addDays(t0, -i), k = ymd(d); if (k < first) break;
     var ok = on[k] || S.rd[k] === 1 || lfFz(k) || (hasP && !dows[d.getDay()]);
-    if (!ok) { if (i === 0) continue; break; }
+    if (!ok) { if (i === 0) continue; if (!held(d)) break; }
     n++;
   }
   return n;
@@ -14208,7 +14214,7 @@ function lfDaySheet(k) {
     ub.addEventListener('click', function () { if (sh) sh.close(); lfFzUndo(k); });
     b.appendChild(ub);
   }
-  /* THIS DAY ALONE: offered beside the week, and on its own when the week already met its goal, so a rest day can still keep the days in a row */
+  /* THIS DAY ALONE: offered beside the week. Not in a week that met its goal: that keeps its days already, and a freeze there would be wasted */
   if (one) {
     var ob = el('<button type="button" class="lf-btn is-full lf-fz-use" id="lfFzOne">' + lfFzI() + '<span>Freeze this day</span><small></small></button>');
     $('small', ob).textContent = lfFzAvail() + ' ready';

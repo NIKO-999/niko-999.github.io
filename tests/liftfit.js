@@ -555,14 +555,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await a1.c.close();
     const a2 = await openF({ wo: wo.concat(['2026-12-09', '2026-12-10'].map((d, i) => ({ id: 'v' + i, d, n: 'Pull', x: [{ id: 'row', sets: [{ w: 50, r: 8 }] }], s: 0, e: 0 }))) });
     ok('a week that already met its goal offers no freeze', (await day(a2.page, ' 12 Dec')) === '' && /Freeze this week/.test(await day(a2.page, ' 15 Dec')));
-    /* ONE DAY: in a week that met its goal, an untrained day still offers Freeze this day, which keeps the days in a row; it can be taken back */
+    /* ONE DAY: not in a week that met its goal, which keeps its seven days as it is; in one that has not, beside the week, and it can be taken back */
     await a2.page.locator('button[aria-label*=" 13 Dec"]').first().click(); await a2.page.waitForTimeout(600);
+    const met = await a2.page.evaluate(() => document.querySelectorAll('#lfFzOne, #lfFzDay').length); await a2.page.keyboard.press('Escape'); await a2.page.waitForTimeout(700);
+    ok('a week on goal does not offer to waste a freeze on one of its days', met === 0, met);
+    await a2.page.locator('button[aria-label*=" 15 Dec"]').first().click(); await a2.page.waitForTimeout(600);
     const one = await a2.page.evaluate(() => { const b = document.getElementById('lfFzOne'); return { b: b ? b.textContent.trim() : '', wk: !!document.getElementById('lfFzDay'), why: !!document.getElementById('lfFzWhy') }; });
     if (one.b) { await a2.page.click('#lfFzOne'); await a2.page.waitForTimeout(800); }
-    const after1 = await a2.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); const c = document.querySelector('.lf-cell[data-d="2026-12-13"]'); return { fzd: s.fzd || null, fz: s.fz || null, mark: !!(c && c.classList.contains('is-fz')) }; });
-    ok('a rest day in a week that already met its goal offers Freeze this day, not the week, and pressing it freezes that day alone', /Freeze this day/.test(one.b) && !one.wk && !one.why && JSON.stringify(after1.fzd) === '["2026-12-13"]' && after1.fz === null && after1.mark, [one, after1]);
-    const streak1 = await a2.page.evaluate(() => { const c = document.querySelector('.lf-cell[data-d="2026-12-12"]'); return null; });
-    await a2.page.locator('button[aria-label*=" 13 Dec"]').first().click(); await a2.page.waitForTimeout(600);
+    const after1 = await a2.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); const c = document.querySelector('.lf-cell[data-d="2026-12-15"]'); return { fzd: s.fzd || null, fz: s.fz || null, mark: !!(c && c.classList.contains('is-fz')) }; });
+    ok('a missed day in a week short of its goal offers Freeze this day beside the week, and pressing it freezes that day alone', /Freeze this day/.test(one.b) && one.wk && !one.why && JSON.stringify(after1.fzd) === '["2026-12-15"]' && after1.fz === null && after1.mark, [one, after1]);
+    await a2.page.locator('button[aria-label*=" 15 Dec"]').first().click(); await a2.page.waitForTimeout(600);
     const hasOU = !!(await a2.page.$('#lfFzOneUndo'));
     if (hasOU) { await a2.page.click('#lfFzOneUndo'); await a2.page.waitForTimeout(800); }
     const after2 = await a2.page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).fzd || null);

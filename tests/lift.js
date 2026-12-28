@@ -1615,9 +1615,10 @@ const freeze = (at) => `(() => {
     ok('Home has the week as seven days under Today, the days trained lit, and nothing about weeks in a row', await page.locator('#lfWkS > span').count() === 7 && await page.locator('#lfWkS .is-on').count() === 2 && /2 of 3 this week/.test(await page.textContent('#lfHome')) && !/in a row/.test(await page.textContent('#lfHome')), await page.getAttribute('#lfWkS', 'aria-label'));
     /* YOUR STREAK, at the top right: the two whole weeks on goal, never over the date, and it says how it works */
     const sk0 = await page.evaluate(() => { const b = document.querySelector('#lfRunTop'), q = b.getBoundingClientRect(), d = document.querySelector('#lfHome .lf-today .lf-lab > span').getBoundingClientRect(); return { t: b.textContent, clear: q.left > d.right, one: q.height < 30, right: Math.round(innerWidth - q.right) }; });
-    ok('Home says your streak at the top right, clear of the date', sk0.t === '2week streak' && sk0.clear && sk0.one && sk0.right < 40, sk0);
+    /* Mon 12 Oct is the first workout: two weeks on goal keep their fourteen days though only six were trained, and this week, still in reach, its three */
+    ok('Home says your streak in days at the top right, clear of the date', sk0.t === '17day streak' && sk0.clear && sk0.one && sk0.right < 40, sk0);
     await page.click('#lfRunTop'); await settle(page);
-    const sk1 = await top(page).textContent(); ok('and pressing it opens your streak: how long it is, your best, your freezes, and how it works, with no flame', /Your streak/.test(sk1) && /2weeks now2your best/.test(sk1) && /freezes?/.test(sk1) && /What counts/.test(sk1), sk1.slice(0, 120)); await page.keyboard.press('Escape'); await settle(page);
+    const sk1 = await top(page).textContent(); ok('and pressing it opens your streak: the days, the weeks on goal, your freezes, and how it works', /Your streak/.test(sk1) && /17days now2weeks on goal/.test(sk1) && /freezes?/.test(sk1) && /Your days/.test(sk1), sk1.slice(0, 120)); await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfWkS'); await settle(page);
     ok('pressing it opens Change goal directly: the days a week, the current one pressed, and no streak page', await page.locator('#lfGsDays button').count() === 7 && await page.locator('#lfGsDays button[aria-pressed="true"]').textContent() === '3' && await page.locator('#lfSk').count() === 0);
     await page.locator('#lfGsDays button').nth(4).click(); await page.waitForTimeout(300);
