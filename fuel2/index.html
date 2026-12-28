@@ -95,6 +95,8 @@ html { background: var(--bg); }
    It lies on the page and goes up with it, and nothing else in the app is lit but the few cards that are an occasion */
 .fu-glow { position: absolute; left: 0; right: 0; top: 0; height: 520px; z-index: 0; overflow: clip; pointer-events: none; opacity: 0; transition: opacity .4s; } .fu-glow.is-on { opacity: 1; }
 .fu-glow::before { content: ''; position: absolute; left: -22%; right: -22%; top: -64px; height: 500px; -webkit-mask: linear-gradient(#000 72%, transparent 96%); mask: linear-gradient(#000 72%, transparent 96%); --l1: color-mix(in srgb, var(--log) 82%, #000); --l2: color-mix(in srgb, var(--log) 46%, #000); background: radial-gradient(64% 58% at 74% 0%, var(--l1), color-mix(in srgb, var(--l1) 60%, transparent) 42%, color-mix(in srgb, var(--l2) 24%, transparent) 72%, transparent), radial-gradient(96% 88% at 30% -6%, var(--l2), color-mix(in srgb, var(--l2) 50%, transparent) 48%, transparent); }
+.fu-glow.is-on::before { animation: fu-drift 17s ease-in-out infinite alternate; } @keyframes fu-drift { from { transform: translate3d(9%, 0, 0); } to { transform: translate3d(-13%, 0, 0) scaleY(1.06); } }
+@media (prefers-reduced-motion: reduce) { .fu-glow.is-on::before { animation: none; } }
 .fu-glow.is-gl::before { content: none; } .fu-br { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 @media (min-width: 620px) { .fu-glow { left: 50%; right: auto; width: 720px; margin-left: -360px; -webkit-mask: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); } }
 body { background: var(--bg); color: var(--ink); font: 15px/1.35 'Inter', -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
@@ -2053,6 +2055,8 @@ function fuGU() { return S.un.g; }
 /* ═══════════ TOAST ═══════════ */
 var toastT = null;
 var fuSafeT = 0;
+/* how tall the phone's own bar with the clock is, asked of the page once: none on the website */
+function fuSafe() { if (!fuSafeT) { var pr = el('<div style="position:fixed;top:0;height:var(--safe-t);visibility:hidden"></div>'); document.body.appendChild(pr); fuSafeT = pr.offsetHeight || 1; pr.remove(); } return fuSafeT; }
 /* WHERE A MESSAGE GOES, worked out on every call from the screen that is
    up now. Over a sheet it goes above the sheet where there is room; where
    there is not, a page, it went to the top of the screen clamped to the
@@ -2067,11 +2071,10 @@ var fuSafeT = 0;
 function fuToastAt() {
   var top = stack.length && stack[stack.length - 1].el;
   if (!top) return { c: '' };
-  if (!fuSafeT) { var pr = el('<div style="position:fixed;top:0;height:var(--safe-t);visibility:hidden"></div>'); document.body.appendChild(pr); fuSafeT = pr.offsetHeight || 1; pr.remove(); }
   var kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb')) || 0;
   var h = parseFloat(top.style.height) || top.offsetHeight, y = top.offsetTop + top.offsetHeight - h - (top.classList.contains('is-mid') ? kb / 2 : kb);
   var gl = top.__gl, rem = gl ? gl.d - (performance.now() - gl.t) : 0, dy = rem > 16 ? Math.round(h - top.offsetHeight) : 0;
-  if (y - 58 >= fuSafeT + 6) return { c: 'is-top', tt: Math.round(y - 58), dy: dy, rem: rem };
+  if (y - 58 >= fuSafe() + 6) return { c: 'is-top', tt: Math.round(y - 58), dy: dy, rem: rem };
   var hd = $('.fu-sh-hd', top), hr = hd.getBoundingClientRect(), mid = hr.left + hr.width / 2, l = hr.left + 12, r = hr.right - 12;
   $$('button:not(.fu-mealtap)', hd).forEach(function (x) { var b = x.getBoundingClientRect(); if (!b.width) return; if (b.left + b.width / 2 < mid) l = Math.max(l, b.right + 8); else r = Math.min(r, b.left - 8); });
   /* IT GOES IN THE ROW THE ARROW OR THE X IS IN. A page's title stands under that row, so nothing is
@@ -4089,15 +4092,20 @@ var fuAccN = null;
 function fuAcc() { return fuAccN || (fuAccN = fuRgb(getComputedStyle(document.documentElement).getPropertyValue('--log').trim()).map(function (v) { return v * 255; })); }
 function fuLum(c) { var v = c.map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
 function fuGrains(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+/* TODAY'S COLOURS MOVE ABOUT, slowly, on request: the heavy side of the light swings across the top and back in
+   half a minute, the pale place wanders the other way and a deeper shade goes about between them, where Solva's
+   swells in one place. That is Z, which is this app's own: 0 is Solva's light as it is, for the red card, 1 is
+   Today under an iPhone's clock, and 1.5 is Today where the page starts at the very top, with the pale place kept
+   higher, because white words on it cannot be read. It goes on from where it was when the app is opened again */
 function fuBreath() {
-  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0, sure = 0, miss = 0, no = 0;
+  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0, sure = 0, miss = 0, no = 0, Z = 0;
   function make() {
     if (no || window.__fuCalm) return false; /* the suite has no chip */ if (c) return !!g; c = document.createElement('canvas'); c.className = 'fu-br'; c.setAttribute('aria-hidden', 'true');
     try { g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); } catch (e) { g = null; } if (!g) return false;
     c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (e.target === c) drop(); });
-    var p = g.createProgram(); [[g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'], [g.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform float t,r,up;uniform vec2 m;uniform vec3 A,D,P;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=vec2(v.x,(1.-v.y)*r)-m;float b=.5-.5*cos(t*.95),go=.5-.5*cos(t*.39+.5),w=.040*sin(p.x*3.1+t*.46)+.026*sin(p.x*6.3-t*.33+1.),e=(mix(.90,1.18,b)-p.x*mix(.38,.50,b)+w)*(.35+.65*up),i=pow(1.-smoothstep(e*.08,e,p.y),1.2);vec2 q=(p-vec2(mix(.62,1.02,go),-.06+.03*sin(t*.5)))*vec2(2.,3.5);float hot=exp(-dot(q,q)*1.15);vec3 c=mix(D,A,smoothstep(.18,.86,i));c=mix(c,P,hot*.85*go*smoothstep(.3,.95,i))*i*up;c+=(h(gl_FragCoord.xy+fract(t))-.5)/140.*step(.004,i);gl_FragColor=vec4(max(c,0.),max(c.r,max(c.g,c.b)));}']].forEach(function (q) { var x = g.createShader(q[0]); g.shaderSource(x, q[1]); g.compileShader(x); g.attachShader(p, x); });
+    var p = g.createProgram(); [[g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'], [g.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform float t,r,up,z;uniform vec2 m;uniform vec3 A,D,P;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=vec2(v.x,(1.-v.y)*r)-m;float b=.5-.5*cos(t*.95),go=.5-.5*cos(t*.39+.5),w=.040*sin(p.x*3.1+t*.46)+.026*sin(p.x*6.3-t*.33+1.),e=(mix(mix(.90,1.18,b)-p.x*mix(.38,.50,b),.84+.09*b+.62*cos(t*.21)*(.5-p.x),min(z,1.))+w*(1.+z*.5))*(.35+.65*up),i=pow(1.-smoothstep(e*.08,e,p.y),1.2);vec2 q=(p-mix(vec2(mix(.62,1.02,go),-.06+.03*sin(t*.5)),vec2(.5+.46*cos(t*.25),-.05-.2*(z-1.)+.05*sin(t*.33)),min(z,1.)))*vec2(mix(2.,1.7,z),mix(3.5,4.6,z));float hot=exp(-dot(q,q)*1.15),gh=mix(go,.5+.5*go,min(z,1.));vec2 s=(p-vec2(.5-.44*cos(t*.18+.7),.2+.14*sin(t*.29)))*vec2(2.1,2.7);vec3 c=mix(D,A,smoothstep(.18,.86,i)*(1.-min(z,1.)*(.04+.8*exp(-dot(s,s)))));c=mix(c,P,hot*.85*gh*smoothstep(.3,.95,i))*i*up;c+=(h(gl_FragCoord.xy+fract(t))-.5)/140.*step(.004,i);gl_FragColor=vec4(max(c,0.),max(c.r,max(c.g,c.b)));}']].forEach(function (q) { var x = g.createShader(q[0]); g.shaderSource(x, q[1]); g.compileShader(x); g.attachShader(p, x); });
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { g = null; return false; } g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var l = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
-    ['t', 'r', 'up', 'm', 'A', 'D', 'P'].forEach(function (k) { U[k] = g.getUniformLocation(p, k); }); return true;
+    ['t', 'r', 'up', 'z', 'm', 'A', 'D', 'P'].forEach(function (k) { U[k] = g.getUniformLocation(p, k); }); return true;
   }
   /* let go of the chip: the plain light stands in until the next `show` */
   function drop() { var x = g && !g.isContextLost() && g.getExtension('WEBGL_lose_context'), k = c; if (H) H.classList.remove('is-gl'); c = null; g = null; sure = 0; run = 0; cancelAnimationFrame(raf); raf = 0; clearTimeout(wait); if (k) k.remove(); if (x) x.loseContext(); }
@@ -4110,7 +4118,7 @@ function fuBreath() {
   function seen() { return H && H.isConnected && !document.hidden && (bad || view === 'today' && window.pageYOffset < c.offsetHeight && !orbApi && !scanApi && !stack.some(function (x) { return x.el.classList.contains('is-page'); })); }
   function lean() { return bad ? [0, 0] : [fuLeanX, fuLeanY]; }
   function draw() {
-    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), W = c.offsetWidth || 1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / W, m[1] / W); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
+    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), W = c.offsetWidth || 1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.z, Z); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / W, m[1] / W); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
     /* A CHIP CAN TAKE THE JOB AND DRAW NOTHING (an iPhone did, with the ash), and here that is a black Home: the first whole frame is looked at in its brightest corner, and nothing there twice over means the plain light from then on */
     if (!sure && up >= 1 && !m[0] && !m[1]) { var q = new Uint8Array(4); g.readPixels(2, h - 3, 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); if (q[3] > 8) { sure = 1; miss = 0; } else { if (++miss > 1) no = 1; drop(); if (!no && !bad) setTimeout(fuLight, 60); } }
   }
@@ -4121,7 +4129,7 @@ function fuBreath() {
   function fit(h) { var w = H.offsetWidth || innerWidth; c.style.height = h + 'px'; c.width = Math.max(2, Math.round(w / 2)); c.height = Math.max(2, Math.round(h / 2)); }
   return {
     show: function (host, h, red) {
-      if (!make()) return; var again = H === host && c.isConnected; H = host; bad = red; ink(); if (!again) { host.appendChild(c); tm = 1.2; up = 0; last = 0; } host.classList.add('is-gl'); fit(h);
+      if (!make()) return; var again = H === host && c.isConnected; H = host; bad = red; Z = bad ? 0 : fuSafe() > 20 ? 1 : 1.5; ink(); if (!again) { host.appendChild(c); if (bad || !tm) tm = 1.2; up = 0; last = 0; } host.classList.add('is-gl'); fit(h);
       if (fuReduced()) { tm = 2.6; up = 1; run = 0; draw(); return; } run = 1; if (!raf) raf = requestAnimationFrame(loop); if (again) draw();
     },
     ink: function () { if (c && H) { ink(); if (!run) draw(); } },

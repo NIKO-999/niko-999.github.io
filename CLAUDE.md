@@ -943,6 +943,9 @@ Single-file apps that share a design system:
   light in the app's colour (`fuBreath`, `#fuGlow`); a card that takes something away has the same light in red (`fuAsk`,
   `.is-rm`: the white button does it, Keep it is words under it). The streak's number and the totals at the foot of You
   are Solva's sand (`fuSand`). BOTH ARE SOLVA'S CODE BROUGHT OVER, so a change to `lfBreath` or `lfSand` is made here too.
+  TODAY'S COLOURS WANDER, slowly, on request, where Solva's swell in one place: the heavy side swings across the top and
+  back in half a minute, the pale place and a deeper shade go about (`Z` in `fuBreath`, this app's own; the red card has
+  Solva's as it is). The pale place is kept above the words, which cannot be read on it.
   They stop when they cannot be seen, are still under Reduce Motion, and with no graphics chip a plain light stands in.
   Lists are hairlines and never cards, a pop-up is near black with its title large on the left, a page's title is under its
   arrow, a foot is one white button with the other way as words under it, an icon that is on is lit from inside (`.fu-it`).

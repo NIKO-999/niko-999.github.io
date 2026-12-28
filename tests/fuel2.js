@@ -5306,13 +5306,25 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('so are the totals at the foot of You, and a press goes to the next of them', !!su && Math.max(su[0][0], su[1][0]) > 300 && !!su2 && Math.max(su2[0][0], su2[1][0]) > 300 && w0 !== w1 && /all time|logged/.test(w0 + w1), { su, su2, w0, w1 });
     ok('nothing threw with the light and the sand running', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
+    if (chip) {
+      /* THE COLOURS MOVE ABOUT, slowly, on request: the heavy side goes from one side of Today to the other and back.
+         The clock is run three times as fast, as far as the light lets it, and the words over it can be read all the way */
+      const Q = await ctx(seed, { ctx: { live: true }, frHide: true }); await Q.c.addInitScript(() => { const R = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => R((t) => f(t * 3.2)); }); await Q.page.reload(); await Q.page.waitForTimeout(900);
+      const S1 = [], rd = [];
+      for (let i = 0; i < 9; i++) {
+        const buf = await Q.page.screenshot({ clip: { x: 0, y: 0, width: 390, height: 260 } }); S1.push(await Q.page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const cv = document.createElement('canvas'), k = im.width / 390; cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const m = (x, y, w, h) => { const d = g.getImageData(x * k, y * k, w * k, h * k).data; let s = 0; for (let j = 0; j < d.length; j += 4) s += d[j] + d[j + 1] + d[j + 2]; return Math.round(s / (d.length / 4) / 3); }; return [m(2, 120, 20, 60), m(368, 120, 20, 60)]; }, buf.toString('base64')));
+        rd.push(await Q.page.evaluate(() => document.querySelector('#fuGlow').classList.contains('is-gl'))); await Q.page.waitForTimeout(650); }
+      const d = S1.map((x) => x[0] - x[1]), step = d.slice(1).map((x, i) => Math.abs(x - d[i]));
+      ok('Today\'s colours move about: the light is heavier on one side, then on the other, and never jumps there', rd.every(Boolean) && Math.max(...d) > 12 && Math.min(...d) < -12 && Math.max(...step) < (Math.max(...d) - Math.min(...d)) * .75, { S1, step });
+      await Q.c.close();
+    }
     {
       /* a phone whose chip will not draw it, and one that asks for less motion */
       const N = await ctx(seed, { ctx: { live: true }, frHide: true }); await N.c.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...x) { return /webgl/.test(t) ? null : g.call(this, t, ...x); }; });
       await N.page.reload(); await N.page.waitForTimeout(900);
-      const n = await N.page.evaluate(() => { const g = document.getElementById('fuGlow'); return { gl: g.classList.contains('is-gl'), css: getComputedStyle(g, '::before').backgroundImage.slice(0, 40), cont: getComputedStyle(g, '::before').content, on: +getComputedStyle(g).opacity }; });
+      const n = await N.page.evaluate(() => { const g = document.getElementById('fuGlow'); return { gl: g.classList.contains('is-gl'), css: getComputedStyle(g, '::before').backgroundImage.slice(0, 40), cont: getComputedStyle(g, '::before').content, an: getComputedStyle(g, '::before').animationName, on: +getComputedStyle(g).opacity }; });
       await N.page.evaluate(() => { fuGo('you'); scrollTo(0, 99999); }); await N.page.waitForTimeout(600);
-      ok('with no chip to draw it Today has the plain light, and nothing breaks', !n.gl && /gradient/.test(n.css) && n.cont !== 'none' && n.on === 1 && await N.page.evaluate(() => !document.querySelector('.fu-sheet')), n);
+      ok('with no chip to draw it Today has the plain light, drifting, and nothing breaks', !n.gl && n.an === 'fu-drift' && /gradient/.test(n.css) && n.cont !== 'none' && n.on === 1 && await N.page.evaluate(() => !document.querySelector('.fu-sheet')), n);
       await N.c.close();
       const M = await ctx(seed, { ctx: { live: true, reducedMotion: 'reduce' }, frHide: true }); await M.page.waitForTimeout(700);
       const m = await M.page.evaluate(() => new Promise((q) => { const cv = document.querySelector('#fuGlow canvas'); if (!cv) return q({ n: 0, none: 1 }); const g = cv.getContext('webgl'), d = g.drawArrays.bind(g); let n = 0; g.drawArrays = (...x) => { n++; return d(...x); }; setTimeout(() => q({ n }), 900); }));
