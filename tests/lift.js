@@ -2916,6 +2916,37 @@ const freeze = (at) => `(() => {
     await pg.evaluate(() => window.__k.lfExRemove(window.__k.act.x[1])); await pg.waitForTimeout(600); await top(pg).locator('.lf-btn.is-log').click(); await pg.waitForTimeout(600); const n2 = await pg.evaluate(() => window.__k.act.x.length); await pg.evaluate(() => document.querySelector('.lf-toast button').click()); await pg.waitForTimeout(400);
     ok('a yes takes it out, with an Undo', n2 === n0 - 1 && await pg.evaluate(() => window.__k.act.x.length) === n0, { n0, n2 }); await c.close();
   }
+  /* ── THE LIGHT IS NEVER LEFT BEHIND, SAND IS NEVER A BOX, AND NOTHING HEAVY RUNS WHILE A PAGE IS COMING IN (all three reported) ── */
+  {
+    const EXPO = 'window.__k = { get S() { return S; }, lfSand: lfSand, lfBrHome: lfBrHome, lfGo: lfGo, lfBadges: lfBadges, get of() { return typeof lfBadgesOf === "function" ? lfBadgesOf : null; }, lfCoinBtn: lfCoinBtn, BADGE: BADGE, get quiet() { return typeof lfQuiet === "function" ? lfQuiet : null; }, lfAsh: lfAsh };';
+    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-11-04T07:00:00')); await c.addInitScript('window.__lfBr = 1;');
+    const wo = (d, i) => ({ id: 'k' + i, d, s: Date.parse(d + 'T06:00:00'), e: Date.parse(d + 'T07:00:00'), n: 'Push', rt: null, x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60 + i, r: 8 }] }] });
+    await c.addInitScript(`try { localStorage.setItem('lift.frames.v1', '1'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 4, prog: 'ul', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, tour: true, setup: true, cyQ: 2, wo: ['2026-10-26', '2026-10-28', '2026-11-02'].map(wo) }))}); } catch (e) {}`);
+    const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+    await pg.route(/\/lift\/(index\.html)?$/, async (r) => { let tx = require('fs').readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + EXPO + tx.slice(i); await r.fulfill({ contentType: 'text/html', body: tx }); });
+    await pg.goto(URL); await pg.waitForSelector('#lfHome .lf-today'); await pg.waitForTimeout(400);
+    /* from further down than the light is tall, and then the phone taking the chip away */
+    const lt = await pg.evaluate(async () => {
+      const b = window.__k.lfBrHome, wait = (t) => new Promise((r) => setTimeout(r, t)); if (!b.el) return null; window.__lfCalm = false; b.aim([1, 1, 1, 0, .17, .4, .02, 1]);
+      const at = () => { const e = b.el, g = document.querySelector('.lf-glow'); return e && g.classList.contains('is-gl') && b.now.up > .9 ? Math.round(g.getBoundingClientRect().top - e.getBoundingClientRect().top) : 9999; };
+      document.querySelector('#lfHome').style.paddingBottom = '1400px'; window.scrollTo(0, 99999); await wait(150); const from = Math.round(window.pageYOffset); window.__k.lfGo('cal'); const held = at(); await wait(3000); const cal = at(); window.__k.lfGo('home'); await wait(700); const home = at();
+      b.el.getContext('webgl').getExtension('WEBGL_lose_context').loseContext(); await wait(1900); const back = at(); document.querySelector('#lfHome').style.paddingBottom = ''; window.__lfCalm = true; return { from, tall: b.el && b.el.offsetHeight, held, cal, home, back };
+    });
+    ok('changing tab from far down a page, the light comes back down on every tab, and it comes back when the phone takes the chip away', !lt || lt.from > lt.tall && lt.held > 100 && Math.abs(lt.cal) <= 2 && Math.abs(lt.home) <= 2 && Math.abs(lt.back) <= 2, lt);
+    /* how full the corners of the word's own rectangle are against its middle: a rectangle of sand is as full there, a cloud is not; and the top and bottom of the canvas have nothing cut by them */
+    const sd = await pg.evaluate(() => {
+      const L = window.__k.lfSand, P = L.fig('3.1M', 104), A = L.fig('454', 104), W = 402, H = 196, cv = document.createElement('canvas'); document.body.appendChild(cv); cv.width = W; cv.height = H; cv.style.cssText = 'width:' + W + 'px;height:' + H + 'px'; const g = cv.getContext('2d', { willReadFrequently: true });
+      const see = (o) => { g.clearRect(0, 0, W, H); L.cpu(g, 1, Object.assign({ P, x: W / 2, y: 78, S: 46 }, o), 0, 1, .92, .78); const d = g.getImageData(0, 0, W, H).data, n = (x0, x1, y0, y1) => { let t = 0, k = 0; for (let y = Math.round(y0); y < y1; y++) for (let x = Math.round(x0); x < x1; x++) { t += d[(y * W + x) * 4 + 3]; k++; } return t / k; }, hw = P.W / 2 - 6, hh = 38, X = W / 2, Y = 78; const cor = (n(X - hw, X - hw * .72, Y - hh, Y - hh * .5) + n(X + hw * .72, X + hw, Y - hh, Y - hh * .5) + n(X - hw, X - hw * .72, Y + hh * .5, Y + hh) + n(X + hw * .72, X + hw, Y + hh * .5, Y + hh)) / 4, mid = n(X - hw * .3, X + hw * .3, Y - hh * .4, Y + hh * .4); return [+(cor / Math.max(.01, mid)).toFixed(2), +n(0, W, 0, 2).toFixed(2)]; };
+      const out = { build: [.12, .25, .4].map((p) => see({ p })), change: [.35, .45, .55, .65].map((p) => see({ A, p })) }; cv.remove(); return out;
+    });
+    ok('sand on its way is a cloud and never a box: its corners are thin, and nothing is cut at the edge of the canvas', sd.build.concat(sd.change).every((q) => q[0] < .5 && q[1] < .5), sd);
+    /* counted once a record, and never an old answer */
+    const bg = await pg.evaluate(() => { const k = window.__k, same = () => JSON.stringify(k.lfBadges()) === JSON.stringify(k.of()); if (!k.of) return null; const a = same(), one = k.lfBadges(); one[0].d = 'x'; one[1].p && (one[1].p[0] = -1); const b = same(), n = k.lfBadges().filter((x) => x.d).length; for (let i = 0; i < 12; i++) k.S.wo.push(Object.assign(JSON.parse(JSON.stringify(k.S.wo[0])), { id: 'z' + i, d: '2026-09-' + String(i + 1).padStart(2, '0') })); const c = same(), m = k.lfBadges().filter((x) => x.d).length; k.S.unit = 'lb'; const d = same(); k.S.unit = 'kg'; k.S.goal = 2; const e = same(); k.S.goal = 4; return { a, b, c, d, e, n, m }; });
+    ok('the badges are counted once, and again the moment anything they are counted from changes', !!bg && bg.a && bg.b && bg.c && bg.d && bg.e && bg.m > bg.n, bg);
+    const hv = await pg.evaluate(async () => { const k = window.__k, x = (s) => k.lfCoinBtn({ b: k.BADGE.sq6, d: '2026-10-02', p: null }, s), wait = (t) => new Promise((r) => setTimeout(r, t)); if (!k.quiet) return null; await wait(900); const before = k.quiet(600); k.lfGo('fr'); const now = k.quiet(600); await wait(500); const mid = k.quiet(600); await wait(900); const after = k.quiet(600), q = document.createElement('div'); q.id = 'lfCount'; document.body.appendChild(q); const cnt = k.quiet(600); q.remove(); return { small: !!x(36)._lx, big: !!x(92)._lx, before, now, mid, after, cnt }; });
+    ok('the 3D engine waits until a page has come in and nobody is touching it, never starts in the countdown, and is not started for the small medals on Friends', !!hv && !hv.small && hv.big && hv.before && !hv.now && !hv.mid && hv.after && !hv.cnt, hv);
+    await c.close();
+  }
   /* ── THE IPHONE APP'S HOOKS: haptics, a screen that stays on, the set sent to the Watch and a set logged from it. The plugin is stood in for by a recorder. ── */
   {
     const c2 = await browser.newContext(PHONE);

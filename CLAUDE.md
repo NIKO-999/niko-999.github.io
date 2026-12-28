@@ -229,6 +229,15 @@ Single-file apps that share a design system:
   THE BAR IS ICONS ON THE PAGE, on request, the one you are on white, with no light under it,
   and the dark behind it clears at the end of a page (`is-end`). The ash that lay along the floor there, on Home and on
   Settings, was taken off on request: the big number stays, and nothing of it is under the bar.
+  THE LIGHT IS NEVER LEFT BEHIND (`seen` in `lfFlow`), on report ("for some reason the background is gone"): changing tab from far down a page
+  held it exactly its own height up, that read as out of sight, and it was never let down again on any tab. On its way it always counts as seen, it asks for a new chip
+  when the phone takes the old one, and it never asks the page where it is (`lfPgY` is told by the scroll): that was a layout sixty times a second.
+  SAND ON ITS WAY IS A CLOUD, NEVER A BOX, on report ("make sure I can't see that it's in a box"): each grain has a place in a soft oval (`ell`) and goes through it, the
+  corners leave first and arrive last, and nothing is cut at the end of the canvas.
+  THE HEAVY WORK WAITS (`lfQuiet`), on report ("a delay to open up the friends part"): the 3D engine started a twelfth of a second after Friends was pressed, before the page was
+  in. It waits for nothing pressed, scrolled or opening, is made a piece at a time, never in the countdown and in a workout only in a long rest. THE MEDALS ON THE FRIENDS LIST ARE
+  STILL PICTURES (36 points wide; the light behind each stays): turning them took half the phone the whole time the tab was open. They move on a friend's page and the shelf.
+  `lfBadges` is counted once a record (`lfBgMemo`), and the plans are measured all together (`plFillAll`).
   NOTHING MAY LAG, on report with a recording. The sand is one job for the graphics chip on one canvas that moves to the number on screen (`lfSand`),
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a

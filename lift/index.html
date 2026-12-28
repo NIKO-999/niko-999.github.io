@@ -5478,8 +5478,11 @@ var stack = [];
    sheet — a confirm, an exercise from a day of the split, a friend's
    trend — stacks on it, as it is meant to. The press is read in capture,
    before any handler that opens a sheet has run. */
+/* THE HEAVY WORK WAITS FOR A QUIET MOMENT. Starting the 3D engine, or building a medal, holds the whole app for a good part of a second, and it used to begin the instant a medal came into view: on Friends that is a twelfth of a second after the press, before the page itself had come in, and it is what "a delay to open up the friends part" was. So it asks here first: nothing pressed, scrolled or opening for so many thousandths of a second. */
+var lfStirAt = 0; function lfStir(ms) { lfStirAt = Math.max(lfStirAt, performance.now() + (ms || 0)); } function lfQuiet(ms) { return !document.hidden && performance.now() - lfStirAt > ms && !document.getElementById('lfCount') && !document.getElementById('lfOb') && !document.getElementById('lfStkHi'); }
+document.addEventListener('scroll', function () { lfStir(); }, { capture: true, passive: true });
 var lfDown = null, lfDownAt = 0;
-document.addEventListener('pointerdown', function (e) { lfDown = e.target; lfDownAt = Date.now(); }, true);
+document.addEventListener('pointerdown', function (e) { lfDown = e.target; lfDownAt = Date.now(); lfStir(); }, true);
 /* A PRESS ON A MENU IS NOT A PRESS ON THE PAGE: a menu is let go of with a fade, so the item you pressed is still on the page when the sheet it opens asks where the press came from. It used to be gone by then, which read as not-from-the-page. */
 function lfFromPage() {
   return !!(lfDown && Date.now() - lfDownAt < 2000 && lfDown.isConnected && !(lfDown.closest && lfDown.closest('.lf-sheet, .lf-scrim, .lf-cv, .lf-toast, .lf-xmenu')));
@@ -5495,13 +5498,13 @@ var LF_SKY = { home: [1, 1, 1, 0, .17, .4, .02, 1], cal: [-.75, .64, .95, 0, -.1
   page: [[-.85, .54, .95, .2, .16, .7, .03, 1], [.9, .58, .95, 0, -.17, .5, .025, .95], [0, .54, .95, .4, -.2, .7, .05, 1.05]] };
 /* THE LIGHT THAT FLOWS, on request ("it's not breathing, but it's like kind of just like moving and flowing, but still looks exactly the same. But like looks different throughout"). It breathed first, coming down and drawing back, and rays, curtains, layered waves and one that follows the finger were shown and turned down: the light is the same soft burning edge it always was, and only its shape moves. IT NEVER GETS BIGGER, SMALLER, BRIGHTER OR DIMMER: every wave in it goes a whole number of times across the page, so what goes down in one place comes up in another, and the suite holds the total. EVERY TAB AND EVERY BIG PAGE HAS IT, on request ("background improvements ... in general across the app"), off a film of it, where for a day only Home did: one light that changes shape as you go from tab to tab (`LF_SKY`), never the same one put everywhere. It flowed four times as fast for a day and ran quicker still between tabs: SLOW is what was asked for, and an easy glide from one shape to the next. Whatever discards or removes something has it in red, the few pop-ups that are an occasion (`LF_LAMP`) keep a light of their own, and the other pop-ups and the workout are black. One small picture drawn by the graphics chip thirty times a second, held still while it cannot be seen. A phone without the chip gets the plain light behind it. */
 function lfFlow() {
-  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0, sure = 0, miss = 0, no = 0, Zn = LF_SKY.home.slice(), Zt = LF_SKY.home, Zv = [0, 0, 0, 0, 0, 0, 0, 0], mv = 0, off = 0, offV = 0, W0 = [-.31, 1.9, 4, .5, 2.4, .6], W = W0.slice();
+  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, cw = 1, ch = 0, look = 0, odd = 0, sure = 0, miss = 0, no = 0, lost = 0, Zn = LF_SKY.home.slice(), Zt = LF_SKY.home, Zv = [0, 0, 0, 0, 0, 0, 0, 0], mv = 0, off = 0, offV = 0, W0 = [-.31, 1.9, 4, .5, 2.4, .6], W = W0.slice();
   /* where each wave has got to. Added up a step at a time, never the clock times a speed: a page with another speed would throw them all somewhere else at once */
   function flow(dt) { var v = dt * Zn[7] * .26 /* slow, on request, asked for twice */, d = Math.max(-1, Math.min(1, Zn[4] / .08)); [d, 1.42 * d, -1.06 * d, .56, .72, .85].forEach(function (k, j) { W[j] = (W[j] + v * k) % 6.283185307; }); }
   /* FROM ONE SCREEN TO THE NEXT IT SETS OFF GENTLY AND SETTLES GENTLY, on request ("have it transition into the next cleanly"): a spring that never overshoots and keeps its speed, so a second press half way through turns it instead of starting it again. `off` is how far up it is held, for a page that was scrolled when it was left */
   function ease(dt) {
-    if (!mv) return; var k = 2.4, e = Math.exp(-k * dt), more = 0; function to(x, v, z) { var d = x - z, q = (v + k * d) * dt; return [z + (d + q) * e, (v - k * q) * e]; }
-    for (var j = 0; j < 8; j++) { var a = to(Zn[j], Zv[j], Zt[j]); Zn[j] = a[0]; Zv[j] = a[1]; if (Math.abs(a[0] - Zt[j]) > .002 || Math.abs(a[1]) > .004) more = 1; } var b = to(off, offV, 0); off = b[0]; offV = b[1]; if (Math.abs(off) > .3) more = 1;
+    if (!mv) return; var more = 0; function to(x, v, z, k) { var e = Math.exp(-k * dt), d = x - z, q = (v + k * d) * dt; return [z + (d + q) * e, (v - k * q) * e]; }
+    for (var j = 0; j < 8; j++) { var a = to(Zn[j], Zv[j], Zt[j], 2.4); Zn[j] = a[0]; Zv[j] = a[1]; if (Math.abs(a[0] - Zt[j]) > .002 || Math.abs(a[1]) > .004) more = 1; } var b = to(off, offV, 0, 3.6); off = b[0]; offV = b[1]; if (Math.abs(off) > .3) more = 1;
     if (!more) { mv = 0; Zn = Zt.slice(); Zv = Zv.map(function () { return 0; }); off = offV = 0; } hold();
   }
   function hold() { if (c) c.style.transform = off ? 'translate3d(0,' + (-off).toFixed(1) + 'px,0)' : ''; }
@@ -5509,33 +5512,36 @@ function lfFlow() {
   function make() {
     if (no || window.__lfCalm && !window.__lfBr) return false; /* the suite has no chip */ if (c) return !!g; c = document.createElement('canvas'); c.className = 'lf-br'; c.setAttribute('aria-hidden', 'true');
     try { g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); } catch (e) { g = null; } if (!g) return false;
-    c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (e.target === c) drop(); });
+    c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (e.target === c) again(); });
     var p = g.createProgram(); [[g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'], [g.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform float t,r,up;uniform vec2 m,Q;uniform vec4 Z,T;uniform vec3 M,A,D,P;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=vec2(v.x,(1.-v.y)*r)-m;float X=p.x*6.2831853-p.y*1.3,fl=M.x*sin(X-T.x)+M.z*(.62*sin(X*2.-T.y)+.38*sin(X*3.-T.z)),sx=.5+M.y*(p.x-.5),e=min(Z.y*max(.16,1.03-sx*.44+Z.w*((p.x-.5)*(p.x-.5)*4.-.33)+fl)*(.35+.65*up),r*.97),i=pow(1.-smoothstep(e*.08,e,p.y),1.2);vec2 q=(p-Q)*vec2(2.,3.5/max(.45,Z.y));float hot=exp(-dot(q,q)*1.15);vec3 c=mix(D,A,smoothstep(.18,.86,i*mix(1.,Z.z,.6)));c=mix(c,P,min(.88,hot*.62)*smoothstep(.3,.95,i))*i*up*Z.z*.97;c+=(h(gl_FragCoord.xy+fract(t))-.5)/140.*step(.004,i);gl_FragColor=vec4(max(c,0.),max(c.r,max(c.g,c.b)));}']].forEach(function (q) { var x = g.createShader(q[0]); g.shaderSource(x, q[1]); g.compileShader(x); g.attachShader(p, x); });
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { g = null; return false; } g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var l = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
     ['t', 'r', 'up', 'm', 'Q', 'Z', 'M', 'T', 'A', 'D', 'P'].forEach(function (k) { U[k] = g.getUniformLocation(p, k); }); return true;
   }
   /* let go of the chip: the plain light stands in until the next `show` */
-  function drop() { var x = g && !g.isContextLost() && g.getExtension('WEBGL_lose_context'), k = c; if (H) H.classList.remove('is-gl'); c = null; g = null; sure = 0; run = 0; cancelAnimationFrame(raf); raf = 0; clearTimeout(wait); if (k) k.remove(); if (x) x.loseContext(); }
+  function drop() { var x = g && !g.isContextLost() && g.getExtension('WEBGL_lose_context'), k = c; if (H) H.classList.remove('is-gl'); c = null; g = null; sure = 0; run = 0; off = offV = 0; cancelAnimationFrame(raf); raf = 0; clearTimeout(wait); if (k) k.remove(); if (x) x.loseContext(); }
+  /* the phone took it away while the app is in front of you: the plain light stands in for a moment and a new one is asked for, three times at most */
+  function again() { var a = H; drop(); if (!a || document.hidden || ++lost > 3) return; setTimeout(function () { if (!a.isConnected || document.hidden) return; if (a.className.indexOf('lf-glow') >= 0) lfHomeLight(); else if (a.className.indexOf('lf-pgl') >= 0) lfPageLight(); }, 160); }
   /* the app's colour as a light: deep where it ends, pale where it is hottest, and never so bright that white words on it cannot be read */
   function ink() {
     if (bad) { C = { A: [.93, .055, .05], D: [.42, 0, .02], P: [1, .56, .44] }; return; }
     var q = lfRgb(getComputedStyle(H && H.isConnected ? H : document.documentElement).getPropertyValue('--log').trim() || '#ff6b35').map(function (v) { return v / 255; }), mx = Math.max.apply(null, q), A = q.map(function (v) { return Math.pow(v / mx, 1.6) * Math.pow(mx, .7); }), L = lfLum(A.map(function (v) { return v * 255; })), k = Math.min(1, Math.pow(.235 / L, 1 / 2.2));
     C = { A: A.map(function (v) { return v * k; }), D: q.map(function (v) { return Math.pow(v / mx, 2.7) * .62 * k; }), P: q.map(function (v) { return (v / mx * .45 + .55) * (.35 + .65 * k); }) };
   }
-  function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return !act_() && window.pageYOffset + off < c.offsetHeight ? 1 : 0; return 1; }
+  /* ON THE WAY IT COUNTS AS SEEN, wherever it is held: changing tab from far down a page held it exactly its own height up, which read as out of sight, so it was never let down again and every tab was black (reported). And nothing here asks the page where it is: that is sixty layouts a second for a number the scroll has already said */
+  function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return !act_() && (mv || lfPgY < ch) ? 1 : 0; return 1; }
   /* nobody sees it under a page or a workout */
-  function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full'); }) || !!$('#lfOb, #lfCount'); }
+  function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full'); }) || !!(document.getElementById('lfOb') || document.getElementById('lfCount')); }
   function lean() { if (H.className.indexOf('lf-glow') >= 0) return [parseFloat(H.style.getPropertyValue('--gx')) || 0, parseFloat(H.style.getPropertyValue('--gy')) || 0]; var i = $('i', H), q = i && i.style.translate ? i.style.translate.split(' ') : []; return [parseFloat(q[0]) || 0, parseFloat(q[1]) || 0]; }
   function draw() {
-    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), ow = c.offsetWidth || 1, sl, k1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / ow, m[1] / ow); g.uniform4f(U.Z, Zn[0], Zn[1], Zn[2], Zn[3]); sl = Math.max(-1.25, Math.min(1.25, Zn[0] + Zn[5] * Math.sin(W[3]))); k1 = Math.max(-1, Math.min(1, sl * 2)); g.uniform3f(U.M, Math.abs(Zn[4]), sl, Zn[6]); g.uniform4f(U.T, W[0], W[1], W[2], W[3]); /* the pale patch goes along it as well */ g.uniform2f(U.Q, .5 + k1 * (.27 + .27 * Math.sin(W[4])) + (1 - Math.abs(k1)) * .34 * Math.sin(W[4]), -.05 + .05 * Math.sin(W[5])); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
+    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), ow = cw, sl, k1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / ow, m[1] / ow); g.uniform4f(U.Z, Zn[0], Zn[1], Zn[2], Zn[3]); sl = Math.max(-1.25, Math.min(1.25, Zn[0] + Zn[5] * Math.sin(W[3]))); k1 = Math.max(-1, Math.min(1, sl * 2)); g.uniform3f(U.M, Math.abs(Zn[4]), sl, Zn[6]); g.uniform4f(U.T, W[0], W[1], W[2], W[3]); /* the pale patch goes along it as well */ g.uniform2f(U.Q, .5 + k1 * (.27 + .27 * Math.sin(W[4])) + (1 - Math.abs(k1)) * .34 * Math.sin(W[4]), -.05 + .05 * Math.sin(W[5])); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
     /* A CHIP CAN TAKE THE JOB AND DRAW NOTHING (an iPhone did, with the ash), and here that is a black Home: the first whole frame is looked at in its brightest corner, and nothing there twice over means the plain light from then on */
     if (!sure && up >= 1 && !m[0] && !m[1]) { var q = new Uint8Array(4); g.readPixels(2, h - 3, 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); if (q[3] > 8) { sure = 1; miss = 0; } else { if (++miss > 1) no = 1; var a = H; drop(); if (!no && a.className.indexOf('lf-glow') >= 0) setTimeout(lfHomeLight, 60); } }
   }
   function loop(T) {
     raf = 0; if (!run || !c) return; if (!H || !H.isConnected) { run = 0; return; } if (!seen()) { last = 0; clearTimeout(wait); wait = setTimeout(function () { if (run && !raf) raf = requestAnimationFrame(loop); }, 260); return; }
-    odd = !odd; if (odd || up < 1 || mv) { var dt = last ? Math.min(.1, (T - last) / 1000) : .016; last = T; tm = (tm + dt) % 64; ease(dt); flow(dt); up = Math.min(1, up + dt / .9); draw(); } raf = requestAnimationFrame(loop);
+    if (++look > 90) { look = 0; if (g && g.isContextLost()) { again(); return; } } odd = !odd; if (odd || up < 1 || mv) { var dt = last ? Math.min(.1, (T - last) / 1000) : .016; last = T; tm = (tm + dt) % 64; ease(dt); flow(dt); up = Math.min(1, up + dt / .9); draw(); } raf = requestAnimationFrame(loop);
   }
-  function fit(h) { var w = H.offsetWidth || innerWidth, a = Math.max(2, Math.round(w / 2)), b = Math.max(2, Math.round(h / 2)); c.style.height = h + 'px'; if (c.width !== a) c.width = a; if (c.height !== b) c.height = b; }
+  function fit(h) { var w = H.offsetWidth || innerWidth, a = Math.max(2, Math.round(w / 2)), b = Math.max(2, Math.round(h / 2)); cw = w || 1; ch = h; c.style.height = h + 'px'; if (c.width !== a) c.width = a; if (c.height !== b) c.height = b; }
   return {
     show: function (host, h, red, on) {
       if (!make()) return; var again = H === host && c.isConnected, k;
@@ -5547,7 +5553,7 @@ function lfFlow() {
     /* where the light is going; `now` for one that is not on the screen yet */
     aim: function (z, now) { if (z !== Zt) mv = 1; Zt = z; if (now) { Zn = z.slice(); Zv = [0, 0, 0, 0, 0, 0, 0, 0]; } },
     /* held `y` further up than where it belongs, and let down from there */
-    slip: function (y) { if (!c || !y || still()) return; off = Math.max(-c.offsetHeight, Math.min(c.offsetHeight, off + y)); mv = 1; hold(); },
+    slip: function (y) { if (!c || !y || still()) return; off = Math.max(-ch, Math.min(ch, off + y)); mv = 1; hold(); },
     /* ONE LIGHT, HANDED ON: a page that opens over a tab starts from the very light the tab had, and gives it back when it closes, so it never goes out and comes on again */
     get now() { return { Z: Zn.slice(), V: Zv.slice(), W: W.slice(), up: up, off: off }; },
     take: function (o, y) { if (still() || !o || !o.el) return 0; var q = o.now; if (!q.up) return 0; Zn = q.Z; Zv = q.V; W = q.W; up = Math.max(up, q.up); off = q.off; offV = 0; mv = 1; if (c) { c.style.height = o.el.style.height; } off += y || 0; var m = o.el.offsetHeight || 600; off = Math.max(-m, Math.min(m, off)); hold(); return 1; },
@@ -5557,6 +5563,8 @@ function lfFlow() {
     get el() { return c; }, step: function (dt) { ease(dt); flow(dt); draw(); }
   };
 }
+/* how far down the page is, as the page itself says it when it moves */
+var lfPgY = window.pageYOffset; window.addEventListener('scroll', function () { lfPgY = window.pageYOffset; }, { passive: true });
 var lfBrHome = lfFlow(), lfBrBad = lfFlow(), lfBrPage = lfFlow(), lfSkyH = function () { return Math.round(Math.min(innerHeight * .66, Math.min(innerWidth, 560) * 1.32)); };
 function lfHomeLight() { var h = $('.lf-glow'); lfBrHome.aim(LF_SKY[view]); if (h && !lfBali.on) lfBrHome.show(h, lfSkyH(), 0); }
 /* THE SAME ON A BIG PAGE, in the colour of whoever the page is about. It goes up with what you scroll, as it does on a tab, and one page over another hands it on and takes it back. `gone` is the page that has just been put away */
@@ -5601,7 +5609,7 @@ function lfSheet(o) {
   if (o.over && stack.length) scrim.classList.add('is-on');
   var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !pg) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q'); if (o.bad) sh.classList.add('is-rm');
   var sky = pg && !gw ? el('<div class="lf-pgl" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky._y = Math.min(560, bd.scrollTop); sky.style.transform = 'translate3d(0,' + -sky._y + 'px,0)'; }, { passive: true }); }
-  document.body.appendChild(scrim); document.body.appendChild(sh);
+  lfStir(420); document.body.appendChild(scrim); document.body.appendChild(sh);
   document.body.classList.add('lf-lock');
   var gone = false;
   var api = {
@@ -6268,16 +6276,19 @@ var lfSand = {
     try { gl = this.c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) {}
     var p = gl && gl.createProgram(), sh = function (t, x) { var q = gl.createShader(t); gl.shaderSource(q, x); gl.compileShader(q); gl.attachShader(p, q); }; if (!p) { this.no = 1; return null; }
     /* a where it belongs and what it is (0 a face, 1 a side, 2 an edge, 3 loose), b which way it faces and whether it is a coloured one, c four chances, d where it comes from */
-    sh(gl.VERTEX_SHADER, 'precision highp float;attribute vec4 a,b,c,d;uniform vec2 R,O;uniform float t,k,Z,g,p,q,S,D,h,l,G,z,j;uniform vec3 f,C;varying vec4 v;'
-      + 'void main(){float u=clamp(p*1.42-c.z*.42,0.,1.),e=u*u*u*(u*(6.*u-15.)+10.),th=c.x*6.2832;'
-      + 'vec3 w=vec3(cos(th),sin(th),c.w*2.-1.),s=vec3(a.xy*1.25+w.xy*(8.+70.*c.y*c.y)*z,w.z*60.*z);s.xy+=vec2(sin(t*.7+c.x*50.),cos(t*.6+c.y*50.))*7.*z;'
-      + 'float y=(1.-e)*.35;s.xy=mat2(cos(y),sin(y),-sin(y),cos(y))*s.xy;s=mix(s,d.xyz,h);float m=sin(3.14159*e)*h;'
-      + 'vec3 P=mix(s,a.xyz,e)+w*vec3(1.,1.,.6)*S*m*(.35+c.y)+vec3(0.,D*m*(.4+c.w),0.);P+=w*vec3(1.1,.95,.6)*G*G*(110.+260.*c.y);'
-      + 'if(a.w>2.5)P=vec3(a.xy*1.7+w.xy*(30.+90.*c.y)*z+vec2(sin(t*.12+c.x*40.),cos(t*.1+c.y*40.))*12.,0.);'
+    sh(gl.VERTEX_SHADER, 'precision highp float;attribute vec4 a,b,c,d;uniform vec2 R,O,Y,X;uniform float t,k,Z,g,p,q,S,D,h,l,G,z,j,E;uniform vec3 f,C;varying vec4 v;float M(float u){u=clamp(u,0.,1.);return u*u*u*(u*(6.*u-15.)+10.);}'
+      + 'void main(){float H=min(1.,length(a.xy/Y)*.72),e=M(p*1.42-.42*mix(c.z,c.z*.4+H*.6,E)),n0=h*E,L0=0.,R0=e,th=c.x*6.2832;'
+      + 'if(n0>.5){L0=M((p-(1.-min(1.,length(d.xy/X)*.72))*.16-c.z*.1)/.36);R0=M((p-.36-H*.2-c.z*.1)/.34);e=max(1.-L0,R0);}'
+      + 'vec2 Q=clamp(a.xy/Y,-1.,1.);Q*=sqrt(1.-Q.yx*Q.yx*.5)*Y*vec2(1.06,1.2);float U=fract(c.y*7.31+c.x*3.7);'
+      + 'vec3 w=vec3(cos(th),sin(th),c.w*2.-1.),s=vec3(Q*(.24+U)+w.xy*vec2(1.,.62)*(6.+44.*c.y*c.y)*z,w.z*60.*z),J=s;s.xy+=vec2(sin(t*.7+c.x*50.),cos(t*.6+c.y*50.))*7.*z;'
+      + 'float y=(1.-e)*mix(.1,.35,j);s.xy=mat2(cos(y),sin(y),-sin(y),cos(y))*s.xy;s=mix(s,d.xyz,h);float m=mix(sin(3.14159*e)*h,L0*(1.-R0),n0);'
+      + 'vec3 P=mix(mix(s,J,L0),a.xyz,R0)+w*vec3(1.,1.,.6)*S*m*(.35+c.y)*mix(1.,.26,E)+vec3(0.,D*m*(.4+c.w),0.);P+=w*vec3(1.1,.95,.6)*G*G*(110.+260.*c.y);'
+      + 'if(a.w>2.5)P=vec3(Q*1.5+w.xy*(30.+90.*c.y)*z+vec2(sin(t*.12+c.x*40.),cos(t*.1+c.y*40.))*12.,0.);'
       + 'float A=a.w>2.5?0.:g,x=cos(A),r=sin(A),V=(P.z*x-P.x*r*j)*Z;P=vec3(P.x*x+P.z*r,P.y,-P.x*r+P.z*x)*Z;vec3 N=vec3(b.x*x,b.y,-b.x*r);float o=560./(560.-P.z);vec2 T=P.xy*o+O;'
       + 'vec2 F=T-f.xy;float L=length(F);if(L<46.)T+=F/(L+1.)*(46.-L)*.75*f.z;'
       + 'float i=a.w>1.5?.62:a.w>.5?.22+.78*max(0.,dot(N,normalize(vec3(-.75,-.35,.55)))):.40,n=mix(.16,1.,smoothstep(-20.*Z*z,16.*Z*z,V));'
-      + 'float B=mix(mix((.10+.18*c.w)*smoothstep(0.,.22,p),.34,h),i*n*(.55+.45*c.y),mix(e,abs(e*2.-1.),h));if(a.w>2.5)B=.15*(.4+c.y)*smoothstep(.3,1.,max(p,h));'
+      + 'float B=mix(mix((.10+.18*c.w)*smoothstep(0.,.22,p),.34,h),i*n*(.55+.45*c.y),mix(e,abs(e*2.-1.),h*(1.-E)));if(a.w>2.5)B=.15*(.4+c.y)*smoothstep(.3,1.,max(p,h));'
+      + 'vec2 I=min(T,R-T);B*=mix(1.,smoothstep(1.,20.,I.y)*smoothstep(0.,9.,I.x),E);'
       + 'float W=.72+.28*sin(t*(1.+c.x*1.7)+c.y*60.),X=b.z;vec3 K=mix(vec3(.80,.78,.77),vec3(1.),step(1.5,a.w)*e);K=mix(K,C,X);B*=mix(1.,W*1.6,X)*(1.-G);'
       + 'v=vec4(K,B*l);gl_PointSize=(.95+c.y*c.y*.8+X*1.7)*q*k*mix(1.,o,.7);gl_Position=vec4(T.x*2./R.x-1.,1.-T.y*2./R.y,0.,1.);}');
     sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.,a=smoothstep(1.,.35,d)*.95*v.a;gl_FragColor=vec4(v.rgb*a,a*.6);}');
@@ -6295,7 +6306,7 @@ var lfSand = {
     var c = this.c, st = c.style; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (c.previousSibling !== cv) { cv.parentNode.insertBefore(c, cv.nextSibling); st.zIndex = getComputedStyle(cv).zIndex; }
     var bx = [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight], bk = bx.join(); if (bk !== this.bx) { this.bx = bk; ['left', 'top', 'width', 'height'].forEach(function (q, i) { st[q] = bx[i] + 'px'; }); }
     if (P.on !== gl) { P.on = gl; P.gb = P.gd = P.gk = null; } if (!P.gb) P.gb = [this.buf(P.a), this.buf(P.b), this.buf(P.c)]; if (P.own && !P.gd) P.gd = this.buf(P.d); if (o.A && !P.own && P.gk !== o.A.key) { if (P.gd) gl.deleteBuffer(P.gd); P.gd = this.buf(this.from(P, o.A)); P.gk = o.A.key; }
-    var C = lfAsh.col(); this.o = { P: P, w: w, h: h, v: { R: [W, H], O: [o.x, o.y], f: o.f ? [o.f.x, o.f.y, o.f.k] : [0, 0, 0], C: [C[0] / 255, C[1] / 255, C[2] / 255], t: T % 4000, k: DP, Z: Z, g: ang, p: o.p, q: gs, S: o.S || 0, D: o.D || 0, h: o.A || P.own ? 1 : 0, l: (o.l == null ? 1 : o.l) * (P.t.length > 3 ? 1.35 : 1.12), G: o.G || 0, z: z, j: Math.min(1, Math.pow(88 * z / P.W, 2)) } }; this.ink();
+    var C = lfAsh.col(); this.o = { P: P, w: w, h: h, v: { R: [W, H], O: [o.x, o.y], f: o.f ? [o.f.x, o.f.y, o.f.k] : [0, 0, 0], C: [C[0] / 255, C[1] / 255, C[2] / 255], t: T % 4000, k: DP, Z: Z, g: ang, p: o.p, q: gs, S: o.S || 0, D: o.D || 0, h: o.A || P.own ? 1 : 0, E: P.own ? 0 : 1, Y: this.ell(P), X: this.ell(o.A || P), l: (o.l == null ? 1 : o.l) * (P.t.length > 3 ? 1.35 : 1.12), G: o.G || 0, z: z, j: Math.min(1, Math.pow(88 * z / P.W, 2)) } }; this.ink();
   },
   /* the last frame, drawn: again on its own when something wants to read it, since a chip's canvas is empty once it has been shown */
   ink: function () {
@@ -6305,14 +6316,16 @@ var lfSand = {
     /* a chip can take the job and draw nothing (reported from an iPhone, of the ash): the first whole figure of each new start is read back, and nothing there twice over means the plain way from then on */
     if (!this.sure && o.v.p > .97 && o.v.l > 1 && !o.v.G) { var q = new Uint8Array(o.w * 4), hit = 0; for (var j = 1; j < 24 && !hit; j++) { gl.readPixels(0, o.h * j / 24 | 0, o.w, 1, gl.RGBA, gl.UNSIGNED_BYTE, q); for (var i = 3; i < q.length; i += 4) if (q[i] > 6) { hit = 1; break; } } if (hit) { this.sure = 1; this.bad = 0; } else { this.drop(); if (++this.bad > 1) this.no = 1; } }
   },
+  /* GRAINS THAT ARE ON THEIR WAY ARE A CLOUD, NEVER A BOX, on report ("make sure I can't see that it's in a box"): they were the word's own rectangle a little bigger, with a straight left side and a flat top. Each is dealt a place in a soft oval as wide as the word, thinner towards its edge, and passes through it from one number to the next. The corners go first and come last, so a number melts from its ends and grows out from its middle; and what comes near the end of the canvas fades before it, so nothing is cut. This is half the word's width and height */
+  ell: function (P) { return [Math.max(8, P.W / 2 - 6), P.px * .37]; },
   cpu: function (g, T, o, ang, Z, gs, z) {
-    var P = o.P, st = Math.max(1, Math.ceil(P.n / 5200)), C = lfAsh.col(), ca = Math.cos(ang), sa = Math.sin(ang), A = o.A, l = o.l == null ? 1 : o.l, G = o.G || 0, sz = 1.35 * gs * (st > 3 ? 1.35 : 1);
+    var P = o.P, st = Math.max(1, Math.ceil(P.n / 5200)), C = lfAsh.col(), ca = Math.cos(ang), sa = Math.sin(ang), A = o.A, l = o.l == null ? 1 : o.l, G = o.G || 0, el2 = this.ell(P), el3 = this.ell(A || P), sm = function (u) { u = Math.max(0, Math.min(1, u)); return u * u * u * (u * (6 * u - 15) + 10); }, CH = g.canvas.clientHeight || 1e4, sz = 1.35 * gs * (st > 3 ? 1.35 : 1);
     for (var i = 0; i < P.n; i += st) {
-      var j = i * 4, a = P.a, k = a[j + 3], c0 = P.c[j], c1 = P.c[j + 1], c3 = P.c[j + 3], u = Math.max(0, Math.min(1, o.p * 1.42 - P.c[j + 2] * .42)), e = u * u * u * (u * (6 * u - 15) + 10), th = c0 * 6.2832, wx = Math.cos(th), wy = Math.sin(th), fx, fy, fz, m = 0; if (k > 2.5) continue;
-      if (P.own) { fx = P.d[j]; fy = P.d[j + 1]; fz = P.d[j + 2]; m = Math.sin(Math.PI * e); } else if (A) { var q = (i * 7919 % A.n) * 4; fx = A.a[q]; fy = A.a[q + 1]; fz = A.a[q + 2]; m = Math.sin(Math.PI * e); } else { fx = a[j] * 1.25 + wx * (8 + 70 * c1 * c1) * z; fy = a[j + 1] * 1.25 + wy * (8 + 70 * c1 * c1) * z; fz = (c3 * 2 - 1) * 60 * z; }
-      var X = fx + (a[j] - fx) * e + wx * (o.S || 0) * m * (.35 + c1) + wx * G * G * (110 + 260 * c1), Y = fy + (a[j + 1] - fy) * e + wy * (o.S || 0) * m * (.35 + c1) + (o.D || 0) * m * (.4 + c3) + wy * G * G * (110 + 260 * c1), V = fz + (a[j + 2] - fz) * e;
+      var j = i * 4, a = P.a, k = a[j + 3], c0 = P.c[j], c1 = P.c[j + 1], c3 = P.c[j + 3], c2 = P.c[j + 2], eh = P.own ? 0 : Math.min(1, Math.sqrt(a[j] * a[j] / (el2[0] * el2[0]) + a[j + 1] * a[j + 1] / (el2[1] * el2[1])) * .72), e = sm(o.p * 1.42 - .42 * (P.own ? c2 : c2 * .4 + eh * .6)), L0 = 0, R0 = e, th = c0 * 6.2832, wx = Math.cos(th), wy = Math.sin(th), fx, fy, fz, m = 0; if (k > 2.5) continue; var qx = Math.max(-1, Math.min(1, a[j] / el2[0])), qy = Math.max(-1, Math.min(1, a[j + 1] / el2[1])), uu = (c1 * 7.31 + c0 * 3.7) % 1, rr = 6 + 44 * c1 * c1, jx = qx * Math.sqrt(1 - qy * qy * .5) * el2[0] * 1.06 * (.24 + uu) + wx * rr * z, jy = qy * Math.sqrt(1 - qx * qx * .5) * el2[1] * 1.2 * (.24 + uu) + wy * .62 * rr * z, jz = (c3 * 2 - 1) * 60 * z;
+      if (P.own) { fx = P.d[j]; fy = P.d[j + 1]; fz = P.d[j + 2]; m = Math.sin(Math.PI * e); } else if (A) { var q = (i * 7919 % A.n) * 4; fx = A.a[q]; fy = A.a[q + 1]; fz = A.a[q + 2]; L0 = sm((o.p - (1 - Math.min(1, Math.sqrt(fx * fx / (el3[0] * el3[0]) + fy * fy / (el3[1] * el3[1])) * .72)) * .16 - c2 * .1) / .36); R0 = sm((o.p - .36 - eh * .2 - c2 * .1) / .34); e = Math.max(1 - L0, R0); m = L0 * (1 - R0); } else { fx = jx; fy = jy; fz = jz; }
+      var sp = (o.S || 0) * m * (.35 + c1) * (P.own ? 1 : .26), X = fx + (jx - fx) * L0, Y = fy + (jy - fy) * L0, V = fz + (jz - fz) * L0; X += (a[j] - X) * R0 + wx * (sp + G * G * (110 + 260 * c1)); Y += (a[j + 1] - Y) * R0 + wy * (sp + G * G * (110 + 260 * c1)) + (o.D || 0) * m * (.4 + c3); V += (a[j + 2] - V) * R0;
       var X2 = (X * ca + V * sa) * Z, Z2 = (-X * sa + V * ca) * Z, ps = 560 / (560 - Z2), lit = k > 1.5 ? .62 : k > .5 ? .22 + .78 * Math.max(0, (-.75 * P.b[j] * ca - .35 * P.b[j + 1] - .55 * P.b[j] * sa) / .994) : .4, dp = .3 + .7 * Math.max(0, Math.min(1, ((V * ca - X * sa * Math.min(1, Math.pow(88 * z / P.W, 2))) * Z + 20 * z) / (36 * z))), star = P.b[j + 2];
-      var al = (A || P.own ? .34 : (.10 + .18 * c3) * Math.min(1, o.p / .22)) * (1 - e) + lit * dp * (.55 + .45 * c1) * e; al = Math.min(1, al * (star ? 1.5 : 1.25) * l * (1 - G)); if (al < .02) continue;
+      var al = (A || P.own ? .34 : (.10 + .18 * c3) * Math.min(1, o.p / .22)) * (1 - e) + lit * dp * (.55 + .45 * c1) * e; al = Math.min(1, al * (star ? 1.5 : 1.25) * l * (1 - G)); if (!P.own) { var ey = o.y + Y * Z * ps; al *= Math.max(0, Math.min(1, (Math.min(ey, CH - ey) - 1) / 19)); } if (al < .02) continue;
       g.globalAlpha = al; g.fillStyle = star ? 'rgb(' + C.join() + ')' : '#e9e6e4'; var s = sz * (star ? 2 : 1); g.fillRect(o.x + X2 * ps - s / 2, o.y + Y * Z * ps - s / 2, s, s);
     }
     g.globalAlpha = 1;
@@ -6364,8 +6377,8 @@ function lfStatAsh(root) {
   function words() { var m = cur(), w = m[1] === 1 ? m[2].replace('s,', ',') : m[2], b = $('b', c); b.textContent = w; b.classList.remove('is-in'); void b.offsetWidth; b.classList.add('is-in'); c.setAttribute('aria-label', say(m) + ' ' + w + (M.length > 1 ? '. Show the next one' : '')); }
   function next() { if (M.length < 2 || v < 1 && !still) return; lfSaK = M[(M.indexOf(cur()) + 1) % M.length][0]; A = P; m = still ? 1 : 0; seen = performance.now() / 1000; words(); go(); }
   words(); root.appendChild(c);
-  go = lfSandLoop(cv, function (T, dt, W) {
-    if (T === null) { v = 0; return null; } var tx = say(cur()), hv = v; P = lfSand.fig(tx, Math.min(104, (W - 40) / Math.max(1, tx.length) / .6));
+  var born = v || still ? -9e9 : performance.now(); go = lfSandLoop(cv, function (T, dt, W) {
+    if (T === null) { v = 0; return null; } /* cutting a figure out takes a moment, and the page is still coming in */ if (performance.now() - born < 300) return null; var tx = say(cur()), hv = v; P = lfSand.fig(tx, Math.min(104, (W - 40) / Math.max(1, tx.length) / .6));
     if (v < 1) { v = lfSandEase(v, lfSandTo(c), dt); if (Math.round(hv * 14) !== Math.round(v * 14)) buzz(4); if (v >= 1) buzz(8); seen = T; $('b', c).style.opacity = v < 1 ? Math.max(0, v * 3 - 2) : ''; } lfSandAt.sa = { v: v, t: performance.now() };
     if (m < 1) m = Math.min(1, m + dt / 1.3); else A = null;
     /* on by itself, but not under a finger, a sheet, or before it can be read; Reduce Motion leaves it to the tap */
@@ -12299,15 +12312,21 @@ function plArtEl(p) {
   l.style.webkitMaskImage = m; l.style.maskImage = m; d.style.setProperty('--pc', lfBali.on ? '#a9c98a' : LF_SKN[lfSknKey()].d); return d;
 }
 /* THE WORDS FILL THE CARD: each line is sized to its width, up to a share of the card's height so the week still fits under it on a small phone */
-function plFill(c) {
-  var W = $('.pl-w1', c), l = $$('b', W), w = c.clientWidth - 36, top = c.clientHeight * (l.length === 3 ? .132 : .19);
-  l.forEach(function (x) { x.style.fontSize = '100px'; x.style.fontSize = Math.min(top, 100 * w / x.offsetWidth) + 'px'; });
-  var end = W.offsetTop + W.offsetHeight, bd = $('.pl-bd', c), k = c.clientHeight - $('.pl-wks', c).offsetTop;
-  $('.pl-dk', c).style.height = end + 22 + 'px';
-  /* the body fades out from just above the week, however many days there are, so the days are always read off the card and not off a muscle */
-  c.style.setProperty('--fh', k / .59 + 'px');
-  /* and a short name does not leave a gap: the shoulders come up to meet it */
-  if (/is-(front|back)/.test(bd.className)) bd.style.top = Math.min(c.clientHeight * .16, end - c.clientWidth * .345) + 'px';
+function plFill(c) { plFillAll([c]); }
+/* every card is written to, then every card is measured, twice over: one card at a time made the page lay itself out again for each line of all sixteen */
+function plFillAll(cs) {
+  var Q = cs.map(function (c) { var W = $('.pl-w1', c); return { c: c, W: W, l: $$('b', W) }; });
+  Q.forEach(function (q) { q.l.forEach(function (x) { x.style.fontSize = '100px'; }); });
+  Q.forEach(function (q) { var c = q.c, w = c.clientWidth - 36, top = c.clientHeight * (q.l.length === 3 ? .132 : .19); q.f = q.l.map(function (x) { return Math.min(top, 100 * w / x.offsetWidth); }); });
+  Q.forEach(function (q) { q.l.forEach(function (x, i) { x.style.fontSize = q.f[i] + 'px'; }); });
+  Q.forEach(function (q) { var c = q.c; q.w = c.clientWidth; q.h = c.clientHeight; q.end = q.W.offsetTop + q.W.offsetHeight; q.k = q.h - $('.pl-wks', c).offsetTop; });
+  Q.forEach(function (q) {
+    var c = q.c, bd = $('.pl-bd', c); $('.pl-dk', c).style.height = q.end + 22 + 'px';
+    /* the body fades out from just above the week, however many days there are, so the days are always read off the card and not off a muscle */
+    c.style.setProperty('--fh', q.k / .59 + 'px');
+    /* and a short name does not leave a gap: the shoulders come up to meet it */
+    if (/is-(front|back)/.test(bd.className)) bd.style.top = Math.min(q.h * .16, q.end - q.w * .345) + 'px';
+  });
 }
 /* the weekly sets a plan gives each muscle: counted from its exercises */
 function plSets(p) { var t = {}; p.days.forEach(function (d) { d[2].forEach(function (e) { var x = exById(e[0]); if (x) t[x.m] = (t[x.m] || 0) + e[1]; }); }); return t; }
@@ -12371,7 +12390,7 @@ function lfPlansSheet() {
       $('.pl-go', c).addEventListener('click', function () { PL_AT = i; lfPlanPage(p); });
       deck.appendChild(c);
     });
-    $$('.pl-card', deck).forEach(plFill);
+    plFillAll($$('.pl-card', deck));
     $$('button', fl).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.f === PL_F ? 'true' : 'false'); });
     say();
   }
@@ -16106,9 +16125,9 @@ function frQueue() { if (!FRS.on) return; clearTimeout(frT); frT = setTimeout(fr
    that was late, or lost, with nothing to send it again */
 var frRetryT = 0, frRetryN = 0;
 function frPushNow() { if (!FRS.on) return; clearTimeout(frT); frPush(); }
-function frPush() {
+function frPush(st) {
   if (!FRS.on || lfMoved()) return;
-  var body = { n: FRS.name || 'Lifter', s: frStats() };
+  var body = { n: FRS.name || 'Lifter', s: st && st.d90 ? st : frStats() };
   /* with notifications on, the server is told where to reach this phone
      when a friend reacts — the address and its public keys, nothing else */
   if (LPU && LPU.rx !== false) body.pu = { ep: LPU.ep, pk: LPU.pk, au: LPU.au, ft: S.fa !== false ? 1 : 0 };
@@ -18747,7 +18766,7 @@ function lfRenderFr() {
   /* Arriving at the tab fetches; drawing it only draws. A paint that
      fetched would repaint inside its own fetch, which is a loop. */
   if (frArrive) {
-    frArrive = 0; frPush();
+    frArrive = 0; frPush(me.s);
     /* the pull repaints only if it brought something new, and not until the
        rings have finished sweeping in: a redraw mid-sweep restarts every
        arc's easing, which is what read as a glitch going tab to tab */
@@ -19467,7 +19486,15 @@ function lfEaster(y) {
 }
 /* LUNAR NEW YEAR, as a Gregorian date: no rule short of the moon, so a table, to 2040 */
 function lfLunar() { var o = {}; ['2023-01-22', '2024-02-10', '2025-01-29', '2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03', '2031-01-23', '2032-02-11', '2033-01-31', '2034-02-19', '2035-02-08', '2036-01-28', '2037-02-15', '2038-02-04', '2039-01-24', '2040-02-12'].forEach(function (d) { o[d] = 1; }); return o; }
+/* COUNTED ONCE A RECORD: it goes through every set you have ever done, Settings asked for it twice each time it was opened, and after two years that was most of the wait. The answer is kept until the record, the day or anything else it is counted from changes; everybody gets a copy of their own. */
+var lfBgMemo = { k: '', s: '', v: null };
 function lfBadges() {
+  var n = 0; S.wo.forEach(function (w) { n += w.x.length * 1000; w.x.forEach(function (e) { n += e.sets.length; }); });
+  var k = [ymd(today()), S.wo.length, n, S.unit, S.goal, S.prog, S.fz, S.fx, S.slay, S.koi, lfOwner(), window.__lfPrMin].map(function (v) { return JSON.stringify(v); }).join();
+  if (!lfBgMemo.v || lfBgMemo.k !== k || lfBgMemo.s !== lfSeen) { lfBgMemo.v = lfBadgesOf(); lfBgMemo.k = k; lfBgMemo.s = lfSeen; } else lfLiftRefresh();
+  return lfBgMemo.v.map(function (x) { return { b: x.b, d: x.d, p: x.p && x.p.slice() }; });
+}
+function lfBadgesOf() {
   lfLiftRefresh();
   var ws = woSorted(), out = {}, uk = S.unit === 'lb' ? LB : 1;
   function won(id, d) { if (!out[id]) out[id] = { d: d }; }
@@ -23412,20 +23439,23 @@ function bdViewKeep(aw) { if (bdV) bdV.sc.remove(aw); bdKept = bdKept.filter(fun
 function bdViewTake(k) { for (var i = 0; i < bdKept.length; i++) if (bdKept[i].userData.k === k) return bdKept.splice(i, 1)[0]; return null; }
 /* warmed while the phone is idle: the renderer, its lighting, and the
    shaders an award uses, compiled on a small one that is then given back */
-function bdWarm() {
-  bdThree().then(function (T) {
-    if (!T || bdV) return;
-    var K = bdViewKit(), all = lfBadges(), x = all.filter(function (y) { return y.d; })[0] || all[0];
-    if (!x) return;
-    var g = bdMake(bdSpec(x), 'silver', 128); K.sc.add(g); K.cam.position.set(0, 0, 6);
-    try { K.r.compile(K.sc, K.cam); K.r.render(K.sc, K.cam); } catch (e) {}
-    K.sc.remove(g); bdDrop(g);
-  });
+/* the engine, then its room, then its shaders, each in a quiet moment of its own (`lfQuiet`): an iPhone has no word for idle, so all of it landed two and a half seconds after opening whatever you were doing */
+function bdWarm(n) {
+  var on = function (k, ms) { setTimeout(function () { bdWarm(k); }, ms); }; n = n || 0;
+  /* in a workout only in a long rest: a set ticked is never held up by it, and it is still ready for the medal at the end */
+  if (!lfQuiet(sessSheet ? 12000 : 1400) || bdViewOn) { on(n, 500); return; }
+  if (!n) { bdThree().then(function (T) { if (T && !bdV) on(1, 200); }); return; }
+  if (n === 1) { if (!bdV) { bdViewKit(); on(2, 200); } return; }
+  var K = bdViewKit(), all = lfBadges(), x = all.filter(function (y) { return y.d; })[0] || all[0];
+  if (!x) return;
+  var g = bdMake(bdSpec(x), 'silver', 128); K.sc.add(g); K.cam.position.set(0, 0, 6);
+  try { K.r.compile(K.sc, K.cam); K.r.render(K.sc, K.cam); } catch (e) {}
+  K.sc.remove(g); bdDrop(g);
 }
 function bdRenderer(w, h, keep) {
   var r = new BD3.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!keep });
   r.setPixelRatio(keep ? 1 : Math.min(3, window.devicePixelRatio || 1)); r.setSize(w, h, false);
-  r.outputEncoding = BD3.sRGBEncoding; r.toneMapping = BD3.ACESFilmicToneMapping; r.toneMappingExposure = .95;
+  r.outputEncoding = BD3.sRGBEncoding; r.toneMapping = BD3.ACESFilmicToneMapping; r.toneMappingExposure = .95; /* it stopped to ask after every shader whether it had gone wrong */ r.debug.checkShaderErrors = false;
   return r;
 }
 /* stills for the shelf and the board, one at a time with the page let go
@@ -23476,6 +23506,7 @@ function bdPump() {
     if (!bd3) { var r = bdRenderer(360, 360, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bd3 = { r: r, s: sc, c: cam }; r.domElement.addEventListener('webglcontextlost', function (e) { e.preventDefault(); bd3 = null; bdBusy = false; setTimeout(bdPump, 500); }, false); }
     (function next() {
       if (bdViewOn || !bd3) { bdBusy = false; return; }
+      if (!lfQuiet(160)) { setTimeout(next, 100); return; }
       /* the badge nearest the screen goes first, so what you are looking at fills in before what is far down the shelf */
       var vh = window.innerHeight, bi = 0, bd = 1e12; bdQ.forEach(function (q, i) { var r = (q[1].parentNode || q[1]).getBoundingClientRect(), d = !r.height ? 1e9 : r.bottom < 0 ? -r.bottom : r.top > vh ? r.top - vh : 0; if (d < bd) { bd = d; bi = i; } });
       var j = bdQ.splice(bi, 1)[0]; if (!j) { bdBusy = false; return; }
@@ -23527,6 +23558,7 @@ function bdLiveOn(coin) { if (bdLiveMap.has(coin) || bdLiveQ.indexOf(coin) >= 0)
 function bdLiveNext() {
   /* building one holds the page for a moment, so it never happens under the card that celebrates a badge, or in the first seconds of a finished workout: the medals on the summary held that card back by whole seconds */
   if (bdLiveBusy || !bdLiveQ.length || bdViewOn || bdBusy || performance.now() < bdLiveWait || document.querySelector('.lf-ul')) { if (bdLiveQ.length && !bdViewOn) bdLiveSoon(400); return; }
+  if (!lfQuiet(600)) { bdLiveSoon(200); return; }
   if (bdLiveMap.size >= BD_LIVEMAX) return;
   if (bdScrolling()) { bdLiveSoon(180); return; }
   var coin = bdLiveQ.shift(); if (!coin || !coin.isConnected || !coin._lx) return bdLiveNext();
@@ -23535,7 +23567,8 @@ function bdLiveNext() {
     if (!T) { bdLiveBusy = false; return; }
     var rest = 120;
     try {
-    if (!bdLiveSt) { var r = bdRenderer(256, 256, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bdLiveSt = { r: r, sc: sc, cam: cam }; r.domElement.addEventListener('webglcontextlost', function (e) { /* the phone took the graphics away: let go of what was drawn on it, and start the same badges again on a new one a little later */ e.preventDefault(); var had = Array.from(bdLiveMap.keys()); bdLiveSt = null; had.forEach(bdLiveOff); had.forEach(function (c) { bdLiveQ.push(c); }); bdLiveWait = Math.max(bdLiveWait, performance.now() + 1200); bdLiveSoon(1300); }, false); }
+    var fresh = !bdLiveSt; if (fresh) { var r = bdRenderer(256, 256, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bdLiveSt = { r: r, sc: sc, cam: cam }; r.domElement.addEventListener('webglcontextlost', function (e) { /* the phone took the graphics away: let go of what was drawn on it, and start the same badges again on a new one a little later */ e.preventDefault(); var had = Array.from(bdLiveMap.keys()); bdLiveSt = null; had.forEach(bdLiveOff); had.forEach(function (c) { bdLiveQ.push(c); }); bdLiveWait = Math.max(bdLiveWait, performance.now() + 1200); bdLiveSoon(1300); }, false); }
+      /* the room is made in one quiet moment and the medal in the next */ if (fresh) { bdLiveQ.unshift(coin); bdLiveBusy = false; bdLiveSoon(60); return; }
       var sp = bdSpec(coin._lx); sp.live = true; var g = bdMake(sp, 'silver', 256), cv = document.createElement('canvas'), cs = parseFloat(coin.style.getPropertyValue('--cs')) || 80, px = Math.round(cs * 1.12 * Math.min(2, window.devicePixelRatio || 1));
       cv.width = cv.height = px; cv.className = 'lf-bdlive'; coin.appendChild(cv); bdLiveMap.set(coin, { g: g, cv: cv, ctx: cv.getContext('2d'), ph: Math.random() * 6 });
       if (!coin.isConnected) bdLiveOff(coin); bdLiveBad = 0;
@@ -23574,7 +23607,8 @@ function lfCoinBtn(x, size) {
   if (x.d && !x.fr && lfShow().indexOf(x.b.id) >= 0) b.classList.add('is-sc');
   b.setAttribute('aria-label', x.b.n + (x.b.lv ? ', level ' + x.b.lv : '') + (x.d ? ', earned ' + fmtDay(x.d) : ', not yet earned') + '. Open');
   bdStill(x, $('img', b));
-  if (x.d && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
+  /* NOT ON THE FRIENDS LIST, where one is 36 points wide: nobody can see it turn at that size, and starting the 3D engine for it held the page. The picture is the same medal in the same pose with the same light behind it, and on a friend's page and the shelf it moves */
+  if (x.d && size > 40 && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
   b.addEventListener('pointerdown', function () { bdBuildLive(x); }, { passive: true });
   b.addEventListener('click', function (e) { e.stopPropagation(); lfCoinView(x); });
   return b;
@@ -24431,7 +24465,7 @@ function lfGo(v) {
   view = v;
   try { localStorage.setItem(VIEWK, v); } catch (e) {}
   if (lfOutEnd) lfOutEnd(); var old = was !== v && !lfReduced() && !document.hidden && $('#' + IDS[was]), at = old && old.getBoundingClientRect();
-  var y0 = window.pageYOffset; lfRender(); window.scrollTo(0, 0); if (was !== v) lfBrHome.slip(y0 - window.pageYOffset);
+  lfStir(500); var y0 = window.pageYOffset; lfRender(); window.scrollTo(0, 0); lfPgY = window.pageYOffset; if (was !== v) lfBrHome.slip(y0 - window.pageYOffset);
   if (old && at.width) lfOutGo(old, at, VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 1 : -1);
   if (was !== v) {
     var sec = $('#' + IDS[v]); sec.classList.remove('lf-in-l', 'lf-in-r'); void sec.offsetWidth;
