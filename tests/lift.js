@@ -1613,9 +1613,9 @@ const freeze = (at) => `(() => {
     const { c, page } = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-29T18:00:00');
     ok('Home has the week as seven days under Today, the days trained lit, and nothing about weeks in a row', await page.locator('#lfWkS > span').count() === 7 && await page.locator('#lfWkS .is-on').count() === 2 && /2 of 3 this week/.test(await page.textContent('#lfHome')) && !/in a row/.test(await page.textContent('#lfHome')), await page.getAttribute('#lfWkS', 'aria-label'));
     /* YOUR STREAK, at the top right: the two whole weeks on goal, never over the date, and it says how it works */
-    const sk0 = await page.evaluate(() => { const b = document.querySelector('#lfStk'), q = b.getBoundingClientRect(), d = document.querySelector('#lfHome .lf-today .lf-lab > span').getBoundingClientRect(); return { t: b.textContent, clear: q.left > d.right, one: q.height < 30, right: Math.round(innerWidth - q.right) }; });
+    const sk0 = await page.evaluate(() => { const b = document.querySelector('#lfRunTop'), q = b.getBoundingClientRect(), d = document.querySelector('#lfHome .lf-today .lf-lab > span').getBoundingClientRect(); return { t: b.textContent, clear: q.left > d.right, one: q.height < 30, right: Math.round(innerWidth - q.right) }; });
     ok('Home says your streak at the top right, clear of the date', sk0.t === '2week streak' && sk0.clear && sk0.one && sk0.right < 40, sk0);
-    await page.click('#lfStk'); await settle(page);
+    await page.click('#lfRunTop'); await settle(page);
     ok('and pressing it says how streaks work', /How streaks work/.test(await top(page).textContent())); await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfWkS'); await settle(page);
     ok('pressing it opens Change goal directly: the days a week, the current one pressed, and no streak page', await page.locator('#lfGsDays button').count() === 7 && await page.locator('#lfGsDays button[aria-pressed="true"]').textContent() === '3' && await page.locator('#lfSk').count() === 0);

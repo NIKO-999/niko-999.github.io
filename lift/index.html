@@ -6690,7 +6690,7 @@ function lfRenderHome() {
 /* YOUR STREAK, on request, at the top right of Home: the weeks in a row on goal that the calendar counts, its number on the bar's own line of light. No flame, on request. Nothing until there is one. Pressing it says how it works */
 function lfStkTop(c) {
   var n = lfStreakNow(), l = $('.lf-lab', c), dn = $('#lfDone', c); if (dn && l) l.parentNode.insertBefore(dn, l.nextSibling); /* Completed stands over the name it is about, clear of the streak */ if (!n || !l) return;
-  var b = el('<button type="button" class="lf-stk" id="lfStk"><b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = 'week streak';
+  var b = el('<button type="button" class="lf-stk" id="lfRunTop"><b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = 'week streak';
   b.setAttribute('aria-label', n + ' week streak. How streaks work'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakHow(); });
   l.classList.add('has-stk'); l.appendChild(b);
 }
