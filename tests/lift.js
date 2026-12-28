@@ -122,7 +122,7 @@ const freeze = (at) => `(() => {
     && (await top(page).locator('h2').textContent()) === 'Cable chest flyes', await page.$$eval('.lf-sheet h2', (h) => h.map((x) => x.textContent)));
   await page.keyboard.press('Escape'); await settle(page);
   await page.keyboard.press('Escape'); await settle(page);
-  const sun = () => page.$$eval('#lfSplit .lf-li span', (x) => x[6].textContent);
+  const sun = () => page.$$eval('#lfSplit .lf-li .lf-li-t span', (x) => x[6].textContent);
   ok('Sunday is a choice, not a list of exercises', /Weak points, technique, recovery/.test(await sun()), await sun());
   await page.click('#lfSplit .lf-li >> nth=6'); await settle(page);
   ok('and opens on its four choices', (await top(page).locator('.lf-ch-o b').allTextContents()).join() === 'Weak points,Leg technique,Recovery,More volume' && /never another heavy quad session/.test(await top(page).textContent()));
@@ -626,7 +626,7 @@ const freeze = (at) => `(() => {
     const lit = () => page.$$eval('.lf-session .lf-ex.is-live', (x) => x.map((e) => e.dataset.ex).sort().join());
     const want = (...x) => x.sort().join();
     const open = async (id) => { if (await card(id).evaluate((e) => e.classList.contains('is-fold'))) { await card(id).locator('.lf-ex-n').click(); await page.waitForTimeout(700); } };
-    const tick = async (id) => { await open(id); const r = card(id).locator('.lf-set:not(.is-wu):not(.is-drop):not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); await page.waitForTimeout(650); };
+    const tick = async (id, rest = 650) => { await open(id); const r = card(id).locator('.lf-set:not(.is-wu):not(.is-drop):not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); await page.waitForTimeout(rest); };
     ok('one exercise is lit before anything is ticked, with one set marked as next, and no frame drawn round it', await lit() === A && await page.locator('.lf-session .is-next').count() === 1 && await card(A).evaluate((e) => getComputedStyle(e).boxShadow) === 'none');
     await open(B);
     ok('opening another to look at it moves nothing', await lit() === A);
@@ -640,7 +640,8 @@ const freeze = (at) => `(() => {
     ok('both are still lit, and open, after the app is closed and opened', await lit() === want(A, B) && await card(A).evaluate((e) => !e.classList.contains('is-fold')) && await card(B).evaluate((e) => !e.classList.contains('is-fold')), await lit());
     ok('there is no icon for choosing it by hand', await page.locator('.lf-session .lf-pin').count() === 0);
     ok('no exercise is ever locked', await page.locator('.lf-session .is-lock').count() === 0);
-    await tick(B); await tick(A);
+    /* straight on to the other: the question comes 0.7 s after a tick, and on a slow machine it was up before the second one */
+    await tick(B, 0); await tick(A);
     ok('ticking lights them again', await lit() === want(A, B), await lit());
     await page.waitForTimeout(900);
     const pop = page.locator('.lf-sheet.is-mid.is-up'), bx = await pop.count() === 1 ? await pop.boundingBox() : null;
@@ -654,7 +655,7 @@ const freeze = (at) => `(() => {
     await c.addInitScript((v) => { if (!sessionStorage.getItem('sso')) { sessionStorage.setItem('sso', '1'); localStorage.setItem('lift.active.v1', v); } }, JSON.stringify(back));
     await page.reload(); await page.waitForTimeout(500);
     await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
-    await tick(A); await page.waitForTimeout(900);
+    await tick(A); await pop.waitFor({ timeout: 9000 }).catch(() => {}); await page.waitForTimeout(300);
     if (await pop.count()) await pop.getByRole('button', { name: 'Superset', exact: true }).click(); await page.waitForTimeout(700);
     ok('Superset joins the two in one card, lit once, with every set kept', await page.locator('.lf-ex.is-ssc.is-live').count() === 1 && await page.locator('.lf-session .lf-ex.is-live').count() === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.ss).reduce((n, e) => n + e.sets.filter((q) => q.ok).length, 0)) >= 4);
     await c.close();
