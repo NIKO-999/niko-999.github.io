@@ -3345,6 +3345,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 }
 .lf-toast.is-up { opacity: 1; transform: translate(-50%, 0); }
 .lf-toast.is-bare { padding-right: 18px; }
+.lf-toast.is-top { top: calc(var(--safe-t) + 14px); bottom: auto; }
 .lf-toast span { display: inline-block; white-space: normal; text-wrap: balance; line-height: 1.3; padding: 9px 0; min-width: 0; flex: 0 1 auto; } .lf-toast button { flex: none; }
 /* HOME KEEPS ITS ORIGINAL SIZES AND USES LESS ACCENT: the the trained days, the weekly targets once met, and the ring and flame once the goal is hit carry it; the ring and flame before that, the tags such as the streak carry it too (they are met targets), the icons are the ink, so a bright accent colour is a pick rather than the whole screen. */
 /* FEWER THAN THREE READINGS: the room is there, so the figures and their icons are larger */
@@ -3517,6 +3518,13 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lb-shut, .lb-shut body { background: #000 !important; overflow: hidden; }
 .lb-shut body > :not(#lbShut) { transition: scale .6s cubic-bezier(.5, 0, .75, .4); scale: .8; transform-origin: 50vw 50vh; }
 @keyframes lb-dark { to { opacity: 1; } }
+#lfStkHi { position: fixed; inset: 0; z-index: 90; overflow: hidden; touch-action: none; }
+#lfStkHi > i { position: absolute; inset: 0; background: #000; transition: opacity .75s ease .08s; } #lfStkHi.is-go > i { opacity: 0; }
+#lfStkHi > div { position: absolute; inset: 0; } #lfStkHi.is-go > div { opacity: 0; transition: transform .86s cubic-bezier(.62, 0, .2, 1), opacity .22s linear .72s; will-change: transform; }
+#lfStkHi canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#lfStkHi u { position: absolute; left: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 58%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 46%, transparent); transition: opacity 1.5s ease; } #lfStkHi u.is-on { opacity: .8; }
+#lfStkHi b { position: absolute; left: 0; right: 0; text-align: center; font-size: 19px; font-weight: 640; letter-spacing: -.02em; color: var(--ink); opacity: 0; transition: opacity .5s ease; } #lfStkHi b.is-on { opacity: 1; } #lfStkHi.is-go b { opacity: 0; transition-duration: .2s; }
+#lfStkHi.is-out { pointer-events: none; animation: lf-cdout .32s ease forwards; } .is-stkhi #lfRunTop b { visibility: hidden; }
 #lfCount { position: fixed; inset: 0; z-index: 380; background: #000; overflow: hidden; touch-action: none; animation: lf-cdin .45s ease; }
 #lfCount.is-out { pointer-events: none; animation: lf-cdout .38s ease forwards; }
 #lfCount.is-end { animation: lf-cdout .75s ease .9s forwards; }
@@ -3805,6 +3813,10 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-sspk { display: block; } .lf-sheet .lf-sspk-i, .lf-sheet .lf-sspk-i.is-on { min-height: 60px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; } .lf-sheet .lf-sspk-i + .lf-sspk-i { border-top: 1px solid var(--line); } .lf-sspk-i b { font-weight: 500; } .lf-sspk-i.is-on b { font-weight: 650; }
 .lf-sso-p { background: none; padding: 8px 0 14px; font-size: 19px; }
 .lf-sheet .lf-field[type="search"] + .lf-pplw { margin-top: 10px; }
+/* on the smallest phones a long name or a long day goes onto a second line, where it was cut */
+@media (max-width: 374px) { .lf-sheet .lf-list .lf-li-t b, .lf-sheet .lf-list .lf-li-t span, .lf-pv-r .lf-pv-n b { white-space: normal; text-overflow: clip; overflow-wrap: break-word; } }
+/* a range of reps is as wide as a weight, so on the smallest phones the two boxes share the room */
+@media (max-width: 359px) { .lf-session .lf-ex .lf-set { grid-template-columns: 20px minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr) 44px; } .lf-sheet.lf-session .lf-ex .lf-set input, .lf-sheet.lf-session .lf-ex.is-live .is-next.lf-set input { padding-left: 2px; padding-right: 2px; } }
 @media (max-width: 359px) { .lf-sheet.lf-session .lf-ex .lf-ssr-r { grid-template-columns: 72px minmax(0, 1.25fr) minmax(0, 1fr); gap: 6px; } .lf-sheet.lf-session .lf-ex .lf-ssr-r input, .lf-sheet.lf-session .lf-ex.is-live .is-next .lf-ssr-r input { padding: 0; font-size: 16px; } }
 /* THE WORKOUT IS THE WHOLE SCREEN, on request, where it was a sheet pulled up over Home. The arrow at the top left puts it away for now, as pulling its top down still does, and the bar at the foot of the app brings it back */
 .lf-sheet.lf-session { top: 0; max-width: none; height: 100dvh; max-height: none; padding-top: var(--safe-t); border-radius: 0; } .lf-sheet.lf-session .lf-grab, .lf-sheet.lf-session::after { display: none; }
@@ -6725,6 +6737,36 @@ function lfStkTop(c) {
   b.setAttribute('aria-label', n + ' day streak. How streaks work'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakHow(); });
   l.classList.add('has-stk'); l.appendChild(b);
 }
+/* YOUR STREAK, WHEN THE APP OPENS AND IT HAS GONE UP, chosen by the user off six that could be played ("I like that streak thing when you open the app"): yesterday's number in ash falls apart, today's comes out of it, and it flies to its own place at the top right of Home. Only over Home with nothing else on the screen, once for each time it goes up, never for a first day, and a tap skips it. The number it last showed is this phone's own (lift.stk.v1), in no backup. None with Reduce Motion */
+var lfStkOn = 0;
+function lfStkHi() {
+  var n = lfDayStreakNow(), was, cb = $('#lfRunTop b'); if (lfStkOn || document.hidden || view !== 'home' || act || sessSheet || stack.length || !cb || $('.lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount') || window.__lfCalm && !window.__lfStk) return false;
+  try { was = parseInt(localStorage.getItem('lift.stk.v1'), 10); localStorage.setItem('lift.stk.v1', n); } catch (e) { return false; }
+  if (n < 2 || n <= was || lfReduced()) return false; if (!(was > 0)) was = n - 1;
+  var de = document.documentElement, c = el('<div id="lfStkHi" aria-hidden="true"><i></i><div><u></u><canvas></canvas><b>day streak</b></div></div>'), fly = $('div', c), cv = $('canvas', c), lit = $('u', c), g = cv.getContext('2d'), DP = Math.min(3, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .4, N = 4200, R = lfAsh.rand(23), px = Math.min(230, W * 1.5 / Math.max(2, String(n).length));
+  window.scrollTo(0, 0); cv.width = W * DP; cv.height = H * DP; var wd = function (t) { return lfAsh.word(String(t), px, Math.round(Math.min(W, 460)), Math.round(px * 1.1), N); }, A = wd(was), B = wd(n), P = [];
+  for (var i = 0; i < N; i++) { var q = A[i % A.length]; P.push({ i: q.i, k: q.k, u: R(), q: R(), x: cx + q.x, y: cy + q.y, vx: 0, vy: 0, s: (1.9 + Math.pow(R(), 3) * 2.6) * Math.min(1, px / 190) }); }
+  function end() { if (!c.isConnected) return; if (lfAshGl.c && c.contains(lfAshGl.c)) lfAshGl.c.remove(); c.remove(); lfStkOn = 0; de.classList.remove('is-stkhi'); }
+  function skip() { if (at > 8) return; at = 9; c.classList.add('is-out'); setTimeout(end, 340); }
+  /* the size and place it lands at are the real number's own, read as it leaves */
+  function go() { var t = $('#lfRunTop b'), b = t && t.getBoundingClientRect(); if (!b || !b.width) { skip(); return; } c.classList.add('is-go'); fly.style.transform = 'translate3d(' + (b.left + b.width / 2 - cx) + 'px,' + (b.top + b.height / 2 - cy) + 'px,0) scale(' + (b.height / px).toFixed(4) + ')'; setTimeout(function () { de.classList.remove('is-stkhi'); var l = $('#lfRunTop b'); if (l && l.animate) l.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' }); buzz(12); }, 780); setTimeout(end, 1100); }
+  var at = 0, tm = 0, last = 0; function frame(T) {
+    if (!c.isConnected) return; T /= 1000; if (!last) last = T; var dt = Math.min(.05, T - last), t = tm += dt, z; last = T; /* its own clock: a phone that is slow draws it slower and never out of order */
+    if (at === 0 && t > 1.05) { at = 1; buzz(8); P.forEach(function (p) { p.vx = (p.u - .5) * 74; p.vy = -p.q * 46; }); }
+    else if (at === 1 && t > 1.85) { at = 2; lit.classList.add('is-on'); }
+    else if (at === 2 && t > 3.1) { at = 3; $('b', c).classList.add('is-on'); buzz([14, 50, 8]); }
+    else if (at === 3 && t > 4) { at = 4; go(); }
+    g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, W, H); lfAshGl.open(g, W, H, DP);
+    P.forEach(function (p, i) {
+      if (at === 1) { z = Math.exp(-dt * 2.4); p.vx = p.vx * z + Math.sin(T * 3 + p.u * 40) * 60 * dt; p.vy = p.vy * z + (190 + p.q * 260) * dt; }
+      else if (at > 1) { var q = B[i % B.length], pull = Math.max(0, Math.min(1, (t - 1.85 - p.u * .25) / .5)), k = (26 + p.q * 34) * pull; z = Math.exp(-dt * (2 * Math.sqrt(k) * .96 + .6)); p.vx = (p.vx + (cx + q.x - p.x) * k * dt) * z; p.vy = (p.vy + (cy + q.y - p.y) * k * dt) * z; }
+      p.x += p.vx * dt; p.y += p.vy * dt; lfAsh.put(g, p.i, lfAsh.tone(p.k), p.x, p.y, p.s, (.55 + .45 * p.q) * 1.15 * Math.min(1, t / .5), T * (.4 + p.q) + p.u * 20);
+    });
+    lfAshGl.shut(); g.globalAlpha = 1; requestAnimationFrame(frame);
+  }
+  lit.style.top = $('b', c).style.top = cy + 'px'; $('b', c).style.marginTop = px * .56 + 'px'; fly.style.transformOrigin = cx + 'px ' + cy + 'px';
+  c.addEventListener('click', function (e) { e.stopPropagation(); skip(); }); lfStkOn = 1; de.classList.add('is-stkhi'); document.body.appendChild(c); requestAnimationFrame(frame); return true;
+}
 /* cardio is a round button beside Start, and stays a line of its own on a day with no Start */
 function lfCdRow(c) {
   var go = $('#lfGo', c), cq = $('#lfCdq', c); if (!go || !cq) return;
@@ -8269,7 +8311,7 @@ function lfDragLift(list, card, y0) {
   lay(); raf = requestAnimationFrame(run);
 }
 /* said once, the first time the menu that used to move it is opened: nothing on a card can say it can be held */
-function lfHoldSay() { try { if (localStorage.getItem('lift.hold.v1')) return; localStorage.setItem('lift.hold.v1', '1'); } catch (e) { return; } if (act && act.x.length > 1) lfToast('To move an exercise, hold it and drag'); }
+function lfHoldSay() { try { if (localStorage.getItem('lift.hold.v1')) return; localStorage.setItem('lift.hold.v1', '1'); } catch (e) { return; } if (act && act.x.length > 1) { lfToast('To move an exercise, hold it and drag'); var t = innerHeight < 680 && $('.lf-toast'); if (t) t.classList.add('is-top'); /* on a short phone it stood on the menu it came with */ } }
 /* THREE DOTS AND A TICK, drawn here so the card template stays one line */
 var LF_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>';
 var LF_TICK = '<svg class="lf-ex-tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
@@ -10113,7 +10155,7 @@ function lfMonthSum(k) {
   k = k || lfMonthKey();
   if (!k || (S.moSum && S.moSum >= k)) return true;
   var m = lfMonthOf(k); if (!lfMonthHas(m)) return true;
-  if (stack.length || $('.lf-cv, .lf-ul') || sessSheet || lfWkHold) return false;
+  if (stack.length || $('.lf-cv, .lf-ul') || sessSheet || lfWkHold || lfStkOn) return false;
   S.moSum = k; lfSave(); lfMonthSheet(m);
   return true;
 }
@@ -10374,7 +10416,7 @@ function lfWeekSum(k) {
   var m = parseYmd(k), e = addDays(m, 6), st = windowStats(m, e);
   if (!st.wo) return true;
   /* it waits for the goal moment too: a report sheet must never come up over the fireworks */
-  if (stack.length || $('.lf-cv, .lf-ul') || $('.lf-gol') || sessSheet || lfWkHold) return false;
+  if (stack.length || $('.lf-cv, .lf-ul') || $('.lf-gol') || sessSheet || lfWkHold || lfStkOn) return false;
   S.wkSum = k; lfSave(); lfWeekSheet(m);
   return true;
 }
@@ -12795,7 +12837,7 @@ function lfCyRecapSoon() {
   if (window.__lfNoCyAsk && !window.__lfRecap || !lfCyOn()) return;
   var st = lfCyStats(); if (!st.last || st.tdn - st.last.sn > 3) return;
   var r = lfCyRecapOf(); if (!r || S.cy.rc >= r.c.a) return;
-  if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) return;
+  if (act || stack.length || lfStkOn || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) return;
   S.cy.rc = r.c.a; lfSave();
   lfMidCard({ id: 'lfCyRecap', cy: 1, t: 'Your last cycle', p: lfCyShort(r.c.k) + ' \u2013 ' + lfCyShort(lfCyDk(r.c.a + r.c.len - 1)), big: [r.c.len, 'days', r.line], rows: r.rows, go: 'See it all', no: 'Close',
     on: function () { lfGo('cal'); lfCyGo(); lfCyOpen('c:' + r.c.a); } });
@@ -13891,7 +13933,7 @@ function lfCyAskOn(at) {
 function lfCyAskSoon(n) {
   /* cyQ 2 is this version of the question: a phone that answered the first card version (cyQ 1) is asked once more, in the new look. */
   if (S.cyQ === 2 || window.__lfNoCyAsk || !(S.tour || S.setup || S.wo.length)) return;
-  if (act || stack.length || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) { if ((n || 0) < 6) setTimeout(function () { lfCyAskSoon((n || 0) + 1); }, 4000); return; }
+  if (act || stack.length || lfStkOn || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) { if ((n || 0) < 6) setTimeout(function () { lfCyAskSoon((n || 0) + 1); }, 4000); return; }
   lfCyAsk();
 }
 /* SETTINGS, the row in You: the panel to turn it on, and once it is on the two defaults, off, and delete. Everything else is in the Calendar. */
@@ -13939,7 +13981,7 @@ var calMode = 'month', calAt = today(), calPlayed = '';
 function lfAshLoop(cv, h, draw) {
   var g = cv.getContext('2d'), DP = Math.min(3, window.devicePixelRatio || 1), last = -99, W = 0;
   function go(T) {
-    if (!document.contains(cv)) return; if (T !== undefined && !lfReduced()) requestAnimationFrame(go); T = T === undefined ? performance.now() : T; if (T - last < (window.__lfCalm ? 1500 : lfAshGl.no ? 30 : 12) || !cv.offsetParent || last > 0 && stack.length && !cv.closest('.lf-sheet')) return; last = T; /* __lfCalm is the suite's: thousands of flakes a frame are drawn by the processor there */
+    if (!document.contains(cv)) return; if (T !== undefined && !lfReduced()) requestAnimationFrame(go); T = T === undefined ? performance.now() : T; if (T - last < (window.__lfCalm ? 1500 : lfAshGl.no ? 30 : 12) || !cv.offsetParent || lfStkOn || last > 0 && stack.length && !cv.closest('.lf-sheet')) return; last = T; /* __lfCalm is the suite's: thousands of flakes a frame are drawn by the processor there */
     var w = cv.clientWidth, H = h || cv.clientHeight; if (w !== W) { W = w; cv.width = w * DP; cv.height = H * DP; } lfAsh.sheet(); g.setTransform(DP, 0, 0, DP, 0, 0); g.clearRect(0, 0, w, H); lfAshGl.open(g, w, H, DP); draw(g, T / 1000, w, H); lfAshGl.shut(); g.globalAlpha = 1;
   }
   go(); if (!lfReduced()) requestAnimationFrame(go);
@@ -24331,6 +24373,7 @@ lfProgLink();
 lfSetupFirst();
 setTimeout(lfCyAskSoon, 3400);
 addEventListener('hashchange', lfProgLink);
+lfStkHi(); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(lfStkHi, 60); });
 /* An open counts for the board, a beat after the first paint. */
 if (FRS.on) setTimeout(frPush, 1500);
 /* A workout left open when the app was closed comes back up where it was. */

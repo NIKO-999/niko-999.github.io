@@ -224,6 +224,10 @@ Single-file apps that share a design system:
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
   YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: the DAYS in a row, never the weeks (a week on goal keeps all seven, `lfWkHeld`), its number lit itself (white into the app's colour), nothing behind it, never a flame.
+  WHEN IT HAS GONE UP, THE NEXT OPEN SHOWS IT (`lfStkHi`), on request, chosen off six that could be played: yesterday's number in ash falls apart, today's
+  comes out of it and flies to its place. Once a rise, over Home and nothing else, a tap skips it, and the number last shown is `lift.stk.v1`, this phone's own.
+  THE BIG NUMBERS STAY ASH, inside their own small area: lines, liquid, glass, focus, gathering or rising lines, drops, a galaxy, a globe, a stream, lights,
+  a sea of dots, and particles over the whole screen were each drawn in its place and turned down.
   A profile's workouts are a list like the rest of its page, on request: the last three and a line for the others, where they were a grey pill.
   THE ASH IS CHECKED AND STARTED AGAIN (`lfAshGl`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
   waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.

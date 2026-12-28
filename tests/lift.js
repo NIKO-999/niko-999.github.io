@@ -2834,6 +2834,25 @@ const freeze = (at) => `(() => {
     const e = await run({}, async (pg) => { await pg.evaluate(() => window.__fire.watchMsg({ t: 'start' })); await pg.waitForTimeout(400); return see(pg); });
     ok('nor has a workout started on the Watch', e.open && !e.up && e.h.indexOf('count') < 0, e);
   }
+  /* ── THE STREAK, WHEN THE APP OPENS AND IT HAS GONE UP: once, over Home alone, and a tap skips it. ── */
+  {
+    const run = async (o, was, days, how, more) => {
+      const c = await browser.newContext(Object.assign({}, PHONE, o)); await c.addInitScript(freeze('2026-11-04T07:00:00'));
+      const wo = days.map((d, i) => ({ id: 'k' + i, d, s: Date.parse(d + 'T06:00:00'), e: Date.parse(d + 'T07:00:00'), n: 'Push', rt: null, x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }));
+      await c.addInitScript(`window.__lfStk = 1; try { localStorage.setItem('lift.frames.v1', '1'); if (!localStorage.getItem('lift.v1')) { ${was ? `localStorage.setItem('lift.stk.v1', '${was}');` : ''} localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, tour: true, setup: true, cyQ: 2, wo }, more || {})))}); } } catch (e) {}`);
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(URL); await pg.waitForSelector('#lfHome .lf-today');
+      const v = await how(pg); await c.close(); return v;
+    };
+    const D3 = ['2026-11-02', '2026-11-03', '2026-11-04'], see = (pg) => pg.evaluate(() => ({ up: !!document.querySelector('#lfStkHi:not(.is-out)'), n: (document.querySelector('#lfRunTop b') || {}).textContent, vis: document.querySelector('#lfRunTop b') && getComputedStyle(document.querySelector('#lfRunTop b')).visibility, kept: localStorage.getItem('lift.stk.v1') }));
+    const gone = (pg) => pg.waitForFunction(() => !document.querySelector('#lfStkHi'), null, { timeout: 40000 }).catch(() => {});
+    const a = await run({}, 2, D3, async (pg) => { const w = await see(pg); await gone(pg); const z = await see(pg); await pg.reload(); await pg.waitForSelector('#lfRunTop'); return [w, z, await see(pg)]; });
+    ok('the streak has gone up: it plays over Home as the app opens, and the real number waits for it', a[0].up && a[0].vis === 'hidden' && a[0].kept === '3', a);
+    ok('it ends by itself with the number in its place, and the next open has none', !a[1].up && a[1].vis === 'visible' && a[1].n === '3' && !a[2].up, a);
+    const b = await run({}, 2, D3, async (pg) => { await pg.click('#lfStkHi', { timeout: 5000 }).catch(() => {}); await pg.waitForTimeout(700); return [await see(pg), await pg.evaluate(() => !document.querySelector('#lfStkHi') && !!document.elementFromPoint(195, 300).closest('#lfHome'))]; });
+    ok('a tap skips it and Home is under your finger', !b[0].up && b[0].vis === 'visible' && b[1], b);
+    const [d, e, f] = await Promise.all([run({ reducedMotion: 'reduce' }, 2, D3, see), run({}, 0, ['2026-11-04'], see), run({}, 9, D3, see)]);
+    ok('none with Reduce Motion, on a first day, or when it has gone down', !d.up && d.kept === '3' && !e.up && !f.up && f.kept === '3', [d, e, f]);
+  }
   /* ── THE IPHONE APP'S HOOKS: haptics, a screen that stays on, the set sent to the Watch and a set logged from it. The plugin is stood in for by a recorder. ── */
   {
     const c2 = await browser.newContext(PHONE);
