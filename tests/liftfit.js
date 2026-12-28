@@ -2509,18 +2509,18 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const m = await pm.evaluate(() => {
         const R = (e) => e.getBoundingClientRect(), cal = document.querySelector('#lfCal'), card = cal.querySelector(':scope > .lf-card'), k = R(card);
         const inside = [...card.querySelectorAll('*')].filter((e) => !e.matches('canvas, .lf-cb b') /* the bloom behind a day fades out past it */ && R(e).width && (R(e).right > k.right + 0.5 || R(e).left < k.left - 0.5)).length;
-        const tot = card.querySelector('.lf-calt'), grid = card.querySelector('#lfMonth'), foot = card.querySelector('.lf-calf'), sk = card.querySelector('#lfSk');
+        const grid = card.querySelector('#lfMonth'), foot = card.querySelector('.lf-calf'), sk = card.querySelector('#lfSk');
         return {
           cards: cal.querySelectorAll(':scope > .lf-card').length, after: [...cal.children].filter((e) => R(e).top > k.bottom - 1).length,
-          inside, order: R(tot).bottom <= R(grid).top && R(grid).bottom <= R(foot).top && R(foot).bottom <= R(sk).top + 1,
-          tot: tot.textContent.replace(/\s+/g, ' ').trim(), key: foot.querySelector('#lfRdCount').textContent.replace(/\s+/g, ' ').trim(),
+          inside, order: R(cal.querySelector('.lf-calnav b')).bottom <= R(card.querySelector('.lf-dows')).top && R(card.querySelector('.lf-dows')).bottom <= R(grid).top && R(grid).bottom <= R(foot).top && R(foot).bottom <= R(sk).top + 1,
+          tot: /\d (workouts|sets)|\dk? ?kg/.test(cal.textContent), key: foot.querySelector('#lfRdCount').textContent.replace(/\s+/g, ' ').trim(),
           dots: card.querySelectorAll('.lf-cell.is-on .lf-dots i').length, tile: cal.querySelectorAll('.lf-sum, .lf-sf-row, #lfSkR').length,
           fz: !!foot.querySelector('button.lf-calz svg'), hit: R(foot.querySelector('.lf-calz')).height,
         };
       });
       ok('at ' + w + 'px the month is one card with nothing under it, and nothing in it runs past its edge', m.cards === 1 && m.after === 0 && m.inside === 0 && m.tile === 0, m);
-      ok('at ' + w + 'px the card reads totals, days, the foot, then the streak, in that order', m.order, m);
-      ok('at ' + w + 'px the totals are one caption line with the days, sets and weight, the key is in the foot with the rest days counted, and a trained day has no dot under it', /^10 workouts\s*230 sets\s*110\.4k kg$/.test(m.tot) && /^Workout\s*2 rest days$/.test(m.key) && m.dots === 0, m);
+      ok('at ' + w + 'px the card reads the month, its days, the foot, then the streak, in that order', m.order, m);
+      ok('at ' + w + 'px nothing is counted under the name of the month, the key is in the foot with the rest days counted, and a trained day has no dot under it', !m.tot && /^Workout\s*2 rest days$/.test(m.key) && m.dots === 0, m);
       await pm.click('.lf-calz'); await settle(pm);
       ok('at ' + w + 'px the freeze count in the foot opens the freezes sheet', await pm.locator('#lfSfBody').count() === 1 || await pm.locator('.lf-sf-d').count() > 0);
       await om.c.close();

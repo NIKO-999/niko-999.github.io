@@ -3275,10 +3275,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-rd-l b { font-weight: 600; color: inherit; }
 .lf-rd-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .lf-rd-key i { width: 14px; height: 4px; border-radius: 2px; background: var(--log); box-shadow: 0 0 6px color-mix(in srgb, var(--log) 55%, transparent); }
-.lf-calt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 12px 4px 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--dim); }
-.lf-calt span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.lf-calt .lf-ic { width: 13px; height: 13px; flex: none; }
-.lf-calt b { font-weight: 600; }
 .lf-calf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin: 14px 4px 2px; padding-top: 12px; border-top: 1px solid var(--line); }
 .lf-calf-z { display: inline-flex; margin-left: auto; }
 .lf-calz { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; border: 0; color: var(--dim); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; position: relative; }
@@ -3737,7 +3733,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfCal > .lf-seg { display: flex; align-self: flex-end; margin: -66px 4px 0 0; padding: 0; background: none; } #lfCal > .lf-seg button { height: 34px; margin: 5px 0; padding: 0 13px; border-radius: 17px; font-size: 13.5px; font-weight: 500; } #lfCal > .lf-seg button::before { inset: -5px 0; } #lfCal > .lf-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 #lfCal .lf-calnav { margin: 26px 0 0 10px; } #lfCal .lf-calnav b { flex: 1; order: -1; min-width: 0; font-size: 34px; font-weight: 650; line-height: 1.06; letter-spacing: -.042em; cursor: pointer; } #lfCal .lf-calnav .lf-cy-sub { letter-spacing: 0; margin-top: 8px; }
 #lfCal[data-m="week"] .lf-calnav { margin-top: 0; } #lfCal[data-m="week"] .lf-calnav b { font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; } #lfCal[data-m="week"] .lf-calnav.has-cy b { line-height: 1.3; }
-#lfCal > .lf-card:has(#lfMonth) { display: flex; flex-direction: column; margin-top: -22px; padding: 0 0 0 !important; } #lfCal .lf-calt { order: 0; margin: 0 10px 26px; padding: 0; border: 0; gap: 0; font-size: 14px; color: var(--dim); display: flex; justify-content: flex-start; } #lfCal .lf-calt svg { display: none; } #lfCal .lf-calt b { font-weight: 600; color: var(--ink); } #lfCal .lf-calt span { gap: 4px; font-weight: 400; } #lfCal .lf-calt em { font-style: normal; } #lfCal .lf-calt span + span { margin-left: 16px; }
+#lfCal > .lf-card:has(#lfMonth) { display: flex; flex-direction: column; margin-top: 2px; padding: 0 0 0 !important; }
 #lfCal .lf-dows { order: 1; font-size: 12px; font-weight: 400; } #lfCal .lf-month { order: 2; position: relative; gap: 4px 0; }
 #lfCal .lf-cell { aspect-ratio: auto; height: 52px; font-size: 14.5px; font-weight: 400; color: var(--quiet); } #lfCal .lf-cell.is-on { color: var(--ink); font-weight: 600; } #lfCal .lf-cell.is-ahead { color: var(--ahead); } #lfCal .lf-cell.is-now { box-shadow: none; color: var(--ink); font-weight: 700; } #lfCal .lf-cell.is-now::before { content: ''; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 62%, transparent), color-mix(in srgb, var(--log) 24%, transparent) 52%, transparent); z-index: -1; } #lfCal .lf-cell.is-now .lf-cb.is-rest b { background: var(--ink); } #lfCal .lf-cell.is-now .lf-dots svg { color: var(--ink); stroke: currentColor; }
 /* A DAY YOU TRAINED HAS A BLOOM BEHIND ITS NUMBER, on request ("that little bloom effect, but behind it"), wider and warmer the more you did. A line of light under each was "that strip under everything"; rings of ash, then flat bars and dots, were turned down before it. Today is white light, or the strongest of the blooms once you have trained */
@@ -3788,8 +3784,10 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-session .lf-sh-ft { border: 0; padding-left: 26px; padding-right: 26px; } .lf-session .lf-ss-rest { align-items: flex-end; padding: 0 0 6px; } .lf-session .lf-rs-c { min-width: 0; font-size: 44px; letter-spacing: -.05em; margin-left: -2px; } .lf-session .lf-rs-side { padding-bottom: 3px; gap: 1px; } .lf-session .lf-rs-l { font-size: 12.5px; } .lf-session .lf-rs-t { font-size: 11.5px; } .lf-session .lf-rs-btn { min-height: 44px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font-size: 13px; font-weight: 550; }
 #lfFr #frBoard .fr-wk { min-width: 30px; font-size: 15px; font-weight: 600; text-align: right; color: var(--ink); } #lfFr #frBoard .fr-wk s { font-weight: 450; color: var(--quiet); }
 /* ═══ as near the mock-up as it goes ═══ */
-/* only Home is lit, on request; the other four are black */
-.lf-glow { transition: opacity .4s; } body:not([data-v="home"]) .lf-glow { opacity: 0; } .lf-glow.is-gl::before { content: none; }
+/* the light over every tab and every big page. A phone that cannot draw it moving has the plain one, shorter everywhere but Home */
+.lf-glow.is-gl::before { content: none; } .lf-glow { transform-origin: 50% 0; } body:not([data-v="home"]) .lf-glow:not(.is-gl) { transform: scaleY(.6); }
+.lf-sheet > .lf-pgl { position: absolute; left: 0; right: 0; top: 0; height: 520px; z-index: -1; pointer-events: none; overflow: clip; } .lf-pgl:not(.is-gl)::before { content: ''; position: absolute; left: -22%; right: -22%; top: -64px; height: 320px; background: var(--beam, none); -webkit-mask: linear-gradient(#000 60%, transparent 96%); mask: linear-gradient(#000 60%, transparent 96%); }
+#lfCal > .lf-seg button:not([aria-pressed="true"]), #lfCal .lf-calnav .lf-round:not(:disabled) { color: rgba(255, 255, 255, .84); }
 .lf-br { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 #lfCal .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal .lf-calnav b.is-turn > span:first-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 0 .22em 11px; border: solid var(--quiet); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); vertical-align: middle; } #lfCal[data-m="month"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="month"] .lf-calnav b.is-turn > span:first-child::after { margin-bottom: -.05em; transform: rotate(225deg); } #lfCal[data-m="week"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="week"] .lf-calnav b.is-turn > span:first-child::after { width: 6px; height: 6px; margin-left: 8px; }
 @media (max-width: 359px) { #lfCal[data-m="month"] .lf-calnav b { font-size: 21.5px; } #lfLib .lf-q2b b { font-size: 13.5px; letter-spacing: -.02em; white-space: nowrap; } #lfLib .lf-q2b { padding-left: 11px; padding-right: 6px; gap: 8px; } }
@@ -5490,31 +5488,33 @@ function lfGlowOf(sh, o) { return o.title === 'Appearance'; }
 /* THE LIGHT IN A POP-UP. A pop-up is black, on request ("not on every single page"), and only the ones that are an occasion have a light: its colour, the one it turns to, and the side it comes from. '' is the app's own; where a name here is the app's already the next that suits it stands in; `log` keeps to the colour of whoever it is about. */
 var LF_LAMP = { sum: ['', 'gold', 't'], goal: ['', 'gold', 'b'], streak: ['', 'gold', 'r'], 'lf-vsh': ['log', 'log', 'tl'], frw: ['log', 'log', 'tr'], 'lf-wrap': ['', 'gold', 'b'], 'lf-wsh': ['log', 'log', 't'] };
 var lfLampN = 0;
-/* THE LIGHT THAT BREATHES, on request, off a recording: a burning edge that comes down, holds and draws back, with a pale patch going slowly across it. COLOUR IS NOT ON EVERY PAGE, on request: Home has this one in the app's own colour, whatever discards or removes something has it in red, the few that are an occasion (`LF_LAMP`) keep a light of their own, and everything else is black. One small picture drawn by the graphics chip thirty times a second, held still while it cannot be seen. A phone without the chip gets the plain light behind it. */
+/* the shape of the light on each tab, and `page` the three the big pages take turns with, so no two in a row hang the same: which side it hangs from (1 left, -1 right), how deep, how strong, and its edge bowed up in the middle or down */
+var LF_SKY = { home: [1, 1, 1, 0], cal: [-1, .6, .95, 0], lib: [0, .46, .95, .5], fr: [-.7, .82, .95, .25], you: [.8, .62, .95, -.3], page: [[-1, .5, .95, .2], [1, .56, .95, 0], [0, .46, .95, .5]] };
+/* THE LIGHT THAT BREATHES, on request, off a recording: a burning edge that comes down, holds and draws back, with a pale patch going slowly across it. EVERY TAB AND EVERY BIG PAGE HAS IT, on request ("background improvements ... in general across the app"), off a film of it, where for a day only Home did: one light that changes shape as you go from tab to tab (`LF_SKY`), never the same one put everywhere. Whatever discards or removes something has it in red, the few pop-ups that are an occasion (`LF_LAMP`) keep a light of their own, and the other pop-ups and the workout are black. One small picture drawn by the graphics chip thirty times a second, held still while it cannot be seen. A phone without the chip gets the plain light behind it. */
 function lfBreath() {
-  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0, sure = 0, miss = 0, no = 0;
+  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0, sure = 0, miss = 0, no = 0, Zn = LF_SKY.home.slice(), Zt = LF_SKY.home;
   function make() {
     if (no || window.__lfCalm && !window.__lfBr) return false; /* the suite has no chip */ if (c) return !!g; c = document.createElement('canvas'); c.className = 'lf-br'; c.setAttribute('aria-hidden', 'true');
     try { g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); } catch (e) { g = null; } if (!g) return false;
     c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (e.target === c) drop(); });
-    var p = g.createProgram(); [[g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'], [g.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform float t,r,up;uniform vec2 m;uniform vec3 A,D,P;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=vec2(v.x,(1.-v.y)*r)-m;float b=.5-.5*cos(t*.95),go=.5-.5*cos(t*.39+.5),w=.040*sin(p.x*3.1+t*.46)+.026*sin(p.x*6.3-t*.33+1.),e=(mix(.90,1.18,b)-p.x*mix(.38,.50,b)+w)*(.35+.65*up),i=pow(1.-smoothstep(e*.08,e,p.y),1.2);vec2 q=(p-vec2(mix(.62,1.02,go),-.06+.03*sin(t*.5)))*vec2(2.,3.5);float hot=exp(-dot(q,q)*1.15);vec3 c=mix(D,A,smoothstep(.18,.86,i));c=mix(c,P,hot*.85*go*smoothstep(.3,.95,i))*i*up;c+=(h(gl_FragCoord.xy+fract(t))-.5)/140.*step(.004,i);gl_FragColor=vec4(max(c,0.),max(c.r,max(c.g,c.b)));}']].forEach(function (q) { var x = g.createShader(q[0]); g.shaderSource(x, q[1]); g.compileShader(x); g.attachShader(p, x); });
+    var p = g.createProgram(); [[g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'], [g.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform float t,r,up;uniform vec2 m;uniform vec4 Z;uniform vec3 A,D,P;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=vec2(v.x,(1.-v.y)*r)-m;float b=.5-.5*cos(t*.95),go=.5-.5*cos(t*.39+.5),w=.040*sin(p.x*3.1+t*.46)+.026*sin(p.x*6.3-t*.33+1.),sx=.5+Z.x*(p.x-.5),e=Z.y*(mix(.90,1.18,b)-sx*mix(.38,.50,b)+Z.w*((p.x-.5)*(p.x-.5)*4.-.4)+w)*(.35+.65*up),i=pow(1.-smoothstep(e*.08,e,p.y),1.2);vec2 q=(p-vec2(.5+(Z.x<0.?-1.:1.)*(mix(.62,1.02,go)-.5),-.06+.03*sin(t*.5)))*vec2(2.,3.5/max(.45,Z.y));float hot=exp(-dot(q,q)*1.15);vec3 c=mix(D,A,smoothstep(.18,.86,i*mix(1.,Z.z,.6)));c=mix(c,P,hot*.85*go*smoothstep(.3,.95,i)*Z.z)*i*up*Z.z;c+=(h(gl_FragCoord.xy+fract(t))-.5)/140.*step(.004,i);gl_FragColor=vec4(max(c,0.),max(c.r,max(c.g,c.b)));}']].forEach(function (q) { var x = g.createShader(q[0]); g.shaderSource(x, q[1]); g.compileShader(x); g.attachShader(p, x); });
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { g = null; return false; } g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var l = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
-    ['t', 'r', 'up', 'm', 'A', 'D', 'P'].forEach(function (k) { U[k] = g.getUniformLocation(p, k); }); return true;
+    ['t', 'r', 'up', 'm', 'Z', 'A', 'D', 'P'].forEach(function (k) { U[k] = g.getUniformLocation(p, k); }); return true;
   }
   /* let go of the chip: the plain light stands in until the next `show` */
   function drop() { var x = g && !g.isContextLost() && g.getExtension('WEBGL_lose_context'), k = c; if (H) H.classList.remove('is-gl'); c = null; g = null; sure = 0; run = 0; cancelAnimationFrame(raf); raf = 0; clearTimeout(wait); if (k) k.remove(); if (x) x.loseContext(); }
   /* the app's colour as a light: deep where it ends, pale where it is hottest, and never so bright that white words on it cannot be read */
   function ink() {
     if (bad) { C = { A: [.93, .055, .05], D: [.42, 0, .02], P: [1, .56, .44] }; return; }
-    var q = lfRgb(getComputedStyle(document.documentElement).getPropertyValue('--log').trim() || '#ff6b35').map(function (v) { return v / 255; }), mx = Math.max.apply(null, q), A = q.map(function (v) { return Math.pow(v / mx, 1.6) * Math.pow(mx, .7); }), L = lfLum(A.map(function (v) { return v * 255; })), k = Math.min(1, Math.pow(.235 / L, 1 / 2.2));
+    var q = lfRgb(getComputedStyle(H && H.isConnected ? H : document.documentElement).getPropertyValue('--log').trim() || '#ff6b35').map(function (v) { return v / 255; }), mx = Math.max.apply(null, q), A = q.map(function (v) { return Math.pow(v / mx, 1.6) * Math.pow(mx, .7); }), L = lfLum(A.map(function (v) { return v * 255; })), k = Math.min(1, Math.pow(.235 / L, 1 / 2.2));
     C = { A: A.map(function (v) { return v * k; }), D: q.map(function (v) { return Math.pow(v / mx, 2.7) * .62 * k; }), P: q.map(function (v) { return (v / mx * .45 + .55) * (.35 + .65 * k); }) };
   }
-  function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return view === 'home' && !act_() && window.pageYOffset < c.offsetHeight ? 1 : 0; return 1; }
+  function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return !act_() && window.pageYOffset < c.offsetHeight ? 1 : 0; return 1; }
   /* nobody sees it under a page or a workout */
   function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full'); }) || !!$('#lfOb, #lfCount'); }
   function lean() { if (H.className.indexOf('lf-glow') >= 0) return [parseFloat(H.style.getPropertyValue('--gx')) || 0, parseFloat(H.style.getPropertyValue('--gy')) || 0]; var i = $('i', H), q = i && i.style.translate ? i.style.translate.split(' ') : []; return [parseFloat(q[0]) || 0, parseFloat(q[1]) || 0]; }
   function draw() {
-    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), W = c.offsetWidth || 1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / W, m[1] / W); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
+    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), W = c.offsetWidth || 1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / W, m[1] / W); for (var j = 0; j < 4; j++) Zn[j] += (Zt[j] - Zn[j]) * (run ? .055 : 1); g.uniform4f(U.Z, Zn[0], Zn[1], Zn[2], Zn[3]); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
     /* A CHIP CAN TAKE THE JOB AND DRAW NOTHING (an iPhone did, with the ash), and here that is a black Home: the first whole frame is looked at in its brightest corner, and nothing there twice over means the plain light from then on */
     if (!sure && up >= 1 && !m[0] && !m[1]) { var q = new Uint8Array(4); g.readPixels(2, h - 3, 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); if (q[3] > 8) { sure = 1; miss = 0; } else { if (++miss > 1) no = 1; var a = H; drop(); if (!no && a.className.indexOf('lf-glow') >= 0) setTimeout(lfHomeLight, 60); } }
   }
@@ -5528,16 +5528,20 @@ function lfBreath() {
       if (!make()) return; var again = H === host && c.isConnected; H = host; bad = red; ink(); if (!again) { host.appendChild(c); tm = 1.2; up = 0; last = 0; } host.classList.add('is-gl'); fit(h);
       if (lfReduced() || window.__lfCalm) { tm = 2.6; up = 1; run = 0; draw(); return; } run = 1; if (!raf) raf = requestAnimationFrame(loop); if (again) draw();
     },
+    /* where the light is going; `now` for one that is not on the screen yet */
+    aim: function (z, now) { Zt = z; if (now) Zn = z.slice(); },
     ink: function () { if (c && H) { ink(); if (!run) draw(); } },
     /* an iPhone throws the chip's pictures away while the app sleeps and does not always say so */
     wake: function () { if (c) drop(); },
     get el() { return c; }
   };
 }
-var lfBrHome = lfBreath(), lfBrBad = lfBreath();
-function lfHomeLight() { var h = $('.lf-glow'); if (h && view === 'home' && !lfBali.on) lfBrHome.show(h, Math.round(Math.min(innerHeight * .66, Math.min(innerWidth, 560) * 1.32)), 0); }
+var lfBrHome = lfBreath(), lfBrBad = lfBreath(), lfBrPage = lfBreath(), lfSkyH = function () { return Math.round(Math.min(innerHeight * .66, Math.min(innerWidth, 560) * 1.32)); };
+function lfHomeLight() { var h = $('.lf-glow'); lfBrHome.aim(LF_SKY[view]); if (h && !lfBali.on) lfBrHome.show(h, lfSkyH(), 0); }
+/* THE SAME ON A BIG PAGE, in the colour of whoever the page is about. It goes up with what you scroll, as it does on a tab, and one page over another hands it on and takes it back */
+function lfPageLight() { var t = stack.filter(function (x) { return x.sky && x.sky.isConnected; }).pop(); if (!t || lfBali.on) return; lfBrPage.aim(LF_SKY.page[t.sky._n], lfBrPage.on !== t.sky); lfBrPage.on = t.sky; lfBrPage.show(t.sky, lfSkyH(), 0); }
 window.addEventListener('resize', function () { lfHomeLight(); });
-document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfBrBad.wake(); lfBrHome.wake(); lfHomeLight(); } });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfBrBad.wake(); lfBrHome.wake(); lfBrPage.wake(); lfHomeLight(); lfPageLight(); } });
 function lfLamp(host, key, title, bad) {
   if (!key && !title) key = 'sum'; var q = LF_LAMP[key] || LF_LAMP[title], me = lfSknKey(), o = LF_OBW[me], l;
   if (bad) { l = el('<div class="lf-lt is-bad" aria-hidden="true"><i></i></div>'); host.insertBefore(l, host.firstChild); setTimeout(function () { if (l.isConnected) lfBrBad.show(l, Math.min(436, host.offsetHeight || 436), 1); }, 0); return l; }
@@ -5570,21 +5574,22 @@ function lfSheet(o) {
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
   if (o.over && stack.length) scrim.classList.add('is-on');
   var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !pg) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q'); if (o.bad) sh.classList.add('is-rm');
+  var sky = pg && !gw ? el('<div class="lf-pgl" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky.style.transform = 'translate3d(0,' + -Math.min(560, bd.scrollTop) + 'px,0)'; }, { passive: true }); }
   document.body.appendChild(scrim); document.body.appendChild(sh);
   document.body.classList.add('lf-lock');
   var gone = false;
   var api = {
-    el: sh, body: bd, foot: ft, key: o.key,
+    el: sh, body: bd, foot: ft, key: o.key, sky: sky,
     close: function (quiet) {
       if (gone) return; gone = true;
       if (!quiet && o.onClose && o.onClose() === false) { gone = false; return; }
       sh.classList.remove('is-up'); scrim.classList.remove('is-up');
       var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
-      if (!stack.length) document.body.classList.remove('lf-lock');
+      if (!stack.length) document.body.classList.remove('lf-lock'); if (sky) setTimeout(lfPageLight, 360);
       setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
     }
   };
-  stack.push(api);
+  stack.push(api); if (sky) setTimeout(lfPageLight, 0);
   var born = performance.now();
   scrim.addEventListener('click', function (e) {
     /* the second half of a double tap on what asked the question does not put the question away */
@@ -6183,7 +6188,7 @@ var lfFin = null;
   function clear() { if (lean) { if (H === document.body) { lean.style.removeProperty('--gx'); lean.style.removeProperty('--gy'); } else lean.style.translate = ''; } if (lfFin && H && H.id === 'lfOb') lfFin(0, 0); H = lean = null; lx = ly = 0; }
   function down(ev, ax, ay) {
     if (lfReduced()) return; var h = host(ev.target); if (!h) return;
-    if (h !== H) { clear(); lean = h === document.body ? $('.lf-glow') : h.querySelector(':scope > .lf-lt > i'); if (!lean && h.id !== 'lfOb') return; H = h; }
+    if (h !== H) { clear(); lean = h === document.body ? $('.lf-glow') : h.querySelector(':scope > .lf-lt > i, :scope > .lf-pgl > i'); if (!lean && h.id !== 'lfOb') return; H = h; }
     rc = h === document.body ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : h.getBoundingClientRect(); put(ax, ay); on = 1; t0 = performance.now(); if (!raf) { last = t0; raf = requestAnimationFrame(tick); }
   }
   function tick(t) {
@@ -14181,7 +14186,6 @@ function lfRenderCal() {
   var nmB = $('b', nav); nmB.setAttribute('role', 'button'); nmB.tabIndex = 0; nmB.setAttribute('aria-label', label + (calMode === 'month' ? '. Show this week' : '. Show the whole month'));
   var flip = function (e) { if (e.target.closest('button')) return; var tm = calMode === 'month' ? 'week' : 'month'; buzz(8); lfAshTurn(function () { calMode = tm; calAt = today(); lfRenderCal(); }); };
   nmB.classList.add('is-turn'); nmB.addEventListener('click', flip); nmB.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
-  var st = windowStats(from, to);
   /* HOW MANY REST DAYS YOU TOOK, beside what you trained, so a light
      week reads as recovery chosen rather than days gone missing. */
   var rdN = Object.keys(S.rd).filter(function (k) { return k >= ymd(from) && k <= ymd(to) && !woOn(k).length; }).length;
@@ -14193,10 +14197,7 @@ function lfRenderCal() {
     var c = el('<div class="lf-card" style="padding:12px"><div></div><div class="lf-dows" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="lf-month" id="lfMonth"></div></div>');
     /* the streak is the first line of the calendar card: the weeks in a row, and the twelve weeks as dots */
     lfStreakView(c.firstChild, 'top');
-    /* THE TOTALS, as one grey caption line with a picture each, the same line the earned tags are on Home */
-    var tot = el('<div class="lf-calt"><span>' + IC.dumb + '<b></b> workouts</span><span>' + IC.stack + '<b></b> sets</span><span>' + IC.weight + '<b></b> <em></em></span></div>');
-    var tb = $$('b', tot); tb[0].textContent = st.wo; tb[1].textContent = st.sets; tb[2].textContent = fmtBig(toDisp(st.vol)); $('em', tot).textContent = S.unit;
-    c.insertBefore(tot, $('.lf-dows', c));
+    /* the month's workouts, sets and weight stood under its name and were taken off on request; the month's own recap has them */
     var g = $('#lfMonth', c), pad = (from.getDay() + 6) % 7, calMax = 1;
     for (var q = 1; q <= to.getDate(); q++) calMax = Math.max(calMax, woOn(ymd(new Date(from.getFullYear(), from.getMonth(), q))).reduce(function (a, w) { return a + woSets(w); }, 0));
     for (var p = 0; p < pad; p++) g.appendChild(el('<span class="lf-cell is-pad" aria-hidden="true"></span>'));
@@ -14268,7 +14269,7 @@ function lfRenderCal() {
     }
     root.appendChild(wc);
     /* one row of figures, the rest days with them; the days done out of the goal are under the number at the top */
-    root.appendChild(lfSum([[st.wo, 'workouts'], [st.sets, 'sets'], [fmtBig(toDisp(st.vol)), S.unit], [rdN, 'rest']]));
+    var st = windowStats(from, to); root.appendChild(lfSum([[st.wo, 'workouts'], [st.sets, 'sets'], [fmtBig(toDisp(st.vol)), S.unit], [rdN, 'rest']]));
   }
   /* the list of every workout lives on Exercises now, as the Previous workouts block */
 }
@@ -24373,7 +24374,7 @@ function lfGround(c) { if (c === lfGrd) return; lfGrd = c; try { if (LF_WGT && L
 function lfApplyMode() {
   lfBali.paint();
   lfApplyAccent();
-  lfThemeCol(); lfBrHome.ink();
+  lfThemeCol(); lfBrHome.ink(); lfBrPage.ink();
 }
 lfApplyMode(); lfSknLink();
 
@@ -24432,9 +24433,9 @@ function lfRender() {
   VIEWS.forEach(function (v) { $('#' + IDS[v]).hidden = v !== view; });
   document.body.classList.toggle('lf-v-home', view === 'home'); document.body.dataset.v = view; if (view !== 'you') { lfSandAt.sa = null; lfSaK = 'vol'; } lfThemeCol();
   $$('.lf-bar button').forEach(function (b, i) { if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  frBadge();
+  frBadge(); lfHomeLight();
   setTimeout(lfFoot, 0);
-  if (view === 'home') { lfRenderHome(); lfHomeLight(); }
+  if (view === 'home') lfRenderHome();
   else if (view === 'cal') lfRenderCal();
   else if (view === 'lib') lfRenderLib();
   else if (view === 'fr') lfRenderFr();

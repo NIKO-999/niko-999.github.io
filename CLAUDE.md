@@ -214,8 +214,7 @@ Single-file apps that share a design system:
   middle were "mushed"; four colours with rings and lines on every page were "too much".
   NOTHING OPENS OVER THE START, on request: a described week is read on the phone (`aiWords`), the AI only for somebody who has already
   allowed it; the iCloud copy comes straight back; a pasted backup is a page of its own (`was`).
-  COLOUR IS NOT ON EVERY PAGE, on request, off a recording: HOME HAS IT AND IT BREATHES (`lfBreath`, `lfHomeLight`: the app's colour, never so bright that white on it cannot be
-  read), the other tabs, their pages and most pop-ups are black, and only an occasion has a light (`LF_LAMP`: a finished workout, a goal closed, the streak, sharing, the week and the month).
+  EVERY TAB AND EVERY BIG PAGE HAS THE MOVING LIGHT, on request ("background improvements ... in general across the app"), off a film of it (`lfBreath`, `lfHomeLight`, `lfPageLight`), where for one day only Home did. It is one light that changes shape as you go from tab to tab (`LF_SKY`: the side it hangs from, how deep, how strong, its edge bowed), and big pages take turns with three. A friend's page has it in their colour. It goes up with what you scroll, and is never so bright that white on it cannot be read. THE WORKOUT WAS LEFT AS IT IS, on request, after being shown tidied with the light moving between the top and the rest clock. Pop-ups stay black but for an occasion (`LF_LAMP`: a finished workout, a goal closed, sharing, the week and the month) and the streak's own flame.
   Appearance is lit by the icon you are on. A new pop-up is black unless it is one of those.
   WHATEVER DISCARDS OR REMOVES ASKS UNDER THE SAME LIGHT IN RED, on request (`lfAsk`, `.is-rm`): workout, exercise, superset, swap that loses sets, split, routine, target, friend, cycle, Solva
   Food. A new removal goes through `lfAsk` and starts its button with Remove, Delete or Discard. Only the swipe that takes one set out is not asked.
@@ -227,7 +226,7 @@ Single-file apps that share a design system:
   for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
   A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`
   and the block under it). A bloom under the finger was built and taken out on request. Both are still with motion off.
-  THE BAR IS ICONS ON THE PAGE, on request, the one you are on white, with no light under it since only Home is lit,
+  THE BAR IS ICONS ON THE PAGE, on request, the one you are on white, with no light under it,
   and the dark behind it clears at the end of a page (`is-end`). The ash that lay along the floor there, on Home and on
   Settings, was taken off on request: the big number stays, and nothing of it is under the bar.
   NOTHING MAY LAG, on report with a recording. The sand is one job for the graphics chip on one canvas that moves to the number on screen (`lfSand`),
@@ -243,6 +242,7 @@ Single-file apps that share a design system:
   A profile's workouts are a list like the rest of its page, on request: the last three and a line for the others, where they were a grey pill.
   THE SAND IS CHECKED AND STARTED AGAIN (`lfSand.ink`, `drop`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
   waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.
+  NOTHING IS COUNTED UNDER THE NAME OF THE MONTH, on request: workouts, sets and weight stood there.
   A DAY YOU TRAINED HAS A BLOOM BEHIND ITS NUMBER, on request, wider and warmer
   the more you did, and the weeks in a row are twelve points of light. Rings of ash, flat bars and dots, then a line of light under each were turned down.
   Today is a soft light behind its number, a day of the period has a small drop over its
