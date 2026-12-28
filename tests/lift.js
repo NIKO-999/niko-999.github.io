@@ -626,7 +626,7 @@ const freeze = (at) => `(() => {
     const lit = () => page.$$eval('.lf-session .lf-ex.is-live', (x) => x.map((e) => e.dataset.ex).sort().join());
     const want = (...x) => x.sort().join();
     const open = async (id) => { if (await card(id).evaluate((e) => e.classList.contains('is-fold'))) { await card(id).locator('.lf-ex-n').click(); await page.waitForTimeout(700); } };
-    const tick = async (id, rest = 650) => { await open(id); const r = card(id).locator('.lf-set:not(.is-wu):not(.is-drop):not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); await page.waitForTimeout(rest); };
+    const tick = async (id) => { await open(id); const r = card(id).locator('.lf-set:not(.is-wu):not(.is-drop):not(.is-done)').first(); await r.locator('input').nth(0).fill('40'); await r.locator('input').nth(1).fill('10'); await r.locator('.lf-chk').click(); await page.waitForTimeout(650); };
     ok('one exercise is lit before anything is ticked, with one set marked as next, and no frame drawn round it', await lit() === A && await page.locator('.lf-session .is-next').count() === 1 && await card(A).evaluate((e) => getComputedStyle(e).boxShadow) === 'none');
     await open(B);
     ok('opening another to look at it moves nothing', await lit() === A);
@@ -640,24 +640,25 @@ const freeze = (at) => `(() => {
     ok('both are still lit, and open, after the app is closed and opened', await lit() === want(A, B) && await card(A).evaluate((e) => !e.classList.contains('is-fold')) && await card(B).evaluate((e) => !e.classList.contains('is-fold')), await lit());
     ok('there is no icon for choosing it by hand', await page.locator('.lf-session .lf-pin').count() === 0);
     ok('no exercise is ever locked', await page.locator('.lf-session .is-lock').count() === 0);
-    /* straight on to the other: the question comes 0.7 s after a tick, and on a slow machine it was up before the second one */
-    await tick(B, 0); await tick(A);
+    /* that is there and back again, so the question is on its way: waited for, and nothing else pressed until it is answered */
+    await tick(B);
     ok('ticking lights them again', await lit() === want(A, B), await lit());
     await page.waitForTimeout(900);
-    const pop = page.locator('.lf-sheet.is-mid.is-up'), bx = await pop.count() === 1 ? await pop.boundingBox() : null;
+    const pop = page.locator('.lf-sheet.is-mid.is-up'); await pop.waitFor({ timeout: 9000 }).catch(() => {}); await page.waitForTimeout(400);
+    const bx = await pop.count() === 1 ? await pop.boundingBox() : null;
     ok('going back and forth asks, in a pop-up in the middle, whether to superset the two, and makes none by itself', !!bx && Math.abs(bx.x + bx.width / 2 - 195) < 2 && Math.abs(bx.y + bx.height / 2 - 422) < 24 && /Superset these two\?/.test(await pop.textContent()) && await page.locator('.lf-ex.is-ssc').count() === 0, bx);
     const body = bx && await pop.locator('.lf-sh-bd').evaluate((b) => [getComputedStyle(b).flexBasis, b.clientHeight >= b.scrollHeight - 1]);
     ok('and the pop-up is as tall as its question, not a share of a height an iPhone reads as nothing', !!body && body[0] === 'auto' && body[1], body);
     if (bx) await pop.getByRole('button', { name: 'No thanks' }).click(); await page.waitForTimeout(500);
-    await tick(B); await page.waitForTimeout(900);
+    await tick(A); await page.waitForTimeout(900);
     ok('No thanks leaves them apart, and the same two are not asked about again', await pop.count() === 0 && await page.locator('.lf-ex.is-ssc').count() === 0);
     const back = JSON.parse(await page.evaluate(() => localStorage.getItem('lift.active.v1'))); back.sso = []; back.x.forEach((e) => { e.sets.push({ w: '', r: '', ok: 0 }, { w: '', r: '', ok: 0 }); });
     await c.addInitScript((v) => { if (!sessionStorage.getItem('sso')) { sessionStorage.setItem('sso', '1'); localStorage.setItem('lift.active.v1', v); } }, JSON.stringify(back));
     await page.reload(); await page.waitForTimeout(500);
     await page.evaluate(() => { if (!document.querySelector('.lf-session')) document.querySelector('#lfGo').click(); }); await page.waitForTimeout(900);
-    await tick(A); await pop.waitFor({ timeout: 9000 }).catch(() => {}); await page.waitForTimeout(300);
+    await tick(B); await pop.waitFor({ timeout: 9000 }).catch(() => {}); await page.waitForTimeout(300);
     if (await pop.count()) await pop.getByRole('button', { name: 'Superset', exact: true }).click(); await page.waitForTimeout(700);
-    ok('Superset joins the two in one card, lit once, with every set kept', await page.locator('.lf-ex.is-ssc.is-live').count() === 1 && await page.locator('.lf-session .lf-ex.is-live').count() === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.ss).reduce((n, e) => n + e.sets.filter((q) => q.ok).length, 0)) >= 4);
+    ok('Superset joins the two in one card, lit once, with every set kept', await page.locator('.lf-ex.is-ssc.is-live').count() === 1 && await page.locator('.lf-session .lf-ex.is-live').count() === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('lift.active.v1')).x.filter((e) => e.ss).reduce((n, e) => n + e.sets.filter((q) => q.ok).length, 0)) >= 4, await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('lift.active.v1')); return { sheets: [...document.querySelectorAll('.lf-sheet')].map((e) => e.className + ':' + e.textContent.slice(0, 40)), ssc: document.querySelectorAll('.lf-ex.is-ssc').length, live: [...document.querySelectorAll('.lf-session .lf-ex.is-live')].map((e) => e.dataset.ex), sso: a.sso, cur: a.cur, co: a.co, x: a.x.slice(0, 3).map((e) => [e.id, e.ss || 0, e.sets.map((q) => q.ok).join('')]), foc: document.activeElement.tagName }; }));
     await c.close();
   }
   /* ── what a day of trying to break it found ── */
