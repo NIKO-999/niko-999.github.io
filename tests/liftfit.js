@@ -4080,7 +4080,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('an exercise you delete comes off your own splits, a day with nothing left goes with it, and Undo puts both back', g1.s === 'trophy:Legs day=squat' && g1.p === 'Legs day=squat' && /Legs day=squat\+xmine\/Only mine=xmine/.test(g2.s) && /Only mine=xmine/.test(g2.p), { g1, g2 });
     ok('the icon chosen for a split is still there the next time the app opens', /^trophy:/.test(g1.s), g1.s);
     /* THE LIST OF SPLITS follows an Undo over it */
-    const m = await a.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), t = () => [...document.querySelectorAll('.lf-sheet')].pop().textContent; __a.lfProgManage(); await w(500); [...document.querySelectorAll('.lf-pgl [data-p="umine1"]')].pop().click(); await w(400); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(700); const o = { gone: !/Mine/.test(t()) }; [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)).click(); await w(700); o.back = /Mine/.test(t()); o.ttl = /Your splits/.test(t()); return o; });
+    const m = await a.pg.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)), t = () => [...document.querySelectorAll('.lf-sheet')].pop().textContent; __a.lfProgManage(); await w(500); [...document.querySelectorAll('.lf-pgl [data-p="umine1"]')].pop().click(); await w(400); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(500); [...document.querySelectorAll('.lf-sheet.is-q .lf-sh-ft button')].filter((x) => x.textContent === 'Remove').pop().click(); await w(700); const o = { gone: !/Mine/.test(t()) }; [...document.querySelectorAll('.lf-toast button')].find((x) => /Undo/.test(x.textContent)).click(); await w(700); o.back = /Mine/.test(t()); o.ttl = /Your splits/.test(t()); return o; });
     ok('a split removed and put back is back in the list it was removed from', m.gone && m.back && m.ttl, m); await a.c.close();
 
     /* A BACKUP RESTORED is on your split at once */
@@ -4626,13 +4626,16 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const rmAt = async () => { await page.locator('.lf-pgl .lf-li').first().click(); await page.waitForTimeout(400); const q = await page.locator('#lfExMenu [data-a="rm"]').boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
     await page.click('.lf-bar [data-v="lib"]'); await settle(page); await page.click('#lfProgMg'); await settle(page); await page.waitForTimeout(400);
     const a = await list(), [x, y] = await rmAt();
-    await page.mouse.click(x, y); await page.waitForTimeout(350); await page.mouse.click(x, y); await page.waitForTimeout(600); const l1 = await list(), shut = await page.locator('#lfExMenu:not(.is-out)').count();
-    await page.waitForTimeout(300); const [x2, y2] = await rmAt(); await page.mouse.click(x2, y2); await page.waitForTimeout(600); const l2 = await list();
-    ok('one split goes and no menu opens under the second tap, and the next one can be removed a moment later', shut === 0 && l1.join() === a.slice(1).join() && l2.join() === a.slice(2).join(), [a, l1, l2]);
+    /* removing one is asked first now, on the red card: a double tap leaves the question standing and takes nothing */
+    const yes = page.locator('.lf-sheet.is-q.is-up .lf-sh-ft').getByRole('button', { name: 'Remove', exact: true });
+    await page.mouse.click(x, y); await page.waitForTimeout(350); await page.mouse.click(x, y); await page.waitForTimeout(600); const l0 = await list(), asked = await yes.count(), shut = await page.locator('#lfExMenu:not(.is-out)').count();
+    await yes.click(); await page.waitForTimeout(700); const l1 = await list();
+    await page.waitForTimeout(300); const [x2, y2] = await rmAt(); await page.mouse.click(x2, y2); await page.waitForTimeout(600); await yes.click(); await page.waitForTimeout(700); const l2 = await list();
+    ok('removing a split asks first, a double tap leaves the question up with no menu under it, and yes takes that one and no other', shut === 0 && asked === 1 && l0.join() === a.join() && l1.join() === a.slice(1).join() && l2.join() === a.slice(2).join(), [a, l0, l1, l2]);
     await c.close();
     const o = await open({ prog: 'ugood1', pg: [{ id: 'ugood1', n: 'Mine', d: [{ id: 'ugood1-1', w: 1, n: 'Mon', sp: '', x: [['bench', 3, 8, 10]], ss: [] }] }] });
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page); await o.page.click('#lfProgMg'); await settle(o.page);
-    await o.page.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); document.querySelector('.lf-pgl [data-p="ugood1"]').click(); await w(400); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(350); document.querySelector('.lf-pgl .lf-li').click(); }); await settle(o.page);
+    await o.page.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); document.querySelector('.lf-pgl [data-p="ugood1"]').click(); await w(400); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(600); const b = [...document.querySelectorAll('.lf-sheet.is-q .lf-sh-ft button')].filter((x) => x.textContent === 'Remove').pop(); b.click(); b.click(); await w(350); const l = document.querySelector('.lf-pgl .lf-li'); if (l) l.click(); }); await settle(o.page);
     await o.page.click('.lf-toast button'); await settle(o.page); const back = await o.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lift.v1')); return [s.pg && s.pg.length, s.prog, (s.hp || []).length].join(); });
     ok('and Undo after a double tap brings your own split back', back === '1,ugood1,0', back);
     await o.c.close();

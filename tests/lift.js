@@ -690,7 +690,8 @@ const freeze = (at) => `(() => {
     await tick(B); await page.waitForTimeout(400); await tick(D); await page.waitForTimeout(400); await tick(B); await page.waitForTimeout(100);
     await card(D).locator('.lf-more').click(); await page.waitForTimeout(1400);
     ok('the superset question waits for an open menu', await page.locator('.lf-sheet.is-mid').count() === 0 && await page.locator('#lfExMenu').count() === 1);
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1300);
+    /* and long enough after it comes that this is a new press: for half a second a tap behind a question is taken for the second half of a double tap */
+    await page.keyboard.press('Escape'); await page.waitForTimeout(2200);
     ok('and comes once it is shut', await page.locator('.lf-sheet.is-mid.is-up').count() === 1);
     const was = JSON.stringify((await sv()).x), fb = await page.locator('#lfFinHd').boundingBox();
     await page.touchscreen.tap(fb.x + fb.width / 2, fb.y + fb.height / 2); await page.waitForTimeout(600);

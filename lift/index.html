@@ -5585,10 +5585,10 @@ function lfSheet(o) {
     }
   };
   stack.push(api);
-  var born = Date.now();
+  var born = performance.now();
   scrim.addEventListener('click', function (e) {
     /* the second half of a double tap on what asked the question does not put the question away */
-    if (o.q && Date.now() - born < 550) return;
+    if (o.q && performance.now() - born < 550) return;
     api.close();
     /* A sheet stacked on a list — an exercise over a day of the split —
        passes the press through: tapping the next exercise in the list
