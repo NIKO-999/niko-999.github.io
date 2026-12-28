@@ -764,9 +764,11 @@ Single-file apps that share a design system:
   THE BUTTON IN THE BAR IS THE SAME SAND AND MOVES TOO, on request ("so it doesn't look like a stock photo", "the voice icon needs
   to match in with it"): the ball turns and the voice bars in it are grains as well, twenty drawings a second at most and none
   while a page is over it.
-  WHAT WAS SAID IS A SMALL BUBBLE over the list (`fuSaidBub`), on request ("very small... like a bubble"), since it was the
-  biggest thing on the page, AND THE WHOLE OF IT, on request ("you should see everything that you said"): it was two lines with
-  a press for the rest.
+  WHAT WAS SAID IS OVER THE LIST, SMALL, AND THE WHOLE OF IT (`fuSaidBub`), on request ("you should see everything that you
+  said"): the sand's own tone, no box, beside a small ball of the same sand that GOES ON TURNING AND FLOATING, on request ("still
+  moving like it's idle"). It was a grey speech bubble, two lines and a press for the rest. Typed words have no ball. A TICK
+  THERE IS A WHITE MARK WITH A SOFT LIGHT BEHIND IT, picked off three (sand ticks, and the total written in sand, were the others),
+  in the app's colour, and red on the page that removes.
   SAY "REMOVE" WHILE TALKING AND WHAT WAS JUST SAID GOES (`SAY_WIPE`, `fuSayWiped`), on request ("in case I can see that it's
   wrong"): the words go back into the sand, it says Removed. Go again, and it goes on listening. Only where the word ends what was said and
   nothing follows for 0.8 s; a sentence that OPENS on remove is still about the day, and nothing logged is ever touched by it.

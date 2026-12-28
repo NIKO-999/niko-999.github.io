@@ -602,15 +602,25 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 @media (prefers-reduced-motion: reduce) { .fu-wave i { animation: none; } }
 /* while it listens the page under the box is out of reach, and looks it */
 #fuAddBody.is-hear > .fu-atabs, #fuAddBody.is-hear > .fu-tiles, #fuAddBody.is-hear > #fuRes { opacity: .28; pointer-events: none; }
-/* WHAT YOU SAID IS A SMALL BUBBLE, on request ("very small... like it was saying it back"): it was the biggest thing
-   on the page, five lines of it over the list it became. Two lines, and a press opens the rest */
-.fu-said { width: fit-content; max-width: min(82%, 340px); margin: 6px 0 14px auto; padding: 7px 13px; border-radius: 16px 16px 4px 16px; background: var(--card2); color: var(--dim); font-size: 12px; line-height: 1.4; text-align: left; overflow: hidden; overflow-wrap: anywhere; }
+/* WHAT YOU SAID, small, in the sand's own tone, beside the ball that heard it: on request, to match the page it was
+   said on, and picked off three. It was a grey speech bubble. THE BALL IS STILL ALIVE THERE, on request ("still moving
+   like it's idle"): it turns, its bars rise and sink, and it floats a little. Typed, there is no ball: nobody spoke */
+.fu-said { display: flex; align-items: flex-start; gap: 14px; margin: 4px 0 18px; color: color-mix(in srgb, var(--sand) 74%, transparent); font-size: 13px; line-height: 1.45; text-align: left; }
+.fu-said > .fu-orb { flex: none; width: 54px; height: 54px; margin-left: -4px; animation: fuOrbS 5.6s ease-in-out infinite; } .fu-said > span { flex: 1; min-width: 0; align-self: center; overflow-wrap: anywhere; }
+.fu-lbl-said > .fu-said { margin: 14px 0 6px; }
+@keyframes fuOrbS { 0%, 100% { transform: translate(0, 1.5px); } 28% { transform: translate(1.2px, -2.5px) scale(1.03); } 55% { transform: translate(-.6px, 2px) scale(.985); } 80% { transform: translate(-1.4px, -1.5px) scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { .fu-said > .fu-orb { animation: none; } }
 #fuSayList .fu-frw.is-out > .fu-row, #fuRmList .fu-frw.is-out > .fu-row { opacity: .45; }
 /* "Set the amount" is the one instruction on its row: the row is quiet round it, the words are not */
 #fuSayList .fu-frw.is-out.is-set > .fu-row { opacity: 1; }
 #fuSayList .fu-frw.is-out.is-set > .fu-row b, #fuSayList .fu-frw.is-out.is-set > .fu-row .fu-k, #fuSayList .fu-frw.is-out.is-set > .fu-row .fu-pfc em:not(:first-child) { opacity: .45; }
-#fuSayList .fu-saytick { color: var(--log-ink); }
-:is(#fuSayList, #fuRmList) .fu-saytick.is-done { background: #fff; box-shadow: none; color: #000; }
+/* A TICK IS A WHITE MARK WITH A LIGHT BEHIND IT, in the app's colour, on request; one left out is a faint ring. On the
+   page that removes the light is red, as everything that takes something away is */
+:is(#fuSayList, #fuRmList) .fu-frw { isolation: isolate; }
+:is(#fuSayList, #fuRmList) .fu-saytick { color: var(--quiet); transition: color .25s, box-shadow .25s; } #fuRmList { --tl: #f3241a; }
+:is(#fuSayList, #fuRmList) .fu-saytick.is-done { background: none; box-shadow: none; color: #fff; }
+:is(#fuSayList, #fuRmList) .fu-saytick::after { content: ''; position: absolute; inset: -9px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tl, var(--log)) 72%, transparent), color-mix(in srgb, var(--tl, var(--log)) 28%, transparent) 48%, transparent); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+:is(#fuSayList, #fuRmList) .fu-saytick.is-done::after { opacity: 1; }
 #fuSayList .fu-saytick::before, #fuSayList .fu-sayfind::before { content: ''; position: absolute; inset: -5px; }
 #fuSayList .fu-sayfind, #fuSayList .fu-saysay { color: var(--log-ink); }
 #fuSayList .fu-saysay::before { content: ''; position: absolute; inset: -5px -2px; }
@@ -3770,11 +3780,12 @@ var SAY_SPLIT = /\s*(,|\bno wait\b|\bno sorry\b|\bwait no\b|\boh wait\b|\bsorry 
 var SAY_AKA = [[/\bavos?\b/g, 'avocado'], [/\bchoccy\b|\bchocs?\b/g, 'chocolate'], [/\byogurts?\b/g, 'yoghurt'], [/\btoast\b/g, 'bread'], [/\bprotein shakes?\b/g, 'whey protein'], [/\b(?:weet ?bix|wheat ?bix|weetabix)\b/g, 'wheat biscuits'], [/\bvegemite\b/g, 'yeast extract'],
   [/\bspuds?\b/g, 'potato'], [/\bchook\b/g, 'chicken'], [/\b(?:jasmine|basmati|steamed|boiled) rice\b/g, 'white rice'], [/\b(?:lattes?|cappuccinos?)\b/g, 'flat white'], [/\bkumara\b/g, 'sweet potato'], [/\boatmeal\b/g, 'oats'], [/\bsnags?\b/g, 'sausage'], [/\b(?:long black|short black|espresso|americano)s?\b/g, 'black coffee'], [/\bporridge\b/g, 'oats'], [/\b(?:hommus|hummous|houmous)\b/g, 'hummus'],
   [/\bpb\b/g, 'peanut butter'], [/\boj\b/g, 'orange juice'], [/\broo\b/g, 'kangaroo'], [/\b(?:hard |soft )?(?:boiled|poached|scrambled|fried) eggs?\b/g, 'egg'], [/\beggs? (?:hard |soft )?(?:boiled|poached|scrambled|fried)\b/g, 'egg']];
-/* WHAT WAS SAID, ALL OF IT, in a small bubble: on request, since the ball shows only the newest two lines of it.
-   It was cut to two lines here as well, with a press for the rest */
+/* WHAT WAS SAID, ALL OF IT, on request, since the ball shows only the newest two lines: small, beside a small ball
+   that goes on turning. Typed words have no ball */
 function fuSaidBub(text, id, how) {
-  var w = el('<p class="fu-said" role="note"></p>'); if (id) w.id = id;
-  w.textContent = text; w.setAttribute('aria-label', (how || 'You said') + ' ' + text); return w;
+  var w = el('<div class="fu-said" role="note"><span></span></div>'); if (id) w.id = id;
+  w.firstChild.textContent = text; w.setAttribute('aria-label', (how || 'You said') + ' ' + text);
+  if (!how || how === 'You said') { w.insertBefore(el(fuOrbArt()), w.firstChild); fuBall(w.firstChild); } return w;
 }
 /* THE WORDS IN THE BOX ARE THE WORDS THAT ARE USED. The phone's reader
    sends what it has so far, over and over, and two things it does lost
