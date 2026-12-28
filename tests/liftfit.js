@@ -2475,7 +2475,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await pm.click('.lf-bar [data-v="cal"]'); await settle(pm); await pm.click('#lfCal .lf-seg button:nth-child(2)'); await pm.waitForTimeout(2000);
       const m = await pm.evaluate(() => {
         const R = (e) => e.getBoundingClientRect(), cal = document.querySelector('#lfCal'), card = cal.querySelector(':scope > .lf-card'), k = R(card);
-        const inside = [...card.querySelectorAll('*')].filter((e) => !e.matches('canvas') && R(e).width && (R(e).right > k.right + 0.5 || R(e).left < k.left - 0.5)).length;
+        const inside = [...card.querySelectorAll('*')].filter((e) => !e.matches('canvas, .lf-cb b') /* the bloom behind a day fades out past it */ && R(e).width && (R(e).right > k.right + 0.5 || R(e).left < k.left - 0.5)).length;
         const tot = card.querySelector('.lf-calt'), grid = card.querySelector('#lfMonth'), foot = card.querySelector('.lf-calf'), sk = card.querySelector('#lfSk');
         return {
           cards: cal.querySelectorAll(':scope > .lf-card').length, after: [...cal.children].filter((e) => R(e).top > k.bottom - 1).length,
