@@ -847,7 +847,7 @@ for (const app of APPS) {
   /* THE NAME IS DRAWN ONE WAY, on request: lfName and lfNameSet are the only place it is given a face */
   {
     const lf = read('lift/index.html'), st = read('solva/story.js');
-    ok('Solva is written one way wherever it is drawn: one capital, one face, one light', !/['"]SOLVA['"]/.test(lf + st) && !/\bT\('Solva'/.test(lf) && (lf.match(/fillText\('Solva'/g) || []).length === 3 && /'650 ' \+ px \+ 'px Inter/.test(lf), (lf.match(/fillText\('Solva'/g) || []).length);
+    ok('Solva is written one way wherever it is drawn: one capital, one face, one light', !/['"]SOLVA['"]/.test(lf + st) && !/\bT\('Solva'/.test(lf) && (lf.match(/fillText\('Solva'/g) || []).length === 4 && /'650 ' \+ px \+ 'px Inter/.test(lf), (lf.match(/fillText\('Solva'/g) || []).length);
   }
   /* THE NEW SITE'S COPIES ARE COPIES: its recap is the app's own drawing (tools/site/recap.py) and its phone is the gold standard one */
   {
