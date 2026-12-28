@@ -755,7 +755,8 @@ Single-file apps that share a design system:
   THE WORDS IN IT ARE SMALL, FADED AND NEVER BOLD, on request: 18 points in the sand's own pale tone (`--sand`), none of the
   app's colour and no light behind them. At 24, tinted and glowing they "just feel wrong". A WORD COMES OUT OF THE SAND, picked off
   three: grains gather where it will be and it is plain letters after (`grains`); the ones already there glide to their new places.
-  TWO LINES AT MOST, on request, the newest two, and what was before them fades: all of it is on the list after. An answer's
+  TWO LINES AT MOST, on request, the newest two: the ones before them break back into sand and run UP into the top of the ball
+  (down, they fell through the line taking their place). ALL OF WHAT WAS SAID IS ON THE PAGE AFTER, on request. An answer's
   figure is the same tone, and its chart is Progress's thin lines. NOTHING IS WRITTEN UNDER IT, on request: a line of things to try went by there.
   Only what has gone wrong goes there (`tell`). THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
   however it is put (`fuSayOpen`). It opens ONLY ONCE YOU HAVE FINISHED TALKING AND ONLY WHERE IT MAKES SENSE, on request:
@@ -763,10 +764,11 @@ Single-file apps that share a design system:
   THE BUTTON IN THE BAR IS THE SAME SAND AND MOVES TOO, on request ("so it doesn't look like a stock photo", "the voice icon needs
   to match in with it"): the ball turns and the voice bars in it are grains as well, twenty drawings a second at most and none
   while a page is over it.
-  WHAT WAS SAID IS A SMALL BUBBLE over the list (`fuSaidBub`), on request ("very small... like a bubble"), two lines and a
-  press for the rest: it was the biggest thing on the page.
+  WHAT WAS SAID IS A SMALL BUBBLE over the list (`fuSaidBub`), on request ("very small... like a bubble"), since it was the
+  biggest thing on the page, AND THE WHOLE OF IT, on request ("you should see everything that you said"): it was two lines with
+  a press for the rest.
   SAY "REMOVE" WHILE TALKING AND WHAT WAS JUST SAID GOES (`SAY_WIPE`, `fuSayWiped`), on request ("in case I can see that it's
-  wrong"): the words fade out, it says Removed. Go again, and it goes on listening. Only where the word ends what was said and
+  wrong"): the words go back into the sand, it says Removed. Go again, and it goes on listening. Only where the word ends what was said and
   nothing follows for 0.8 s; a sentence that OPENS on remove is still about the day, and nothing logged is ever touched by it.
   The phone keeps sending the words that went, so only what comes after the last of them counts (`fuSayAfter`).
   It is also to ask out loud in a voice that is not like Siri, with voices to pick in Settings: neither is built yet.

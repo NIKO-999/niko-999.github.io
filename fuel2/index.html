@@ -135,7 +135,7 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 8px) var(
 /* FOUR PLACES AND ONE ACTION IN THE MIDDLE OF THEM, on request with Solva's new look, where there was a pill of
    icons and words with the button beside it: icons alone on the page, the one you are on white, and the page
    fading to black behind them. Adding food is the thing the app is opened for, so it is no fifth tab: it is the
-   orb, or a clear glass plus where there is no microphone. The words are each button's aria-label */
+   ball of sand that listens, or a clear glass plus where there is no microphone. The words are each button's aria-label */
 .fu-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding-bottom: calc(var(--safe-b) + 6px); pointer-events: none; }
 .fu-dock::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% + 46px); background: linear-gradient(transparent, rgba(0, 0, 0, .6) 20%, rgba(0, 0, 0, .95) 38%, #000 46%); }
 .fu-dock > * { pointer-events: auto; }
@@ -164,10 +164,10 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 .fu-orbm { position: absolute; inset: 0; padding: 0; border-radius: 50%; background: none; }
 /* THE WORDS ARE IN THE BALL, on request, small and faded and never bold: the grains' own pale tone, with none of
    the app's colour in it and no light behind it. At 24 points and tinted they "just feel wrong". TWO LINES AND NO MORE, on request: the
-   newest two, in the middle, and a line before them fades as it goes up. All of it is on the list after */
+   newest two, in the middle, and the ones before them break back into sand. All of it is on the list after */
 .fu-orbt { position: absolute; left: 16%; right: 16%; top: calc(47% - 1.44em); height: 2.88em; margin: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 18px; font-weight: 400; line-height: 1.44; letter-spacing: 0; color: color-mix(in srgb, var(--sand) 82%, transparent); overflow-wrap: anywhere; pointer-events: none; transition: opacity .2s; } .fu-orbt > span { flex: none; } .fu-orbt.is-dim > span { text-wrap: balance; }
 .fu-orbt.is-xl { justify-content: flex-end; }
-.fu-orbt > span { transition: opacity .24s ease; } .fu-orbt.is-wiped > span { opacity: 0; } .fu-orbt i { display: inline-block; max-width: 100%; font-style: normal; animation: fuOrbI .5s .3s ease backwards; transition: opacity .4s ease; } .fu-orbt i.is-old { opacity: 0; }
+.fu-orbt > span { transition: opacity .24s ease; } .fu-orbt.is-wiped > span { opacity: 0; } .fu-orbt i { display: inline-block; max-width: 100%; font-style: normal; animation: fuOrbI .5s .3s ease backwards; transition: opacity .4s ease; } .fu-orbt i.is-old { opacity: 0; transition: none; }
 .fu-orbw .fu-orb { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; }
 .fu-orbg { position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; pointer-events: none; } @keyframes fuOrbI { from { opacity: 0; } }
 .fu-orbh { position: absolute; left: 0; right: 0; top: calc(50% + var(--od) / 2 + 26px); margin: 0; padding: 0 40px; font-size: 15px; line-height: 1.45; color: var(--dim); text-align: center; text-wrap: balance; transition: opacity .3s; } .fu-orbh.is-off, .fu-orbs.is-ans .fu-orbh { opacity: 0; }
@@ -175,7 +175,7 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 .fu-orbf { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 10px); padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .fu-orba { flex: 1; max-width: 460px; min-height: 58px; padding: 0 18px; border-radius: 29px; font-size: 16px; font-weight: 600; background: var(--go); color: var(--on-go); animation: fuAnsIn .4s var(--ease) both; }
 .fu-orbf .fu-fab { display: none; } .fu-orbs.is-ans .fu-orbf .fu-fab { display: grid; animation: fuAnsIn .4s var(--ease) both; }
-/* the answer: the figure in the glass as Today's is in its ring, and under it a line, the stretch as thin
+/* the answer: the figure in the ball as Today's is in its ring, and under it a line, the stretch as thin
    bars and the rest on a card */
 .fu-orbs.is-ans .fu-orbt { opacity: 0; }
 .fu-ans { position: absolute; inset: 0; pointer-events: none; } .fu-ans.is-off { opacity: 0; transition: opacity .2s; } .fu-ans.is-off * { animation: none; } @keyframes fuAnsIn { from { opacity: 0; transform: translateY(14px); } }
@@ -605,8 +605,6 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 /* WHAT YOU SAID IS A SMALL BUBBLE, on request ("very small... like it was saying it back"): it was the biggest thing
    on the page, five lines of it over the list it became. Two lines, and a press opens the rest */
 .fu-said { width: fit-content; max-width: min(82%, 340px); margin: 6px 0 14px auto; padding: 7px 13px; border-radius: 16px 16px 4px 16px; background: var(--card2); color: var(--dim); font-size: 12px; line-height: 1.4; text-align: left; overflow: hidden; overflow-wrap: anywhere; }
-.fu-said > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .fu-said.is-open > span { display: block; }
-.fu-said[role="button"] { cursor: pointer; position: relative; }
 #fuSayList .fu-frw.is-out > .fu-row, #fuRmList .fu-frw.is-out > .fu-row { opacity: .45; }
 /* "Set the amount" is the one instruction on its row: the row is quiet round it, the words are not */
 #fuSayList .fu-frw.is-out.is-set > .fu-row { opacity: 1; }
@@ -3772,20 +3770,11 @@ var SAY_SPLIT = /\s*(,|\bno wait\b|\bno sorry\b|\bwait no\b|\boh wait\b|\bsorry 
 var SAY_AKA = [[/\bavos?\b/g, 'avocado'], [/\bchoccy\b|\bchocs?\b/g, 'chocolate'], [/\byogurts?\b/g, 'yoghurt'], [/\btoast\b/g, 'bread'], [/\bprotein shakes?\b/g, 'whey protein'], [/\b(?:weet ?bix|wheat ?bix|weetabix)\b/g, 'wheat biscuits'], [/\bvegemite\b/g, 'yeast extract'],
   [/\bspuds?\b/g, 'potato'], [/\bchook\b/g, 'chicken'], [/\b(?:jasmine|basmati|steamed|boiled) rice\b/g, 'white rice'], [/\b(?:lattes?|cappuccinos?)\b/g, 'flat white'], [/\bkumara\b/g, 'sweet potato'], [/\boatmeal\b/g, 'oats'], [/\bsnags?\b/g, 'sausage'], [/\b(?:long black|short black|espresso|americano)s?\b/g, 'black coffee'], [/\bporridge\b/g, 'oats'], [/\b(?:hommus|hummous|houmous)\b/g, 'hummus'],
   [/\bpb\b/g, 'peanut butter'], [/\boj\b/g, 'orange juice'], [/\broo\b/g, 'kangaroo'], [/\b(?:hard |soft )?(?:boiled|poached|scrambled|fried) eggs?\b/g, 'egg'], [/\beggs? (?:hard |soft )?(?:boiled|poached|scrambled|fried)\b/g, 'egg']];
-/* what was said, in its bubble. Longer than two lines, it is a button that opens and shuts */
+/* WHAT WAS SAID, ALL OF IT, in a small bubble: on request, since the ball shows only the newest two lines of it.
+   It was cut to two lines here as well, with a press for the rest */
 function fuSaidBub(text, id, how) {
-  var w = el('<p class="fu-said"><span></span></p>'), t = w.firstChild; if (id) w.id = id;
-  t.textContent = text; w.setAttribute('aria-label', (how || 'You said') + ' ' + text); w.setAttribute('role', 'note');
-  function turn() {
-    var h0 = w.offsetHeight, on = w.classList.toggle('is-open'); w.setAttribute('aria-expanded', on ? 'true' : 'false'); var h1 = w.offsetHeight;
-    if (w.animate && !fuReduced() && h0 !== h1) { if (!on) w.classList.add('is-open'); w.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' }).onfinish = function () { if (w.getAttribute('aria-expanded') === 'false') w.classList.remove('is-open'); }; }
-  }
-  requestAnimationFrame(function () {
-    if (t.scrollHeight <= t.clientHeight + 2) return;
-    w.setAttribute('role', 'button'); w.tabIndex = 0; w.setAttribute('aria-expanded', 'false');
-    w.addEventListener('click', turn); w.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); turn(); } });
-  });
-  return w;
+  var w = el('<p class="fu-said" role="note"></p>'); if (id) w.id = id;
+  w.textContent = text; w.setAttribute('aria-label', (how || 'You said') + ' ' + text); return w;
 }
 /* THE WORDS IN THE BOX ARE THE WORDS THAT ARE USED. The phone's reader
    sends what it has so far, over and over, and two things it does lost
@@ -4687,48 +4676,60 @@ function fuOrbOpen(meal, k, o) {
   k = k || fuDay;
   var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt() + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM"></button></div><p class="fu-orbh is-off" id="fuOrbH" aria-live="polite" aria-hidden="true"></p><div class="fu-orbf"><button type="button" class="fu-fab is-orb" id="fuOrbB" aria-label="Ask or say something else">' + fuOrbArt() + '</button></div></div>');
   var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement, was = null, foot = null, next = null, asking = 0, last = null, box = $('.fu-orbw', ov), gl = null, hint = $('#fuOrbH', ov), shown = '';
-  /* TWO LINES, on request: the newest two are the ones seen, and a word above them is on its way out */
+  /* TWO LINES, on request: the newest two are the ones seen, and a word above them is gone back into the sand */
   function fit() {
     t.classList.remove('is-xl'); var L = $$('i', t), z = L[L.length - 1], h = z ? z.offsetHeight : 0; if (!z) return;
     t.classList.toggle('is-xl', t.firstChild.offsetHeight > t.clientHeight + 2); var b = z.offsetTop + h; L.forEach(function (n) { n.classList.toggle('is-old', b - n.offsetTop - n.offsetHeight > h * 1.5); });
   }
   /* a word is a thing of its own. One already there GLIDES to its new place as the line grows, or fades across
-     where that is another line; only what was not there comes up; a word put right is a new one */
+     where that is another line; only what was not there comes up; a word put right is a new one. ONE PUSHED OUT BY THE THIRD LINE BREAKS INTO SAND
+     where it stands, on request, and does not move first */
   function spot(n, R) { var r = n.getBoundingClientRect(); return [r.left - R.left, r.top - R.top]; }
   function say(x, dim, tip) {
-    plain(); var sp = t.firstChild, had = sp && shown && !dim ? $$('i', sp) : [], w = x.split(' '), i = 0, soft = !fuReduced() && !!t.animate, R = t.getBoundingClientRect(), at, fresh = [];
+    plain(); var sp = t.firstChild, had = sp && shown && !dim ? $$('i', sp) : [], w = x.split(' '), i = 0, soft = !fuReduced() && !!t.animate, R = t.getBoundingClientRect(), at, fresh = [], left = [], pos;
     while (i < w.length && i < had.length && had[i].textContent === w[i]) i++;
-    had = had.slice(0, i); at = soft ? had.map(function (n) { return spot(n, R); }) : [];
+    had = had.slice(0, i); at = soft ? had.map(function (n) { return spot(n, R); }) : []; pos = had.map(function (n) { return n.classList.contains('is-old') ? null : [n.offsetLeft, n.offsetTop]; });
     if (!i) { t.textContent = ''; sp = t.appendChild(document.createElement('span')); } else while (had[i - 1].nextSibling) had[i - 1].nextSibling.remove();
     w.slice(i).forEach(function (q, j) { if (i + j) sp.appendChild(document.createTextNode(' ')); var n = sp.appendChild(document.createElement('i')); n.textContent = q; fresh.push(n); });
     t.classList.toggle('is-dim', !!dim); shown = dim ? '' : x; fit(); tell(tip || '');
-    if (soft) had.forEach(function (n, j) { if (n._m) n._m.cancel(); var p = spot(n, R), dx = at[j][0] - p[0], dy = at[j][1] - p[1]; if (Math.abs(dx) + Math.abs(dy) > .5) n._m = Math.abs(dx) > 60 ? n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease' }) : n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2, .8, .2, 1)' }); });
-    if (soft && !window.__fuCalm) grains(fresh);
+    var hold = had.some(function (n, j) { return pos[j] && n.classList.contains('is-old'); }) ? 130 : 0;
+    if (soft) had.forEach(function (n, j) {
+      if (n._m) n._m.cancel(); var old = n.classList.contains('is-old'); if (old && !pos[j]) return;
+      var p = spot(n, R), dx = at[j][0] - p[0], dy = at[j][1] - p[1], tr = 'translate(' + dx + 'px,' + dy + 'px)';
+      if (old) { left.push([n, pos[j][0], pos[j][1]]); n._m = n.animate([{ transform: tr, opacity: 1 }, { transform: tr, opacity: 0 }], { duration: 170, easing: 'ease' }); }
+      else if (Math.abs(dx) + Math.abs(dy) > .5) n._m = Math.abs(dx) > 60 ? n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: hold, fill: 'backwards', easing: 'ease' }) : n.animate([{ transform: tr }, { transform: 'none' }], { duration: 460, delay: hold, fill: 'backwards', easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    });
+    if (soft && !window.__fuCalm) grains(fresh, left);
   }
   /* A WORD GATHERS OUT OF THE BALL'S OWN GRAINS and is then plain, small letters: they come up out of the bottom of
-     it to where each letter is, and let go as the word comes through */
+     it to where each letter is, and let go as the word comes through. ONE THAT GOES IS THE SAME THE OTHER WAY, on request:
+     its letters come apart where they stand and run up into the top of the ball, never down through the line that is
+     taking their place, which waits a moment for them */
   var gr = null, gq = [], gf = 0, gx = null;
-  function grains(L) {
+  function grains(L, left) {
     var fs = parseFloat(getComputedStyle(t).fontSize) || 18, fam = getComputedStyle(t).fontFamily, dp = Math.min(2, window.devicePixelRatio || 1), W = box.offsetWidth, B = box.getBoundingClientRect(), sc = B.width / W || 1, c, now = performance.now(), tm = t.style.transform, col = fuAcc();
     if (!gr) { gr = document.createElement('canvas'); gr.className = 'fu-orbg'; gr.setAttribute('aria-hidden', 'true'); box.insertBefore(gr, t); gx = gr.getContext('2d'); t._g = gr; gr.style.transform = tm; }
     if (gr.width !== Math.round(W * 1.4 * dp)) { gr.width = gr.height = Math.round(W * 1.4 * dp); } gr._d = dp;
     c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    L.slice(-9).forEach(function (n, wi) {
-      var w = Math.ceil(n.offsetWidth) + 2, h = Math.ceil(n.offsetHeight), Q = 2, px = [], x, y, d, i, G = [];
-      if (n.classList.contains('is-old')) return; c.canvas.width = w * Q; c.canvas.height = h * Q; c.font = '400 ' + fs * Q + 'px ' + fam; c.textBaseline = 'alphabetic'; c.fillText(n.textContent, 0, (h / 2 + fs * .364) * Q);
+    function pour(n, ox, oy, late, out) {
+      var w = Math.ceil(n.offsetWidth) + 2, h = Math.ceil(n.offsetHeight), Q = 2, px = [], x, y, d, i, G = [], N = Math.min(230, 60 + n.textContent.length * 22);
+      c.canvas.width = w * Q; c.canvas.height = h * Q; c.font = '400 ' + fs * Q + 'px ' + fam; c.textBaseline = 'alphabetic'; c.fillText(n.textContent, 0, (h / 2 + fs * .364) * Q);
       d = c.getImageData(0, 0, w * Q, h * Q).data; for (y = 0; y < h * Q; y++) for (x = 0; x < w * Q; x++) if (d[(y * w * Q + x) * 4 + 3] > 110) px.push(x / Q, y / Q); if (!px.length) return;
-      /* where the word stands in the box, less how far the ball has carried the two of them */
-      var ox = t.offsetLeft + n.offsetLeft, oy = t.offsetTop + n.offsetTop, N = Math.min(230, 60 + n.textContent.length * 22);
-      for (i = 0; i < N; i++) { var j = (Math.random() * (px.length / 2) | 0) * 2, a = -Math.PI / 2 + (Math.random() - .5) * 2.5, q = W * .5 * (.78 + Math.random() * .16); G.push([W / 2 + Math.cos(a) * q, W / 2 - Math.sin(a) * q, ox + px[j], oy + px[j + 1], Math.random(), Math.random()]); }
-      gq.push({ t: now + wi * 45, g: G, n: n, x: ox, y: oy, dx: 0, dy: 0 });
-    });
+      for (i = 0; i < N; i++) { var j = (Math.random() * (px.length / 2) | 0) * 2, a = (out ? 1 : -1) * Math.PI / 2 + (Math.random() - .5) * 2.5, q = W * .5 * (.78 + Math.random() * .16), f = [W / 2 + Math.cos(a) * q, W / 2 - Math.sin(a) * q], l = [ox + px[j], oy + px[j + 1]]; G.push((out ? l.concat(f) : f.concat(l)).concat(Math.random(), Math.random())); }
+      gq.push({ t: now + late, g: G, n: n, x: ox, y: oy, dx: 0, dy: 0, out: out });
+    }
+    /* where each stands in the box, less how far the ball has carried them all */
+    L.filter(function (n) { return !n.classList.contains('is-old'); }).slice(-9).forEach(function (n, i) { pour(n, t.offsetLeft + n.offsetLeft, t.offsetTop + n.offsetTop, i * 45, false); });
+    (left || []).slice(-14).forEach(function (q, i) { pour(q[0], t.offsetLeft + q[1], t.offsetTop + q[2], i * 9, true); });
     if (!gf) gf = requestAnimationFrame(run);
     function run(ms) {
       gf = 0; if (gone || !gr.isConnected) return; var dp = gr._d, off = W * .2, i, k; gx.setTransform(dp, 0, 0, dp, off * dp, off * dp); gx.clearRect(-off, -off, W * 1.4, W * 1.4);
-      gq = gq.filter(function (q) { return ms - q.t < 900; }); var tint = 'rgb(' + col.map(Math.round).join() + ')';
+      gq = gq.filter(function (q) { return ms - q.t < (q.out ? 1250 : 900); }); var tint = 'rgb(' + col.map(Math.round).join() + ')';
       gq.forEach(function (q) {
-        var s = (ms - q.t) / 1000; if (s < 0) return; if (q.n.isConnected) { q.dx += (t.offsetLeft + q.n.offsetLeft - q.x - q.dx) * .2; q.dy += (t.offsetTop + q.n.offsetTop - q.y - q.dy) * .2; }
-        for (i = 0; i < q.g.length; i++) { k = q.g[i]; var u = Math.max(0, Math.min(1, (s - k[4] * .16) / .46)), e = 1 - Math.pow(1 - u, 3), b = Math.sin(Math.PI * u) * 16 * (k[5] - .5), al = Math.min(1, u * 5) * (1 - Math.max(0, Math.min(1, (s - .5) / .32))); if (al <= .01) continue;
+        var s = (ms - q.t) / 1000; if (s < 0 && !q.out) return; if (!q.out && q.n.isConnected) { q.dx += (t.offsetLeft + q.n.offsetLeft - q.x - q.dx) * .2; q.dy += (t.offsetTop + q.n.offsetTop - q.y - q.dy) * .2; }
+        for (i = 0; i < q.g.length; i++) { k = q.g[i];
+          if (q.out) { var v = Math.max(0, Math.min(1, (s - k[4] * .14) / .9)), o = 1 - Math.pow(1 - v, 2.4), z = Math.sin(Math.PI * v) * 22 * (k[5] - .5), y = v < .45 ? 1 : (1 - v) / .55; if (y <= .01) continue; gx.globalAlpha = y * (.5 + .5 * k[5]); gx.fillStyle = '#e2dad5'; gx.fillRect(k[0] + (k[2] - k[0]) * o * o + z - .5, k[1] + (k[3] - k[1]) * o - .5, 1.05, 1.05); continue; }
+          var u = Math.max(0, Math.min(1, (s - k[4] * .16) / .46)), e = 1 - Math.pow(1 - u, 3), b = Math.sin(Math.PI * u) * 16 * (k[5] - .5), al = Math.min(1, u * 5) * (1 - Math.max(0, Math.min(1, (s - .5) / .32))); if (al <= .01) continue;
           gx.globalAlpha = al * (.45 + .55 * k[5]); gx.fillStyle = e < .62 && k[5] > .35 ? tint : '#e2dad5'; gx.fillRect(k[0] + (k[2] + q.dx - k[0]) * e + b - .5, k[1] + (k[3] + q.dy - k[1]) * e - b * .5 - .5, 1.05, 1.05); }
       });
       gx.globalAlpha = 1; if (gq.length) gf = requestAnimationFrame(run); else gx.clearRect(-off, -off, W * 1.4, W * 1.4);
@@ -4809,9 +4810,9 @@ function fuOrbOpen(meal, k, o) {
     if (!fuSayParse(text).length && !S.ai) { say('No food in that', true, 'Tap to try again'); return; }
     to(function () { return fuSaySheet(fuSayMeal(text) || meal, fuSayDay(text, k), text, {}); });
   }
-  /* the words fade out of the glass before it says so, and new ones coming in take their place at once */
+  /* the words go back into the sand before it says so, and new ones coming in take their place at once */
   var wp = 0;
-  function wiped() { if (gone) return; if (gl) gl.quiet(); t.classList.add('is-wiped'); clearTimeout(wp); wp = setTimeout(function () { wp = 0; if (!gone) say('Removed. Go again', true); t.classList.remove('is-wiped'); }, fuReduced() ? 0 : 260); }
+  function wiped() { if (gone) return; if (gl) gl.quiet(); if (!t.classList.contains('is-wiped') && !fuReduced() && !window.__fuCalm) grains([], $$('i', t).filter(function (n) { return !n.classList.contains('is-old'); }).map(function (n) { return [n, n.offsetLeft, n.offsetTop]; })); t.classList.add('is-wiped'); clearTimeout(wp); wp = setTimeout(function () { wp = 0; if (!gone) say('Removed. Go again', true); t.classList.remove('is-wiped'); }, fuReduced() ? 0 : 260); }
   function go(again) {
     last = was; was = null; asking++; think(false); live(true); shown = ''; say(again === true ? 'Removed. Go again' : last ? 'What else?' : 'What did you eat?', true);
     h = fuHearOnce({ hints: fuSayHints(), pause: 2400, level: function (v) { if (gl) gl.level(v); }, wiped: wiped, words: function (x) { if (!gone && x && x !== shown) { if (wp) { clearTimeout(wp); wp = 0; t.classList.remove('is-wiped'); } say(x); if (gl) gl.word(); } }, stopping: function () { if (!gone) { ov.classList.remove('is-live'); if (gl) gl.quiet(); if (t.classList.contains('is-dim')) say('Got it\u2026', true); } }, done: done });
