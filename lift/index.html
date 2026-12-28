@@ -3516,11 +3516,14 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lb-shut, .lb-shut body { background: #000 !important; overflow: hidden; }
 .lb-shut body > :not(#lbShut) { transition: scale .6s cubic-bezier(.5, 0, .75, .4); scale: .8; transform-origin: 50vw 50vh; }
 @keyframes lb-dark { to { opacity: 1; } }
-#lfCount { position: fixed; inset: 0; z-index: 380; background: #000; overflow: hidden; touch-action: none; animation: lf-cdin .16s ease both; transition: opacity .42s ease; }
-#lfCount.is-out { opacity: 0; pointer-events: none; }
+#lfCount { position: fixed; inset: 0; z-index: 380; background: #000; overflow: hidden; touch-action: none; animation: lf-cdin .16s ease; }
+#lfCount.is-out { pointer-events: none; animation: lf-cdout .6s ease-in forwards; }
+/* the workout opens behind it, and must not be seen through it while it comes in */
+.is-cdin .lf-session, .is-cdin .lf-scrim { opacity: 0 !important; }
 #lfCount canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #lfCount > i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.2, .8, .3, 1); background: linear-gradient(0deg, var(--log), color-mix(in srgb, var(--log) 55%, #000) 24%, color-mix(in srgb, var(--log) 18%, #000) 52%, transparent 82%); }
 @keyframes lf-cdin { from { opacity: 0; } }
+@keyframes lf-cdout { to { opacity: 0; } }
 #lbHi { position: fixed; inset: 0; z-index: 390; background: #000; overflow: hidden; }
 #lbHi.is-out { opacity: 0; transition: opacity .4s ease; }
 #lbHi > svg { position: absolute; inset: 0; animation: lb-in .9s ease both; }
@@ -7429,7 +7432,7 @@ function lfCount() {
   var D = ['3', '2', '1'].map(function (t) { return lfAsh.word(t, px, Math.round(box), Math.round(px * 1.1), N); }), P = [];
   for (var i = 0; i < N; i++) { var q = D[0][i % D[0].length], a = R() * 6.283, m = Math.max(W, H) * (.35 + R() * .5); P.push({ i: q.i, k: q.k, u: R(), q: R(), e: q.e, x: cx + Math.cos(a) * m, y: cy + Math.sin(a) * m, vx: 0, vy: 0, s: 2.3 + Math.pow(R(), 3) * 3 }); }
   function hit(f) { P.forEach(function (p) { var dx = p.x - cx, dy = p.y - cy, m = Math.sqrt(dx * dx + dy * dy) + 1, v = f * (.35 + p.u); p.vx += dx / m * v + (p.q - .5) * f * .6; p.vy += dy / m * v + (p.u - .5) * f * .6; }); }
-  function out() { if (done) return; done = 1; c.classList.add('is-out'); setTimeout(function () { if (lfAshGl.c && c.contains(lfAshGl.c)) lfAshGl.c.remove(); c.remove(); }, 460); }
+  function out() { if (done) return; done = 1; c.classList.add('is-out'); setTimeout(function () { if (lfAshGl.c && c.contains(lfAshGl.c)) lfAshGl.c.remove(); c.remove(); }, 640); }
   function step(n) { at = n; if (n < 3) { c.dataset.n = 3 - n; if (n) hit(620); lfBig('count'); li.style.transform = 'scaleY(' + L[n] + ')'; } else { hit(2300); lfBig('go'); out(); } }
   var last = 0; function frame(T) {
     if (!c.isConnected) return; T /= 1000; if (!t0) { t0 = T; last = T; } var t = T - t0, dt = Math.min(.034, T - last), n = Math.min(3, Math.floor(t / BT)); last = T; if (!done && n > at) step(n);
@@ -7438,7 +7441,7 @@ function lfCount() {
     P.forEach(function (p, i) { if (pull) { var q = Q[i % Q.length], k = 260 + p.u * 320; p.vx += (cx + q.x - p.x) * k * dt; p.vy += (cy + q.y - p.y) * k * dt; } p.vx *= z; p.vy *= z; p.x += p.vx * dt; p.y += p.vy * dt; lfAsh.put(g, p.i, lfAsh.tone(p.k), p.x, p.y, p.s, (.55 + .45 * p.q) * 1.15, T * (.4 + p.q) + p.u * 20); });
     lfAshGl.shut(); g.globalAlpha = 1; requestAnimationFrame(frame);
   }
-  c.addEventListener('click', function (e) { e.stopPropagation(); out(); }); document.body.appendChild(c); requestAnimationFrame(frame); return true;
+  c.addEventListener('click', function (e) { e.stopPropagation(); out(); }); document.body.appendChild(c); var de = document.documentElement; de.classList.add('is-cdin'); setTimeout(function () { de.classList.remove('is-cdin'); }, 240); requestAnimationFrame(frame); return true;
 }
 function lfStart(rt) {
   rt = lfKept(rt);
