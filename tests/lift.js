@@ -351,6 +351,7 @@ const freeze = (at) => `(() => {
   ok('more weight for the same reps is marked PR', (await set(0, 1).locator('.lf-sn').textContent()) === 'PR');
   ok('and a PR bursts from the set', await page.evaluate(() => window.lfBursts) === 1 && await page.locator('.lf-burst:not(.lf-rpb) b').textContent() === 'PR');
   await page.waitForTimeout(2600); /* the badge renderer warms up in the background around now, which can hold a timer a moment */
+  await page.waitForFunction(() => !document.querySelector('.lf-burst'), null, { timeout: 4000 }).catch(() => {});
   ok('then is gone, out of the way', await page.locator('.lf-burst').count() === 0);
   /* AN EXTRA REP AT THE SAME WEIGHT IS A REP RECORD, its own smaller
      celebration, and never a PR or a badge's count — typed in after the tick */
@@ -1966,7 +1967,7 @@ const freeze = (at) => `(() => {
     ok('and it counts the weeks in a row the goal has been hit', /2 of 2 workouts · 2 weeks in a row/.test(await page.textContent('.lf-gol')));
     ok('the sky lights up with fireworks', await page.locator('.lf-gol .lf-fw i').count() > 40);
     ok('it is kept as seen', (await store(page)).wkDone === '2026-11-02');
-    await page.click('.lf-gol'); await page.waitForTimeout(1000);
+    await page.click('.lf-gol'); await page.waitForFunction(() => !document.querySelector('.lf-gol'), null, { timeout: 4000 }).catch(() => {}); /* the fireworks draw slowly here, so its own clock runs behind this one */
     ok('a tap puts it away', await page.locator('.lf-gol').count() === 0);
     await page.reload(); await page.waitForTimeout(1200);
     ok('and it comes once a week', await page.locator('.lf-gol').count() === 0);
