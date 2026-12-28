@@ -37,7 +37,7 @@ Single-file apps that share a design system:
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
   (`lfCyPastSheet`). A Flo file or Apple Health is not built: neither has been
-  tried on real data.
+  tried on real data. So nothing in the app names Flo, on request.
   iCloud backup (`icl*`, tested by `tests/icloud.js`): on request, in place of any
   sign-up; nothing in the app or on its site talks about accounts, and the site
   no longer says "No ads" either, on request, only "Free for iPhone". It saves by itself to the person's own iCloud key-value
