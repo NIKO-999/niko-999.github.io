@@ -86,7 +86,8 @@ Single-file apps that share a design system:
   `lfMachJoin` runs whenever a record is read and moves the sets to one. It joins marked
   machines only, never two exercises of your own.
   Manage (Your splits, `lfProgManage`) is a line a split, on request ("cleaner"):
-  a press opens the exercise menu's card of icons (`lfMenuPop`) with Share, Rename
+  a press opens the exercise menu's card of icons (`lfMenuPop`) with Use (on request,
+  the split goes on from here; not offered on the one you are on), Share, Rename
   and Remove, where each split had been a card with its own buttons, fourteen in
   all. It is filled in where it stands, and for 600 ms after Remove a press on the
   list is nothing, since a double tap's second lands on the next split.

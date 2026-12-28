@@ -2559,7 +2559,14 @@ const freeze = (at) => `(() => {
     const pgHas = async (pg, k) => { await pg.locator('.lf-sheet .lf-li[data-p="' + k + '"]').last().click(); await pg.waitForTimeout(350); const r = await pg.evaluate(() => [...document.querySelectorAll('#lfExMenu .lf-xm-c')].map((x) => x.dataset.a + (x.disabled ? '-off' : '')).join()); await pg.keyboard.press('Escape'); await pg.waitForTimeout(350); return r; };
     await o.page.click('#lfProgMg'); await settle(o.page);
     ok('Manage is a line a split and nothing else, 44 or more to press, the one in use marked, and no button on the list for what can be done to one', await o.page.evaluate(() => { const L = [...document.querySelectorAll('.lf-pgl .lf-li')]; return L.length === 7 && L.every((x) => x.getBoundingClientRect().height >= 44 && x.querySelectorAll('button').length === 0) && L.filter((x) => x.querySelector('em')).length === 1 && L.find((x) => x.querySelector('em')).dataset.p === 'ul' && document.querySelectorAll('.lf-pgl button').length === 8; }));
-    ok('pressing a line opens its menu, with Share and Remove', (await pgHas(o.page, 'ppl')) === 'share,rm');
+    ok('pressing a line opens its menu, with Use, Share and Remove, and the one you are on does not offer Use', (await pgHas(o.page, 'ppl')) === 'use,share,rm' && (await pgHas(o.page, 'ul')) === 'share,rm');
+    {
+      const cur = () => o.page.evaluate(() => [...document.querySelectorAll('.lf-pgl .lf-li')].filter((x) => x.querySelector('em')).map((x) => x.dataset.p).join());
+      const f0 = JSON.stringify((await store(o.page)).focus); await pgDo(o.page, 'ppl', 'use');
+      const a = [(await store(o.page)).prog, await cur()]; await o.page.locator('.lf-toast button').last().click(); await o.page.waitForTimeout(500);
+      const b = [(await store(o.page)).prog, await cur(), JSON.stringify((await store(o.page)).focus) === f0];
+      ok('Use turns that split on where the list stands, and Undo goes back to the one before', a.join() === 'ppl,ppl' && b.join() === 'ul,ul,true', { a, b });
+    }
     await pgDo(o.page, 'ppl', 'rm');
     ok('removing one takes it off the strip and keeps it to restore', (await strip()).length === 6 && !(await strip()).includes('PPL') && await o.page.locator('.lf-pgl .is-gone .lf-li').count() === 1 && (await store(o.page)).hp.join() === 'ppl');
     ok('and the program that is on can be removed too, which turns another one on', await (async () => { await pgDo(o.page, 'ul', 'rm'); const st = await store(o.page); return st.prog !== 'ul' && st.hp.indexOf('ul') >= 0 && (await strip()).indexOf('Upper / lower') < 0; })());
@@ -2627,7 +2634,7 @@ const freeze = (at) => `(() => {
     ok('it survives a reload and is still the program on', (await store(t.page)).prog === st.prog && (await store(t.page)).pg.length === 1);
     await t.page.click('.lf-bar [data-v="lib"]'); await settle(t.page); await t.page.click('#lfProgMg'); await settle(t.page);
     /* A PROGRAM YOU MADE CAN BE RENAMED; one that comes with the app cannot */
-    ok('a program you added has Rename, and the ones that come with the app do not', (await pgHas(t.page, st.prog)) === 'share,rename,rm' && (await pgHas(t.page, 'ul')) === 'share,rm');
+    ok('a program you added has Rename, and the ones that come with the app do not', (await pgHas(t.page, st.prog)) === 'share,rename,rm' && (await pgHas(t.page, 'ul')) === 'use,share,rm');
     await pgDo(t.page, st.prog, 'rename');
     await t.page.locator('#lfPgRn').fill('Renamed split'); await t.page.locator('#lfPgRnGo').click(); await settle(t.page);
     ok('renaming keeps the days and changes the name on the strip and in the record', (await store(t.page)).pg[0].n === 'Renamed split' && (await store(t.page)).pg[0].d.length === 6 && (await t.page.evaluate(() => [...document.querySelectorAll('#lfProg button')].map((x) => x.textContent))).includes('Renamed split'));

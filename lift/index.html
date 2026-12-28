@@ -11790,6 +11790,10 @@ function lfProgSwitch(k) {
   S.prog = k; if (S.pick && S.pick.d === ymd(today()) && !lfProg().days.concat(S.rt).some(function (x) { return x.id === S.pick.id; })) S.pick = null;
   return was;
 }
+function lfProgUse(k) {
+  var fr = S.fresh, was = lfProgSwitch(k); lfSave(); lfRender();
+  lfToast(PROGRAMS[k].n + ' is on', function () { S.prog = was.prog; S.focus = JSON.parse(was.focus); S.pick = was.pick; S.fresh = fr; lfSave(); lfRender(); if (lfMgRe) lfMgRe(); });
+}
 function lfB64(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function lfUnB64(c) { c = c.replace(/-/g, '+').replace(/_/g, '/'); while (c.length % 4) c += '='; return decodeURIComponent(escape(atob(c))); }
 function lfProgPack(k) {
@@ -12401,6 +12405,8 @@ function lfProgManage() {
     vis.forEach(function (k) {
       var p = PROGRAMS[k], n = p.days.filter(function (r) { return !r.choice; }).length;
       var rows = [['Share', I('M12 15V3.500M7.500 8L12 3.500 16.500 8M5 12v7.500h14V12'), did(function () { lfProgShare(k); }), false, '', '', 'share']];
+      /* USING A SPLIT IS THE FIRST THING IN ITS MENU, on request: it could only be done from Quick actions. The one you are on does not offer it. */
+      if (S.prog !== k || lfNew()) rows.unshift(['Use this split', I('M5 12.500l4.500 4.500L19 7.500'), did(function () { lfProgUse(k); draw(); }), false, '', 'Use', 'use']);
       if (p.mine) rows.push(['Rename', I('M4 20l1-4L16.500 4.500l3 3L8 19zM14 7l3 3'), did(function () { lfProgRename(k, draw); }), false, '', '', 'rename']);
       rows.push(['Remove', I('M6 6l12 12M18 6L6 18'), did(function () { lfProgRemove(k); draw(); }), vis.length < 2, 'is-bad', '', 'rm']);
       box.appendChild(line(k, n + ' day' + (n === 1 ? '' : 's') + (p.mine ? ' · added' : ''), S.prog === k, rows));
