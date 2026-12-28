@@ -607,7 +607,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const base = { unit: 'kg', goal: 3, tour: true, wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', cyQ: 1, wo: [] };
     const w = (id) => ({ id, d: '2026-12-17', n: 'Biceps & shoulders', rt: 'p-thu', x: [{ id: 'curl', n: 'Curl', sets: [{ w: 20, r: 10 }] }], s: new Date('2026-12-17T08:00:00').getTime(), e: new Date('2026-12-17T09:00:00').getTime() });
     const cases = [['a day with Start', base, '2026-12-17T10:00:00', 'lfGo,lfCdq'], ['a day trained once, beside Second session', Object.assign({}, base, { wo: [w('a')] }), '2026-12-17T10:00:00', 'lfAgain'],
-      ['a day trained twice, alone', Object.assign({}, base, { wo: [w('a'), w('b')] }), '2026-12-17T10:00:00', ''], ['a rest day, beside Train anyway', Object.assign({}, base, { rd: { '2026-12-17': 1 } }), '2026-12-17T10:00:00', 'lfGo'],
+      ['a day trained twice, alone', Object.assign({}, base, { wo: [w('a'), w('b')] }), '2026-12-17T10:00:00', ''], ['a rest day, beside Train anyway', Object.assign({}, base, { rd: { '2026-12-17': 1 } }), '2026-12-17T10:00:00', 'lfGo,lfCdq'],
       ['a choice day, beside Other workout', base, '2026-12-20T10:00:00', 'lfOther']];
     const got = [];
     for (const [lab, seed, at, partner] of cases) {
