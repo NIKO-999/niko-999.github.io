@@ -233,7 +233,7 @@ Single-file apps that share a design system:
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
-  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: a flame lit from inside, its number in white, "days". A number that went from white to orange was turned down. ONLY A DAY
+  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: a flame lit from inside, its number in white, "days". THE FLAME HAS TWO TONGUES AND A WIDE FOOT, on report ("That looks like a period"): with one point it was the calendar's own drop. A number that went from white to orange was turned down. ONLY A DAY
   YOU TRAINED ADDS ONE, on request (`lfDayStreakNow`): a rest day, a day off the split and a freeze add nothing and keep it going, and a missed workout ends it unless its week still reached the goal (`lfWkHeld`).
   WHEN IT HAS GONE UP, THE NEXT OPEN SHOWS IT (`lfStkHi`), on request, chosen off six that could be played: yesterday's number in sand falls apart, today's
   comes out of it and flies to its place. Once a rise, over Home and nothing else, a tap skips it, and the number last shown is `lift.stk.v1`, this phone's own.
