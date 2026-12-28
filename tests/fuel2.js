@@ -60,6 +60,10 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
   };
 
   const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] });
+  /* THE LIGHT AND THE SAND ARE A GRAPHICS CHIP'S WORK and this machine has none: every page would draw them by hand,
+     thirty times a second, while eight of these run side by side. So they stand still here, as in Solva's suite, but
+     in the section that is about them (live: true) */
+  { const nc = browser.newContext.bind(browser); browser.newContext = async (o) => { const { live, ...rest } = o || {}, c = await nc(rest); if (!live) await c.addInitScript(() => { window.__fuCalm = 1; }); return c; }; }
   const errors = [], offReq = [], workerReq = [];
   async function ctx(seed, opts = {}) {
     const c = await browser.newContext(Object.assign({}, PHONE, opts.ctx || {}));

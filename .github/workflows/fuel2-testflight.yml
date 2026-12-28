@@ -81,6 +81,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" Info.plist
           /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations~ipad" Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" Info.plist || true
+          # Solva Food is dark only, as Solva is: without this a phone set to light draws a black clock on the black page, and a white keyboard under it
+          /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Dark" Info.plist || /usr/libexec/PlistBuddy -c "Set :UIUserInterfaceStyle Dark" Info.plist
+          /usr/libexec/PlistBuddy -c "Print :UIUserInterfaceStyle" Info.plist | grep -qx Dark
           # fuel2:// is how Lift's Food button opens this app
           /usr/libexec/PlistBuddy -c "Delete :CFBundleURLTypes" Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" Info.plist
