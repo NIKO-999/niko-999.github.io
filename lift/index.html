@@ -3948,6 +3948,8 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-cyk-b s, .lf-cyk-b s.is-up, .lf-cyk-b s.is-dn { --lc: var(--cyo); top: 3px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 12%, transparent), var(--lc) 58%, color-mix(in srgb, var(--lc) 25%, #fff)); } .lf-cyk-b s.is-dn { --lc: var(--cy); transform: scaleX(-1); } .lf-cyk-b s::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; background: radial-gradient(38% 50% at 62% 50%, color-mix(in srgb, var(--lc) 58%, transparent), transparent); }
 .lf-cys-s .is-x { box-shadow: none; background: linear-gradient(color-mix(in srgb, var(--ink) 17%, transparent), color-mix(in srgb, var(--ink) 17%, transparent)) 50% 50% / 60% 1px no-repeat; }
 .lf-cyk-b s:not([class]) { display: none; } /* no change is no light */
+/* a day of the split is named whole */
+.lf-sd .lf-li .lf-li-t b { white-space: normal; overflow: visible; }
 /* the streak at the top of Home */
 .lf-lab u { text-decoration: none; } .lf-lab.has-stk { display: flex; align-items: baseline; white-space: nowrap; } @media (max-width: 359px) { .has-stk > span u { display: none; } } #lfHome .lf-today.is-done > .lf-lab:first-child { margin-bottom: 58px; } #lfHome .lf-today > #lfDone { position: static; display: inline-flex; margin: 0 0 4px; padding: 0; background: none; font-size: 14px; } .lf-stk { position: relative; margin-left: auto; flex: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font: inherit; color: var(--dim); } #lfHome .lf-today .lf-stk span { margin: 0; } #lfHome .lf-today .lf-stk b { margin: 0; } .lf-stk b { position: relative; font-size: 15px; font-weight: 600; color: var(--ink); } .lf-stk::before { content: ''; position: absolute; inset: -14px -8px; }
 .lf-stk b::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 36px; height: 14px; margin-left: -18px; background: radial-gradient(50% 1.2px at 50% 50%, #fff, var(--log) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 50%, transparent), transparent); }
@@ -6538,7 +6540,7 @@ function lfFreezeSheet() {
 function lfStreakHow() {
   var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>'), sn = lfStreakNow();
   /* yours first: it is opened from the streak itself */
-  if (sn) { var sm = lfSum([[sn, sn === 1 ? 'week now' : 'weeks now'], [Math.max(sn, lfStreakBest()), 'your best'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze ready' : 'freezes ready']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
+  if (sn) { var sm = lfSum([[sn, sn === 1 ? 'week now' : 'weeks now'], [Math.max(sn, lfStreakBest()), 'your best'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze' : 'freezes']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
   [['What counts', 'Train on ' + g + ' different days in a week to meet your goal. More than one workout on a day counts as one training day.', '<path d="M5 12.500l4.500 4.500L19 7"/>'],
    ['One week, Monday to Sunday', 'Weeks follow your phone’s clock. Only workouts you have logged count.', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
    ['If you miss a week', 'A finished week below your goal breaks the streak unless freezes bring it up to the goal. You still have the rest of this week to reach your goal.', '<path d="M4 12h5M15 12h5M10.500 8.500l3 7"/>'],
@@ -12484,9 +12486,10 @@ function lfSplitBuild(root, again) {
   [1, 2, 3, 4, 5, 6, 0].forEach(function (w) {
     var r = lfProg().days.filter(function (x) { return x.dow === w; })[0];
     if (!r) return;
-    var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div>' + IC.chev + '</button>');
+    /* how many stands on the right: after the muscles it wrapped, and left its dot hanging at the end of the line */
+    var li = el('<button type="button" class="lf-li"><div class="lf-li-t"><b></b><span></span></div><span class="lf-li-r"></span>' + IC.chev + '</button>');
     $('b', li).textContent = DOW_LONG[r.dow].slice(0, 3) + ' · ' + r.n;
-    $('span', li).textContent = r.choice ? r.sp : (r.sp ? r.sp + ' · ' : '') + r.ex.length + (r.ex.length === 1 ? '\u00a0exercise' : '\u00a0exercises');
+    $('span', li).textContent = r.sp || ''; if (!r.choice) $('.lf-li-r', li).textContent = lfExN(r.ex.length);
     li.addEventListener('click', function () { lfDaySpec(r); });
     $('.lf-list', pc).appendChild(li);
   });
