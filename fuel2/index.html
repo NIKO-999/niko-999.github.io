@@ -538,7 +538,9 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-lt i::before { --la: var(--log); --lb: #c68138; content: ''; position: absolute; inset: 0; animation: fu-drift 15s ease-in-out infinite; background: radial-gradient(34% 6% at 42% 30%, color-mix(in srgb, var(--la) 66%, #fff), color-mix(in srgb, var(--la) 40%, transparent) 46%, transparent), radial-gradient(32% 46% at 74% 56%, var(--lb), color-mix(in srgb, var(--lb) 40%, transparent) 48%, transparent 78%), radial-gradient(50% 50% at 46% 54%, var(--la), color-mix(in srgb, var(--la) 80%, transparent) 38%, color-mix(in srgb, var(--la) 24%, transparent) 68%, transparent); }
 @keyframes fu-drift { 0%, 100% { transform: none; } 28% { transform: translate(74px, -34px) rotate(9deg) scale(1.06); } 62% { transform: translate(-66px, 6px) rotate(-8deg) scale(1.12); } }
 @keyframes fu-lamp { from { opacity: 0; transform: rotate(-32deg) translateY(170px); } }
-.fu-skn { position: relative; margin: -14px -18px 0; } .fu-skn canvas { display: block; width: 100%; height: 172px; } .fu-agl { position: absolute; pointer-events: none; }
+/* THE SAND HAS NO BOX, on report: the grains a figure is made of come from well outside it, and were cut in a straight line at the end of a strip its own height. The canvas is now as tall as they fly, behind the words, and what nears its end fades out (E in fuSand); the cloud it starts as is round, where it had the corners of the number (Q) */
+.fu-skn { position: relative; height: 172px; margin: -14px -18px 0; } .fu-skn canvas { position: absolute; left: 0; top: -66px; width: 100%; height: 304px; z-index: -1; pointer-events: none; } @media (min-height: 500px) { #fuStkS .fu-sh-bd { overflow: visible; } }
+.fu-agl { position: absolute; pointer-events: none; }
 .fu-skt { text-align: center; font-size: 15px; font-weight: 550; }
 #fuStkS .fu-std { margin-top: 20px; } #fuStkS .fu-mac { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .12); }
 #fuStkS .fu-mv { margin: 0; font-size: 19px; color: var(--ink); } #fuStkS .fu-mv b { font-weight: 600; letter-spacing: -.035em; } #fuStkS .fu-mv small, #fuStkS .fu-mn { font-size: 13px; font-weight: 400; color: rgba(255, 255, 255, .78); }
@@ -1048,7 +1050,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 }
 .fu-tcard { display: block; width: 100%; text-align: left; padding: 22px 0 0; border-top: 0; }
 .fu-tcard .fu-lab { font-size: 14px; } .fu-tcard .fu-mac { margin-top: 18px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; } .fu-tcard .fu-mv { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.035em; color: var(--ink); } .fu-tcard .fu-mv small { font-size: 13.5px; font-weight: 400; letter-spacing: -.01em; color: var(--quiet); } .fu-tcard .fu-mn { font-size: 13px; font-weight: 400; color: var(--dim); }
-.fu-sand { position: relative; display: block; width: 100%; margin-top: 34px; text-align: center; } .fu-sand canvas { display: block; width: 100%; height: 160px; } .fu-sand b { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; } .fu-sand b.is-up { animation: fu-swapin .5s var(--ease); }
+.fu-sand { position: relative; display: block; width: 100%; margin-top: 34px; text-align: center; } .fu-sand { padding-top: 160px; } .fu-sand canvas { position: absolute; left: -18px; top: -62px; width: calc(100% + 36px); height: 284px; z-index: -1; pointer-events: none; } .fu-sand b { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; } .fu-sand b.is-up { animation: fu-swapin .5s var(--ease); }
 .fu-tcard .fu-target { margin-top: 4px; }
 .fu-ymenu { padding: 0; }
 .fu-yrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); text-align: left; text-decoration: none; }
@@ -3044,7 +3046,7 @@ function fuStreakOpen() {
     var d = el('<div><div class="fu-mv"><b></b> <small></small></div><div class="fu-mn"></div></div>'); $('b', d).textContent = q[0]; $('small', d).textContent = q[1]; $('.fu-mn', d).textContent = q[2]; $('.fu-mac', b).appendChild(d);
   });
   var sh = fuSheet({ title: 'Your streak', body: b, mid: true, id: 'fuStkS' }); fuLamp(sh.el);
-  fuSandRun($('canvas', b), 172, function (T, dt, W, still) { v = still ? 1 : Math.min(1, v + dt / 1.7); return { P: fuSand.fig(String(n), Math.min(150, (W - 40) / String(n).length / .6)), p: v }; });
+  fuSandRun($('canvas', b), 304, function (T, dt, W, still) { v = still ? 1 : Math.min(1, v + dt / 1.7); return { P: fuSand.fig(String(n), Math.min(150, (W - 60) / String(n).length / .6)), p: v }; });
   return sh;
 }
 /* THE WEEK FADES FROM ONE FACE TO THE OTHER, on request: letters to dates, back again, and one
@@ -4183,9 +4185,9 @@ var fuSand = {
     try { gl = this.c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }); } catch (e) {}
     var p = gl && gl.createProgram(), sh = function (t, x) { var q = gl.createShader(t); gl.shaderSource(q, x); gl.compileShader(q); gl.attachShader(p, q); }; if (!p) { this.no = 1; return null; }
     /* a where it belongs and what it is (0 a face, 1 a side, 2 an edge, 3 loose), b which way it faces and whether it is a coloured one, c four chances, d where it comes from */
-    sh(gl.VERTEX_SHADER, 'precision highp float;attribute vec4 a,b,c,d;uniform vec2 R,O;uniform float t,k,Z,g,p,q,S,D,h,l,G,z,j;uniform vec3 f,C;varying vec4 v;'
+    sh(gl.VERTEX_SHADER, 'precision highp float;attribute vec4 a,b,c,d;uniform vec2 R,O,E,Q;uniform float t,k,Z,g,p,q,S,D,h,l,G,z,j;uniform vec3 f,C;varying vec4 v;'
       + 'void main(){float u=clamp(p*1.42-c.z*.42,0.,1.),e=u*u*u*(u*(6.*u-15.)+10.),th=c.x*6.2832;'
-      + 'vec3 w=vec3(cos(th),sin(th),c.w*2.-1.),s=vec3(a.xy*1.25+w.xy*(8.+70.*c.y*c.y)*z,w.z*60.*z);s.xy+=vec2(sin(t*.7+c.x*50.),cos(t*.6+c.y*50.))*7.*z;'
+      + 'vec2 U=a.yx/Q.yx;vec3 w=vec3(cos(th),sin(th),c.w*2.-1.),s=vec3(a.xy*1.25*sqrt(max(vec2(0.),1.-.5*U*U))+w.xy*(10.+84.*c.y*c.y)*z,w.z*60.*z);s.xy+=vec2(sin(t*.7+c.x*50.),cos(t*.6+c.y*50.))*7.*z;'
       + 'float y=(1.-e)*.35;s.xy=mat2(cos(y),sin(y),-sin(y),cos(y))*s.xy;s=mix(s,d.xyz,h);float m=sin(3.14159*e)*h;'
       + 'vec3 P=mix(s,a.xyz,e)+w*vec3(1.,1.,.6)*S*m*(.35+c.y)+vec3(0.,D*m*(.4+c.w),0.);P+=w*vec3(1.1,.95,.6)*G*G*(110.+260.*c.y);'
       + 'if(a.w>2.5)P=vec3(a.xy*1.7+w.xy*(30.+90.*c.y)*z+vec2(sin(t*.12+c.x*40.),cos(t*.1+c.y*40.))*12.,0.);'
@@ -4193,7 +4195,7 @@ var fuSand = {
       + 'vec2 F=T-f.xy;float L=length(F);if(L<46.)T+=F/(L+1.)*(46.-L)*.75*f.z;'
       + 'float i=a.w>1.5?.62:a.w>.5?.22+.78*max(0.,dot(N,normalize(vec3(-.75,-.35,.55)))):.40,n=mix(.16,1.,smoothstep(-20.*Z*z,16.*Z*z,V));'
       + 'float B=mix(mix((.10+.18*c.w)*smoothstep(0.,.22,p),.34,h),i*n*(.55+.45*c.y),mix(e,abs(e*2.-1.),h));if(a.w>2.5)B=.15*(.4+c.y)*smoothstep(.3,1.,max(p,h));'
-      + 'float W=.72+.28*sin(t*(1.+c.x*1.7)+c.y*60.),X=b.z;vec3 K=mix(vec3(.80,.78,.77),vec3(1.),step(1.5,a.w)*e);K=mix(K,C,X);B*=mix(1.,W*1.6,X)*(1.-G);'
+      + 'float W=.72+.28*sin(t*(1.+c.x*1.7)+c.y*60.),X=b.z;vec3 K=mix(vec3(.80,.78,.77),vec3(1.),step(1.5,a.w)*e);K=mix(K,C,X);B*=mix(1.,W*1.6,X)*(1.-G)*smoothstep(0.,E.x,min(T.x,R.x-T.x))*smoothstep(0.,E.y,min(T.y,R.y-T.y));'
       + 'v=vec4(K,B*l);gl_PointSize=(.95+c.y*c.y*.8+X*1.7)*q*k*mix(1.,o,.7);gl_Position=vec4(T.x*2./R.x-1.,1.-T.y*2./R.y,0.,1.);}');
     sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.,a=smoothstep(1.,.35,d)*.95*v.a;gl_FragColor=vec4(v.rgb*a,a*.6);}');
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.no = 1; return null; } gl.useProgram(p); this.u = {}; for (var i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { var nm = gl.getActiveUniform(p, i).name; this.u[nm] = gl.getUniformLocation(p, nm); }
@@ -4206,11 +4208,11 @@ var fuSand = {
   draw: function (cv, W, H, DP, T, o) {
     var P = o.P, g2, ang = o.ang == null ? this.ang(P, T) : o.ang, Z = o.Z || 1, gs = P.px > 200 ? 1.55 : P.t.length > 3 ? .92 : 1, z = Math.max(.42, Math.min(1.7, P.px / 134)); if (!P.n) return; this.o = null;
     var gl = this.up(), w = Math.round(W * DP), h = Math.round(H * DP);
-    if (!gl) { g2 = cv.getContext('2d'); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } g2.setTransform(DP, 0, 0, DP, 0, 0); g2.clearRect(0, 0, W, H); this.cpu(g2, T, o, ang, Z, gs, z); return; }
+    if (!gl) { g2 = cv.getContext('2d'); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } g2.setTransform(DP, 0, 0, DP, 0, 0); g2.clearRect(0, 0, W, H); this.cpu(g2, T, o, ang, Z, gs, z, W, H); return; }
     var c = this.c, st = c.style; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (c.previousSibling !== cv) { cv.parentNode.insertBefore(c, cv.nextSibling); st.zIndex = getComputedStyle(cv).zIndex; }
     var bx = [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight], bk = bx.join(); if (bk !== this.bx) { this.bx = bk; ['left', 'top', 'width', 'height'].forEach(function (q, i) { st[q] = bx[i] + 'px'; }); }
     if (P.on !== gl) { P.on = gl; P.gb = P.gd = P.gk = null; } if (!P.gb) P.gb = [this.buf(P.a), this.buf(P.b), this.buf(P.c)]; if (o.A && P.gk !== o.A.key) { if (P.gd) gl.deleteBuffer(P.gd); P.gd = this.buf(this.from(P, o.A)); P.gk = o.A.key; }
-    var C = fuAcc(); this.o = { P: P, w: w, h: h, v: { R: [W, H], O: [o.x, o.y], f: o.f ? [o.f.x, o.f.y, o.f.k] : [0, 0, 0], C: [C[0] / 255, C[1] / 255, C[2] / 255], t: T % 4000, k: DP, Z: Z, g: ang, p: o.p, q: gs, S: o.S || 0, D: o.D || 0, h: o.A ? 1 : 0, l: (o.l == null ? 1 : o.l) * (P.t.length > 3 ? 1.35 : 1.12), G: o.G || 0, z: z, j: Math.min(1, Math.pow(88 * z / P.W, 2)) } }; this.ink();
+    var C = fuAcc(); this.o = { P: P, w: w, h: h, v: { R: [W, H], O: [o.x, o.y], E: [30, 58], Q: [P.W / 2, P.px * .4], f: o.f ? [o.f.x, o.f.y, o.f.k] : [0, 0, 0], C: [C[0] / 255, C[1] / 255, C[2] / 255], t: T % 4000, k: DP, Z: Z, g: ang, p: o.p, q: gs, S: o.S || 0, D: o.D || 0, h: o.A ? 1 : 0, l: (o.l == null ? 1 : o.l) * (P.t.length > 3 ? 1.35 : 1.12), G: o.G || 0, z: z, j: Math.min(1, Math.pow(88 * z / P.W, 2)) } }; this.ink();
   },
   /* the last frame, drawn: again on its own when something wants to read it, since a chip's canvas is empty once it has been shown */
   ink: function () {
@@ -4220,21 +4222,21 @@ var fuSand = {
     /* a chip can take the job and draw nothing (reported from an iPhone, of the ash): the first whole figure of each new start is read back, and nothing there twice over means the plain way from then on */
     if (!this.sure && o.v.p > .97 && o.v.l > 1 && !o.v.G) { var q = new Uint8Array(o.w * 4), hit = 0; for (var j = 1; j < 24 && !hit; j++) { gl.readPixels(0, o.h * j / 24 | 0, o.w, 1, gl.RGBA, gl.UNSIGNED_BYTE, q); for (var i = 3; i < q.length; i += 4) if (q[i] > 6) { hit = 1; break; } } if (hit) { this.sure = 1; this.bad = 0; } else { this.drop(); if (++this.bad > 1) this.no = 1; } }
   },
-  cpu: function (g, T, o, ang, Z, gs, z) {
+  cpu: function (g, T, o, ang, Z, gs, z, W, H) {
     var P = o.P, st = Math.max(1, Math.ceil(P.n / 5200)), C = fuAcc(), ca = Math.cos(ang), sa = Math.sin(ang), A = o.A, l = o.l == null ? 1 : o.l, G = o.G || 0, sz = 1.35 * gs * (st > 3 ? 1.35 : 1);
     for (var i = 0; i < P.n; i += st) {
       var j = i * 4, a = P.a, k = a[j + 3], c0 = P.c[j], c1 = P.c[j + 1], c3 = P.c[j + 3], u = Math.max(0, Math.min(1, o.p * 1.42 - P.c[j + 2] * .42)), e = u * u * u * (u * (6 * u - 15) + 10), th = c0 * 6.2832, wx = Math.cos(th), wy = Math.sin(th), fx, fy, fz, m = 0; if (k > 2.5) continue;
-      if (A) { var q = (i * 7919 % A.n) * 4; fx = A.a[q]; fy = A.a[q + 1]; fz = A.a[q + 2]; m = Math.sin(Math.PI * e); } else { fx = a[j] * 1.25 + wx * (8 + 70 * c1 * c1) * z; fy = a[j + 1] * 1.25 + wy * (8 + 70 * c1 * c1) * z; fz = (c3 * 2 - 1) * 60 * z; }
+      if (A) { var q = (i * 7919 % A.n) * 4; fx = A.a[q]; fy = A.a[q + 1]; fz = A.a[q + 2]; m = Math.sin(Math.PI * e); } else { fx = a[j] * 1.25 * Math.sqrt(Math.max(0, 1 - .5 * Math.pow(a[j + 1] / P.px / .4, 2))) + wx * (10 + 84 * c1 * c1) * z; fy = a[j + 1] * 1.25 * Math.sqrt(Math.max(0, 1 - .5 * Math.pow(a[j] * 2 / P.W, 2))) + wy * (10 + 84 * c1 * c1) * z; fz = (c3 * 2 - 1) * 60 * z; }
       var X = fx + (a[j] - fx) * e + wx * (o.S || 0) * m * (.35 + c1) + wx * G * G * (110 + 260 * c1), Y = fy + (a[j + 1] - fy) * e + wy * (o.S || 0) * m * (.35 + c1) + (o.D || 0) * m * (.4 + c3) + wy * G * G * (110 + 260 * c1), V = fz + (a[j + 2] - fz) * e;
       var X2 = (X * ca + V * sa) * Z, Z2 = (-X * sa + V * ca) * Z, ps = 560 / (560 - Z2), lit = k > 1.5 ? .62 : k > .5 ? .22 + .78 * Math.max(0, (-.75 * P.b[j] * ca - .35 * P.b[j + 1] - .55 * P.b[j] * sa) / .994) : .4, dp = .3 + .7 * Math.max(0, Math.min(1, ((V * ca - X * sa * Math.min(1, Math.pow(88 * z / P.W, 2))) * Z + 20 * z) / (36 * z))), star = P.b[j + 2];
-      var al = (A ? .34 : (.10 + .18 * c3) * Math.min(1, o.p / .22)) * (1 - e) + lit * dp * (.55 + .45 * c1) * e; al = Math.min(1, al * (star ? 1.5 : 1.25) * l * (1 - G)); if (al < .02) continue;
-      g.globalAlpha = al; g.fillStyle = star ? 'rgb(' + C.join() + ')' : '#e9e6e4'; var s = sz * (star ? 2 : 1); g.fillRect(o.x + X2 * ps - s / 2, o.y + Y * Z * ps - s / 2, s, s);
+      var al = (A ? .34 : (.10 + .18 * c3) * Math.min(1, o.p / .22)) * (1 - e) + lit * dp * (.55 + .45 * c1) * e; al = Math.min(1, al * (star ? 1.5 : 1.25) * l * (1 - G)); var qx = o.x + X2 * ps, qy = o.y + Y * Z * ps, ex = Math.max(0, Math.min(1, Math.min(qx, W - qx) / 30)), ey = Math.max(0, Math.min(1, Math.min(qy, H - qy) / 58)); al *= ex * ex * (3 - 2 * ex) * ey * ey * (3 - 2 * ey); if (al < .02) continue;
+      g.globalAlpha = al; g.fillStyle = star ? 'rgb(' + C.join() + ')' : '#e9e6e4'; var s = sz * (star ? 2 : 1); g.fillRect(qx - s / 2, qy - s / 2, s, s);
     }
     g.globalAlpha = 1;
   },
   drop: function () { var gl = this.gl, x; this.gl = this.o = null; this.bx = ''; this.sure = 0; this.L.forEach(function (p) { p.gb = p.gd = p.gk = null; }); if (this.c && this.c.parentNode) this.c.parentNode.removeChild(this.c); if (gl && (x = gl.getExtension('WEBGL_lose_context'))) x.loseContext(); }
 };
-function fuSandFinger(cv) { var f = { x: 0, y: 0, k: 0, on: 0, step: function (dt) { this.k += ((this.on ? 1 : 0) - this.k) * Math.min(1, dt * 11); return this.k > .01 ? this : null; } }; cv.addEventListener('pointermove', function (e) { var b = cv.getBoundingClientRect(); f.x = e.clientX - b.left; f.y = e.clientY - b.top; f.on = 1; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { cv.addEventListener(k, function () { f.on = 0; }); }); return f; }
+function fuSandFinger(cv) { var at = cv.parentNode, f = { x: 0, y: 0, k: 0, on: 0, step: function (dt) { this.k += ((this.on ? 1 : 0) - this.k) * Math.min(1, dt * 11); return this.k > .01 ? this : null; } }; at.addEventListener('pointermove', function (e) { var b = cv.getBoundingClientRect(); f.x = e.clientX - b.left; f.y = e.clientY - b.top; f.on = 1; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { at.addEventListener(k, function () { f.on = 0; }); }); return f; }
 /* A FIGURE IN SAND on a canvas, drawn until the canvas is gone: say() gives what to draw, or nothing while it is out of sight */
 function fuSandRun(cv, H, say) {
   var f = fuSandFinger(cv), last = 0, still = function () { return fuReduced() || !!window.__fuCalm; };
@@ -10176,9 +10178,9 @@ function fuSums() {
   function next(still) { if (v < 1 || L.length < 2) return; fuSumAt = (fuSumAt + 1) % L.length; was = now; m = still ? 1 : 0; seen = performance.now() / 1000; words(true); }
   /* how much of the last of the scroll is done; a page that fits has it whole */
   function far() { var left = document.documentElement.scrollHeight - innerHeight - window.pageYOffset, top = c.getBoundingClientRect().top, from = Math.min(innerHeight - 84, top + window.pageYOffset), to = top - left; return left < 2 || from - to < 40 ? 1 : Math.max(0, Math.min(1, (from - top) / (from - to))); }
-  words(); var go = fuSandRun(cv, 160, function (T, dt, W, still) {
-    var b = cv.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) { v = fuSumV = 0; return null; } if (stack.some(function (x) { return x.el.classList.contains('is-page'); }) && !still) return null;
-    now = fuSand.fig(L[fuSumAt][0], Math.min(104, (W - 30) / L[fuSumAt][0].length / .6));
+  words(); var go = fuSandRun(cv, 284, function (T, dt, W, still) {
+    var b = c.getBoundingClientRect(); if (b.top > innerHeight || b.bottom < 0) { v = fuSumV = 0; return null; } if (stack.some(function (x) { return x.el.classList.contains('is-page'); }) && !still) return null;
+    now = fuSand.fig(L[fuSumAt][0], Math.min(104, (W - 66) / L[fuSumAt][0].length / .6));
     if (still) v = 1; else if (v < 1) { var to = far(), q = dt / 2, d = (to - v) * (1 - Math.exp(-dt * 9)); v = Math.abs(to - v) < .0015 ? to : v + Math.max(-q * 1.8, Math.min(q, d)); seen = T; } fuSumV = v;
     say.style.opacity = v < 1 ? Math.max(0, v * 3 - 2) : ''; if (m < 1) m = Math.min(1, m + dt / 1.3); else was = null; if (T - seen > 5 && !still) next();
     return { P: now, A: was, p: was ? m : v, S: 46 };

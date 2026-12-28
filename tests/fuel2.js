@@ -5307,10 +5307,27 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const grains = async (q) => { const out = []; for (let i = 0; i < 2; i++) { const bx = await page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: Math.max(0, r.left), y: Math.max(0, r.top), w: r.width, h: Math.min(innerHeight, r.bottom) - Math.max(0, r.top) }; }, q), buf = await page.screenshot(); out.push(await page.evaluate(async ([b64, b]) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const cv = document.createElement('canvas'), k = im.width / innerWidth; cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(b.x * k, b.y * k, b.w * k, Math.max(1, b.h * k)).data; let n = 0, s = 0; for (let j = 0; j < d.length; j += 4) if (d[j] + d[j + 1] + d[j + 2] > 330) { n++; s = (s * 31 + j) % 1000003; } return [n, s]; }, [buf.toString('base64'), bx])); await page.waitForTimeout(450); } return out; };
     await page.click('#fuStk'); await page.waitForTimeout(2200); const sk = await grains('#fuStkS .fu-skn');
     ok('the streak is a number made of grains, and it turns', !!sk && Math.max(sk[0][0], sk[1][0]) > 300 && sk[0][1] !== sk[1][1], sk);
+    /* THE SAND HAS NO BOX, on report: coming up, its grains were cut in a straight line above and below the number. Every
+       stage of it is drawn here, by the chip and the plain way, and read back: nothing on the last dots of any side, grains well past
+       the strip the number stands in, and nothing between the sand and its card that would cut it */
+    const boxed = (q, strip) => page.evaluate(([q, strip]) => {
+      const cv = document.querySelector(q), W = cv.clientWidth, H = cv.clientHeight, x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), out = {}, had = fuSand.no; x.canvas.width = W; x.canvas.height = H;
+      for (const way of had ? ['plain'] : ['chip', 'plain']) {
+        fuSand.no = way === 'plain' ? 1 : had; let edge = 0, past = 0, ink = 0;
+        for (const p of [.12, .2, .3, .45, .6, .8, 1]) for (const A of p < 1 && q === '#fuSums canvas' ? [null, fuSand.fig('14.8', 100)] : [null]) {
+          fuSand.draw(cv, W, H, 1, 5, { P: q === '#fuSums canvas' ? fuSand.fig('27.2', 100) : fuSand.fig('24', 150), A, S: 46, p, x: W / 2, y: H / 2 }); x.clearRect(0, 0, W, H); x.drawImage(way === 'plain' ? cv : fuSand.c, 0, 0, W, H);
+          const d = x.getImageData(0, 0, W, H).data, top = (H - strip) / 2; for (let j = 0, i = 3; j < W * H; j++, i += 4) if (d[i] > 14) { const X = j % W, Y = j / W | 0; ink++; if (X < 2 || Y < 2 || X > W - 3 || Y > H - 3) edge++; if (Y < top - 8 || Y > H - top + 8) past++; } }
+        out[way] = { edge, past, ink }; }
+      fuSand.no = had; cv.getContext('2d') && cv.getContext('2d').clearRect(0, 0, 9999, 9999);
+      const cut = []; for (let e = cv.parentElement; e && !e.matches('.fu-sheet, main'); e = e.parentElement) if (getComputedStyle(e).overflowY !== 'visible') cut.push(e.className);
+      return { out, cut, H, z: getComputedStyle(cv).zIndex, thru: getComputedStyle(cv).pointerEvents }; }, [q, strip]);
+    const free = (b) => Object.values(b.out).every((w) => w.edge === 0 && w.past > 40 && w.ink > 2000) && !b.cut.length && b.z === '-1' && b.thru === 'none', bx1 = await boxed('#fuStkS .fu-skn canvas', 172);
+    ok('the streak comes up out of sand with no box round it, however it is drawn', free(bx1), bx1);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.fu-bar [data-v="you"]'); await page.waitForTimeout(400); await page.evaluate(() => scrollTo(0, 99999)); await page.waitForTimeout(3200); const su = await grains('#fuSums'), w0 = await txt(page, '#fuSums b');
     await page.click('#fuSums'); await page.waitForTimeout(1700); const su2 = await grains('#fuSums'), w1 = await txt(page, '#fuSums b');
     ok('so are the totals at the foot of You, and a press goes to the next of them', !!su && Math.max(su[0][0], su[1][0]) > 300 && !!su2 && Math.max(su2[0][0], su2[1][0]) > 300 && w0 !== w1 && /all time|logged/.test(w0 + w1), { su, su2, w0, w1 });
+    const bx2 = await boxed('#fuSums canvas', 160); ok('nor have the totals one, coming up or going from one to the next', free(bx2), bx2);
     ok('nothing threw with the light and the sand running', errors.slice(e0).length === 0, errors.slice(e0));
     await c.close();
     if (chip) {

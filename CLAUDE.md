@@ -953,6 +953,9 @@ Single-file apps that share a design system:
   light in the app's colour (`fuBreath`, `#fuGlow`); a card that takes something away has the same light in red (`fuAsk`,
   `.is-rm`: the white button does it, Keep it is words under it). The streak's number and the totals at the foot of You
   are Solva's sand (`fuSand`). BOTH ARE SOLVA'S CODE BROUGHT OVER, so a change to `lfBreath` or `lfSand` is made here too.
+  THE SAND HAS NO BOX, on report ("where the sand comes up u can see its in a box"): a number's grains fly in from well outside
+  it and were cut in a straight line at the end of a strip its own height. Its canvas is as tall as they fly, behind the words, what
+  nears an end of it fades out (`E`), and the cloud it starts as is round (`Q`). Nothing round it may clip it. This part is this app's own.
   TODAY'S COLOURS WANDER, slowly, on request, where Solva's swell in one place: the heavy side swings across the top and
   back in half a minute, the pale place and a deeper shade go about (`Z` in `fuBreath`, this app's own; the red card has
   Solva's as it is). The pale place is kept above the words, which cannot be read on it.
