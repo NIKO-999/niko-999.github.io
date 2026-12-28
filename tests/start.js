@@ -9,10 +9,11 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
   const b = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const run = async (name, o, f) => {
     const c = await b.newContext({ viewport: { width: o.w || 402, height: o.h || 874 }, isMobile: true, hasTouch: true, locale: o.loc || 'en-AU', colorScheme: 'light', serviceWorkers: 'block' }), sent = [], errors = [];
-    await c.addInitScript(([copy, json]) => {
+    await c.addInitScript(([copy, json, hk]) => {
       window.__up = []; new MutationObserver((m) => m.forEach((x) => x.addedNodes.forEach((n) => { if (n.nodeType === 1 && /\blf-(sheet|gq|xmenu)\b/.test(n.className) && document.querySelector('#lfOb')) window.__up.push(n.textContent.slice(0, 40)); }))).observe(document, { childList: true, subtree: true });
       if (copy) { const P = { caps: () => Promise.resolve({ cloud: true, version: '9.9' }), addListener: () => Promise.resolve({ remove() {} }), cloudGet: (a) => Promise.resolve(Object.assign({ ok: true, meta: JSON.stringify({ dev: 'old', at: 1, n: 6, last: '2026-10-15' }) }, a && a.all ? { json } : {})), cloudPut: () => Promise.resolve({ ok: true }) }; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy(P, { get: (t, k) => (k === 'then' ? undefined : t[k] || (() => Promise.resolve({}))) }) } }; }
-    }, [!!o.copy, REC]);
+      if (hk) window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: { caps: () => Promise.resolve({ health: true, group: false, version: '9.9' }), healthAuth: () => Promise.resolve({ ok: true }), haptic: () => {} } } };
+    }, [!!o.copy, REC, !!o.hk]);
     await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => { sent.push(r.request().url() + ' ' + (r.request().postData() || '')); r.abort(); });
     const p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', (e) => errors.push(String(e)));
     const at = (k) => p.waitForFunction((k) => { const q = document.querySelector('.ob-p.is-on'); return q && q.dataset.p === k && !q.classList.contains('is-by'); }, k), w = (m) => p.waitForTimeout(m);
@@ -41,6 +42,17 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     ok('and nothing typed left the phone', !sent.some((x) => /push pull|v1\/ai/.test(x)), sent);
     await p.click('#lfObUse'); await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400); const r = await rec();
     ok('then it is the app, with the split in it and Start on the first day', await p.locator('#lfGo').count() === 1 && r.setup === true && r.sex === 'm' && r.gx, { gx: r.gx, prog: r.prog });
+  });
+  /* THE NAME IS WRITTEN IN SAND and nothing else stands with it; Apple Health links the two icons before it says a word */
+  await run('Health', { hk: 1 }, async ({ p, at, w, rec, next }) => {
+    await w(900);
+    const nm = await p.evaluate(() => { const c = document.querySelector('.ob-c .w'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; const r = c.getBoundingClientRect(); return { n, op: +getComputedStyle(c).opacity, img: document.querySelectorAll('.ob-wel img').length, said: document.querySelector('.ob-c').getAttribute('aria-label'), top: r.top < 60 && r.left < 40, dust: getComputedStyle(document.querySelector('.ob-du')).display }; });
+    ok('the word Solva is left standing in its corner, on its own, and the sand it came in is put away', nm.n > 4000 && nm.op === 1 && nm.img === 0 && nm.said === 'Solva' && nm.top && nm.dust === 'none', nm);
+    await p.click('#lfObGo'); await at('sex'); await w(700); await p.click('[data-k="m"]'); await at('yrs'); await w(400); await next(); await at('aim'); await w(700); await p.click('[data-k="build"]'); await at('days'); await w(400); await next(); await at('hea');
+    await p.waitForFunction(() => +getComputedStyle(document.querySelector('#lfObHk')).opacity > .98, null, { timeout: 12000 });
+    const h = await p.evaluate(() => { const q = [...document.querySelectorAll('.ob-hp > div')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, r: r.right, b: r.bottom, o: +getComputedStyle(e).opacity }; }); return { q, gap: q[1].x - q[0].r, w: innerWidth, t: document.querySelector('[data-p="hea"] h1').innerText.replace(/\s+/g, ' '), lit: document.querySelector('.ob-au').getContext ? 1 : 0 }; });
+    ok('Health and Solva stand side by side with the link at their feet, and then it says so', h.t === 'Link Apple Health' && h.q.every((e) => e.o > .98) && h.gap > 4 && h.gap < 24 && h.q[2].x > h.q[0].x && h.q[2].r < h.q[1].r && h.q[2].b > h.q[0].b && h.q[0].x >= 0 && h.q[1].r <= h.w, h);
+    await p.click('#lfObHk'); await at('way'); ok('and one press links it', (await rec()).hk === true); await p.click('.ob-no'); await p.waitForSelector('#lfOb', { state: 'detached' });
   });
   await run('own, on a phone in the US', { loc: 'en-US', w: 375, h: 667, ends: /^Create split/ }, async ({ p, w, ask, rec }) => {
     await ask('f'); await p.click('.ob-p.is-on [data-w="hand"]'); await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400); const r = await rec();

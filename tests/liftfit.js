@@ -477,6 +477,39 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const bad = await openEz({ ez: ['nope', 7, '2026-12-20'], ft: {} }), bz = await bad.pg.evaluate(() => window.__ez.S.ez); await bad.c.close();
     ok('a damaged entry costs itself', bz.join() === '2026-12-20', bz);
   }
+  /* ── NOTIFICATIONS: one card, once, only where the phone can book them; what it books, and Settings turning each off ── */
+  {
+    const plug = (ok1) => `window.__lfNote = 1; window.__nt = []; window.__rs = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => k === 'then' ? undefined : (q) => { if (k === 'notesSet') window.__nt.push(q); if (k === 'startRest') window.__rs.push(q); return Promise.resolve(k === 'notesSet' ? { ok: ${ok1} } : k === 'caps' ? { health: false, group: false, version: '9.9' } : {}); } }) } };`;
+    /* Tue 22 Dec 2026, nine in the morning; four workouts at about six in the evening */
+    const open = async (init, seed) => {
+      const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-12-22T09:00:00')); if (init) await c.addInitScript(init);
+      const wo = ['2026-12-10', '2026-12-14', '2026-12-17', '2026-12-21'].map((d, i) => ({ id: 'w' + i, d, n: 'Upper', s: Date.parse(d + 'T18:0' + i + ':00'), e: Date.parse(d + 'T19:00:00'), x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }));
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.stk.v1', '99'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }, seed || {})))}); } catch (e) {}`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(2200); return { c, pg };
+    };
+    const card = (pg) => pg.evaluate(() => { const g = document.querySelector('#lfNtGo'), s = g && g.closest('.lf-sheet'); if (!s) return null; const r = s.getBoundingClientRect(), f = g.getBoundingClientRect(); return { t: s.querySelector('h2').textContent, q: s.classList.contains('is-q'), rows: [...s.querySelectorAll('.st-t')].map((b) => b.querySelector('b').textContent + (b.getAttribute('aria-checked') === 'true' ? '+' : '-')).join(), clear: [...s.querySelectorAll('.st-t em')].every((e) => e.getBoundingClientRect().bottom < f.top), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; }), last = (pg) => pg.evaluate(() => window.__nt[window.__nt.length - 1]), kept = (pg) => pg.evaluate(() => localStorage.getItem('lift.note.v1'));
+    const w = await open(); const w0 = await card(w.pg); await w.c.close(); ok('the website, which cannot book one, never asks', w0 === null, w0);
+    const a = await open(plug('true')), p = a.pg, c0 = await card(p), b0 = await last(p);
+    ok('in the app one pop-up like any other comes up over Home, with the three lit as Settings lights them and nothing booked yet', !!c0 && c0.t === 'Notifications' && c0.q && c0.rows === 'Rest over+,Workout days+,Your week+' && c0.clear && c0.in && (!b0 || b0.items.length === 0), { c0, b0 });
+    await p.click('#lfNtGo'); await p.waitForTimeout(800); const b1 = await last(p), at = b1.items.map((q) => { const d = new Date(q.at); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); });
+    ok('Turn on asks the phone and books half an hour before the usual start on days the split has, today by its workout\'s name, and the week on Sunday at seven', b1.ask === true && at[0] === 'Tue 17:32' && / today$/.test(b1.items[0].title) && b1.items[0].body === 'You usually start around 6:02 pm.' && at.filter((x) => x === 'Sun 19:00').length === 1 && b1.items.length >= 4 && b1.items.length <= 8 && b1.items.every((q, i) => !i || q.at > b1.items[i - 1].at), { at, b1 });
+    ok('the week says where it stands', b1.items.some((q) => q.title === 'Your week' && q.body === '1 of 3 done. It closes tonight.'), b1.items);
+    await p.click('#lfGo'); await p.waitForTimeout(700); await p.evaluate(() => { const q = document.querySelector('#lfCount'); if (q) q.click(); }); await p.waitForSelector('[aria-label="Log set 1"]'); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[aria-label="Log set 1"]').click()); await p.waitForFunction(() => window.__rs.length > 0, null, { timeout: 6000 }).catch(() => {}); const rs = await p.evaluate(() => window.__rs.slice(-1)[0]);
+    ok('a rest carries its own words to the phone', !!rs && rs.note === 'Time for your next set.', rs);
+    await p.reload(); await p.waitForTimeout(2200); ok('and it is never asked again', await card(p) === null && await kept(p) === '{"r":1,"d":1,"w":1}', await kept(p)); await a.c.close();
+    const n = await open(plug('true')); await n.pg.click('#lfNtNo'); await n.pg.waitForTimeout(700); const n0 = [await kept(n.pg), (await last(n.pg) || { items: [] }).items.length]; await n.pg.reload(); await n.pg.waitForTimeout(2200);
+    ok('Not now books nothing and is an answer too', n0.join('|') === '{"r":0,"d":0,"w":0}|0' && await card(n.pg) === null, n0);
+    await n.pg.click('button[data-v="you"]'); await n.pg.waitForTimeout(500); const press = async (t) => { await n.pg.evaluate((x) => { [...document.querySelectorAll('button')].filter((b) => b.offsetWidth && b.textContent.trim().startsWith(x)).pop().click(); }, t); await n.pg.waitForTimeout(700); };
+    await press('More'); await n.pg.click('#lfNtT'); await n.pg.waitForTimeout(600); await n.pg.click('#lfNtw'); await n.pg.waitForTimeout(500); const n1 = [await kept(n.pg), (await last(n.pg)).items.map((q) => q.title).join(), await n.pg.getAttribute('#lfNtw', 'aria-checked')];
+    ok('Alerts in Settings turns each on by itself', n1.join('|') === '{"r":0,"d":0,"w":1}|Your week|true', n1); await n.c.close();
+    const one = await open(plug('true')); await one.pg.click('#lfNqr'); await one.pg.waitForTimeout(200); await one.pg.click('#lfNqd'); await one.pg.waitForTimeout(200); await one.pg.click('#lfNtGo'); await one.pg.waitForTimeout(700); const e0 = [await kept(one.pg), (await last(one.pg)).items.map((q) => q.title).join()]; await one.c.close();
+    ok('one put out on the card is left off', e0.join('|') === '{"r":0,"d":0,"w":1}|Your week', e0);
+    const d = await open(plug('false')); await d.pg.click('#lfNtGo'); await d.pg.waitForTimeout(900); const d0 = [await kept(d.pg), await d.pg.evaluate(() => (document.querySelector('.lf-toast') || {}).textContent)]; await d.c.close();
+    ok('a phone that says no leaves them all off and says where to turn them on', d0[0] === '{"r":0,"d":0,"w":0}' && /iPhone.s Settings/.test(d0[1]), d0);
+    const old = await open(plug('true'), { wo: [{ id: 'o', d: '2026-11-20', n: 'Upper', s: Date.parse('2026-11-20T18:00:00'), e: Date.parse('2026-11-20T19:00:00'), x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }] }); await old.pg.click('#lfNtGo'); await old.pg.waitForTimeout(700); const o0 = (await last(old.pg)).items.length; await old.c.close();
+    ok('somebody who has been away three weeks is left alone', o0 === 0, o0);
+  }
   /* ── A REMINDER BEFORE A PERIOD, AND THE CYCLE THAT JUST CLOSED: the reminder is off until turned on, private until told otherwise, booked with the phone and only offered where there is one; the recap comes once, in the first days of a new cycle ── */
   {
     const D = (a, n) => { const o = {}, t0 = Date.parse(a + 'T00:00:00Z'); for (let i = 0; i < n; i++) o[new Date(t0 + i * 864e5).toISOString().slice(0, 10)] = 2; return o; };

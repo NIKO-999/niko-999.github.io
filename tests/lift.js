@@ -2856,6 +2856,37 @@ const freeze = (at) => `(() => {
     const [d, e, f] = await Promise.all([run({ reducedMotion: 'reduce' }, 2, D3, see), run({}, 0, ['2026-11-04'], see), run({}, 9, D3, see)]);
     ok('none with Reduce Motion, on a first day, or when it has gone down', !d.up && d.kept === '3' && !e.up && !f.up && f.kept === '3', [d, e, f]);
   }
+  /* ── ONLY HOME IS LIT, WHAT REMOVES ASKS IN RED, AND THE FLAME COUNTS THE DAYS TRAINED ── */
+  {
+    const EXPO = 'window.__k = { get S() { return S; }, get act() { return act; }, lfDayStreakNow: lfDayStreakNow, lfExRemove: lfExRemove, lfSsRemove: lfSsRemove, lfProg: lfProg, lfStart: lfStart, lfToday: lfToday, lfSand: lfSand, lfBrHome: lfBrHome };';
+    const open = async (seed, init) => {
+      const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-11-04T07:00:00')); if (init) await c.addInitScript(init);
+      await c.addInitScript(`try { localStorage.setItem('lift.frames.v1', '1'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 4, prog: 'ul', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, tour: true, setup: true, cyQ: 2, wo: [] }, seed)))}); } catch (e) {}`);
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
+      await pg.route(/\/lift\/(index\.html)?$/, async (r) => { let tx = require('fs').readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + EXPO + tx.slice(i); await r.fulfill({ contentType: 'text/html', body: tx }); });
+      await pg.goto(URL); await pg.waitForSelector('#lfHome .lf-today'); return { c, pg };
+    };
+    const wo = (d, i) => ({ id: 'k' + i, d, s: Date.parse(d + 'T06:00:00'), e: Date.parse(d + 'T07:00:00'), n: 'Push', rt: null, x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] });
+    /* every day the split has, for the three weeks up to today, which is a Wednesday */
+    const days = async (skip, seed) => { const o = await open({ wo: [wo('2026-10-12', 0)] }), l = await o.pg.evaluate(() => { const on = {}; window.__k.lfProg().days.forEach((d) => { if (!d.choice) on[d.dow] = 1; }); const out = []; for (let i = 0; i < 24; i++) { const d = new Date(2026, 9, 12 + i, 12); if (d > new Date(2026, 10, 4, 23)) break; if (on[d.getDay()]) out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); } return out; }); await o.c.close(); const q = l.filter((d) => !skip || !skip(d, l)), p = await open(Object.assign({ wo: q.map(wo) }, seed || {})), n = await p.pg.evaluate(() => window.__k.lfDayStreakNow()), t = await p.pg.evaluate(() => { const b = document.querySelector('#lfRunTop'); return b ? [b.querySelector('b').textContent, !!b.querySelector('.lf-flm'), getComputedStyle(b.querySelector('b')).color] : null; }); await p.c.close(); return { l, q, n, t }; };
+    const wkl = (l) => l.filter((x) => x >= '2026-10-26' && x <= '2026-11-01'), miss = (d, l) => wkl(l).slice(1).includes(d), one = (d, l) => d === wkl(l)[1];
+    const [all, gap, held, froze] = await Promise.all([days(), days(miss), days(one, { goal: 3, gh: [['2026-01-05', 3]] }), days(miss, { fz: ['2026-10-26'] })]), after = gap.q.filter((d) => d > '2026-11-01').length;
+    ok('only a day you trained adds to the streak: days the split does not have keep it going and add nothing', all.n === all.q.length && all.n > 8, all);
+    ok('a workout missed in a week short of its goal ends it', gap.n === after && gap.n < gap.q.length, gap);
+    ok('in a week that still reached its goal it does not, and nor does it under a freeze: neither adds a day', held.n === held.q.length && froze.n === froze.q.length, { held: [held.n, held.q.length], froze: [froze.n, froze.q.length] });
+    ok('Home says it with a flame and a white number', !!all.t && all.t[0] === String(all.n) && all.t[1] && all.t[2].match(/\d+/g).every((v) => +v > 240), all.t);
+
+    const { c, pg } = await open({ wo: [wo('2026-11-02', 0)] }, 'window.__lfBr = 1;'), lit = () => pg.evaluate(() => { const g = document.querySelector('.lf-glow'), i = document.querySelector('.lf-bar > i'); return [document.body.dataset.v, +getComputedStyle(g).opacity, !!g.querySelector('.lf-br') || !g.classList.contains('is-gl'), !i]; });
+    const L = [await lit()]; for (const v of ['cal', 'lib', 'fr', 'you']) { await pg.click('.lf-bar [data-v="' + v + '"]'); await pg.waitForTimeout(700); L.push(await lit()); }
+    ok('Home is lit and the other four tabs are black, with no light under the bar', L[0][1] === 1 && L[0][2] && L.slice(1).every((q) => q[1] === 0) && L.every((q) => q[3]), L);
+    await pg.click('.lf-bar [data-v="home"]'); await pg.waitForTimeout(600); await pg.evaluate(() => window.__k.lfStart(window.__k.lfToday())); await pg.waitForTimeout(900);
+    const n0 = await pg.evaluate(() => window.__k.act.x.length); await pg.evaluate(() => window.__k.lfExRemove(window.__k.act.x[1])); await pg.waitForTimeout(700);
+    const q0 = await pg.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(), h = s.querySelector('h2').getBoundingClientRect(), t = s.getBoundingClientRect(); return { rm: s.classList.contains('is-rm'), red: !!s.querySelector('.lf-lt.is-bad'), t: s.querySelector('h2').textContent, low: h.top - t.top, fit: t.bottom <= innerHeight + 1 && t.top >= 0, n: window.__k.act.x.length }; });
+    await top(pg).locator('.lf-btn', { hasText: 'Keep it' }).click(); await pg.waitForTimeout(600); const n1 = await pg.evaluate(() => window.__k.act.x.length);
+    ok('taking an exercise out asks on the red card, its light above the words, even with nothing logged in it, and Keep it keeps it', q0.rm && q0.red && /^Remove .+\?$/.test(q0.t) && q0.low > 80 && q0.fit && q0.n === n0 && n1 === n0, { q0, n0, n1 });
+    await pg.evaluate(() => window.__k.lfExRemove(window.__k.act.x[1])); await pg.waitForTimeout(600); await top(pg).locator('.lf-btn.is-log').click(); await pg.waitForTimeout(600); const n2 = await pg.evaluate(() => window.__k.act.x.length); await pg.evaluate(() => document.querySelector('.lf-toast button').click()); await pg.waitForTimeout(400);
+    ok('a yes takes it out, with an Undo', n2 === n0 - 1 && await pg.evaluate(() => window.__k.act.x.length) === n0, { n0, n2 }); await c.close();
+  }
   /* ── THE IPHONE APP'S HOOKS: haptics, a screen that stays on, the set sent to the Watch and a set logged from it. The plugin is stood in for by a recorder. ── */
   {
     const c2 = await browser.newContext(PHONE);

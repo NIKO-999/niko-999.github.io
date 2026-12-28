@@ -220,8 +220,8 @@ Single-file apps that share a design system:
   Food. A new removal goes through `lfAsk` and starts its button with Remove, Delete or Discard. Only the swipe that takes one set out is not asked.
   EVERY POP-UP IS THE START'S LANGUAGE, on request: near black, a large name on the left, lines and never boxes, fields that are the words, a white button and the way out as words
   under it (`q: 1`). A light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
-  NOTIFICATIONS ARE ONE CARD, ONCE, on request (`lfNtAsk`, `lift.note.v1`): a rest that is over, half an hour before you usually train (`lfNtUsual`), the week on Sunday at seven, and the
-  workout left running. Booked with the phone by the app (`notesSet`, `note` on `startRest`), sent by nobody, quiet after three weeks away. Alerts in Settings turns each off. The alert at the end of a rest had been taken out before and is back with this.
+  NOTIFICATIONS ARE ONE CARD, ONCE, on request (`lfNtAsk`, `lift.note.v1`): a rest that is over, half an hour before you usually train (`lfNtUsual`), and the week on Sunday at
+  seven. It is the app's own pop-up with Settings' lit tiles, on request ("match what we have on the app"), where it was a grey card with a bell. Booked with the phone by the app (`notesSet`, `note` on `startRest`), sent by nobody, quiet after three weeks away. Alerts in Settings turns each off. The alert at the end of a rest had been taken out before and is back with this.
   EVERYTHING IS FELT, on request: every press gives one tap (firmer on a page's white button, `LF_FIRM`) and every slide a run of fine ones, asked
   for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
   A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`
