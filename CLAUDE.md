@@ -195,41 +195,52 @@ Single-file apps that share a design system:
   new scroll ends. `lfName` in `lift/` is the only place it is given a face (`LF_NM` the
   figures); the photos, the month and the backs of the medals all ask it. Printed or
   engraved it has no light. Never SOLVA.
-  THE ASH IS NEAR BLACK AND THE APP'S COLOUR IS THE STARS IN IT, on request (`lfAsh.put`, tone 3). The light
+  EVERY NUMBER AND EVERY LOOSE GRAIN IS SAND, on request ("anyone that has that sand animation ... needs to match the new version"), where it was ash: a solid
+  figure cut out of pale grains, its sides lit, turning slowly, a few grains in the app's colour (`lfSand`, one painter for all of it). `fig` is a number, `pts` any
+  points (the puff behind an icon or a badge, week into month), `draw` one frame, `lfSandLoop` a number that moves while it is on the screen. Built slowly, never snapped. The light
   at the foot of a workout is your rest running (`lfRestLit`), strongest once you are over, and never passes the middle. A WORKOUT IS THE
   WHOLE SCREEN, on request, where it was a sheet: the arrow at its top left puts it away and the bar brings it back.
   DARK ONLY, on request: light mode and its buttons are gone from Solva (`data-mode` is always `dark`, the iPhone shell says `UIUserInterfaceStyle` Dark). Share cards and photos keep their own light ones.
-  THE START (`lfOb`) IS ONE FULL SCREEN, on request, in place of the four-page card: ash builds the icon, Solva comes out in the
-  one burst, "Guesswork, gone." writes itself, then male or female, years lifting, building or maintaining (`S.gx`, which sets the
+  THE START (`lfOb`) IS ONE FULL SCREEN, on request, in place of the four-page card: the word Solva is written in sand of the app's own colour, on request (`lfObDust`: "just the
+  writing"; no icon, no burst, and gold was wrong), glides to its corner, "Guesswork, gone." writes itself, then male or female, years lifting, building or maintaining (`S.gx`, which sets the
   weekly sets), days a week, Apple Health in the app, then Describe it (a page of its own; empty, the week comes from the answers,
   `lfObWeek`) or Make my own. NO ACCOUNT is made or asked for, and every question can be skipped. The big numbers snap; no dial, no arrow.
+  APPLE HEALTH IN IT is black with orange sand thrown out round the two icons, on request (grey dots first): Health slides out from behind Solva, the link lands at
+  their feet and pulls them together, and only then do the words come (`drawHealth`).
   ITS LIGHT MOVES, on request ("just how it moves"): one soft light a page, each with its own colour and side, that swells over the
   words as they go and draws back for the next (`sweep`), cool to hot while the week is made. Going into the app it fills the
   screen and goes in one big fade as Home comes up (`enter`). Pools of colour in the
   middle were "mushed"; four colours with rings and lines on every page were "too much".
   NOTHING OPENS OVER THE START, on request: a described week is read on the phone (`aiWords`), the AI only for somebody who has already
   allowed it; the iCloud copy comes straight back; a pasted backup is a page of its own (`was`).
-  EVERY POP-UP IS THE START'S LANGUAGE, on request: near black, one light of its own colour and side (`LF_LAMP`, `lfLamp`), a large
-  name on the left, lines and never boxes, fields that are the words, a white button and the way out as words under it (`q: 1`). A new
-  one goes in `LF_LAMP`; a light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
+  COLOUR IS NOT ON EVERY PAGE, on request, off a recording: HOME HAS IT AND IT BREATHES (`lfBreath`, `lfHomeLight`: the app's colour, never so bright that white on it cannot be
+  read), the other tabs, their pages and most pop-ups are black, and only an occasion has a light (`LF_LAMP`: a finished workout, a goal closed, the streak, sharing, the week and the month).
+  Appearance is lit by the icon you are on. A new pop-up is black unless it is one of those.
+  WHATEVER DISCARDS OR REMOVES ASKS UNDER THE SAME LIGHT IN RED, on request (`lfAsk`, `.is-rm`): workout, exercise, superset, swap that loses sets, split, routine, target, friend, cycle, Solva
+  Food. A new removal goes through `lfAsk` and starts its button with Remove, Delete or Discard. Only the swipe that takes one set out is not asked.
+  EVERY POP-UP IS THE START'S LANGUAGE, on request: near black, a large name on the left, lines and never boxes, fields that are the words, a white button and the way out as words
+  under it (`q: 1`). A light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
+  NOTIFICATIONS ARE ONE CARD, ONCE, on request (`lfNtAsk`, `lift.note.v1`): a rest that is over, half an hour before you usually train (`lfNtUsual`), the week on Sunday at seven, and the
+  workout left running. Booked with the phone by the app (`notesSet`, `note` on `startRest`), sent by nobody, quiet after three weeks away. Alerts in Settings turns each off. The alert at the end of a rest had been taken out before and is back with this.
   EVERYTHING IS FELT, on request: every press gives one tap (firmer on a page's white button, `LF_FIRM`) and every slide a run of fine ones, asked
   for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
   A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`
   and the block under it). A bloom under the finger was built and taken out on request. Both are still with motion off.
-  A PAGE IS THE APP'S COLOUR AND ONLY A POP-UP HAS ITS OWN, on request (`lfLamp`, `.is-page`). THE BAR IS ICONS ON THE PAGE, on request, lit from
-  under where you are (`--at`); the dark behind it clears at the end of a page (`is-end`). The ash that lay along the floor there, on Home and on
-  Settings, was taken off on request: the big number in ash stays, and nothing of it is under the bar.
-  NOTHING MAY LAG, on report with a recording. The ash is one job for the graphics chip on one canvas that moves to the number on screen (`lfAshGl`),
+  THE BAR IS ICONS ON THE PAGE, on request, the one you are on white, with no light under it since only Home is lit,
+  and the dark behind it clears at the end of a page (`is-end`). The ash that lay along the floor there, on Home and on
+  Settings, was taken off on request: the big number stays, and nothing of it is under the bar.
+  NOTHING MAY LAG, on report with a recording. The sand is one job for the graphics chip on one canvas that moves to the number on screen (`lfSand`),
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
   icon draws the app under it once, on the way out (`lfAprDone`). A TICK ONLY TICKS, on report: inside an exercise the list never moves for it, and a
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
-  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: the DAYS in a row, never the weeks (a week on goal keeps all seven, `lfWkHeld`), its number lit itself (white into the app's colour), nothing behind it, never a flame.
-  WHEN IT HAS GONE UP, THE NEXT OPEN SHOWS IT (`lfStkHi`), on request, chosen off six that could be played: yesterday's number in ash falls apart, today's
+  YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: a flame lit from inside, its number in white, "days". A number that went from white to orange was turned down. ONLY A DAY
+  YOU TRAINED ADDS ONE, on request (`lfDayStreakNow`): a rest day, a day off the split and a freeze add nothing and keep it going, and a missed workout ends it unless its week still reached the goal (`lfWkHeld`).
+  WHEN IT HAS GONE UP, THE NEXT OPEN SHOWS IT (`lfStkHi`), on request, chosen off six that could be played: yesterday's number in sand falls apart, today's
   comes out of it and flies to its place. Once a rise, over Home and nothing else, a tap skips it, and the number last shown is `lift.stk.v1`, this phone's own.
-  THE BIG NUMBERS STAY ASH, inside their own small area: lines, liquid, glass, focus, gathering or rising lines, drops, a galaxy, a globe, a stream, lights,
-  a sea of dots, and particles over the whole screen were each drawn in its place and turned down.
+  THE BIG NUMBERS STAY INSIDE THEIR OWN SMALL AREA: lines, liquid, glass, focus, gathering or rising lines, drops, a galaxy, a globe, a stream, lights,
+  a sea of dots, and particles over the whole screen were each drawn and turned down before the sand.
   A profile's workouts are a list like the rest of its page, on request: the last three and a line for the others, where they were a grey pill.
-  THE ASH IS CHECKED AND STARTED AGAIN (`lfAshGl`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
+  THE SAND IS CHECKED AND STARTED AGAIN (`lfSand.ink`, `drop`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
   waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.
   A DAY YOU TRAINED HAS A BLOOM BEHIND ITS NUMBER, on request, wider and warmer
   the more you did, and the weeks in a row are twelve points of light. Rings of ash, flat bars and dots, then a line of light under each were turned down.
@@ -237,7 +248,7 @@ Single-file apps that share a design system:
   number, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
-  START COUNTS YOU IN (`lfCount`), on request: one tap, never a hold ("without holding"), 3, 2, 1 in ash with the light climbing, over the workout
+  START COUNTS YOU IN (`lfCount`), on request: one tap, never a hold ("without holding"), 3, 2, 1 in sand with the light climbing, over the workout
   that is already open. A tap skips it; the Watch and Reduce Motion have none. Each number shakes the whole phone (`lfBig`, `count` and `go` in the
   plugin, Core Haptics held at full strength), asked for as "not a small buzz". It is for starting a workout and nothing else.
   EACH AREA USES THE LIGHT ITS OWN WAY, on request ("different variations of the same language ... to match the area"), after one oval had ended up behind
@@ -257,7 +268,7 @@ Single-file apps that share a design system:
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever
   had it on is in Classic, their choice kept; `lift.lookshow.v1` = `1` shows it on one phone. The last tab is
-  called Settings: Workouts a week, then the icons, then your stats in ash (`lfStatAsh`), one number and its
+  called Settings: Workouts a week, then the icons, then your stats in sand (`lfStatAsh`), one number and its
   name and nothing under it: the kilos first, a tap or five seconds goes to the next. Nothing about the week, on request.
   THE BEST FEATURES ARE FIVE, IN ORDER, on request ("When I ask for show the best
   features, these are the best features right here"): READ `docs/BEST-FEATURES.md` FIRST,
