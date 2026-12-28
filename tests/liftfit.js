@@ -635,8 +635,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const was = (await page.textContent('#lfPick')).trim();
     await page.click('button[data-v="lib"]'); await page.waitForTimeout(500); await page.click('#lfProgMg'); await page.waitForTimeout(600);
     await page.click('#lfPgDelAll'); await page.waitForTimeout(500);
-    const warn = await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); const go = s.querySelector('#lfPgDelGo'); return { t: s.querySelector('h2').textContent, p: s.textContent, red: !!go && go.classList.contains('is-bad') }; });
-    ok('Delete all splits asks first, says the one in use goes too, with a red Delete all', warn.t === 'Delete all splits?' && /including the one you are using now/.test(warn.p) && warn.red, warn);
+    const warn = await page.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(); const go = s.querySelector('#lfPgDelGo'); return { t: s.querySelector('h2').textContent, p: s.textContent, red: !!go && s.classList.contains('is-rm') }; });
+    ok('Delete all splits asks first, says the one in use goes too, on the red card', warn.t === 'Delete all splits?' && /including the one you are using now/.test(warn.p) && warn.red, warn);
     await page.click('#lfPgDelGo'); await page.waitForTimeout(800);
     await page.click('button[data-v="home"]'); await page.waitForTimeout(500);
     const st = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')));
@@ -3890,7 +3890,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
 
     /* REMOVE EXERCISE can be undone, in its own place */
     const r1 = await open({ x: X3() }), r0 = await r1.cards();
-    await r1.pg.evaluate(() => __q.lfExRemove(__q.act.x[1])); await r1.pg.waitForTimeout(400); const rq = await r1.names(), rt = await r1.toast(); await r1.undo();
+    await r1.pg.evaluate(() => __q.lfExRemove(__q.act.x[1])); await r1.pg.waitForTimeout(400); await r1.pg.click('.lf-sheet.is-rm .lf-btn.is-log'); await r1.pg.waitForTimeout(400); const rq = await r1.names(), rt = await r1.toast(); await r1.undo();
     ok('an exercise removed from the workout can be put back where it was', rq === 'bench,squat' && /Dumbbell row removed/.test(rt) && await r1.names() === 'bench,dbrow,squat' && await r1.cards() === r0, { rq, rt });
     /* ADDING ONE YOU ALREADY HAVE says so and opens it */
     await r1.pg.click('#lfAddEx'); await r1.pg.waitForTimeout(600); await r1.pg.fill('.lf-sheet input[type=search]', 'squat'); await r1.pg.waitForTimeout(500);

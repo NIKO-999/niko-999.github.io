@@ -156,11 +156,13 @@ const freeze = (at) => `(() => {
   await page.click('.lf-bar [data-v="you"]');
   await page.click('#lfFocus .lf-li[data-m="Core"]'); await settle(page);
   await top(page).locator('button', { hasText: 'Remove' }).click(); await settle(page);
+  ok('what removes asks first, on the red card, and Keep it keeps it', await top(page).evaluate((e) => e.classList.contains('is-rm') && !!e.querySelector('.lf-lt.is-bad') && /^Remove Core\?/.test(e.querySelector('h2').textContent)) && (await store(page)).focus.some((f) => f.m === 'Core'));
+  await top(page).locator('.lf-btn.is-log').click(); await settle(page);
   ok('a muscle comes out of focus', (await store(page)).focus.every((f) => f.m !== 'Core'));
   await page.evaluate(() => document.querySelector('.lf-toast button').click()); await settle(page);
   ok('and Undo puts it back', (await store(page)).focus.some((f) => f.m === 'Core'));
   await page.click('#lfFocus .lf-li[data-m="Core"]'); await settle(page);
-  await top(page).locator('button', { hasText: 'Remove' }).click(); await settle(page);
+  await top(page).locator('button', { hasText: 'Remove' }).click(); await settle(page); await top(page).locator('.lf-btn.is-log').click(); await settle(page);
   await page.click('.lf-bar [data-v="lib"]');
   async function makeEx(name, muscle) {
     await page.click('#lfNewEx'); await settle(page);
@@ -1502,7 +1504,7 @@ const freeze = (at) => `(() => {
     ok('your own row opens your dashboard, with nothing to remove', await top(A.page).evaluate((e) => { const q = [...e.querySelectorAll('#frGrid .lf-day')], had = new Set(JSON.parse(localStorage.getItem('lift.v1')).wo.map((w) => w.d)), day = (i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; return q.length === 90 && had.size > 0 && q.every((x, i) => x.classList.contains('is-on') === had.has(day(89 - i))) && q.slice(-30).filter((x) => x.classList.contains('is-on')).length === 3; }) && await top(A.page).locator('button', { hasText: 'Remove' }).count() === 0);
     await A.page.keyboard.press('Escape'); await settle(A.page);
     await A.page.locator('#frBoard .fr-row:not(.is-me) .fr-open').click({ position: { x: 14, y: 6 } }); await settle(A.page);
-    await top(A.page).locator('button', { hasText: 'Remove' }).click(); await settle(A.page);
+    await top(A.page).locator('button', { hasText: 'Remove' }).click(); await settle(A.page); await top(A.page).locator('.lf-btn.is-log').click(); await settle(A.page);
     ok('removing a friend comes with an Undo', await A.page.locator('#frNone').count() === 1);
     await A.page.click('.lf-toast button'); await A.page.waitForTimeout(150);
     ok('and Undo puts them back', await A.page.locator('#frBoard .fr-row').count() === 2);
@@ -1624,10 +1626,10 @@ const freeze = (at) => `(() => {
       ok('a day you trained stands up as a line of light, one you did not has none, and nothing sits behind a letter', on.length === 2 && on.every((q) => q.h >= 26 && q.h <= 64) && Math.max(...on.map((q) => q.h)) > 40 && wk.filter((q) => !q.on && !q.now).every((q) => q.h === 0) && wk.every((q) => q.oval === 'none'), JSON.stringify(wk)); }
     /* YOUR STREAK, at the top right: the two whole weeks on goal, never over the date, and it says how it works */
     const sk0 = await page.evaluate(() => { const b = document.querySelector('#lfRunTop'), q = b.getBoundingClientRect(), d = document.querySelector('#lfHome .lf-today .lf-lab > span').getBoundingClientRect(); return { t: b.textContent, clear: q.left > d.right, one: q.height < 30, right: Math.round(innerWidth - q.right) }; });
-    /* Mon 12 Oct is the first workout: two weeks on goal keep their fourteen days though only six were trained, and this week, still in reach, its three */
-    ok('Home says your streak in days at the top right, clear of the date', sk0.t === '17day streak' && sk0.clear && sk0.one && sk0.right < 40, sk0);
+    /* only a day trained adds one: six in the two whole weeks, and two so far in this one */
+    ok('Home says your streak in days at the top right, clear of the date', sk0.t === '8days' && sk0.clear && sk0.one && sk0.right < 40, sk0);
     await page.click('#lfRunTop'); await settle(page);
-    const sk1 = await top(page).textContent(); ok('and pressing it opens your streak: the days, the weeks on goal, your freezes, and how it works', /Your streak/.test(sk1) && /17days now2weeks on goal/.test(sk1) && /freezes?/.test(sk1) && /Your days/.test(sk1), sk1.slice(0, 120)); await page.keyboard.press('Escape'); await settle(page);
+    const sk1 = await top(page).textContent(); ok('and pressing it opens your streak: the days, the weeks on goal, your freezes, and how it works', /Your streak/.test(sk1) && /8days trained2weeks on goal/.test(sk1) && /freezes?/.test(sk1) && /Your days/.test(sk1), sk1.slice(0, 120)); await page.keyboard.press('Escape'); await settle(page);
     await page.click('#lfWkS'); await settle(page);
     ok('pressing it opens Change goal directly: the days a week, the current one pressed, and no streak page', await page.locator('#lfGsDays button').count() === 7 && await page.locator('#lfGsDays button[aria-pressed="true"]').textContent() === '3' && await page.locator('#lfSk').count() === 0);
     await page.locator('#lfGsDays button').nth(4).click(); await page.waitForTimeout(300);
@@ -2555,7 +2557,7 @@ const freeze = (at) => `(() => {
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page);
     const strip = () => o.page.evaluate(() => [...document.querySelectorAll('#lfProg button')].map((x) => x.textContent || x.getAttribute('aria-label')));
     ok('the strip starts with all seven programs', (await strip()).length === 7);
-    const pgDo = async (pg, k, a) => { await pg.locator('.lf-sheet .lf-li[data-p="' + k + '"]').last().click(); await pg.waitForTimeout(350); await pg.locator('#lfExMenu [data-a="' + a + '"]').click(); await pg.waitForTimeout(700); };
+    const pgDo = async (pg, k, a) => { await pg.locator('.lf-sheet .lf-li[data-p="' + k + '"]').last().click(); await pg.waitForTimeout(350); await pg.locator('#lfExMenu [data-a="' + a + '"]').click(); await pg.waitForTimeout(700); if (a === 'rm' || a === 'purge') { await pg.locator('.lf-sheet.is-rm .lf-btn.is-log').click(); await pg.waitForTimeout(700); } };
     const pgHas = async (pg, k) => { await pg.locator('.lf-sheet .lf-li[data-p="' + k + '"]').last().click(); await pg.waitForTimeout(350); const r = await pg.evaluate(() => [...document.querySelectorAll('#lfExMenu .lf-xm-c')].map((x) => x.dataset.a + (x.disabled ? '-off' : '')).join()); await pg.keyboard.press('Escape'); await pg.waitForTimeout(350); return r; };
     await o.page.click('#lfProgMg'); await settle(o.page);
     ok('Manage is a line a split and nothing else, 44 or more to press, the one in use marked, and no button on the list for what can be done to one', await o.page.evaluate(() => { const L = [...document.querySelectorAll('.lf-pgl .lf-li')]; return L.length === 7 && L.every((x) => x.getBoundingClientRect().height >= 44 && x.querySelectorAll('button').length === 0) && L.filter((x) => x.querySelector('em')).length === 1 && L.find((x) => x.querySelector('em')).dataset.p === 'ul' && document.querySelectorAll('.lf-pgl button').length === 8; }));
@@ -2597,12 +2599,13 @@ const freeze = (at) => `(() => {
         await o.page.locator('.lf-pgl .lf-li[data-p="gl"]').click(); await o.page.waitForTimeout(400);
         const at = await o.page.evaluate(() => { const r = document.querySelector('#lfExMenu [data-a="rm"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
         await o.page.touchscreen.tap(at[0], at[1]); await o.page.waitForTimeout(gap); await o.page.touchscreen.tap(at[0], at[1]); await o.page.waitForTimeout(600);
-        res.push([gap, ((await store(o.page)).hp || []).join(), await o.page.locator('#lfExMenu:not(.is-out)').count()]);
+        res.push([gap, ((await store(o.page)).hp || []).join(), await o.page.locator('#lfExMenu:not(.is-out)').count(), await o.page.locator('.lf-sheet.is-rm.is-up').count()]);
+        await o.page.locator('.lf-sheet.is-rm .lf-btn.is-log').click(); await o.page.waitForTimeout(700); res[res.length - 1].push(((await store(o.page)).hp || []).join());
         await o.page.locator('.lf-toast button').last().click(); await o.page.waitForTimeout(500);
         res[res.length - 1].push(((await store(o.page)).hp || []).join());
       }
-      ok('a double tap on Remove takes that split and no other, opens nothing behind it, and Undo brings it back', res.every((x) => x[1] === 'gl' && x[2] === 0 && x[3] === ''), res);
-      const keep = await o.page.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); const same = document.querySelector('.lf-pgl'); document.querySelector('.lf-pgl .lf-li[data-p="nk"]').click(); await w(350); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(500); const r = document.querySelector('.lf-pgl') === same; [...document.querySelectorAll('.lf-toast button')].pop().click(); await w(400); return r; });
+      ok('a double tap on Remove leaves the question up with nothing taken yet; a yes takes that split and no other, and Undo brings it back', res.every((x) => x[1] === '' && x[2] === 0 && x[3] === 1 && x[4] === 'gl' && x[5] === ''), res);
+      const keep = await o.page.evaluate(async () => { const w = (n) => new Promise((r) => setTimeout(r, n)); const same = document.querySelector('.lf-pgl'); document.querySelector('.lf-pgl .lf-li[data-p="nk"]').click(); await w(350); document.querySelector('#lfExMenu [data-a="rm"]').click(); await w(500); document.querySelector('.lf-sheet.is-rm .lf-btn.is-log').click(); await w(500); const r = document.querySelector('.lf-pgl') === same; [...document.querySelectorAll('.lf-toast button')].pop().click(); await w(400); return r; });
       ok('and the list is filled in where it stands, not shut and opened again at the top', keep);
     }
     await o.page.evaluate(() => { window.__sh = []; navigator.share = (x) => { window.__sh.push(x); return Promise.resolve(); }; });
