@@ -1163,7 +1163,8 @@ const freeze = (at) => `(() => {
     await page.click('#lfUnit'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    await page.click('#lfTgEdit'); await settle(page);
+    /* the muscles are one line until it is pressed, and Edit targets is under it */
+    await page.click('#lfLegO'); await page.waitForTimeout(700); await page.click('#lfTgEdit'); await settle(page);
     ok('Edit targets on Home opens the targets, a track for every muscle in focus', await page.locator('.lf-sheet #lfZn .lf-zr').count() > 0 && await page.locator('.lf-sheet #lfLsSeg button').count() === 3);
     await c.close();
   }
