@@ -2094,7 +2094,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* the exercise menu, in the middle */
 .lf-xscr { position: fixed; inset: 0; z-index: 94; background: rgba(0,0,0,.66); animation: lf-dim .2s ease both; } @keyframes lf-dim { from { opacity: 0; } } body:has(.lf-xmenu.is-card) .lf-toast { z-index: 96; } .lf-xscr.is-out { opacity: 0; animation: none; transition: opacity .17s; }
 .lf-xmenu.is-card { isolation: isolate; left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; width: auto; max-width: 400px; height: fit-content; box-sizing: border-box; padding: 26px 16px 20px; overflow: hidden; border-radius: 30px; background: color-mix(in srgb, var(--card) 45%, var(--bg)); transform-origin: 50% 50%; box-shadow: 0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.1); }
-.lf-xmenu.is-card h2 { margin: 0 8px 20px; font-size: 26px; font-weight: 650; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
+.lf-xmenu .lf-xm-x { position: absolute; top: 18px; right: 18px; z-index: 1; }
+.lf-xmenu.is-card h2 { margin: 0 52px 20px 8px; font-size: 26px; font-weight: 650; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
 .lf-xm-c i { color: var(--ink) !important; } .lf-xm-c svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lf-xm-c.is-bad i, .lf-xm-c.is-bad b { color: var(--bad) !important; } .lf-xm-c:disabled { opacity: .35; } .lf-xmenu .st-g { gap: 14px 4px; padding: 0; }
 /* one in the air, and the rest shut to their names */
@@ -3616,7 +3617,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sheet:not(.is-page):not(.lf-session) .lf-sh-bd { padding-left: 24px; padding-right: 24px; }
 .lf-sheet:not(.is-page):not(.lf-session) .lf-sh-ft { padding: 14px 24px calc(var(--safe-b) + 18px); border: 0; } .lf-sheet:not(.is-page):not(.lf-session) .lf-sh-ft .lf-btn { min-height: 50px; font-size: 15px; }
 .lf-sheet:not(.is-page):not(.lf-session):has(> .lf-sh-ft) .lf-sh-bd { padding-bottom: 28px; -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent); mask: linear-gradient(#000 calc(100% - 26px), transparent); }
-.lf-sheet:not(.is-page):not(.lf-session) .lf-x svg, .lf-devm .lf-x svg { width: 34px; height: 34px; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); } .lf-sheet:not(.is-page):not(.lf-session) .lf-sh-hd .lf-x { margin: -2px -5px 0 0; } .lf-sheet.no-title:not(.is-page) .lf-sh-hd .lf-x { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lf-sheet:not(.is-page):not(.lf-session) .lf-x svg, .lf-devm .lf-x svg, .lf-xm-x svg { width: 34px; height: 34px; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); } .lf-sheet:not(.is-page):not(.lf-session) .lf-sh-hd .lf-x { margin: -2px -5px 0 0; } .lf-sheet.no-title:not(.is-page) .lf-sh-hd .lf-x { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .lf-sheet .lf-btn:not(.is-ink):not(.is-log):not(.lf-cy-go), .lf-sheet .lf-pill:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-sheet .lf-sh-ft .lf-btn { padding-left: 12px; padding-right: 12px; white-space: nowrap; } .lf-gq-c { max-height: calc(100dvh - 24px); overflow-y: auto; }
 /* a tutorial is one size whatever is in it, so its words keep all of the room they had */
@@ -5591,7 +5592,7 @@ function lfTour() {
   function aim(sel, dx) { var n = q(sel); if (!n) return; var a = stage.getBoundingClientRect(), r = n.getBoundingClientRect(); /* a finger on a label hides the label it points at, so a press on words lands at the right-hand end of the row, where there are none */ var dy = 0; if (dx == null) { if (n.matches('.lf-xm-c')) { dx = 16; dy = -4; } else if (n.matches('.lf-ex-n')) dx = Math.min(r.width / 2 - 24, 120); else if (n.matches('.lf-sspk-i, #trMake, .tr-pk .lf-li')) dx = r.width / 2 - 36; else if (n.matches('.lf-ex-ft button, .lf-aim')) { dx = r.width / 2 - 6; dy = r.height / 2 - 4; } } f.style.transform = 'translate(' + (r.left - a.left + r.width / 2 - 17 + (dx || 0)) + 'px,' + (r.top - a.top + r.height / 2 - 17 + dy) + 'px)'; }
   function press(sel, ms, fn) { T(ms, function () { aim(sel); }); T(ms + 650, function () { f.classList.add('is-tap'); }); T(ms + 760, function () { if (fn) fn(); }); T(ms + 930, function () { f.classList.remove('is-tap'); }); }
   function tick(row) { if (row) { row.classList.add('is-done', 'is-pop'); var cd = row.closest('.lf-ex'), dd = cd ? $$('.lf-ex-dots i', cd).filter(function (x) { return !x.classList.contains('on'); })[0] : null; if (dd && row.getAttribute('data-k') === 's') dd.classList.add('on'); } }
-  function menu(card) { gone(); var m = el('<div class="lf-xmenu is-card tr-menu"><h2></h2><div class="st-g">' + TR_MENU.map(function (r) { return '<button type="button" class="st-t lf-xm-c' + (r[0] === 'rm' ? ' is-bad' : '') + '" data-i="' + r[0] + '" tabindex="-1"><i><svg viewBox="0 0 24 24">' + '<path d="' + r[2] + '"/></svg></i><b>' + r[1] + '</b></button>'; }).join('') + '</div></div>'); $('h2', m).textContent = $('.lf-ex-n', card).textContent; stage.appendChild(m); }
+  function menu(card) { gone(); var m = el('<div class="lf-xmenu is-card tr-menu"><h2></h2><span class="lf-x lf-xm-x">' + IC.x + '</span><div class="st-g">' + TR_MENU.map(function (r) { return '<button type="button" class="st-t lf-xm-c' + (r[0] === 'rm' ? ' is-bad' : '') + '" data-i="' + r[0] + '" tabindex="-1"><i><svg viewBox="0 0 24 24">' + '<path d="' + r[2] + '"/></svg></i><b>' + r[1] + '</b></button>'; }).join('') + '</div></div>'); $('h2', m).textContent = $('.lf-ex-n', card).textContent; stage.appendChild(m); }
   function gone() { $$('.tr-menu', stage).forEach(function (m) { m.remove(); }); }
   function play(i) {
     clear(); at = i; stage.textContent = '';
@@ -8372,18 +8373,20 @@ function lfExRemove(e) {
 /* IT IS A CARD OF ICONS IN THE MIDDLE, on request, like Settings: a list hanging off the button covered the sets it was opened from. A row is [the full name, its drawing, what it does, shut, a class, the short word]. */
 function lfMenuPop(key, btn, rows, title) {
   var old = $('#lfExMenu'); if (old) { var was = old.dataset.for; lfPopOut(old); if (was === key) return; }
-  var m = el('<div class="lf-xmenu is-card" id="lfExMenu" role="menu"><h2></h2><div class="st-g"></div></div>'), g = $('.st-g', m), sc = el('<div class="lf-xscr"></div>'); lfLamp(m, title ? '' : 'menu', title); m.dataset.for = key; m._sc = sc;
+  var m = el('<div class="lf-xmenu is-card" id="lfExMenu" role="menu"><h2></h2><button type="button" class="lf-x lf-xm-x" aria-label="Close">' + IC.x + '</button><div class="st-g"></div></div>'), g = $('.st-g', m), sc = el('<div class="lf-xscr"></div>'); lfLamp(m, title ? '' : 'menu', title); m.dataset.for = key; m._sc = sc;
   $('h2', m).textContent = title; m.setAttribute('aria-label', title);
   if (rows.length === 4 || rows.length === 2) g.classList.add('is-2');
   rows.forEach(function (r) {
     var b = el('<button type="button" class="st-t lf-xm-c" role="menuitem"><i aria-hidden="true">' + r[1] + '</i><b></b></button>'); $('b', b).textContent = r[5] || r[0]; b.setAttribute('aria-label', r[0]);
     if (r[4]) b.classList.add(r[4]); b.disabled = !!r[3];
-    b.addEventListener('click', function () { lfPopOut(m); r[2](); });
+    b.addEventListener('click', function () { off(); r[2](); });
     g.appendChild(b);
   });
   document.body.appendChild(sc); document.body.appendChild(m);
   lfHoldSay();
   var off = function (ev) { if (ev && ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev && ev.type === 'pointerdown' && m.contains(ev.target)) return; if (ev && ev.type === 'keydown') { ev.stopPropagation(); ev.preventDefault(); } lfPopOut(m); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', off, true); };
+  /* the way out every other card has, on request. A clear sheet stays for a moment, or the second half of a double tap opens whatever is under the button. */
+  $('.lf-xm-x', m).addEventListener('click', function () { var k = el('<div class="lf-xscr" style="background:none;animation:none"></div>'); document.body.appendChild(k); setTimeout(function () { k.remove(); }, 350); off(); });
   setTimeout(function () { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', off, true); }, 0);
 }
 var LF_MI = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
@@ -14709,7 +14712,7 @@ function tuL(t, x, r, k) { return '<div class="tu-l" data-l="' + (k || t) + '"><
 /* up: out of the way of what just changed, as the app's own is */
 function tuSay(t, up) { return '<div class="tu-say' + (up ? ' is-top' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' + t + '</div>'; }
 function tuSeg(l, on) { return '<div class="lf-seg" style="--n:' + l.length + '">' + l.map(function (t) { return '<button type="button" tabindex="-1" data-s="' + t + '" aria-pressed="' + (t === on) + '">' + t + '</button>'; }).join('') + '</div>'; }
-function tuMenu(n) { return '<div class="lf-xmenu is-card tr-menu"><h2>' + n + '</h2><div class="st-g">' + TR_MENU.map(function (r) { return '<button type="button" class="st-t lf-xm-c' + (r[0] === 'rm' ? ' is-bad' : '') + '" data-i="' + r[0] + '" tabindex="-1"><i><svg viewBox="0 0 24 24"><path d="' + r[2] + '"/></svg></i><b>' + r[1] + '</b></button>'; }).join('') + '</div></div>'; }
+function tuMenu(n) { return '<div class="lf-xmenu is-card tr-menu"><h2>' + n + '</h2><span class="lf-x lf-xm-x">' + IC.x + '</span><div class="st-g">' + TR_MENU.map(function (r) { return '<button type="button" class="st-t lf-xm-c' + (r[0] === 'rm' ? ' is-bad' : '') + '" data-i="' + r[0] + '" tabindex="-1"><i><svg viewBox="0 0 24 24"><path d="' + r[2] + '"/></svg></i><b>' + r[1] + '</b></button>'; }).join('') + '</div></div>'; }
 /* Quick actions, then the button named: how half of them start */
 function tuPosters(A) { var w = A.q('.tu-po'); tuPls().forEach(function (q) { w.appendChild(tuPoster(q.id)); }); $$('.pl-card', w).forEach(plFill); return w; }
 function tuWide() { var p = tuPls().pop(), dw = PL_DOW[p.days.length]; return '<div class="tu-sum"><div><b>' + p.days.length + '\u00d7</b>a week</div><div><b>' + p.days.reduce(function (n, d) { return n + d[2].length; }, 0) + '</b>exercises</div><div><b>Back</b>focus</div></div><div style="height:10px"></div>' + tuDays(p.days.slice(0, 2).map(function (d, i) { return [d[0], d[1], DOW_LONG[dw[i]].slice(0, 3)]; })) + tuBtn('Use this plan', 'go'); }

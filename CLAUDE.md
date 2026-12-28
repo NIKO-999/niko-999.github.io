@@ -90,7 +90,8 @@ Single-file apps that share a design system:
   the split goes on from here; not offered on the one you are on), Share, Rename
   and Remove, where each split had been a card with its own buttons, fourteen in
   all. It is filled in where it stands, and for 600 ms after Remove a press on the
-  list is nothing, since a double tap's second lands on the next split.
+  list is nothing, since a double tap's second lands on the next split. Every one of
+  these menu cards has the X at its top right that the other cards have, on request.
   Describe your split (`aiPanel`, `/v1/ai/split`): Cloudflare's AI turns a
   sentence into FACTS (days, minutes, kit, what to go easy on) and `aiBuild`
   makes the split from the library, so nothing in it can be invented. The
