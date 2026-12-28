@@ -511,10 +511,10 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-orig-h { color: var(--log-i); }
 .lf-orig b { color: var(--log-i); }
 .lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; color: var(--quiet); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
-/* THE COACH IS A WHITE FIGURE WITH A BLOOM BEHIND IT, on request, where it was orange capitals and a sparkle and then a line of light: a quiet word, then what to lift, lit because it can be pressed. With nothing to press there is no light */
+/* THE COACH IS WORDS IN THE APP'S COLOUR and nothing behind them, on request: the bloom was behind it and behind everything else too. A quiet word, then what to lift. With nothing to press it is grey */
 .lf-aim::before { content: 'Coach'; order: -1; font-weight: 450; color: var(--quiet); }
 .lf-aim-t { font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
-.lf-aim:not(.is-info) .lf-aim-t, .lf-rcm-b { padding: 9px 18px; background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 50%, transparent), color-mix(in srgb, var(--log) 18%, transparent) 52%, transparent); } .lf-aim-t { margin: 0 -14px; } .lf-aim.is-info .lf-aim-t { margin: 0; } .lf-rcm.is-sw { margin-left: -18px; }
+.lf-aim:not(.is-info) .lf-aim-t, .lf-rcm-b { padding: 9px 0; color: color-mix(in srgb, var(--log) 78%, #fff); background: none; }
 .lf-aim.is-stall::before { display: none; }
 .lf-aim.is-info { cursor: default; } .lf-aim.is-info .lf-aim-t { color: var(--dim); font-weight: 500; }
 /* A STALLED LIFT is a tag and the figure, never a sentence: the tag says what, the figure says what to do. Neutral, because a stall is not a failure. */
@@ -755,7 +755,7 @@ body.is-end .lf-bar::before { opacity: 0; }
 .lf-bar button { position: relative; flex: 0 1 74px; height: 60px; display: grid; place-items: center; color: color-mix(in srgb, var(--ink) 46%, transparent); pointer-events: auto; transition: color .3s; }
 .lf-bar button .lf-ic { width: 23px; height: 23px; stroke-width: 1.6; }
 .lf-bar button[aria-current="page"] { color: var(--ink); }
-.lf-bar > i { position: absolute; left: 50%; bottom: calc(var(--safe-b) - 17px); width: 124px; height: 100px; margin-left: -62px; pointer-events: none; transform: translateX(calc((var(--at, 0) - 2) * var(--bw, 74px))); transition: transform .5s cubic-bezier(.3, .9, .25, 1); background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 52%, transparent), color-mix(in srgb, var(--log) 17%, transparent) 50%, transparent); }
+.lf-bar > i { position: absolute; left: 50%; bottom: 0; width: 190px; height: calc(var(--safe-b) + 52px); margin-left: -95px; pointer-events: none; transform: translateX(calc((var(--at, 0) - 2) * var(--bw, 74px))); transition: transform .5s cubic-bezier(.3, .9, .25, 1); background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--log) 62%, transparent), color-mix(in srgb, var(--log) 22%, transparent) 48%, transparent); }
 @media (max-width: 398px) { .lf-bar { --bw: calc((100vw - 28px) / 5); } }
 @media (prefers-reduced-motion: reduce) { .lf-bar > i { transition: none; } }
 .lf-fb { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--log); color: #17130d; font: 700 11px/18px inherit; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
@@ -1341,7 +1341,7 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
   /* 102.5 ran to the edges of its box: last time's column gives it the room */
   .lf-set { grid-template-columns: 22px minmax(0, .95fr) minmax(0, 1.2fr) minmax(0, .85fr) 44px; gap: 6px; }
   /* last time is a weight AND its reps: at 12px 82.5×10 lost the reps to an ellipsis on a 320 phone */
-  .lf-session .lf-set .lf-prev { font-size: 10.5px; letter-spacing: -.02em; }
+  .lf-session .lf-set .lf-prev { font-size: 10.5px; letter-spacing: -.02em; } .lf-session .lf-set input::placeholder { font-size: 14px; letter-spacing: -.03em; }
   .lf-sheet .lf-btn.is-bad { padding-left: 8px; padding-right: 8px; font-size: 14px; white-space: nowrap; }
 }
 /* THE GOAL LINE LOSES A WORD, NOT ITS END: on a 375 phone "workouts this week" was cut to "workouts this..." */
@@ -3625,7 +3625,9 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sheet .lf-seg, .lf-sheet .cl-seg, .lf-sheet .lf-seg.ai-seg { background: none; padding: 0; gap: 4px; } .lf-sheet .lf-seg button, .lf-sheet .cl-seg button { height: 44px; border-radius: 14px; font-size: 14px; font-weight: 450; color: var(--quiet); } .lf-sheet .lf-seg button[aria-pressed="true"], .lf-sheet .cl-seg button[aria-checked="true"] { background: color-mix(in srgb, var(--ink) 12%, transparent); font-weight: 600; color: var(--ink); }
 /* icons, as Settings draws them, and one that is on is lit the way the page is */
 .lf-sheet:not(.is-tut) .st-t i, .lf-xmenu .st-t i { background: color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 20px; } .lf-sheet .st-t b, .lf-xmenu .lf-xm-c b { font-weight: 500; font-size: 13px; }
-.lf-sheet .st-t[aria-checked="true"] i, .lf-sheet .st-t.is-pk[aria-pressed="true"] i { background: radial-gradient(120% 90% at 30% 112%, color-mix(in srgb, var(--log) 45%, #fff), transparent 60%), var(--log); color: var(--on-log); }
+/* ON IS LIT FROM INSIDE, on request, where it was a solid block of the colour: dark glass with the light coming up in it */
+:is(.lf-sheet, .lf-xmenu) .st-t:is([aria-checked="true"], .is-pk[aria-pressed="true"]) i { color: #fff; background: radial-gradient(80% 72% at 50% 112%, color-mix(in srgb, var(--log) 95%, #fff), color-mix(in srgb, var(--log) 42%, transparent) 48%, transparent), color-mix(in srgb, var(--log) 8%, #141416); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--log) 30%, transparent); }
+.lf-sheet .st-t[aria-checked="true"] em { color: color-mix(in srgb, var(--log) 78%, #fff); } .lf-sheet .st-t[aria-checked="false"] i { color: var(--dim); }
 /* what was a box is a line */
 .lf-sheet .lf-tgo { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; padding: 18px 0; opacity: .5; transition: opacity .2s; } .lf-sheet .lf-tgo:first-of-type { border-top: 0; } .lf-sheet .lf-tgo[aria-pressed="true"], .lf-sheet .lf-tgo[aria-checked="true"], .lf-sheet .lf-tgo.is-on { opacity: 1; } .lf-sheet .lf-tgo b { font-size: 21px; font-weight: 650; letter-spacing: -.03em; }
 .lf-sheet .lf-frl-r { background: none; border-radius: 0; padding: 0; min-height: 64px; border-top: 1px solid var(--line); } .lf-sheet .lf-frl-r:first-child { border-top: 0; } .lf-sheet .lf-frl-r b { font-size: 17px; letter-spacing: -.02em; }
@@ -3851,7 +3853,10 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
    that comes up out of the dark and is white where it has got to, with a small bloom there. WHAT IS PICKED, and a day you trained, is
    white with a soft bloom BEHIND it, on request: a line of light under each was "that strip under everything". ONE OF A ROW (a set,
    a week) is a point of light, and a speck while it is not lit. FRIENDS KEEPS ITS LINES, on request, on the board and on a page. --lc is the colour, the app's unless a thing has
-   its own (a level, a friend, a miss). Gradients only: nothing here is blurred, filtered or animated, so none of it can lag. ═══ */
+   its own (a level, a friend, a miss). Gradients only: nothing here is blurred, filtered or animated, so none of it can lag.
+   EACH AREA HAS ITS OWN USE OF IT, on request ("different variations of the same language"): one oval behind everything was one mark in
+   eight places. Home's week stands up, the streak is lit type, a set done lights its row, the coach is coloured words, a setting that is on
+   is lit from inside, Progress is one line with light under it, a tab is lit from the floor. The oval belongs to the calendar and to what is picked. ═══ */
 .lf-vr i, #lfHome .lf-vr i, .lf-lvc-b, .lf-lvs-bar, .fr-lvb, .lf-cv-bar, .lf-ws-mr > i, .lf-ex-pb, .lf-dl-bar, .lf-hi-b, .pl-bar, .lf-bcol > i { position: relative; height: 2px; border-radius: 0; overflow: visible; background: linear-gradient(color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 13%, transparent)) 0 50% / 100% 1px no-repeat; }
 .lf-vr i b, .lf-lvc-b i, .lf-lvs-bar i, .fr-lvb i, .lf-cv-bar u, .lf-ws-mr > i i, .lf-ex-pb i, .lf-dl-bar i, .lf-hi-b i, .pl-bar b, .lf-bcol > i i, #lfHome .lf-vr i b, .lf-vr.is-aux i b, .lf-vr.is-met i b { position: relative; display: block; height: 2px; border-radius: 1px; box-shadow: none; background: linear-gradient(90deg, color-mix(in srgb, var(--lc, var(--log)) 12%, transparent), var(--lc, var(--log)) 58%, color-mix(in srgb, var(--lc, var(--log)) 25%, #fff)); }
 :is(.lf-vr i b, .lf-lvc-b i, .lf-lvs-bar i, .fr-lvb i, .lf-cv-bar u, .lf-ws-mr > i i, .lf-ex-pb i, .lf-dl-bar i, .lf-hi-b i, .pl-bar b, .lf-bcol > i i)::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; pointer-events: none; background: radial-gradient(38% 50% at 62% 50%, color-mix(in srgb, var(--lc, var(--log)) 58%, transparent), transparent); }
@@ -3862,8 +3867,11 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfLib .lf-qwk .is-on i { background: radial-gradient(circle at 50% 50%, #fff 0 1.1px, var(--log) 2.3px, color-mix(in srgb, var(--log) 34%, transparent) 3.6px, transparent 6px); }
 .lf-wks .is-off i, #lfLib .lf-qwk span:not(.is-on) i { background: none; } .lf-wks .is-fz i { width: auto; height: auto; background: none; }
 .lf-wks span { gap: 2px; } .lf-ws-days > div { position: relative; z-index: 0; padding: 12px 0; } .lf-ws-days i, .lf-ws-days .is-rest i { position: absolute; left: 50%; top: 50%; width: 52px; height: 44px; margin: -22px 0 0 -26px; z-index: -1; border-radius: 0; box-shadow: none; background: none; } .lf-ws-days .is-on i { background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 60%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 52%, transparent); } #lfLib .lf-qwk span { gap: 3px; }
-.lf-wks span:not(.is-fz) i { background: none; } .lf-wks .is-on { color: var(--ink); background: radial-gradient(50% 42% at 50% 38%, color-mix(in srgb, var(--log) 60%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 52%, transparent); }
-.lf-wks .is-now:not(.is-on) { background: radial-gradient(50% 42% at 50% 38%, color-mix(in srgb, var(--ink) 24%, transparent), color-mix(in srgb, var(--ink) 8%, transparent) 52%, transparent); } .lf-wks .is-off:not(.is-now) { opacity: .55; }
+.lf-wks span:not(.is-fz) i { background: none; } .lf-wks .is-on { color: var(--ink); } .lf-wks .is-now { background: none; } .lf-wks .is-off:not(.is-now) { opacity: .55; }
+/* HOME'S WEEK STANDS UP, on request, where a bloom sat behind each letter as it does behind a date: a thin line of light a day, as tall as what you moved (--h). Today, not trained yet, is a short white one */
+#lfWkS span { position: relative; align-content: end; height: 92px; padding-bottom: 4px; } #lfWkS span:not(.is-fz) i { position: absolute; left: 50%; bottom: 25px; width: 44px; height: 0; margin-left: -22px; }
+#lfWkS .is-on:not(.is-fz) i { height: calc(26px + var(--h, 0) * 38px); background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--log) 55%, transparent) 22%, color-mix(in srgb, var(--log) 95%, #fff) 82%, color-mix(in srgb, var(--log) 20%, #fff) 97%, transparent) 50% 0 / 2px 100% no-repeat, radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 44%, transparent), transparent); }
+#lfWkS .is-now:not(.is-on):not(.is-fz) i { height: 18px; background: linear-gradient(0deg, transparent, #fff 80%, transparent) 50% 0 / 2px 100% no-repeat; }
 /* a choice */
 :is(.lf-seg, .cl-seg, #lfGoal, #lfCal > .lf-seg, .lf-sheet .lf-seg, .lf-sheet .cl-seg) button[aria-pressed="true"] { box-shadow: none; color: var(--ink); background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 56%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 52%, transparent); }
 /* pills to pick from: a faint one, and the one you are on lit from behind */
@@ -3893,10 +3901,13 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .fr-strip { gap: 2px; align-items: center; } .fr-strip i:not(.is-fz) { height: 14px; border-radius: 0; background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 60%, transparent), transparent); } .fr-strip i.is-on:not(.is-fz) { color: var(--rc, var(--ink)); background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--rc, var(--ink)) 25%, #fff), color-mix(in srgb, var(--rc, var(--ink)) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc, var(--ink)) 46%, transparent), transparent); } .fr-strip i.is-fz { margin: 0 3px; }
 .fr-dot { background: radial-gradient(circle, #fff 0 1.2px, var(--rc) 2.4px, color-mix(in srgb, var(--rc) 40%, transparent) 4.5px, transparent 9px); width: 18px; height: 18px; margin: 0 -5px; justify-self: center; }
 /* a set done, on the exercise's own line */
-.lf-ex-dots { gap: 1px; } .lf-ex-dots i { width: 15px; height: 12px; border-radius: 0; box-shadow: none; color: var(--log); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ink) 38%, transparent) 0 1px, transparent 2px); }
-.lf-ex-dots i.on, .lf-ex.is-cal .lf-ex-dots i.on { box-shadow: none; background: radial-gradient(circle at 50% 50%, #fff 0 1.1px, var(--log) 2.3px, color-mix(in srgb, var(--log) 34%, transparent) 3.6px, transparent 6px); }
-/* on the open card the name is large and needs the room, or a long one is cut */
-.lf-session .lf-ex:not(.is-fold) .lf-ex-dots i { width: 11px; }
+.lf-ex-dots { gap: 6px; counter-reset: sn sd; font-size: 12px; font-weight: 500; color: var(--quiet); white-space: nowrap; }
+/* said in words, on request: 3 sets, then 1 of 3. The marks stay in the page with no size of their own, only to be counted. Finished, the tick says it */
+.lf-ex-dots i, .lf-ex.is-cal .lf-ex-dots i.on { width: 0; height: 0; margin-left: -6px; counter-increment: sn; color: var(--log); background: none; box-shadow: none; animation: none; } .lf-ex-dots i.on, .lf-ex.is-cal .lf-ex-dots i.on { counter-increment: sn sd; }
+.lf-ex-dots::after { content: counter(sd) ' of ' counter(sn); } .lf-ex-dots:not(:has(.on))::after { content: counter(sn) ' sets'; } .lf-ex-dots:not(:has(.on)):has(i:only-of-type)::after { content: '1 set'; } .is-ssc .lf-ex-dots:not(:has(.on))::after { content: counter(sn) ' rounds'; } .is-ssc .lf-ex-dots:not(:has(.on)):has(i:only-of-type)::after { content: '1 round'; } .lf-ex-dots:not(:has(i))::after, .lf-ex-dots:has(.lf-ex-tk)::after { content: none; }
+.lf-ex-dots:has(.on) { color: var(--ink); }
+/* A SET DONE LIGHTS ITS ROW, on request, fading out at both ends, and it is the only light on the page but the rest at its foot. The last one is the brightest */
+.lf-session :is(.lf-set:not(.is-wu), .lf-ssr).is-done { background: radial-gradient(100% 50% at 100% 50%, color-mix(in srgb, var(--log) 54%, transparent), color-mix(in srgb, var(--log) 18%, transparent) 48%, transparent) 0 0 / 82% 100% no-repeat, radial-gradient(100% 50% at 0 50%, color-mix(in srgb, var(--log) 54%, transparent), color-mix(in srgb, var(--log) 18%, transparent) 48%, transparent) 100% 0 / 18% 100% no-repeat; } .lf-session :is(.lf-set:not(.is-wu), .lf-ssr).is-done:has(~ .is-done) { background: radial-gradient(100% 50% at 100% 50%, color-mix(in srgb, var(--log) 26%, transparent), color-mix(in srgb, var(--log) 9%, transparent) 48%, transparent) 0 0 / 82% 100% no-repeat, radial-gradient(100% 50% at 0 50%, color-mix(in srgb, var(--log) 26%, transparent), color-mix(in srgb, var(--log) 9%, transparent) 48%, transparent) 100% 0 / 18% 100% no-repeat; }
 /* the cycle: the ring is thin, the days that say something are lit, and today is a point of light on it */
 #lfCal .lf-cyring-c path { stroke-width: 1.4; } #lfCal .lf-cyring-c path.is-m, #lfCal .lf-cyring-c path.is-o { stroke-width: 3; } #lfCal .lf-cyring-c path.is-w { stroke-width: 2.2; }
 .lf-cyr-hm { fill: url(#lfCyM); } .lf-cyr-ho { fill: url(#lfCyO); }
@@ -3927,7 +3938,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* Progress: lines and never boxes, the change said in its colour, each lift's line brightest where it is now */
 .lf-pv-r { padding: 13px 0; border-radius: 0; background: none; } .lf-pv-r + .lf-pv-r { margin-top: 0; border-top: 1px solid var(--line); } .lf-pv-t { padding: 0; border-radius: 0; background: none; font-size: 13px; min-width: 54px; text-align: right; }
 .lf-pv-s svg { color: var(--pc); stroke-width: 1.6; } .lf-pv-s svg circle { stroke: none; }
-.lf-pv-g i { width: 18px; height: 18px; margin: 0 -4px; box-shadow: none; background: radial-gradient(circle, #fff 0 1.2px, var(--pc) 2.6px, color-mix(in srgb, var(--pc) 40%, transparent) 5px, transparent 9px); }
+.lf-pv-g i { width: 18px; height: 18px; margin: 0; border-radius: 0; box-shadow: none; background: none; color: var(--dim); } .lf-pv-g.is-up i { color: var(--log); } .lf-pv-g i svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* every lift as one line climbing, the light under it */
+.lf-pv-all { margin: 2px 0 14px; } .lf-pv-all svg { display: block; width: calc(100% + 48px); height: 150px; margin: 0 -24px; } .lf-pv-all p { margin: 8px 0 0; font-size: 13px; color: var(--dim); } .lf-pv-all p b { font-weight: 600; color: var(--ink); }
 /* the tutorials: how far along you are, and the pieces of the app they show */
 .tu-seg { gap: 4px; } .tu-seg button::before { top: 15px; height: 14px; border-radius: 0; transition: none; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ink) 38%, transparent) 0 1px, transparent 2px); } .tu-seg button.is-on::before { background: radial-gradient(circle at 50% 50%, #fff 0 1.1px, var(--log) 2.3px, color-mix(in srgb, var(--log) 34%, transparent) 3.6px, transparent 6px); }
 .tu-hw i { display: none; } .tu-hw .is-on { color: var(--ink); background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 60%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 52%, transparent); }
@@ -3950,8 +3963,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* a day of the split is named whole */
 .lf-sd .lf-li .lf-li-t b { white-space: normal; overflow: visible; }
 /* the streak at the top of Home */
-.lf-lab u { text-decoration: none; } .lf-lab.has-stk { display: flex; align-items: baseline; white-space: nowrap; } @media (max-width: 359px) { .has-stk > span u { display: none; } } #lfHome .lf-today.is-done > .lf-lab:first-child { margin-bottom: 58px; } #lfHome .lf-today > #lfDone { position: static; display: inline-flex; margin: 0 0 4px; padding: 0; background: none; font-size: 14px; } .lf-stk { position: relative; margin-left: auto; flex: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font: inherit; color: var(--dim); } #lfHome .lf-today .lf-stk span { margin: 0; } #lfHome .lf-today .lf-stk b { margin: 0; } .lf-stk b { position: relative; font-size: 15px; font-weight: 600; color: var(--ink); } .lf-stk::before { content: ''; position: absolute; inset: -14px -8px; }
-.lf-stk b { z-index: 0; } .lf-stk b::after { content: ''; position: absolute; left: 50%; top: 50%; width: 84px; height: 54px; margin: -27px 0 0 -42px; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 62%, #fff 6%), color-mix(in srgb, var(--log) 24%, transparent) 50%, transparent); opacity: .8; }
+.lf-lab u { text-decoration: none; } .lf-lab.has-stk { display: flex; align-items: baseline; white-space: nowrap; } @media (max-width: 359px) { .has-stk > span u { display: none; } } #lfHome .lf-today.is-done > .lf-lab:first-child { margin-bottom: 58px; } #lfHome .lf-today > #lfDone { position: static; display: inline-flex; margin: 0 0 4px; padding: 0; background: none; font-size: 14px; } .lf-stk { position: relative; margin-left: auto; flex: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font: inherit; color: var(--dim); } #lfHome .lf-today .lf-stk span { margin: 0; } #lfHome .lf-today .lf-stk b { margin: 0; } .lf-stk b { position: relative; font-size: 19px; line-height: 1; letter-spacing: -.02em; font-weight: 600; color: var(--ink); } .lf-stk::before { content: ''; position: absolute; inset: -14px -8px; }
+/* the number is lit itself, nothing behind it */
+.lf-stk b { background: linear-gradient(180deg, #fff 22%, color-mix(in srgb, var(--log) 62%, #fff) 60%, var(--log) 96%) text; -webkit-text-fill-color: transparent; }
 .lf-cyc-band { fill: url(#lfCcB); opacity: .1; } .lf-cyc-line { stroke: url(#lfCcL); stroke-width: 1.6; } .lf-cyc-dot { fill: url(#lfCcD); }
 /* ═══ end of the light ═══ */
 </style>
@@ -6703,12 +6717,12 @@ function lfCdRow(c) {
   var row = go.parentNode.classList.contains('lf-gorow') ? go.parentNode : null; if (!row) { row = el('<div class="lf-gorow"></div>'); go.parentNode.insertBefore(row, go); row.appendChild(go); }
   cq.textContent = ''; cq.setAttribute('aria-label', 'Log cardio'); cq.innerHTML = '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.500" r="1.800"/><path d="M8.500 21l3-5.500M15.500 21l-1.500-4.500-3-2.500 1.500-5 3 2.500 3 .5M12.500 9L9 10l-1.500 3"/></svg>'; row.appendChild(cq);
 }
-/* THE WEEK, a day a dot. Pressing it opens your goal and streak, as the ring did */
+/* THE WEEK, a line of light a day, as tall as what you moved against your best day of the last four weeks. Pressing it opens your goal and streak, as the ring did */
 function lfWkStrip() {
   var mon = monday(today()), tk = ymd(today()), done = wkDays(mon), goal = S.goal > 0 ? S.goal : 0, off = {};
   if (!lfNew()) lfProg().days.forEach(function (d) { off[d.dow] = 1; });
-  var c = el('<button type="button" class="lf-card lf-tap lf-wks" id="lfWkS"></button>');
-  for (var j = 0; j < 7; j++) { var d = addDays(mon, j), dk = ymd(d), x = el('<span><u></u><i></i></span>'); $('u', x).textContent = 'MTWTFSS'[j]; if (woOn(dk).length) x.classList.add('is-on'); else if (lfFz(dk)) { x.classList.add('is-fz'); $('i', x).innerHTML = lfFzI(); } else if (!off[d.getDay()]) x.classList.add('is-off'); if (dk === tk) x.classList.add('is-now'); c.appendChild(x); }
+  var c = el('<button type="button" class="lf-card lf-tap lf-wks" id="lfWkS"></button>'), dv = function (k) { return woOn(k).reduce(function (a, w) { return a + woVol(w); }, 0); }, top = 0; for (var i = -21; i < 7; i++) top = Math.max(top, dv(ymd(addDays(mon, i))));
+  for (var j = 0; j < 7; j++) { var d = addDays(mon, j), dk = ymd(d), x = el('<span><u></u><i></i></span>'); $('u', x).textContent = 'MTWTFSS'[j]; if (woOn(dk).length) { x.classList.add('is-on'); x.style.setProperty('--h', top ? (dv(dk) / top).toFixed(2) : 0); } else if (lfFz(dk)) { x.classList.add('is-fz'); $('i', x).innerHTML = lfFzI(); } else if (!off[d.getDay()]) x.classList.add('is-off'); if (dk === tk) x.classList.add('is-now'); c.appendChild(x); }
   c.setAttribute('aria-label', 'Weekly goal' + (goal ? ', ' + Math.min(done, goal) + ' of ' + goal + ' workouts this week' : '') + '. Change goal');
   c.addEventListener('click', function () { lfGoalSheet(); });
   return c;
@@ -8470,7 +8484,7 @@ function lfSsCard(g, openG) {
   card.appendChild(ft);
   if (!g.some(function (m) { return openG.indexOf(m) >= 0; }) && !window.__lfNoFold) {
     card.classList.add('is-fold');
-    $('.lf-ex-sum', card).textContent = ssNames + (nDone ? ' · ' + nDone + ' of ' + n : '');
+    $('.lf-ex-sum', card).textContent = ssNames;
     $('.lf-ex-n', card).addEventListener('click', function () { lfOpenAt(g[0]); });
     card.addEventListener('click', function (ev) { if (!ev.target.closest('.lf-more')) lfOpenAt(g[0]); });
   } else {
@@ -14080,7 +14094,7 @@ function lfPvOf(id) {
   var now = avg(pts.slice(-3)), then = n >= 6 ? avg(pts.slice(-6, -3)) : avg(pts.slice(0, Math.max(1, n - 3)));
   var chg = then > 0 ? (now - then) / then : 0, win = pts.slice(-8);
   var st = n < 3 ? 'new' : chg >= 0.02 ? 'up' : since >= 4 && chg < 0.01 ? 'stall' : 'hold';
-  return { id: id, n: n, pts: win, st: st, chg: chg, since: since, d: win[win.length - 1] - win[0], wt: wt, last: pts[n - 1], prev: n > 1 ? pts[n - 2] : null, ls: bests[n - 1], ps: n > 1 ? bests[n - 2] : null, lastD: h[h.length - 1].w.d };
+  return { id: id, n: n, pts: win, st: st, chg: chg, since: since, d: win[win.length - 1] - win[0], wt: wt, last: pts[n - 1], prev: n > 1 ? pts[n - 2] : null, ls: bests[n - 1], ps: n > 1 ? bests[n - 2] : null, lastD: h[h.length - 1].w.d, all: ast ? null : pts, ds: h.map(function (x) { return x.w.d; }) };
 }
 function lfPvSpark(pts) {
   var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), sp = hi - lo || 1, n = pts.length;
@@ -14124,18 +14138,38 @@ function lfLiftCard() {
   c.setAttribute('aria-label', 'Progress. ' + exName(p.id) + ', ' + say + '. See every lift'); c.addEventListener('click', lfProgressSheet);
   return c;
 }
+/* ALL OF THEM AS ONE LINE, on request: each week, how much every lift you had by then moved on the week before, averaged and carried on. A lift counts from its second week, and two sessions are averaged so one good day is not a cliff. Under four weeks there is no line. */
+function lfPvIx(list) {
+  var N = 12, end = addDays(monday(today()), 7), wk = [], ix = [100], prev = null;
+  for (var i = N - 1; i >= 0; i--) wk.push(ymd(addDays(end, -7 * i)));
+  wk.forEach(function (cut) {
+    var at = {}; list.forEach(function (r) { if (!r.all) return; var a = r.all.filter(function (v, k) { return r.ds[k] < cut && v > 0; }).slice(-2); if (a.length) at[r.id] = (a[0] + a[a.length - 1]) / 2; });
+    if (prev) { var q = Object.keys(at).filter(function (k) { return prev[k]; }); if (q.length) ix.push(ix[ix.length - 1] * q.reduce(function (t, k) { return t + at[k] / prev[k]; }, 0) / q.length); }
+    prev = at;
+  });
+  return ix.length > 4 ? ix : null;
+}
+function lfPvAll(list) {
+  var ix = lfPvIx(list); if (!ix) return null;
+  var n = ix.length, z = ix[n - 1], lo = Math.min.apply(null, ix), sp = Math.max(6, Math.max.apply(null, ix) - lo), p = ix.map(function (v, i) { return [i / (n - 1) * 382, 132 - (v - lo) / sp * 112]; }), d = 'M' + p[0].map(function (v) { return v.toFixed(1); }).join(' ');
+  for (var i = 1; i < n; i++) { var m = (p[i - 1][0] + p[i][0]) / 2; d += 'C' + [m, p[i - 1][1], m, p[i][1], p[i][0], p[i][1]].map(function (v) { return v.toFixed(1); }).join(' '); }
+  var e = 'cx="' + p[n - 1][0].toFixed(1) + '" cy="' + p[n - 1][1].toFixed(1) + '"', L = 'stop-color:var(--log)', pc = Math.round((z / 100 - 1) * 100), w = n - 1;
+  var c = el('<div class="lf-pv-all"><svg viewBox="0 0 402 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lfPaG" x1="0" y1="0" x2="0" y2="1"><stop style="' + L + '" stop-opacity=".6"/><stop offset=".55" style="' + L + '" stop-opacity=".16"/><stop offset="1" style="' + L + '" stop-opacity="0"/></linearGradient><linearGradient id="lfPaN" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="382" y2="0"><stop style="' + L + '" stop-opacity="0"/><stop offset=".5" style="' + L + '"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="lfPaF" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="402" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="lfPaM" maskUnits="userSpaceOnUse" x="0" y="0" width="402" height="150"><rect width="402" height="150" fill="url(#lfPaF)"/></mask><radialGradient id="lfPaD"><stop style="' + L + '" stop-opacity=".75"/><stop offset="1" style="' + L + '" stop-opacity="0"/></radialGradient></defs><path mask="url(#lfPaM)" fill="url(#lfPaG)" d="' + d + 'L402 ' + p[n - 1][1].toFixed(1) + 'V150H0Z"/><path fill="none" stroke="url(#lfPaN)" stroke-width="2" d="' + d + '"/><circle ' + e + ' r="16" fill="url(#lfPaD)"/><circle ' + e + ' r="2.6" fill="#fff"/></svg><p>All your lifts, <b></b></p></div>');
+  $('b', c).textContent = (pc > 0 ? 'up ' + pc + '%' : pc < 0 ? 'down ' + -pc + '%' : 'level') + ' in ' + w + ' weeks'; return c;
+}
 function lfProgressSheet() {
   var list = lfPvList();
-  var G = [['up', 'Going up'], ['stall', 'Stuck'], ['hold', 'Holding'], ['new', 'Too new to tell']], cnt = {};
+  var G = [['up', 'Going up', 'M2 13l4-4 3 2 6-7M11 4h4v4'], ['stall', 'Stuck', 'M3 9h12'], ['hold', 'Holding', 'M3 7h12M3 11h12'], ['new', 'Too new to tell', 'M9 9h.01']], cnt = {};
   list.forEach(function (r) { cnt[r.st] = (cnt[r.st] || 0) + 1; });
   var b = el('<div></div>');
   if (!list.length) { b = el('<div class="lf-empty"><b>Nothing to read yet</b>Log a few workouts and each lift shows whether it is going up.</div>'); lfSheet({ title: 'Progress', body: b, key: 'pv' }); return; }
   b.appendChild(lfSum([[cnt.up || 0, 'going up'], [cnt.stall || 0, 'stuck'], [cnt.hold || 0, 'holding']]));
+  var all = lfPvAll(list); if (all) b.appendChild(all);
   G.forEach(function (g) {
     var rows = list.filter(function (r) { return r.st === g[0]; }).sort(function (a, c) { return g[0] === 'up' ? c.chg - a.chg : g[0] === 'stall' ? c.since - a.since : c.n - a.n; });
     if (!rows.length) return;
     /* A FOLDING HEADING: a button inside the h3, shut every time the sheet opens (what is open is not remembered, so leaving the page folds it). */
-    var hd = el('<h3 class="lf-pv-g is-' + g[0] + '"><button type="button" aria-expanded="false" aria-controls="lfPvG' + g[0] + '"><i aria-hidden="true"></i><span></span><em></em><svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>');
+    var hd = el('<h3 class="lf-pv-g is-' + g[0] + '"><button type="button" aria-expanded="false" aria-controls="lfPvG' + g[0] + '"><i aria-hidden="true"><svg viewBox="0 0 18 18"><path d="' + g[2] + '"/></svg></i><span></span><em></em><svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>');
     $('span', hd).textContent = g[1]; $('em', hd).textContent = rows.length; b.appendChild(hd);
     /* THE SHUTTER: the rows slide open and shut over a quarter of a second, the height eased by a grid track going from nothing to its content. Shut, the rows are inert so a keyboard never lands on one. */
     var wrap = el('<div class="lf-pv-w" id="lfPvG' + g[0] + '"><div class="lf-pv-i" inert></div></div>'); b.appendChild(wrap);
