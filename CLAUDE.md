@@ -232,8 +232,8 @@ Single-file apps that share a design system:
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
   NO STRIP UNDER THINGS, on request ("I don't like how we have that like strip under like everything ... that little bloom effect, but behind it"). What is picked,
-  the tab you are on, the streak, the coach and a day you trained are white with a soft bloom BEHIND them; one of a row (a set, a week, a day of a friend's) is a
-  small point of light and a speck when unlit. Today, not trained yet, is white light. A bar is still a hair-thin track and a line white where it has got to. One
+  the tab you are on, the streak, the coach and a day you trained are white with a soft bloom BEHIND them; one of a row (a set, a week) is a
+  small point of light and a speck when unlit. FRIENDS KEEPS ITS LINES OF LIGHT, on request, on the board and on a person's page. Today, not trained yet, is white light. A bar is still a hair-thin track and a line white where it has got to. One
   block at the end of the styles, THE LIGHT: gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
   A new mark joins that block. Friends' ring, share cards and medals keep theirs.
   IN A WORKOUT THE COACH IS A WHITE FIGURE WITH A BLOOM BEHIND IT (`.lf-aim-t`), on request, a quiet word before it: orange capitals and a sparkle were the old look. The page is a
