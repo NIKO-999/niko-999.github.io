@@ -748,16 +748,13 @@ html.lf-gated { overflow: hidden; } html.lf-gated body > *:not(#lfWeb) { display
 .lf-wk .lf-wn span { font-size: 12px; color: var(--dim); }
 .lf-wk.is-rest .lf-wn b { color: var(--quiet); font-weight: 500; }
 
-/* ── the bar ── on request ("make that match the theme"): it was a grey pill. The icons stand on the page, the one you are on is white with the app's light under it, and the light slides to where you press. The page goes dark behind them so a list never runs through them, and clears at the very end of it, where the ash lies */
+/* ── the bar ── on request ("make that match the theme"): it was a grey pill. The icons stand on the page, the one you are on is white. The light that stood under it was taken off with the light on every page but Home, on request. The page goes dark behind them so a list never runs through them, and clears at the very end of it, where the ash lies */
 .lf-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; height: calc(var(--safe-b) + 66px); padding: 0 14px calc(var(--safe-b) + 6px); pointer-events: none; }
 .lf-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% + 46px); background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 60%, transparent) 20%, color-mix(in srgb, var(--bg) 95%, transparent) 38%, var(--bg) 46%); transition: opacity .35s; }
 body.is-end .lf-bar::before { opacity: 0; }
 .lf-bar button { position: relative; flex: 0 1 74px; height: 60px; display: grid; place-items: center; color: color-mix(in srgb, var(--ink) 46%, transparent); pointer-events: auto; transition: color .3s; }
 .lf-bar button .lf-ic { width: 23px; height: 23px; stroke-width: 1.6; }
 .lf-bar button[aria-current="page"] { color: var(--ink); }
-.lf-bar > i { position: absolute; left: 50%; bottom: 0; width: 190px; height: calc(var(--safe-b) + 52px); margin-left: -95px; pointer-events: none; transform: translateX(calc((var(--at, 0) - 2) * var(--bw, 74px))); transition: transform .5s cubic-bezier(.3, .9, .25, 1); background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--log) 62%, transparent), color-mix(in srgb, var(--log) 22%, transparent) 48%, transparent); }
-@media (max-width: 398px) { .lf-bar { --bw: calc((100vw - 28px) / 5); } }
-@media (prefers-reduced-motion: reduce) { .lf-bar > i { transition: none; } }
 .lf-fb { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--log); color: #17130d; font: 700 11px/18px inherit; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
 .lf-fb[hidden] { display: none; }
 
@@ -3593,7 +3590,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfMain .lf-sum div { background: none; padding: 10px 4px; }
 #lfMain .lf-sum b { font-size: 24px; letter-spacing: -.035em; }
 #lfMain .lf-sum span { font-size: 12.5px; }
-/* EVERY POP-UP IS THE START'S OWN PAGE, SMALLER, on request ("all of the pop-ups, no matter what it is"): near black, ONE soft light with a paler streak in it that swings in as it opens, its name large on the left, thin lines where there were boxes, fields that are the words themselves, a white button and the quiet choice as words under it. EACH HAS ITS OWN COLOUR AND ITS OWN SIDE (LF_LAMP), all of them the app's, on request ("don't just have the same color, same angle"). The box it sits in cuts it off, because the sheet itself cannot: it runs on below the screen for its spring. */
+/* EVERY POP-UP IS THE START'S OWN PAGE, SMALLER, on request ("all of the pop-ups, no matter what it is"): near black, ONE soft light with a paler streak in it that swings in as it opens, its name large on the left, thin lines where there were boxes, fields that are the words themselves, a white button and the quiet choice as words under it. EACH HAS ITS OWN COLOUR AND ITS OWN SIDE (LF_LAMP), all of them the app's, on request ("don't just have the same color, same angle"). ONLY SOME OF THEM HAVE THE LIGHT NOW, on request (`LF_LAMP`): the rest are black. The box it sits in cuts it off, because the sheet itself cannot: it runs on below the screen for its spring. */
 .lf-lt { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; --lo: .86; }
 .lf-lt i { position: absolute; left: var(--lx); top: var(--ly); width: 940px; height: 560px; margin: -280px 0 0 -470px; opacity: var(--lo); transform: rotate(var(--lr)); animation: lf-lamp 1.15s cubic-bezier(.18, .72, .2, 1) both; }
 .lf-lt i::before { content: ''; position: absolute; inset: 0; animation: lf-dr0 15s ease-in-out infinite;
@@ -3605,7 +3602,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 @keyframes lf-dr2 { 0%, 100% { transform: none; } 24% { transform: translate(-40px, 10px) rotate(8deg) scale(1.08); } 52% { transform: translate(70px, -40px) rotate(-6deg) scale(1.14); } 78% { transform: translate(24px, -12px) rotate(-11deg) scale(1.04); } }
 /* one that has another pop-up over it waits */
 .lf-sheet:has(~ .lf-sheet) .lf-lt i::before { animation-play-state: paused; }
-/* the pages that keep the app's own two pools: friends, your profile and Appearance */
+/* Appearance is lit by the colour you are on, because that is what it is for */
 .lf-lt.is-beam i { left: -30%; top: -90px; width: 160%; height: 540px; margin: 0; opacity: 1; transform: none; animation: none; } .lf-lt.is-beam i::before { background: var(--beam, none); }
 @keyframes lf-lamp { from { opacity: 0; transform: rotate(calc(var(--lr) + 24deg)) translateY(170px); } }
 .lf-lt.s-bl { --lx: 8%; --ly: calc(100% + 74px); --lr: -17deg; } .lf-lt.s-br { --lx: 92%; --ly: calc(100% + 74px); --lr: 18deg; } .lf-lt.s-b { --lx: 52%; --ly: calc(100% + 100px); --lr: -4deg; }
@@ -3633,6 +3630,10 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 /* the workout in a tutorial is drawn as the workout is: lines, round ticks and no card */
 .lf-sheet :is(.tu-in, .lf-tr-stage) .lf-ex { background: none !important; border-bottom: 1px solid var(--line); border-radius: 0; } .lf-sheet :is(.tu-in, .lf-tr-stage) .lf-chk span { border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 26%, transparent); color: transparent; } .lf-sheet :is(.tu-in, .lf-tr-stage) .lf-set.is-done .lf-chk span { background: var(--ink); color: var(--on-ink); box-shadow: none; } .lf-sheet :is(.tu-in, .lf-tr-stage) .lf-set input { border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent) !important; } .lf-sheet.is-mid.is-tut .lf-sh-ft { padding: 8px 20px 16px; } .lf-sheet.is-mid.is-tut .lf-sh-ft .lf-btn { min-height: 46px; }
 @media (max-width: 350px) { .lf-sheet .lf-seg button { font-size: 12.5px; letter-spacing: -.01em; } } @media (max-height: 640px) { .lf-gq-c { padding-top: 20px; } .lf-gq-c h2 { font-size: 26px; } .lf-gq-c p { margin-bottom: 14px; } .lf-cyon-r > div { min-height: 48px; } .lf-cyon .lf-cya-bk { margin-bottom: 4px; } .lf-cyon-go { margin-top: 12px; } }
+/* ANYTHING THAT DISCARDS OR REMOVES ASKS UNDER THE BREATHING LIGHT, in red, on request: the light has the top of the card to itself and the question stands under it */
+.lf-lt.is-bad { background: radial-gradient(120% 60% at 20% 0%, #a30f0c, #4a0304 48%, transparent); } .lf-lt.is-bad.is-gl { background: none; }
+.lf-sheet.is-rm .lf-sh-hd { padding-top: min(27vh, 196px) !important; } .lf-sheet.is-rm .lf-sh-hd .lf-x { position: absolute; top: 12px; right: 14px; margin: 0 !important; } .lf-sheet.is-rm .lf-sh-hd .lf-x svg { background: rgba(0, 0, 0, .28); }
+.lf-sheet.is-rm .lf-sh-hd h2 { font-size: 32px !important; letter-spacing: -.045em !important; } .lf-sheet.is-rm .lf-sh-bd p { max-width: 320px; } .lf-sheet.is-rm { --bar: rgba(255, 255, 255, .4); } @media (max-height: 640px) { .lf-sheet.is-rm:not(.is-page) .lf-sh-hd { padding-top: 88px !important; } }
 /* a question: what it does in white, and the way out of it as words under that */
 .lf-sheet.is-q .lf-sh-ft { flex-direction: column; gap: 4px; } .lf-sheet.is-q .lf-sh-ft > * { flex: none; width: 100%; } .lf-sheet.is-q .lf-sh-ft > :is(.is-log, .is-ink) { order: -1; } .lf-sheet.is-q .lf-sh-ft .lf-btn:not(.is-log):not(.is-ink) { background: none; min-height: 44px; font-weight: 500; font-size: 14px; color: color-mix(in srgb, var(--ink) 82%, transparent); }
 .lf-sheet.is-q .lf-sh-bd p { font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
@@ -3786,7 +3787,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-session .lf-sh-ft { border: 0; padding-left: 26px; padding-right: 26px; } .lf-session .lf-ss-rest { align-items: flex-end; padding: 0 0 6px; } .lf-session .lf-rs-c { min-width: 0; font-size: 44px; letter-spacing: -.05em; margin-left: -2px; } .lf-session .lf-rs-side { padding-bottom: 3px; gap: 1px; } .lf-session .lf-rs-l { font-size: 12.5px; } .lf-session .lf-rs-t { font-size: 11.5px; } .lf-session .lf-rs-btn { min-height: 44px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font-size: 13px; font-weight: 550; }
 #lfFr #frBoard .fr-wk { min-width: 30px; font-size: 15px; font-weight: 600; text-align: right; color: var(--ink); } #lfFr #frBoard .fr-wk s { font-weight: 450; color: var(--quiet); }
 /* ═══ as near the mock-up as it goes ═══ */
-.lf-glow::before { transition: opacity .3s; } body[data-v="cal"] .lf-glow::before, body[data-v="fr"] .lf-glow::before { opacity: .45; } body[data-v="lib"] .lf-glow::before { opacity: .42; } body[data-v="you"] .lf-glow::before { opacity: .8; }
+/* only Home is lit, on request; the other four are black */
+.lf-glow { transition: opacity .4s; } body:not([data-v="home"]) .lf-glow { opacity: 0; } .lf-glow.is-gl::before { content: none; }
+.lf-br { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 #lfCal .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal .lf-calnav b.is-turn > span:first-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 0 .22em 11px; border: solid var(--quiet); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); vertical-align: middle; } #lfCal[data-m="month"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="month"] .lf-calnav b.is-turn > span:first-child::after { margin-bottom: -.05em; transform: rotate(225deg); } #lfCal[data-m="week"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="week"] .lf-calnav b.is-turn > span:first-child::after { width: 6px; height: 6px; margin-left: 8px; }
 @media (max-width: 359px) { #lfCal[data-m="month"] .lf-calnav b { font-size: 21.5px; } #lfLib .lf-q2b b { font-size: 13.5px; letter-spacing: -.02em; white-space: nowrap; } #lfLib .lf-q2b { padding-left: 11px; padding-right: 6px; gap: 8px; } }
 #lfCal .lf-calnav.has-cy b { align-items: flex-start; } #lfCal .lf-calnav .lf-cy-sub { padding-left: 0; margin-left: 0; }
@@ -3988,7 +3991,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* the streak at the top of Home */
 .lf-lab u { text-decoration: none; } .lf-lab.has-stk { display: flex; align-items: baseline; white-space: nowrap; } @media (max-width: 359px) { .has-stk > span u { display: none; } } #lfHome .lf-today.is-done > .lf-lab:first-child { margin-bottom: 58px; } #lfHome .lf-today > #lfDone { position: static; display: inline-flex; margin: 0 0 4px; padding: 0; background: none; font-size: 14px; } .lf-stk { position: relative; margin-left: auto; flex: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font: inherit; color: var(--dim); } #lfHome .lf-today .lf-stk span { margin: 0; } #lfHome .lf-today .lf-stk b { margin: 0; } .lf-stk b { position: relative; font-size: 19px; line-height: 1; letter-spacing: -.02em; font-weight: 600; color: var(--ink); } .lf-stk::before { content: ''; position: absolute; inset: -14px -8px; }
 /* the number is lit itself, nothing behind it */
-.lf-stk b { background: linear-gradient(180deg, #fff 22%, color-mix(in srgb, var(--log) 62%, #fff) 60%, var(--log) 96%) text; -webkit-text-fill-color: transparent; }
+.lf-stk b { color: #fff; } .lf-stk .lf-flm { width: 14px; height: 19px; align-self: center; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--log) 45%, rgba(255, 255, 255, .8))); } .lf-flm .f1 { stop-color: color-mix(in srgb, var(--log) 22%, #fff); } .lf-flm .f2 { stop-color: color-mix(in srgb, var(--log) 52%, #fff); } .lf-flm .f3 { stop-color: color-mix(in srgb, var(--log) 74%, #fff); }
+/* words on the light are whiter than words on black */
+#lfHome .has-stk > span, #lfHome .lf-stk > span { color: rgba(255, 255, 255, .8) !important; }
 .lf-cyc-band { fill: url(#lfCcB); opacity: .1; } .lf-cyc-line { stroke: url(#lfCcL); stroke-width: 1.6; } .lf-cyc-dot { fill: url(#lfCcD); }
 /* ═══ end of the light ═══ */
 </style>
@@ -4120,7 +4125,7 @@ return { pal: pal, page: page, get on() { return on; }, kept: kept, shown: shown
   <section id="lfFr" aria-label="Friends" hidden></section>
 </main>
 <button id="lfLive" class="lf-live" type="button" hidden></button>
-<nav class="lf-bar" aria-label="Sections"><i aria-hidden="true"></i>
+<nav class="lf-bar" aria-label="Sections">
   <button type="button" data-v="home" aria-label="Home" aria-current="page"><svg class="lf-ic" viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg></button>
   <button type="button" data-v="cal" aria-label="Calendar"><svg class="lf-ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
   <button type="button" data-v="lib" aria-label="Quick actions"><svg class="lf-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.500" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="13.500" width="6.5" height="6.5" rx="2"/></svg></button>
@@ -5460,24 +5465,56 @@ function lfFromPage() {
 }
 /* which light a pop-up has. The same one opens the same way every time: it goes by what is on it, and only the ones with nothing to go by are shared out by their name */
 var LF_PAGE = { Appearance: 2, Badges: 2, 'Monthly medals': 1, 'Exercise library': 1, 'Previous workouts': 1, Progress: 1, 'Muscle targets': 1, 'Your splits': 1, 'Your split': 1 };
-function lfGlowOf(sh, o) { var c = sh.classList; return c.contains('is-page') && (c.contains('fr-prof') || c.contains('is-mep') || o.title === 'Appearance') ? 'g-top' : ''; }
-/* THE LIGHT IN A POP-UP: its colour, the one it turns to, and the side it comes from. '' is the app's own, whatever has been picked, and where a name here is the app's already the next that suits it stands in. The cycle's and a friend's keep theirs. One nobody has listed takes the next in line by its name, so it is always the same, and from the top, where no small words are. */
-var LF_LAMP = {
-  'Log cardio': ['', 'gold', 'bl'], 'Log a class': ['pink', 'violet', 'tr'], 'How a workout works': ['teal', 'violet', 'tl'], Levels: ['violet', 'pink', 'tr'], freezes: ['teal', 'violet', 'tl'], streak: ['', 'gold', 'r'], 'Change goal': ['violet', '', 'br'], 'Muscle targets': ['', 'gold', 'tr'], 'Your goal': ['violet', 'teal', 'bl'], focus: ['teal', 'green', 'r'],
-  Machine: ['teal', 'violet', 'tr'], menu: ['teal', 'violet', 'tr'], sso: ['violet', 'pink', 'tl'], sspick: ['pink', 'violet', 'tr'], Share: ['violet', 'pink', 'tr'], 'Add exercise': ['teal', 'violet', 'tr'], 'New exercise': ['green', 'teal', 'br'], 'Edit exercise': ['green', 'teal', 'br'], exd: ['', 'gold', 'tr'], Today: ['violet', '', 'tr'], 'Workout for the day': ['teal', 'violet', 'br'], 'Second session': ['gold', '', 'tl'],
-  'Read a split': ['teal', 'green', 'bl'], 'Create split': ['violet', 'pink', 'br'], 'New routine': ['pink', 'gold', 'tl'], 'Edit routine': ['pink', 'gold', 'tl'], 'What are your targets?': ['', 'gold', 'tr'], plans: ['', 'gold', 'bl'], 'Add a split': ['violet', 'teal', 'tl'], 'Rename split': ['pink', 'violet', 'br'], 'Your splits': ['violet', 'pink', 'tr'], split: ['', 'pink', 'tl'], lib: ['teal', 'violet', 'tr'], pv: ['green', 'teal', 'tl'], prev: ['gold', '', 'tr'],
-  cylog: ['', '', 'tr'], cyend: ['', '', 'bl'], cypast: ['', '', 'tl'], day: ['gold', '', 'tr'], wk: ['', 'pink', 'tr'], 'Edit workout': ['teal', 'violet', 'tr'], fuel: ['green', 'teal', 'bl'], Tutorials: ['violet', 'teal', 'tr'], tut2: ['', 'gold', 'tl'], Settings: ['', 'violet', 'tr'], Sex: ['violet', 'pink', 'r'], Backup: ['teal', 'violet', 'bl'], Restore: ['teal', 'green', 'tr'], 'Your workouts are in iCloud': ['teal', 'violet', 'bl'],
-  hiw: ['violet', 'teal', 'br'], gsu: ['teal', 'green', 'tr'], 'Health insights': ['pink', '', 'tl'], 'Monthly medals': ['gold', '', 'tl'], 'Active now': ['green', 'teal', 'tr'], 'Pick your colour': ['', 'gold', 'br'], 'Add a friend': ['pink', 'violet', 'tr'], Friends: ['teal', 'violet', 'bl'], 'Your code': ['green', 'teal', 'tl'], Developer: ['teal', 'violet', 'tr'],
-  lfEzAsk: ['teal', 'green', 'br'], lfEzInfo: ['teal', 'green', 'tl'], lfAiAsk: ['violet', 'teal', 'tr'], lfRdAsk: ['violet', '', 'bl'], lfCyRecap: ['', '', 'tr'], lfCyAsk: ['violet', 'pink', 'br'], lfCyOn: ['', '', 'tr'], 'Cycle tracking': ['', '', 'tr'], sum: ['', 'gold', 't'], 'lf-vsh': ['log', 'log', 'tl'], frw: ['log', 'log', 'tr'], 'lf-wrap': ['', 'gold', 'b'], 'lf-wsh': ['log', 'log', 't'], goal: ['', 'gold', 'b']
-}, LF_LAMPS = [['violet', 'teal', 'tr'], ['teal', 'green', 'tl'], ['pink', 'gold', 'tl'], ['gold', '', 'tr'], ['', 'violet', 'tl'], ['green', 'teal', 'tr'], ['', 'gold', 'tr']];
+function lfGlowOf(sh, o) { return o.title === 'Appearance'; }
+/* THE LIGHT IN A POP-UP. A pop-up is black, on request ("not on every single page"), and only the ones that are an occasion have a light: its colour, the one it turns to, and the side it comes from. '' is the app's own; where a name here is the app's already the next that suits it stands in; `log` keeps to the colour of whoever it is about. */
+var LF_LAMP = { sum: ['', 'gold', 't'], goal: ['', 'gold', 'b'], streak: ['', 'gold', 'r'], 'lf-vsh': ['log', 'log', 'tl'], frw: ['log', 'log', 'tr'], 'lf-wrap': ['', 'gold', 'b'], 'lf-wsh': ['log', 'log', 't'] };
 var lfLampN = 0;
+/* THE LIGHT THAT BREATHES, on request, off a recording: a burning edge that comes down, holds and draws back, with a pale patch going slowly across it. COLOUR IS NOT ON EVERY PAGE, on request: Home has this one in the app's own colour, whatever discards or removes something has it in red, the few that are an occasion (`LF_LAMP`) keep a light of their own, and everything else is black. One small picture drawn by the graphics chip thirty times a second, held still while it cannot be seen. A phone without the chip gets the plain light behind it. */
+function lfBreath() {
+  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, last = 0, raf = 0, wait = 0, C = null, odd = 0;
+  function make() {
+    if (c) return !!g; c = document.createElement('canvas'); c.className = 'lf-br'; c.setAttribute('aria-hidden', 'true');
+    try { g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); } catch (e) { g = null; } if (!g) return false;
+    c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (H) H.classList.remove('is-gl'); c.remove(); c = null; g = null; cancelAnimationFrame(raf); run = 0; });
+    var p = g.createProgram(); [[g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'], [g.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform float t,r,up;uniform vec2 m;uniform vec3 A,D,P;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=vec2(v.x,(1.-v.y)*r)-m;float b=.5-.5*cos(t*.95),go=.5-.5*cos(t*.39+.5),w=.040*sin(p.x*3.1+t*.46)+.026*sin(p.x*6.3-t*.33+1.),e=(mix(.90,1.18,b)-p.x*mix(.38,.50,b)+w)*(.35+.65*up),i=pow(1.-smoothstep(e*.08,e,p.y),1.2);vec2 q=(p-vec2(mix(.62,1.02,go),-.06+.03*sin(t*.5)))*vec2(2.,3.5);float hot=exp(-dot(q,q)*1.15);vec3 c=mix(D,A,smoothstep(.18,.86,i));c=mix(c,P,hot*.85*go*smoothstep(.3,.95,i))*i*up;c+=(h(gl_FragCoord.xy+fract(t))-.5)/140.*step(.004,i);gl_FragColor=vec4(max(c,0.),max(c.r,max(c.g,c.b)));}']].forEach(function (q) { var x = g.createShader(q[0]); g.shaderSource(x, q[1]); g.compileShader(x); g.attachShader(p, x); });
+    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { g = null; return false; } g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var l = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
+    ['t', 'r', 'up', 'm', 'A', 'D', 'P'].forEach(function (k) { U[k] = g.getUniformLocation(p, k); }); return true;
+  }
+  /* the app's colour as a light: deep where it ends, pale where it is hottest, and never so bright that white words on it cannot be read */
+  function ink() {
+    if (bad) { C = { A: [.93, .055, .05], D: [.42, 0, .02], P: [1, .56, .44] }; return; }
+    var q = lfRgb(getComputedStyle(document.documentElement).getPropertyValue('--log').trim() || '#ff6b35').map(function (v) { return v / 255; }), mx = Math.max.apply(null, q), A = q.map(function (v) { return Math.pow(v / mx, 1.6) * Math.pow(mx, .7); }), L = lfLum(A.map(function (v) { return v * 255; })), k = Math.min(1, Math.pow(.235 / L, 1 / 2.2));
+    C = { A: A.map(function (v) { return v * k; }), D: q.map(function (v) { return Math.pow(v / mx, 2.7) * .62 * k; }), P: q.map(function (v) { return (v / mx * .45 + .55) * (.35 + .65 * k); }) };
+  }
+  function seen() { if (!H || !H.isConnected || document.hidden) return 0; if (H.className.indexOf('lf-glow') >= 0) return view === 'home' && !act_() && window.pageYOffset < c.offsetHeight ? 1 : 0; return 1; }
+  /* nobody sees it under a page or a workout */
+  function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full'); }) || !!$('#lfOb, #lfCount'); }
+  function lean() { if (H.className.indexOf('lf-glow') >= 0) return [parseFloat(H.style.getPropertyValue('--gx')) || 0, parseFloat(H.style.getPropertyValue('--gy')) || 0]; var i = $('i', H), q = i && i.style.translate ? i.style.translate.split(' ') : []; return [parseFloat(q[0]) || 0, parseFloat(q[1]) || 0]; }
+  function draw() {
+    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), W = c.offsetWidth || 1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / W, m[1] / W); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
+  }
+  function loop(T) {
+    raf = 0; if (!run || !c) return; if (!H || !H.isConnected) { run = 0; return; } if (!seen()) { last = 0; clearTimeout(wait); wait = setTimeout(function () { if (run && !raf) raf = requestAnimationFrame(loop); }, 260); return; }
+    odd = !odd; if (odd || up < 1) { var dt = last ? Math.min(.1, (T - last) / 1000) : .016; last = T; tm += dt; up = Math.min(1, up + dt / .9); draw(); } raf = requestAnimationFrame(loop);
+  }
+  function fit(h) { var w = H.offsetWidth || innerWidth; c.style.height = h + 'px'; c.width = Math.max(2, Math.round(w / 2)); c.height = Math.max(2, Math.round(h / 2)); }
+  return {
+    show: function (host, h, red) {
+      if (!make()) return; var again = H === host && c.isConnected; H = host; bad = red; ink(); if (!again) { host.appendChild(c); tm = 1.2; up = 0; last = 0; } host.classList.add('is-gl'); fit(h);
+      if (lfReduced() || window.__lfCalm) { tm = 2.6; up = 1; run = 0; draw(); return; } run = 1; if (!raf) raf = requestAnimationFrame(loop); if (again) draw();
+    },
+    ink: function () { if (c && H) { ink(); if (!run) draw(); } },
+    get el() { return c; }
+  };
+}
+var lfBrHome = lfBreath(), lfBrBad = lfBreath();
+function lfHomeLight() { var h = $('.lf-glow'); if (h && view === 'home' && !lfBali.on) lfBrHome.show(h, Math.round(Math.min(innerHeight * .66, Math.min(innerWidth, 560) * 1.32)), 0); }
+window.addEventListener('resize', function () { lfHomeLight(); });
 function lfLamp(host, key, title, bad) {
-  if (!key && !title) key = 'sum'; var q = LF_LAMP[key] || LF_LAMP[title], h = 0, t = title || key || '', me = lfSknKey(), o = LF_OBW[me]; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973;
-  if (!q) q = LF_LAMPS[h % LF_LAMPS.length]; if (bad) q = ['bad', 'bad', ['bl', 'br', 'l', 'r'][h % 4]];
-  /* A PAGE IS THE APP'S COLOUR, on request: only a pop-up has colours of its own */
-  if (!bad && host.classList.contains('is-page')) q = ['log', 'log', q[2]];
-  var a = q[0] === me ? o[0] : q[0], b = q[1] === me ? o[1] : q[1], c = function (k) { return k === 'bad' ? '#e02a1f' : k === 'log' ? 'var(--log)' : lfHex(lfRgb(LF_SKN[k || me].d).map(function (v) { return Math.round(255 * Math.pow(v / 255, 1.42)); })); };
-  if (a === b && a && a !== 'bad') b = o[2]; var l = el('<div class="lf-lt s-' + q[2] + ' d' + (h + lfLampN++) % 3 + '" aria-hidden="true"><i></i></div>'); l.style.setProperty('--la', c(a)); l.style.setProperty('--lb', c(b)); if (bad) l.style.setProperty('--lo', '.5');
+  if (!key && !title) key = 'sum'; var q = LF_LAMP[key] || LF_LAMP[title], me = lfSknKey(), o = LF_OBW[me], l;
+  if (bad) { l = el('<div class="lf-lt is-bad" aria-hidden="true"><i></i></div>'); host.insertBefore(l, host.firstChild); setTimeout(function () { if (l.isConnected) lfBrBad.show(l, Math.min(436, host.offsetHeight || 436), 1); }, 0); return l; }
+  if (!q) return null; var a = q[0] === me ? o[0] : q[0], b = q[1] === me ? o[1] : q[1], c = function (k) { return k === 'log' ? 'var(--log)' : lfHex(lfRgb(LF_SKN[k || me].d).map(function (v) { return Math.round(255 * Math.pow(v / 255, 1.42)); })); };
+  if (a === b && a) b = o[2]; l = el('<div class="lf-lt s-' + q[2] + ' d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'); l.style.setProperty('--la', c(a)); l.style.setProperty('--lb', c(b));
   host.insertBefore(l, host.firstChild); return l;
 }
 function lfSheet(o) {
@@ -5504,7 +5541,7 @@ function lfSheet(o) {
   var ft = null;
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
   if (o.over && stack.length) scrim.classList.add('is-on');
-  var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !(pg === 2)) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q');
+  var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !pg) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q'); if (o.bad) sh.classList.add('is-rm');
   document.body.appendChild(scrim); document.body.appendChild(sh);
   document.body.classList.add('lf-lock');
   var gone = false;
@@ -5549,13 +5586,14 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && stack.length && !$('.lf-mid:not(.is-out)')) { e.preventDefault(); stack[stack.length - 1].close(); }
 });
 
+/* EVERYTHING THAT DISCARDS OR REMOVES COMES THROUGH HERE, on request, and is asked on the red card: a workout, an exercise, a superset, a split, a routine, a friend, a target, the cycle, Solva Food. Only a swipe that takes one set out is not asked, because it is done mid-set and has its Undo. */
 function lfAsk(title, text, yes, onYes, noLabel, onNo) {
   /* a message with nothing to press goes when a question comes up, rather than lying over its words */
   var ot = $('.lf-toast.is-bare'); if (ot) ot.remove();
   var b = el('<p style="margin:0 0 6px;color:var(--dim)"></p>'); b.textContent = text;
   var no = el('<button type="button" class="lf-btn"></button>'); no.textContent = noLabel || 'Keep it';
   var go = el('<button type="button" class="lf-btn is-log"></button>'); go.textContent = yes;
-  var s = lfSheet({ title: title, body: b, foot: [no, go], over: true, q: 1, bad: /^(Delete|Remove|Discard|Turn off|Disconnect|Replace|Clear)/.test(yes) });
+  var s = lfSheet({ title: title, body: b, foot: [no, go], over: true, q: 1, bad: /^(Delete|Remove|Discard|Turn off|Disconnect|Replace|Clear|Swap)/.test(yes) });
   no.addEventListener('click', function () { s.close(); if (onNo) onNo(); });
   go.addEventListener('click', function () { s.close(true); onYes(); });
   return s;
@@ -6317,7 +6355,7 @@ var lfSaK = 'vol';
 function lfStatAsh(root) {
   var al = windowStats(new Date(2000, 0, 1), today()), ds = lfDayStreakNow();
   var M = [['vol', Math.round(toDisp(al.vol)), (S.unit === 'kg' ? 'kilos' : 'pounds') + ' lifted, all time'], ['wo', al.wo, 'workouts, all time'], ['sets', al.sets, 'sets, all time']].filter(function (m) { return m[1] > 0; });
-  if (ds >= 2) M.push(['day', ds, 'days in a row']);
+  if (ds >= 2) M.push(['day', ds, 'days trained in a row']);
   if (!M.length) return; if (!M.some(function (m) { return m[0] === lfSaK; })) lfSaK = M[0][0];
   var c = el('<button type="button" class="lf-sa" id="lfSa"><canvas aria-hidden="true"></canvas><b></b></button>'), cv = $('canvas', c), was = lfSandAt.sa, v = was && performance.now() - was.t < 500 ? was.v : 0, m = 1, A = null, P = null, held = 0, seen = 0, f = lfSandFinger(cv), still = lfReduced() || window.__lfCalm, go;
   function cur() { return M.filter(function (m) { return m[0] === lfSaK; })[0]; }
@@ -6645,8 +6683,8 @@ function lfFreezeSheet() {
 function lfStreakHow() {
   var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>'), sn = lfDayStreakNow(), wn = lfStreakNow();
   /* yours first: it is opened from the streak itself */
-  if (sn) { var sm = lfSum([[sn, sn === 1 ? 'day now' : 'days now'], [wn, wn === 1 ? 'week on goal' : 'weeks on goal'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze' : 'freezes']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
-  [['Your days', 'Days you train and rest days both count. A week that reaches your goal keeps all seven of its days, so a missed workout is fine if you still get there.', '<path d="M12 4v8l5 3"/><circle cx="12" cy="12" r="9"/>'],
+  if (sn) { var sm = lfSum([[sn, sn === 1 ? 'day trained' : 'days trained'], [wn, wn === 1 ? 'week on goal' : 'weeks on goal'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze' : 'freezes']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
+  [['Your days', 'Every day you train adds one. Rest days and freezes do not add to it, but they keep it going. A missed workout ends it, unless you still reach your goal that week.', '<path d="M12 4v8l5 3"/><circle cx="12" cy="12" r="9"/>'],
    ['Your weeks', 'Train on ' + g + ' different days in a week to meet your goal. More than one workout on a day counts as one training day.', '<path d="M5 12.500l4.500 4.500L19 7"/>'],
    ['One week, Monday to Sunday', 'Weeks follow your phone’s clock. Only workouts you have logged count.', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
    ['If you miss a week', 'A finished week below your goal breaks the streak unless freezes bring it up to the goal. You still have the rest of this week to reach your goal.', '<path d="M4 12h5M15 12h5M10.500 8.500l3 7"/>'],
@@ -6796,10 +6834,11 @@ function lfRenderHome() {
   var ac = lfAshCard(); if (ac) root.appendChild(ac);
 }
 
-/* YOUR STREAK, on request, at the top right of Home: the DAYS in a row, on request (it was the weeks: "it would sound like more"), its number on the bar's own line of light. A planned rest day counts, a missed workout ends it. No flame, on request. Nothing until there is one. Pressing it says how it works */
+/* YOUR STREAK, on request, at the top right of Home: a flame lit from inside, its number in white and the word days, picked off five. It was the number alone, white into the app's colour, and that was the part not liked. Nothing until there is one. Pressing it says how it works */
+var LF_FLM = '<svg class="lf-flm" viewBox="4 1 16 21" aria-hidden="true"><defs><radialGradient id="lfFlm" cx=".5" cy=".82" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".34" class="f1"/><stop offset=".72" class="f2"/><stop offset="1" class="f3"/></radialGradient></defs><path d="M12 2c.6 3.4-1.4 5-3 7-1.4 1.8-2 3.2-2 5.2A7 7 0 0 0 12 21a7 7 0 0 0 7-6.8c0-3.3-1.7-5.3-3.4-7.2C14.6 5.9 13.3 4.6 12 2z" fill="url(#lfFlm)"/></svg>';
 function lfStkTop(c) {
   var n = lfDayStreakNow(), l = $('.lf-lab', c), dn = $('#lfDone', c); if (dn && l) l.parentNode.insertBefore(dn, l.nextSibling); /* Completed stands over the name it is about, clear of the streak */ if (!n || !l) return;
-  var b = el('<button type="button" class="lf-stk" id="lfRunTop"><b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = 'day streak';
+  var b = el('<button type="button" class="lf-stk" id="lfRunTop">' + LF_FLM + '<b class="lf-num"></b><span></span></button>'); $('b', b).textContent = n; $('span', b).textContent = n === 1 ? 'day' : 'days';
   b.setAttribute('aria-label', n + ' day streak. How streaks work'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakHow(); });
   l.classList.add('has-stk'); l.appendChild(b);
 }
@@ -6914,7 +6953,7 @@ function lfWkHeld(m) {
   if (lfWkOk(m)) return true; var g = lfGoalAt(m), t = today(); if (!g || ymd(m) !== ymd(monday(t))) return false;
   return lfWkCount(m) + 7 - (t.getDay() + 6) % 7 - (woOn(ymd(t)).length ? 1 : 0) >= g;
 }
-/* THE DAYS IN A ROW YOU ARE ON, counted back from today (or from yesterday while today is still to come): a day you trained, a planned rest day, a frozen day, or a day your split does not have. AND A WEEK THAT REACHED ITS GOAL KEEPS ALL SEVEN: one skipped workout took the count to nothing in a week that had done what was asked of it, so 79 weeks on goal read as 54 days. */
+/* THE DAYS IN A ROW YOU ARE ON, counted back from today (or from yesterday while today is still to come). ONLY A DAY YOU TRAINED ADDS ONE, on request ("the days should only count like the days that you have in a row"). A rest day, a day your split does not have and a frozen day add nothing and keep it going, on request ("freezing still keeps the streak going"). A workout you missed ends it, unless its week still reached its goal: that rule stays, because one swapped day took 79 weeks on goal to nothing. */
 function lfDayStreakNow() {
   var on = {}, dows = {}, n = 0, t0 = today(), first = '9999';
   S.wo.forEach(function (w) { on[w.d] = 1; if (w.d < first) first = w.d; }); lfProg().days.forEach(function (x) { dows[x.dow] = 1; });
@@ -6922,9 +6961,7 @@ function lfDayStreakNow() {
   var hasP = Object.keys(dows).length > 0, wk = {}, held = function (d) { var m = monday(d), q = ymd(m); return q in wk ? wk[q] : wk[q] = lfWkHeld(m); };
   for (var i = 0; i < 4000; i++) {
     var d = addDays(t0, -i), k = ymd(d); if (k < first) break;
-    var ok = on[k] || S.rd[k] === 1 || lfFz(k) || (hasP && !dows[d.getDay()]);
-    if (!ok) { if (i === 0) continue; if (!held(d)) break; }
-    n++;
+    if (on[k]) { n++; continue; } if (i && !(S.rd[k] === 1 || lfFz(k) || (hasP && !dows[d.getDay()]) || held(d))) break;
   }
   return n;
 }
@@ -8466,7 +8503,7 @@ function lfExRemove(e) {
     var i = act.x.indexOf(e), a = act; if (i < 0) return; act.x.splice(i, 1); lfSaveAct(); lfPaintSession();
     lfToast(e.n + ' removed', function () { if (act !== a || act.x.indexOf(e) >= 0) return; act.x.splice(Math.min(i, act.x.length), 0, e); lfOrd = null; lfSaveAct(); lfPaintSession(); });
   };
-  if (e.sets.some(function (s) { return s.ok; })) lfAsk('Remove ' + e.n + '?', 'The sets you logged for it in this workout go with it.', 'Remove', go); else go();
+  lfAsk('Remove ' + e.n + '?', e.sets.some(function (s) { return s.ok; }) ? 'The sets you logged for it in this workout go with it.' : 'It comes out of this workout. Your split keeps it.', 'Remove', go);
 }
 /* THE THREE DOTS: what you can do to the exercise itself. The three ways to add a set stay on the card, because those are the ones you reach for mid-workout. */
 /* IT IS A CARD OF ICONS IN THE MIDDLE, on request, like Settings: a list hanging off the button covered the sets it was opened from. A row is [the full name, its drawing, what it does, shut, a class, the short word]. */
@@ -8504,7 +8541,7 @@ function lfExMenu(e, btn) {
 function lfSsUnlink(g) { var id = g[0].ss; act.x.forEach(function (q) { if (q.ss === id) delete q.ss; }); lfSaveAct(); lfPaintSession(); }
 function lfSsRemove(g) {
   var go = function () { act.x = act.x.filter(function (q) { return g.indexOf(q) < 0; }); lfSaveAct(); lfPaintSession(); };
-  if (g.some(function (m) { return m.sets.some(function (q) { return q.ok; }); })) lfAsk('Remove this superset?', 'Every set logged in it goes with it.', 'Remove', go); else go();
+  lfAsk('Remove this superset?', g.some(function (m) { return m.sets.some(function (q) { return q.ok; }); }) ? 'Every set logged in it goes with it.' : 'Both exercises come out of this workout. Your split keeps them.', 'Remove', go);
 }
 function lfSsMenu(g, btn) {
   var I = LF_MI, rows = [['Take out of the superset', I('M9 15l-3 3a3 3 0 0 1-4-4l3-3M15 9l3-3a3 3 0 0 1 4 4l-3 3M4 4l16 16'), function () { lfSsUnlink(g); }, false, '', 'End superset']];
@@ -11752,12 +11789,12 @@ function lfRoutineForm(rt) {
     rt.n = n; rt.sp = $('#lfRtS', b).value.trim(); rt.ex = draft;
     lfSave(); s.close(true); lfRender();
   });
-  if (rt && del) del.addEventListener('click', function () {
+  if (rt && del) del.addEventListener('click', function () { lfAsk('Delete ' + rt.n + '?', 'The routine goes. Workouts you already logged with it stay.', 'Delete', function () {
     var snap = JSON.stringify(S);
     S.rt = S.rt.filter(function (r) { return r !== rt; }); if (S.pick && S.pick.id === rt.id) S.pick = null;
     lfSave(); s.close(true); lfRender();
     lfToast('Deleted ' + rt.n, function () { S = lfClean(JSON.parse(snap)); lfProgSync(); lfSave(); lfRender(); });
-  });
+  }); });
 }
 
 /* A day of the split, read before you start it. */
@@ -12510,7 +12547,7 @@ function lfProgManage() {
       /* USING A SPLIT IS THE FIRST THING IN ITS MENU, on request: it could only be done from Quick actions. The one you are on does not offer it. */
       if (S.prog !== k || lfNew()) rows.unshift(['Use this split', I('M5 12.500l4.500 4.500L19 7.500'), did(function () { lfProgUse(k); draw(); }), false, '', 'Use', 'use']);
       if (p.mine) rows.push(['Rename', I('M4 20l1-4L16.500 4.500l3 3L8 19zM14 7l3 3'), did(function () { lfProgRename(k, draw); }), false, '', '', 'rename']);
-      rows.push(['Remove', I('M6 6l12 12M18 6L6 18'), did(function () { lfProgRemove(k); draw(); }), vis.length < 2, 'is-bad', '', 'rm']);
+      rows.push(['Remove', I('M6 6l12 12M18 6L6 18'), did(function () { lfAsk('Remove ' + p.n + '?', (p.mine ? 'The split goes from this phone.' : 'It goes from your splits and can be put back from here.') + ' Workouts you already logged stay.', 'Remove', function () { lfProgRemove(k); draw(); }); }), vis.length < 2, 'is-bad', '', 'rm']);
       box.appendChild(line(k, n + ' day' + (n === 1 ? '' : 's') + (p.mine ? ' · added' : ''), S.prog === k, rows));
     });
     if (vis.length) b.appendChild(box);
@@ -12522,7 +12559,7 @@ function lfProgManage() {
         var n = PROGRAMS[k].days.filter(function (r) { return !r.choice; }).length;
         off.appendChild(line(k, n + ' day' + (n === 1 ? '' : 's'), false, [
           ['Restore', I('M4.500 9.500H14a5 5 0 0 1 0 10H9M8.500 5.500l-4 4 4 4'), did(function () { S.hp = (S.hp || []).filter(function (x) { return x !== k; }); if (!S.hp.length) { delete S.hp; delete S.hx; } else if (S.hx) S.hx = S.hx.filter(function (x) { return S.hp.indexOf(x) >= 0; }); lfProgSync(); lfSave(); lfRender(); draw(); }), false, '', '', 'restore'],
-          ['Delete', I('M6 6l12 12M18 6L6 18'), did(function () { S.hx = (S.hx || []).concat([k]); lfSave(); lfToast(PROGRAMS[k].n + ' deleted', function () { S.hx = (S.hx || []).filter(function (x) { return x !== k; }); if (!S.hx.length) delete S.hx; lfSave(); lfRender(); if (lfMgRe) lfMgRe(); }); draw(); }), false, 'is-bad', '', 'purge']
+          ['Delete', I('M6 6l12 12M18 6L6 18'), did(function () { lfAsk('Delete ' + PROGRAMS[k].n + '?', 'It goes from this list too. Workouts you already logged stay.', 'Delete', function () { S.hx = (S.hx || []).concat([k]); lfSave(); lfToast(PROGRAMS[k].n + ' deleted', function () { S.hx = (S.hx || []).filter(function (x) { return x !== k; }); if (!S.hx.length) delete S.hx; lfSave(); lfRender(); if (lfMgRe) lfMgRe(); }); draw(); }); }), false, 'is-bad', '', 'purge']
         ]));
       });
     }
@@ -12531,7 +12568,7 @@ function lfProgManage() {
       var da = el('<button type="button" class="lf-pg-delall" id="lfPgDelAll">Delete all splits</button>');
       da.addEventListener('click', function () {
         var ask = lfAsk('Delete all splits?', 'This deletes every split completely, including the one you are using now. Your workouts and history stay.', 'Delete all', function () { if (s) s.close(true); lfProgDeleteAll(); }, 'Keep them');
-        var yes = ask && ask.el && $('.lf-btn.is-log', ask.el); if (yes) { yes.classList.remove('is-log'); yes.classList.add('is-bad'); yes.id = 'lfPgDelGo'; }
+        var yes = ask && ask.el && $('.lf-btn.is-log', ask.el); if (yes) yes.id = 'lfPgDelGo';
       });
       b.appendChild(da);
     }
@@ -15349,11 +15386,11 @@ function lfFocusSheet(m) {
     if (f) { f.lo = lo; f.hi = hi; f.p = pri; delete f.a; } else S.focus.push({ m: cur, lo: lo, hi: hi, p: pri });
     lfSave(); s.close(true); lfRender();
   });
-  if (del) del.addEventListener('click', function () {
+  if (del) del.addEventListener('click', function () { lfAsk('Remove ' + f.m + '?', 'It is not counted in your weekly set targets any more.', 'Remove', function () {
     var i = S.focus.indexOf(f); if (i < 0) return;
     S.focus.splice(i, 1); var offAux = f.m === 'Rear delts' || f.m === 'Lower back'; if (offAux) { S.ao = S.ao || {}; S.ao[f.m] = 1; } lfSave(); s.close(true); lfRender();
     lfToast('Removed ' + f.m, function () { S.focus.splice(i, 0, f); if (offAux && S.ao) { delete S.ao[f.m]; if (!Object.keys(S.ao).length) delete S.ao; } lfSave(); lfRender(); });
-  });
+  }); });
 }
 
 function lfCopy() {
@@ -15659,7 +15696,7 @@ function iclBack(btn, s) {
 function iclAsk(title, say, yes, fn) {
   var b = el('<div class="icl-b"><p></p></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="iclYes"></button>'), no = el('<button type="button" class="lf-btn is-full">Cancel</button>');
   $('p', b).textContent = say; go.textContent = yes;
-  var s = lfSheet({ title: title, body: b, foot: [no, go], q: 1, bad: /^(Delete|Replace)/.test(yes) });
+  var s = lfSheet({ title: title, body: b, foot: [no, go], q: 1, over: true, bad: /^(Delete|Replace)/.test(yes) });
   no.addEventListener('click', function () { s.close(); }); go.addEventListener('click', function () { s.close(true); fn(); });
 }
 function iclCard() {
@@ -18163,11 +18200,11 @@ function frSheet(f) {
   s.el.setAttribute('aria-label', nm); s.el.style.setProperty('--rc', col);
   lfAccOn(s.el, frHue(st));
   /* the owner's profile: a tilted crown drops onto the picture (lfGlitch, lfBurst, lfSlash and lfDragon are entrances kept for later) */
-  if (rm) rm.addEventListener('click', function () {
+  if (rm) rm.addEventListener('click', function () { lfAsk('Remove ' + nm + '?', 'They come off your list. Their code adds them again.', 'Remove', function () {
     var i = FRS.list.indexOf(f); if (i < 0) return;
     FRS.list.splice(i, 1); if (FRS.no.indexOf(f.c) < 0) FRS.no.push(f.c); frSave(); s.close(true); lfRender();
     lfToast('Removed ' + (f.n || 'friend'), function () { FRS.list.splice(i, 0, f); FRS.no = FRS.no.filter(function (c) { return c !== f.c; }); frSave(); lfRender(); });
-  });
+  }); });
 }
 /* REACTIONS. Three marks, one press each, the same press takes it back.
    A friend's workout is where you give one; your own is where you see
@@ -24300,7 +24337,7 @@ function lfGround(c) { if (c === lfGrd) return; lfGrd = c; try { if (LF_WGT && L
 function lfApplyMode() {
   lfBali.paint();
   lfApplyAccent();
-  lfThemeCol();
+  lfThemeCol(); lfBrHome.ink();
 }
 lfApplyMode(); lfSknLink();
 
@@ -24358,10 +24395,10 @@ function lfRender() {
   lfFillRest();
   VIEWS.forEach(function (v) { $('#' + IDS[v]).hidden = v !== view; });
   document.body.classList.toggle('lf-v-home', view === 'home'); document.body.dataset.v = view; if (view !== 'you') { lfSandAt.sa = null; lfSaK = 'vol'; } lfThemeCol();
-  $$('.lf-bar button').forEach(function (b, i) { if (b.dataset.v === view) $('.lf-bar').style.setProperty('--at', i); if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $$('.lf-bar button').forEach(function (b, i) { if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   frBadge();
   setTimeout(lfFoot, 0);
-  if (view === 'home') lfRenderHome();
+  if (view === 'home') { lfRenderHome(); lfHomeLight(); }
   else if (view === 'cal') lfRenderCal();
   else if (view === 'lib') lfRenderLib();
   else if (view === 'fr') lfRenderFr();
