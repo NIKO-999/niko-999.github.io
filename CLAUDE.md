@@ -743,20 +743,26 @@ Single-file apps that share a design system:
   in a pattern here: an older iPhone cannot read the page at all.
   THE PLUS AS A MICROPHONE (`S.orb`, `fuOrbOpen`), on request with a picture, off until Mic button is turned on in
   Settings and only where the phone can listen: one press listens, a pause ends it, and the list is up to be checked.
-  THE ORB IS OUR OWN (`fuOrbGl`), on request, chosen over three others: glass with the icon's glow lying in the bottom of it, on
-  the app's own page, light or dark. The first, off the picture, was rings and a hard rim and was called "bad quality". It moves
-  as you talk, on request: it swells and ripples with the voice (`level` from the iPhone, the loudness alone, kept nowhere).
+  THE ORB IS A BALL OF THE APP'S OWN SAND (`fuOrbGl`), on request, picked off four (folds of light in glass, a ring of light,
+  sand, a soft glow) once the app had its black page: pale grains on top, the app's colour underneath, clear in the middle. The
+  first, off a picture, was rings and "bad quality"; the ball of glass after it went for this. It moves as you talk, on request:
+  it swells and its grains ripple with the voice (`level` from the iPhone, the loudness alone, kept nowhere). `fuBall` is the same
+  ball drawn the plain way: the button in the bar, and the large one on a phone with no graphics chip to give.
   IT HOVERS WHILE NOBODY IS TALKING, MOVES ABOUT AS IT PICKS YOU UP, AND FADES INTO WHERE IT IS GOING, on request ("it doesn't
   just instantly switch to the next page"): one path all the way, wider and quicker while there is a voice, the words with it, and
   still under an answer's figure. Then (`to`) the words and the ball go on their own page, the next page is built whole with nothing
   in sight, and it comes up: search, scanner, list and removal alike. Nothing under it can be pressed until it is well in sight.
-  THE WORDS IN IT ARE FADED AND NEVER BOLD, on request ("within the orb"): one tone with some of the glow in it, two sizes, and
-  an answer's figure is drawn the same way. NOTHING IS WRITTEN UNDER IT, on request: a line of things to try went by there.
+  THE WORDS IN IT ARE SMALL, FADED AND NEVER BOLD, on request: 18 points in the sand's own pale tone (`--sand`), none of the
+  app's colour and no light behind them. At 24, tinted and glowing they "just feel wrong". A WORD COMES OUT OF THE SAND, picked off
+  three: grains gather where it will be and it is plain letters after (`grains`); the ones already there glide to their new places.
+  TWO LINES AT MOST, on request, the newest two, and what was before them fades: all of it is on the list after. An answer's
+  figure is the same tone, and its chart is Progress's thin lines. NOTHING IS WRITTEN UNDER IT, on request: a line of things to try went by there.
   Only what has gone wrong goes there (`tell`). THERE IS NO SEARCH OR SCAN BUTTON, on request: "search bar" or "barcode scanner" is said,
   however it is put (`fuSayOpen`). It opens ONLY ONCE YOU HAVE FINISHED TALKING AND ONLY WHERE IT MAKES SENSE, on request:
   opening the moment the word was heard was turned down, "I scanned it already" opens nothing, and a food said beside it is kept.
-  THE BUTTON IN THE BAR MOVES TOO, on request ("so it doesn't look like a stock photo"): the glow rolls in the bottom of the
-  glass, the bars rise and sink and it floats a point or two, by transform alone, paused under a page.
+  THE BUTTON IN THE BAR IS THE SAME SAND AND MOVES TOO, on request ("so it doesn't look like a stock photo", "the voice icon needs
+  to match in with it"): the ball turns and the voice bars in it are grains as well, twenty drawings a second at most and none
+  while a page is over it.
   WHAT WAS SAID IS A SMALL BUBBLE over the list (`fuSaidBub`), on request ("very small... like a bubble"), two lines and a
   press for the rest: it was the biggest thing on the page.
   SAY "REMOVE" WHILE TALKING AND WHAT WAS JUST SAID GOES (`SAY_WIPE`, `fuSayWiped`), on request ("in case I can see that it's

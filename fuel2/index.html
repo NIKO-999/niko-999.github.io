@@ -67,7 +67,7 @@
      anything. --go is the one button on a page that does the thing: white, never the colour. */
   --bg: #000000; --card: #121214; --card2: #161618; --card3: #1f1f22;
   --line: rgba(255, 255, 255, .08); --rim: rgba(255, 255, 255, .07);
-  --ink: #f5f5f7; --dim: #a1a1a8; --quiet: #8a8a92; --mark-off: #2a2a2e;
+  --ink: #f5f5f7; --dim: #a1a1a8; --quiet: #8a8a92; --mark-off: #2a2a2e; --sand: #dcd5d1;
   /* training, and the other thing beside your own colour */
   --lift: #8b7cff; --lift-ink: #b4aaff;
   /* a cheat day is pink */
@@ -145,30 +145,14 @@ main { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 8px) var(
 .fu-bar .fu-ic { width: 23px; height: 23px; stroke-width: 1.6; }
 .fu-bar .fu-fab, .fu-orbf .fu-fab { position: relative; display: grid; place-items: center; color: color-mix(in srgb, var(--log) 82%, #fff); }
 .fu-fab .fu-ic { width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); stroke-width: 1.8; }
-/* THE MICROPHONE IN THE PLUS'S PLACE (S.orb): a ball of glass with the icon's own glow lying in the bottom of it,
-   and a clear middle for the words, on the app's own black. It was a scribble of rings with a hard rim, after the
-   user's picture, and was called bad quality; four were drawn and this one chosen */
-.fu-orb { --ob: color-mix(in srgb, var(--log) 5%, #0b0b0d); --ol: color-mix(in srgb, var(--log) 58%, #ffffff); --om: var(--log); --oh: rgba(255,255,255,.34); position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, var(--ob) 0 43%, color-mix(in srgb, var(--ob) 62%, transparent) 56%, transparent 74%), radial-gradient(circle at 50% 108%, var(--ol) 0 14%, var(--om) 50%, color-mix(in srgb, var(--om) 52%, var(--ob)) 82%, color-mix(in srgb, var(--om) 34%, var(--ob)));
-  box-shadow: 0 5px 18px color-mix(in srgb, var(--log) 30%, transparent), 0 0 10px color-mix(in srgb, var(--log) 20%, transparent); }
-.fu-orb::after { content: ''; position: absolute; inset: 3.5%; border-radius: 50%; border: 1.5px solid transparent; border-top-color: var(--oh); transform: rotate(-32deg); -webkit-mask-image: linear-gradient(90deg, transparent 14%, #000 50%, transparent 86%); mask-image: linear-gradient(90deg, transparent 14%, #000 50%, transparent 86%); }
-.fu-wv { display: flex; align-items: center; justify-content: center; gap: 3px; height: 21px; } .fu-wv i { width: 3px; border-radius: 2px; background: var(--ink); height: var(--h); }
-.fu-fab .fu-orb { grid-area: 1 / 1; width: 52px; } .fu-fab.is-orb .fu-wv { grid-area: 1 / 1; position: relative; }
-/* THE SMALL ONE MOVES TOO, on request ("so it doesn't look like a stock photo"): the glow rolls from side to side
-   in the bottom of the glass, a little of it climbing and falling, the bars rise and sink as a quiet voice would,
-   and the whole of it floats a point or two. Slow, and never in step. It is all transform, so nothing is drawn again,
-   it waits while a page is over it, and it is still under Reduce Motion */
-.fu-orb.is-sm { background: var(--ob); overflow: hidden; isolation: isolate; }
-.fu-orb.is-sm i { position: absolute; border-radius: 50%; }
-.fu-orb.is-sm i:nth-child(1) { left: -22%; top: 38%; width: 144%; height: 124%; background: radial-gradient(closest-side, var(--om) 0 34%, color-mix(in srgb, var(--om) 60%, transparent) 62%, transparent); animation: fuOrbA 5.2s ease-in-out infinite alternate; }
-.fu-orb.is-sm i:nth-child(2) { left: 6%; top: 56%; width: 88%; height: 88%; background: radial-gradient(closest-side, var(--ol) 0 18%, color-mix(in srgb, var(--ol) 55%, transparent) 52%, transparent); animation: fuOrbB 3.8s ease-in-out infinite alternate; }
-.fu-orb.is-sm i:nth-child(3) { left: -34%; top: 22%; width: 74%; height: 74%; background: radial-gradient(closest-side, color-mix(in srgb, var(--om) 72%, transparent), transparent); animation: fuOrbC 7.4s ease-in-out infinite alternate; }
-@keyframes fuOrbA { from { transform: translate(-9%, 5%) rotate(-10deg) scale(1.02, .94); } to { transform: translate(9%, -5%) rotate(12deg) scale(.98, 1.08); } }
-@keyframes fuOrbB { from { transform: translate(26%, 8%); } to { transform: translate(-26%, -12%) scale(1.12); } }
-@keyframes fuOrbC { from { transform: translate(0, 24%); } 50% { transform: translate(66%, -26%) scale(1.1); } to { transform: translate(126%, 18%); } }
-.fu-fab.is-orb .fu-wv i { animation: fuWvS 1.9s ease-in-out infinite alternate; } .fu-fab.is-orb .fu-wv i:nth-child(1) { animation-duration: 1.5s; } .fu-fab.is-orb .fu-wv i:nth-child(2) { animation-duration: 1.15s; animation-delay: -.7s; } .fu-fab.is-orb .fu-wv i:nth-child(3) { animation-duration: 1.7s; animation-delay: -.3s; } .fu-fab.is-orb .fu-wv i:nth-child(4) { animation-duration: 1.3s; animation-delay: -1.1s; } .fu-fab.is-orb .fu-wv i:nth-child(5) { animation-delay: -.5s; }
-@keyframes fuWvS { from { transform: scaleY(.62); } to { transform: scaleY(1.12); } }
-.fu-fab.is-orb .fu-orb, .fu-fab.is-orb .fu-wv { animation: fuOrbF 4.4s ease-in-out infinite; } @keyframes fuOrbF { 50% { transform: translateY(-2.5px); } }
+/* THE MICROPHONE IN THE PLUS'S PLACE (S.orb): a small ball of the app's own sand, the same one that listens when
+   it is pressed, turning slowly with the light in the bottom of it, and the voice bars in the middle, which are grains
+   too, on request ("the voice icon needs to match in with it"): solid white ones looked stuck on.
+   Before it a scribble of rings was called bad quality, and the ball of glass after that went on request, picked
+   off four, once the app had its black page. The grains are drawn by fuBall; all of it waits while a page is over it, and stands still under Reduce Motion */
+.fu-orb { display: block; width: 100%; height: 100%; pointer-events: none; }
+.fu-fab .fu-orb { grid-area: 1 / 1; width: 58px; height: 58px; }
+.fu-fab.is-orb .fu-orb { animation: fuOrbF 4.4s ease-in-out infinite; } @keyframes fuOrbF { 50% { transform: translateY(-2.5px); } }
 body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .fu-fab.is-orb * { animation: none !important; } }
 /* the page that listens: the app's own page and type, built when it is opened and taken away after */
@@ -176,15 +160,16 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 .fu-orbs.is-up { opacity: 1; }
 .fu-orbs .fu-x { position: absolute; top: calc(var(--safe-t) + 8px); left: 12px; }
 .fu-orbw { position: relative; flex: none; width: var(--od); aspect-ratio: 1; transform: scale(.86); transition: transform .6s cubic-bezier(.2, .8, .2, 1); } .fu-orbs.is-up .fu-orbw { transform: translateY(var(--dy)) scale(var(--sc)); }
-.fu-orbw canvas { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; pointer-events: none; opacity: 0; transition: opacity .3s; } .fu-orbw.is-gl canvas { opacity: 1; } .fu-orbw.is-gl .fu-orb { visibility: hidden; }
+.fu-orbw .fu-orbc { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; pointer-events: none; opacity: 0; transition: opacity .3s; } .fu-orbw.is-gl .fu-orbc { opacity: 1; } .fu-orbw.is-gl .fu-orb { visibility: hidden; }
 .fu-orbm { position: absolute; inset: 0; padding: 0; border-radius: 50%; background: none; }
-/* THE WORDS ARE IN THE GLASS, NOT ON IT, on request: faded and never bold ("it just looks off"), one soft tone
-   with some of the glow in it, lit a little by it, and carried by the ball as it moves. The newest comes up as
-   it is heard */
-.fu-orbs { --ot: color-mix(in srgb, var(--log) 24%, #bdbdc4); --os: 0 0 22px color-mix(in srgb, var(--log) 42%, transparent); }
-.fu-orbt { position: absolute; left: 16%; right: 16%; top: 22%; bottom: 30%; margin: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; font-size: 24px; font-weight: 400; line-height: 1.34; letter-spacing: -.01em; color: var(--ot); text-shadow: var(--os); overflow-wrap: anywhere; pointer-events: none; transition: opacity .2s; } .fu-orbt > span { flex: none; text-wrap: balance; }
-.fu-orbt.is-xl { justify-content: flex-end; -webkit-mask-image: linear-gradient(transparent, #000 46%); mask-image: linear-gradient(transparent, #000 46%); } .fu-orbt.is-xl > span { text-wrap: wrap; }
-.fu-orbt > span { transition: opacity .24s ease; } .fu-orbt.is-wiped > span { opacity: 0; } .fu-orbt.is-dim { opacity: .86; } .fu-orbt i { font-style: normal; animation: fuOrbI .6s var(--ease) both; } @keyframes fuOrbI { from { opacity: 0; } }
+/* THE WORDS ARE IN THE BALL, on request, small and faded and never bold: the grains' own pale tone, with none of
+   the app's colour in it and no light behind it. At 24 points and tinted they "just feel wrong". TWO LINES AND NO MORE, on request: the
+   newest two, in the middle, and a line before them fades as it goes up. All of it is on the list after */
+.fu-orbt { position: absolute; left: 16%; right: 16%; top: calc(47% - 1.44em); height: 2.88em; margin: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 18px; font-weight: 400; line-height: 1.44; letter-spacing: 0; color: color-mix(in srgb, var(--sand) 82%, transparent); overflow-wrap: anywhere; pointer-events: none; transition: opacity .2s; } .fu-orbt > span { flex: none; } .fu-orbt.is-dim > span { text-wrap: balance; }
+.fu-orbt.is-xl { justify-content: flex-end; }
+.fu-orbt > span { transition: opacity .24s ease; } .fu-orbt.is-wiped > span { opacity: 0; } .fu-orbt i { display: inline-block; max-width: 100%; font-style: normal; animation: fuOrbI .5s .3s ease backwards; transition: opacity .4s ease; } .fu-orbt i.is-old { opacity: 0; }
+.fu-orbw .fu-orb { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; }
+.fu-orbg { position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; pointer-events: none; } @keyframes fuOrbI { from { opacity: 0; } }
 .fu-orbh { position: absolute; left: 0; right: 0; top: calc(50% + var(--od) / 2 + 26px); margin: 0; padding: 0 40px; font-size: 15px; line-height: 1.45; color: var(--dim); text-align: center; text-wrap: balance; transition: opacity .3s; } .fu-orbh.is-off, .fu-orbs.is-ans .fu-orbh { opacity: 0; }
 /* the foot is the bar's own row: what the answer leads to, and the microphone where it always is */
 .fu-orbf { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 10px); padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -195,12 +180,12 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 .fu-orbs.is-ans .fu-orbt { opacity: 0; }
 .fu-ans { position: absolute; inset: 0; pointer-events: none; } .fu-ans.is-off { opacity: 0; transition: opacity .2s; } .fu-ans.is-off * { animation: none; } @keyframes fuAnsIn { from { opacity: 0; transform: translateY(14px); } }
 .fu-ansq { position: absolute; top: calc(var(--safe-t) + 8px); left: 66px; right: 66px; height: 46px; margin: 0; display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.3; color: var(--dim); animation: fuOrbI .4s var(--ease) both; } .fu-ansq span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
-.fu-ansb { position: absolute; left: 50%; top: var(--ay); width: calc(var(--ad) * .76); margin: 0; transform: translate(-50%, -54%); text-align: center; animation: fuOrbI .45s .16s var(--ease) both; } .fu-ansb { color: var(--ot); text-shadow: var(--os); } .fu-ansb b { display: block; font-size: 58px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; white-space: nowrap; } .fu-ansb b.is-w { letter-spacing: -.016em; line-height: 1.24; white-space: normal; overflow-wrap: anywhere; } .fu-ansb span { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.25; opacity: .86; } .fu-ansb span:empty { display: none; }
+.fu-ansb { position: absolute; left: 50%; top: var(--ay); width: calc(var(--ad) * .76); margin: 0; transform: translate(-50%, -54%); text-align: center; animation: fuOrbI .45s .16s var(--ease) both; } .fu-ansb { color: color-mix(in srgb, var(--sand) 82%, transparent); } .fu-ansb b { display: block; font-size: 58px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; white-space: nowrap; } .fu-ansb b.is-w { letter-spacing: -.016em; line-height: 1.24; white-space: normal; overflow-wrap: anywhere; } .fu-ansb span { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.25; opacity: .86; } .fu-ansb span:empty { display: none; }
 .fu-ansd { position: absolute; top: calc(var(--ay) + var(--ad) / 2 + 12px); bottom: calc(var(--safe-b) + 78px); left: 0; right: 0; margin: 0 auto; max-width: 460px; padding: 12px 20px 16px; overflow-y: auto; pointer-events: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); animation: fuAnsIn .5s .2s var(--ease) both; } .fu-ansd::-webkit-scrollbar { display: none; }
 .fu-anss { margin: 0; text-align: center; font-size: 15px; line-height: 1.4; color: var(--dim); text-wrap: balance; }
 .fu-ansc { --ab: var(--log); position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 8px); height: 92px; margin-top: 22px; } .fu-ansc.is-l { --ab: var(--lift); }
-.fu-ansc i { flex: 1; max-width: 34px; margin: 0 auto; border-radius: 5px; background: color-mix(in srgb, var(--ab) 44%, var(--bg)); transform-origin: bottom; animation: fuAnsB .55s calc(.2s + var(--i) * 22ms) var(--ease) both; } .fu-ansc i.is-lit { background: var(--ab); } .fu-ansc i.is-none { background: var(--mark-off); } @keyframes fuAnsB { from { transform: scaleY(0); } }
-.fu-ansc em { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--quiet); }
+.fu-ansc i { flex: 1; max-width: 3px; margin: 0 auto; border-radius: 2px; background: linear-gradient(color-mix(in srgb, var(--ab) 60%, #fff), var(--ab) 30%, transparent); opacity: .72; transform-origin: bottom; animation: fuAnsB .55s calc(.2s + var(--i) * 22ms) var(--ease) both; } .fu-ansc i.is-lit { opacity: 1; background: linear-gradient(#fff, var(--ab) 34%, transparent); box-shadow: 0 -2px 12px -2px var(--ab); } .fu-ansc i.is-none { background: var(--mark-off); } @keyframes fuAnsB { from { transform: scaleY(0); } }
+.fu-ansc em { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(255, 255, 255, .2); }
 .fu-ansx { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 12px; color: var(--quiet); }
 .fu-ansl { position: relative; height: 92px; margin: 22px 6px 0 0; } .fu-ansl svg { width: 100%; height: 100%; overflow: visible; } .fu-ansl polyline { stroke: var(--log); } .fu-ansl i { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ink); }
 .fu-ansr { margin-top: 18px; } .fu-ansr > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .fu-ansr > div + div { border-top: 1px solid var(--line); } .fu-ansr span { color: var(--dim); min-width: 0; } .fu-ansr small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--quiet); } .fu-ansr b { font-weight: 600; white-space: nowrap; }
@@ -212,7 +197,7 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 .fu-orbs.is-up.is-out { opacity: 0; transition: opacity .44s cubic-bezier(.35, 0, .25, 1); }
 .fu-orbw:not(.is-gl) .fu-orb { animation: fuOrbH 4.6s ease-in-out infinite; } @keyframes fuOrbH { 50% { transform: translateY(-9px); } }
 .fu-orbs :focus-visible { outline: none; } .fu-orbs.is-key :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .fu-orbs, .fu-orbw, .fu-orbw canvas, .fu-orbh, .fu-orbt { transition-duration: .01s; } .fu-orbs * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fu-orbs, .fu-orbw, .fu-orbw .fu-orbc, .fu-orbh, .fu-orbt { transition-duration: .01s; } .fu-orbs * { animation: none !important; } }
 
 /* ── today ── */
 .fu-dayhd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
@@ -2493,7 +2478,7 @@ var fuPlusArt = $('#fuBarAdd').innerHTML;
 function fuOrbOn() { return !!(S.orb && fuSayCan()); }
 function fuBarDraw() {
   var b = $('#fuBarAdd'), on = fuOrbOn(); if (b.classList.contains('is-orb') === on) return;
-  b.classList.toggle('is-orb', on); b.innerHTML = on ? fuOrbArt(true) + fuWaveArt() : fuPlusArt; b.setAttribute('aria-label', on ? 'Say what you ate' : 'Add food');
+  b.classList.toggle('is-orb', on); b.innerHTML = on ? fuOrbArt() : fuPlusArt; if (on) fuBall($('.fu-orb', b)); b.setAttribute('aria-label', on ? 'Say what you ate' : 'Add food');
 }
 $('#fuBarAdd').addEventListener('click', function () { var d = view === 'today' ? fuDay : tk(); if (fuOrbOn()) fuOrbOpen(fuMealNow(), d); else fuAddSheet(fuMealNow(), d); });
 /* A NUMBER BOX PUTS THE CARET AT THE END, wherever it was tapped: the
@@ -4047,39 +4032,58 @@ function fuHearOnce(o) {
 /* the words, as said, to a list of { w: the food's words, g: grams said,
    n: a count said, u: the count's word }. Nothing here knows a food */
 var orbApi = null;
-function fuWaveArt() { return '<span class="fu-wv" aria-hidden="true">' + [38, 72, 100, 72, 38].map(function (h) { return '<i style="--h:' + h + '%"></i>'; }).join('') + '</span>'; }
-function fuOrbArt(sm) { return sm ? '<span class="fu-orb is-sm" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="fu-orb" aria-hidden="true"></span>'; }
-/* THE ORB, LARGE: a ball of glass lit from inside, drawn on the phone's own graphics. The glow lies in the
-   bottom of it as liquid would and rolls slowly from side to side. IT MOVES AS YOU TALK, on request: the ball
-   swells and ripples and the glow climbs, as loud as the voice is (the `level` the iPhone sends while it
-   listens; an app without it gets a push from each new word). The words in the middle are carried with it. Thinking, the glow goes round.
+function fuOrbArt() { return '<canvas class="fu-orb" aria-hidden="true"></canvas>'; }
+/* THE ORB: a ball of the app's own sand, picked by the user off four. The grains lie on a ball that turns slowly,
+   pale at the top and in the app's colour underneath, where the light is, thick at the edge and thin in the middle
+   so the words can be read. IT MOVES AS YOU TALK, on request: the ball swells and its grains lift and ripple, as
+   loud as the voice is (the `level` the iPhone sends while it listens; an app without it gets a push from each new
+   word). Thinking, it spins. The words are carried with it.
    IT HOVERS WHILE NOBODY IS TALKING AND MOVES ABOUT AS IT PICKS YOU UP, on request: up and down a few points,
-   slowly, then off round the middle on one unbroken path, wider and quicker for as long as there is a voice,
-   with the glow left a little behind it. An answer's figure stands on it, so there it holds still.
-   It is the app's colour on the app's own page, so white glass on the light one. No edge is a line: the rim, the light along the top and the
-   shine are all part of the one drawing, which is what the rings it replaced were not. Held at 2.5 dots a
-   point, less on a phone that cannot keep up; still under Reduce Motion; null where it cannot be drawn */
-var ORB_V = 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}', ORB_F = [
-  'precision highp float;varying vec2 v;uniform float t,l,px,lt,g;uniform vec3 d,m,h;',
-  'float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
-  'float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}',
-  'float fb(vec3 p){return ns(p)*.66+ns(p*2.03+3.1)*.25+ns(p*4.1+7.7)*.09;}',
-  'void main(){vec2 p=v*1.6;float r0=length(p);if(r0>1.59){gl_FragColor=vec4(0.);return;}vec2 u=normalize(p+1e-4);float e=max(l,0.);',
-  /* the edge is four waves round it, two swells to five, each running its own way and as tall as the voice.
-     It was noise, and had corners */
-  'float an=atan(u.y,u.x),W=sin(an*2.+t*1.7)*.034+sin(an*3.-t*2.3+1.3)*.027+sin(an*4.+t*2.9+4.)*.014+sin(an*5.-t*3.7+2.2)*.008,R=1.+e*.055+W*(.08+e*.86);p/=R;float r=r0/R;',
-  'float aa=1.6*px*1.6,ins=smoothstep(1.+aa*.5,1.-aa*.5,r),z=sqrt(max(0.,1.-r*r));vec3 c=vec3(0.);',
-  'if(r<1.02){float s=1.-min(r,1.);vec2 q=mat2(cos(g),-sin(g),sin(g),cos(g))*p;',
-  'float n=fb(vec3(q*1.05+vec2(t*.05,-t*.13),t*.12)),n2=fb(vec3(q*1.7+vec2(5.-t*.07,-t*.18),t*.13+4.));',
-  /* how far down the ball, and so how deep the glow lies there: a, the glow; b, the brightest of it; f, one fold in it */
-  'float dn=smoothstep(.98,-1.,q.y);dn=dn*dn*(3.-2.*dn)*.55+dn*.45;float k=1.+l*.75,w=.035+dn*(.12+.36*n)*k,a=exp(-s*s/(w*w)*.72);',
-  'float w2=.012+dn*(.015+.17*n2)*k,b=exp(-s*s/(w2*w2)*.95),y=-.70+.34*(n2-.5)+.16*sin(q.x*2.3+t*.6)+.10*l+.34*q.x*q.x,f=exp(-pow((q.y-y)*7.5,2.))*a*(1.-b)*smoothstep(.95,.3,abs(q.x));',
-  'a*=.30+.70*dn;b=b*(.12+.88*dn)*.92+f*.42;c=d*(lt>.5?1.:(.75+.4*z));',
-  'c=mix(c,lt>.5?m:mix(m*vec3(.62,.5,.56),m,smoothstep(0.,.75,a)),clamp(a,0.,1.));c=mix(c,h,clamp(b,0.,1.)*(lt>.5?.62:.74));',
-  'c=mix(c,lt>.5?vec3(1.):mix(h,vec3(1.),.5),pow(1.-z,4.)*smoothstep(.25,1.,dot(u,normalize(vec2(-.45,.9))))*(lt>.5?.6:.40));',
-  'c=mix(c,vec3(1.),exp(-pow((r-.90)*26.,2.))*smoothstep(.86,1.,dot(u,normalize(vec2(-.55,.84))))*(lt>.5?.75:.22));}',
-  'float o=max(r-1.,0.),gl=(exp(-o*11.)*.26+exp(-o*4.)*.12)*(.35+.65*smoothstep(1.,-1.,u.y))*smoothstep(1.58,1.12,r0)*(1.+l*.8)*(lt>.5?.8:1.);',
-  'vec3 k=mix(m*gl,c,ins);float al=mix(gl,1.,ins);k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*1.8*al;gl_FragColor=vec4(clamp(k,0.,1.),clamp(al,0.,1.));}'].join('\n');
+   slowly, then off round the middle on one unbroken path, wider and quicker for as long as there is a voice.
+   An answer's figure stands in it, so there it holds still. Held at 2.5 dots a point, less on a phone that cannot
+   keep up; still under Reduce Motion; null where it cannot be drawn, and fuBall stands in */
+var ORB_V = ['precision highp float;attribute vec4 a;uniform float t,l,g,k;uniform vec3 m,h;varying vec4 w;',
+  'void main(){vec3 n=a.xyz;float e=max(l,0.),y=t*.16+g*.7,c=cos(y),s=sin(y);n=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);n=vec3(n.x,n.y*.949-n.z*.315,n.y*.315+n.z*.949);',
+  /* W, three slow swells through the ball, as tall as the voice; and each grain loose by a little of its own */
+  'float W=sin(n.x*3.1+t*1.5)*.5+sin(n.y*4.2-t*1.9+1.)*.35+sin(n.z*3.7+t*1.2+2.)*.4,R=.93+e*.034+W*(.020+e*.068)+(a.w-.5)*.03*(1.+e*3.);vec3 P=n*R;vec2 T=P.xy*3.4/(3.4-P.z);',
+  /* thick at the edge, lit from underneath, the far side fainter, and every grain with a glint of its own */
+  'float f=.5+.5*n.z,ed=smoothstep(.30,.98,length(P.xy)),low=smoothstep(.55,-1.,n.y+.18*sin(t*.5)*n.x),B=(.07+.95*ed)*mix(.34,1.,f)*(.26+1.05*low)*(.55+.45*sin(t*(1.+a.w*2.)+a.w*70.));',
+  'w=vec4(mix(vec3(.86,.82,.80),mix(m,h,.10*a.w+.62*step(.86,a.w)),smoothstep(0.,.55,low+.25*step(.9,a.w))),B*(1.25+e*.7));gl_PointSize=k*(.80+a.w*a.w*1.25+low*.35)*mix(.75,1.15,f);gl_Position=vec4(T/1.6,0.,1.);}'].join('\n'),
+  ORB_F = 'precision mediump float;varying vec4 w;void main(){float d=length(gl_PointCoord-.5)*2.,a=smoothstep(1.,.25,d)*w.a;gl_FragColor=vec4(w.rgb*a,a*.7);}';
+/* n grains scattered evenly over a ball of one, and a chance each: the same every time */
+function fuBallPts(n) { var P = new Float32Array(n * 4), r = fuGrains(7), i, z, a, q; for (i = 0; i < n; i++) { z = r() * 2 - 1; a = r() * 6.28318; q = Math.sqrt(1 - z * z); P.set([q * Math.cos(a), q * Math.sin(a), z, r()], i * 4); } return P; }
+/* THE SAME BALL WITH NO GRAPHICS CHIP, small enough to be nothing to draw: the button in the bar, and the large
+   one on a phone that cannot: twenty times a second, in squares of a dot or two. It stops while it is covered or
+   the app is away */
+function fuBall(cv, big) {
+  var n = big ? 2600 : 900, P = fuBallPts(n), g = cv.getContext('2d'), T = 4, was = 0, D = 0, S = [], C = null, key = '', i;
+  function draw() {
+    var W = cv.offsetWidth, dp = Math.min(3, window.devicePixelRatio || 1), c = fuAcc(); if (!W || !g) return; if (D !== Math.round(W * dp)) { D = Math.round(W * dp); cv.width = cv.height = D; }
+    if (key !== c.join()) { key = c.join(); C = ['#dbd2cd', 'rgb(' + c.map(Math.round).join() + ')', 'rgb(' + c.map(function (v) { return Math.round(v + (255 - v) * .5); }).join() + ')']; }
+    g.clearRect(0, 0, D, D); var cy = Math.cos(T * .3), sy = Math.sin(T * .3), R = D * (big ? .385 : .45), u = (big ? 1.25 : .82) * dp, k, j; S = [[], [], []];
+    for (i = 0; i < n; i++) {
+      j = i * 4; var x0 = P[j], y0 = P[j + 1], z0 = P[j + 2], q = P[j + 3], x = x0 * cy + z0 * sy, z1 = -x0 * sy + z0 * cy, y = y0 * .949 - z1 * .315, z = y0 * .315 + z1 * .949, w = .93 + (Math.sin(x * 3.1 + T * 1.5) * .5 + Math.sin(y * 4.2 - T * 1.9 + 1) * .35) * .05, r = Math.sqrt(x * x + y * y), o = 3.4 / (3.4 - z);
+      var ed = Math.max(0, Math.min(1, (r - .34) / .6)), lo = Math.max(0, Math.min(1, (.5 - y) / 1.4)), b = (.05 + .95 * ed * ed) * (.45 + .55 * (z * .5 + .5)) * (.30 + .95 * lo) * (.62 + .38 * Math.sin(T * (1 + q * 2) + q * 70)); if (b < .04) continue;
+      S[lo + (q > .9 ? .2 : 0) < .34 ? 0 : q > .84 ? 2 : 1].push(D / 2 + x * w * R * o, D / 2 - y * w * R * o, Math.min(1, b * (big ? 1.1 : 1.45)), u * (.75 + q * q * .8));
+    }
+    for (k = 0; k < 3; k++) { g.fillStyle = C[k]; for (i = 0; i < S[k].length; i += 4) { dot(S[k][i], S[k][i + 1], S[k][i + 3] * .62, S[k][i + 2]); } }
+    if (!big) bars(dp);
+  }
+  function dot(x, y, r, a) { g.globalAlpha = a; r *= .92; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  /* five bars of a quiet voice, poured out of the same grains: packed down the middle of each, loose at its ends */
+  function bars(dp) {
+    g.fillStyle = C[0]; for (var b = 0; b < 5; b++) {
+      var h = [.34, .74, 1, .74, .34][b] * (.80 + .24 * Math.sin(T * (2.1 + b * .37) + b * 1.9)) * 9.4 * dp, x = D / 2 + (b - 2) * 4.7 * dp, i, m = [15, 30, 40, 30, 15][b];
+      for (i = 0; i < m; i++) { var j = ((b * 53 + i * 7) % n) * 4, u = (i + P[j + 3]) / m * 2 - 1, q = P[j], e = Math.abs(u); dot(x + q * (.36 + .6 * e * e * e) * dp, D / 2 + u * h, (.5 + .32 * P[((b * 31 + i * 11) % n) * 4 + 3]) * dp, (.98 - .4 * e * e) * (.80 + .2 * Math.sin(T * 2.2 + i * 2.4 + b))); }
+    }
+  }
+  function go(now) {
+    if (!cv.isConnected) return; if (fuReduced() || window.__fuCalm) { draw(); setTimeout(function () { requestAnimationFrame(go); }, 500); return; }
+    if (document.hidden || (cv.closest('.fu-dock') && (stack.length || orbApi || scanApi))) { was = 0; setTimeout(function () { requestAnimationFrame(go); }, 260); return; }
+    requestAnimationFrame(go); if (was && now - was < 46 && !big) return; T += was ? Math.min(.08, (now - was) / 1000) : 0; was = now; draw();
+  }
+  requestAnimationFrame(go);
+}
 /* ═══════════ THE LIGHT AND THE SAND ═══════════
    Solva's own two (lift/index.html, lfBreath and lfSand), on request with the rest of its look and brought
    over as they are, so the two apps move alike; a change to either there is made here too. THE LIGHT is one
@@ -4247,25 +4251,25 @@ function fuLamp(sh) { sh.classList.add('has-lt'); sh.insertBefore(el('<div class
 /* a colour of the page's as three figures, whatever it is written in */
 function fuRgb(c) { var x = document.createElement('canvas'); x.width = x.height = 1; x = x.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [].slice.call(x.getImageData(0, 0, 1, 1).data, 0, 3).map(function (v) { return v / 255; }); }
 function fuOrbGl(box, words) {
-  var cv = document.createElement('canvas'), G = null, D = 0, U = {}, raf = 0, t0 = 0, was = 0, T = 3, A = 0, turn = 0, busy = false, lv = -.7, to = 0, pk = .3, push = 0, slow = 0, W0 = 0, ac = 0, ph = 0, hv = 0, hold = false, x = 0, y = 0, vx = 0, dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  var cv = document.createElement('canvas'), G = null, D = 0, U = {}, N = 17000, raf = 0, t0 = 0, was = 0, T = 3, A = 0, turn = 0, busy = false, lv = -.7, to = 0, pk = .3, push = 0, slow = 0, W0 = 0, ac = 0, ph = 0, hv = 0, hold = false, x = 0, y = 0, vx = 0, dpr = Math.min(2.5, window.devicePixelRatio || 1);
   try { G = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false }); } catch (e) { G = null; }
   if (!G) return null;
   var sh = function (k, x) { var o = G.createShader(k); G.shaderSource(o, x); G.compileShader(o); return o; }, pr = G.createProgram();
   G.attachShader(pr, sh(G.VERTEX_SHADER, ORB_V)); G.attachShader(pr, sh(G.FRAGMENT_SHADER, ORB_F)); G.linkProgram(pr);
   if (!G.getProgramParameter(pr, G.LINK_STATUS)) return null;
-  G.useProgram(pr); G.bindBuffer(G.ARRAY_BUFFER, G.createBuffer()); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), G.STATIC_DRAW);
-  var at = G.getAttribLocation(pr, 'a'); G.enableVertexAttribArray(at); G.vertexAttribPointer(at, 2, G.FLOAT, false, 0, 0);
-  ['t', 'l', 'px', 'lt', 'g', 'd', 'm', 'h'].forEach(function (n) { U[n] = G.getUniformLocation(pr, n); });
+  G.useProgram(pr); G.bindBuffer(G.ARRAY_BUFFER, G.createBuffer()); G.bufferData(G.ARRAY_BUFFER, fuBallPts(N), G.STATIC_DRAW); G.enable(G.BLEND); G.blendFunc(G.ONE, G.ONE_MINUS_SRC_ALPHA); G.clearColor(0, 0, 0, 0); cv.className = 'fu-orbc';
+  var at = G.getAttribLocation(pr, 'a'); G.enableVertexAttribArray(at); G.vertexAttribPointer(at, 4, G.FLOAT, false, 0, 0);
+  ['t', 'l', 'g', 'k', 'm', 'h'].forEach(function (n) { U[n] = G.getUniformLocation(pr, n); });
   box.insertBefore(cv, box.querySelector('.fu-orb').nextSibling);
-  function size() { W0 = box.offsetWidth; D = Math.round(W0 * 1.6 * dpr); cv.width = cv.height = D; G.viewport(0, 0, D, D); G.uniform1f(U.px, 2 / D); }
-  /* the app's colour, held off a pastel: a pale one on black lit the whole ball like milk */
+  function size() { W0 = box.offsetWidth; D = Math.round(W0 * 1.6 * dpr); cv.width = cv.height = D; G.viewport(0, 0, D, D); G.uniform1f(U.k, D / 361); }
+  /* the app's colour, held off a pastel */
   function paint() {
     var cs = getComputedStyle(document.documentElement), m = fuRgb(cs.getPropertyValue('--log').trim()), hi = Math.max.apply(null, m), lo = Math.min.apply(null, m), mid = (hi + lo) / 2, sat = hi - lo;
     if (sat > .12) { var L = Math.min(mid, .64), k = Math.min(1.75, (1 - Math.abs(2 * L - 1)) * .86 / sat); m = m.map(function (v) { return Math.max(0, Math.min(1, L + (v - mid) * Math.max(1, k))); }); }
     var h = m.map(function (v) { return v + (1 - v) * .56; });
-    G.uniform1f(U.lt, 0); G.uniform3fv(U.m, m); G.uniform3fv(U.h, h); G.uniform3fv(U.d, m.map(function (v) { return .036 + v * .02; }));
+    G.uniform3fv(U.m, m); G.uniform3fv(U.h, h);
   }
-  function draw() { G.uniform1f(U.t, T); G.uniform1f(U.l, lv); G.uniform1f(U.g, A); G.drawArrays(G.TRIANGLES, 0, 3); }
+  function draw() { G.uniform1f(U.t, T); G.uniform1f(U.l, lv); G.uniform1f(U.g, A); G.clear(G.COLOR_BUFFER_BIT); G.drawArrays(G.POINTS, 0, N); }
   function tick(now) {
     raf = requestAnimationFrame(tick); var dt = Math.min(.05, (now - (was || now)) / 1000); was = now; if (!t0) t0 = now;
     /* a phone that cannot keep up draws fewer dots, never fewer frames */
@@ -4280,8 +4284,8 @@ function fuOrbGl(box, words) {
     var gx = W0 * hv * (.012 + .066 * ac) * (Math.sin(ph) * .72 + Math.sin(ph * 1.63 + 1.1) * .28), gy = W0 * hv * (.036 + .028 * ac) * (Math.sin(ph * 1.47 + .5) * .78 + Math.sin(ph * 2.21 + 2) * .22 * ac), ez = 1 - Math.exp(-dt * 7), bx = x;
     x += (gx - x) * ez; y += (gy - y) * ez; if (dt > 0) vx += ((x - bx) / dt - vx) * ez; cv.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
     A = .42 * Math.sin(T * .31) + .16 * Math.sin(T * .83 + 1) + turn + Math.max(-.4, Math.min(.4, vx * .008)); draw();
-    /* the words go where the glass goes */
-    var e = Math.max(0, lv); if (words) words.style.transform = 'translate3d(' + (x + Math.sin(T * 1.7) * (.6 + e * 3)).toFixed(2) + 'px,' + (y + Math.sin(T * 1.23 + 1) * (.8 + e * 2.4) - e * 3).toFixed(2) + 'px,0) scale(' + (1 + e * .045).toFixed(4) + ')';
+    /* the words go where the ball goes */
+    var e = Math.max(0, lv); if (words) { var tr = 'translate3d(' + x.toFixed(2) + 'px,' + (y - e * 2).toFixed(2) + 'px,0)'; words.style.transform = tr; if (words._g) words._g.style.transform = tr; }
   }
   size(); paint(); if (fuReduced()) { T = 5; lv = .15; A = .2; }
   draw(); box.classList.add('is-gl'); if (!fuReduced()) raf = requestAnimationFrame(tick);
@@ -4681,16 +4685,54 @@ function fuSayOpen(text) {
 function fuOrbOpen(meal, k, o) {
   if (orbApi) return orbApi; o = o || {};
   k = k || fuDay;
-  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt() + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM"></button></div><p class="fu-orbh is-off" id="fuOrbH" aria-live="polite" aria-hidden="true"></p><div class="fu-orbf"><button type="button" class="fu-fab is-orb" id="fuOrbB" aria-label="Ask or say something else">' + fuOrbArt() + fuWaveArt() + '</button></div></div>');
+  var ov = el('<div class="fu-orbs" id="fuOrbs" role="dialog" aria-modal="true" aria-label="Say what you ate, or ask"><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-orbw">' + fuOrbArt() + '<p class="fu-orbt" id="fuOrbT" role="status"></p><button type="button" class="fu-orbm" id="fuOrbM"></button></div><p class="fu-orbh is-off" id="fuOrbH" aria-live="polite" aria-hidden="true"></p><div class="fu-orbf"><button type="button" class="fu-fab is-orb" id="fuOrbB" aria-label="Ask or say something else">' + fuOrbArt() + '</button></div></div>');
   var t = $('#fuOrbT', ov), m = $('#fuOrbM', ov), h = null, gone = false, from = document.activeElement, was = null, foot = null, next = null, asking = 0, last = null, box = $('.fu-orbw', ov), gl = null, hint = $('#fuOrbH', ov), shown = '';
-  /* TWO SIZES, NOT A SQUEEZE: shrunk to fit it filled the ball edge to edge and jumped at every word. Past
-     the second it is the newest few lines, with the ones before fading off the top */
-  function fit() { var z = 24; t.classList.remove('is-xl'); for (; z >= 20; z -= 4) { t.style.fontSize = z + 'px'; if (t.firstChild.offsetHeight <= t.clientHeight && t.firstChild.scrollWidth <= t.clientWidth + 1) return; } t.classList.add('is-xl'); }
-  /* the words already there stand still and the new ones come up; a word put right is a new one */
+  /* TWO LINES, on request: the newest two are the ones seen, and a word above them is on its way out */
+  function fit() {
+    t.classList.remove('is-xl'); var L = $$('i', t), z = L[L.length - 1], h = z ? z.offsetHeight : 0; if (!z) return;
+    t.classList.toggle('is-xl', t.firstChild.offsetHeight > t.clientHeight + 2); var b = z.offsetTop + h; L.forEach(function (n) { n.classList.toggle('is-old', b - n.offsetTop - n.offsetHeight > h * 1.5); });
+  }
+  /* a word is a thing of its own. One already there GLIDES to its new place as the line grows, or fades across
+     where that is another line; only what was not there comes up; a word put right is a new one */
+  function spot(n, R) { var r = n.getBoundingClientRect(); return [r.left - R.left, r.top - R.top]; }
   function say(x, dim, tip) {
-    plain(); var old = shown && !dim ? shown.split(' ') : [], w = x.split(' '), i = 0, sp = document.createElement('span'); while (i < w.length && i < old.length && old[i] === w[i]) i++;
-    if (i) sp.appendChild(document.createTextNode(w.slice(0, i).join(' ') + (i < w.length ? ' ' : ''))); if (i < w.length) sp.appendChild(document.createElement('i')).textContent = w.slice(i).join(' ');
-    t.textContent = ''; t.appendChild(sp); t.classList.toggle('is-dim', !!dim); shown = dim ? '' : x; fit(); tell(tip || '');
+    plain(); var sp = t.firstChild, had = sp && shown && !dim ? $$('i', sp) : [], w = x.split(' '), i = 0, soft = !fuReduced() && !!t.animate, R = t.getBoundingClientRect(), at, fresh = [];
+    while (i < w.length && i < had.length && had[i].textContent === w[i]) i++;
+    had = had.slice(0, i); at = soft ? had.map(function (n) { return spot(n, R); }) : [];
+    if (!i) { t.textContent = ''; sp = t.appendChild(document.createElement('span')); } else while (had[i - 1].nextSibling) had[i - 1].nextSibling.remove();
+    w.slice(i).forEach(function (q, j) { if (i + j) sp.appendChild(document.createTextNode(' ')); var n = sp.appendChild(document.createElement('i')); n.textContent = q; fresh.push(n); });
+    t.classList.toggle('is-dim', !!dim); shown = dim ? '' : x; fit(); tell(tip || '');
+    if (soft) had.forEach(function (n, j) { if (n._m) n._m.cancel(); var p = spot(n, R), dx = at[j][0] - p[0], dy = at[j][1] - p[1]; if (Math.abs(dx) + Math.abs(dy) > .5) n._m = Math.abs(dx) > 60 ? n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease' }) : n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2, .8, .2, 1)' }); });
+    if (soft && !window.__fuCalm) grains(fresh);
+  }
+  /* A WORD GATHERS OUT OF THE BALL'S OWN GRAINS and is then plain, small letters: they come up out of the bottom of
+     it to where each letter is, and let go as the word comes through */
+  var gr = null, gq = [], gf = 0, gx = null;
+  function grains(L) {
+    var fs = parseFloat(getComputedStyle(t).fontSize) || 18, fam = getComputedStyle(t).fontFamily, dp = Math.min(2, window.devicePixelRatio || 1), W = box.offsetWidth, B = box.getBoundingClientRect(), sc = B.width / W || 1, c, now = performance.now(), tm = t.style.transform, col = fuAcc();
+    if (!gr) { gr = document.createElement('canvas'); gr.className = 'fu-orbg'; gr.setAttribute('aria-hidden', 'true'); box.insertBefore(gr, t); gx = gr.getContext('2d'); t._g = gr; gr.style.transform = tm; }
+    if (gr.width !== Math.round(W * 1.4 * dp)) { gr.width = gr.height = Math.round(W * 1.4 * dp); } gr._d = dp;
+    c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    L.slice(-9).forEach(function (n, wi) {
+      var w = Math.ceil(n.offsetWidth) + 2, h = Math.ceil(n.offsetHeight), Q = 2, px = [], x, y, d, i, G = [];
+      if (n.classList.contains('is-old')) return; c.canvas.width = w * Q; c.canvas.height = h * Q; c.font = '400 ' + fs * Q + 'px ' + fam; c.textBaseline = 'alphabetic'; c.fillText(n.textContent, 0, (h / 2 + fs * .364) * Q);
+      d = c.getImageData(0, 0, w * Q, h * Q).data; for (y = 0; y < h * Q; y++) for (x = 0; x < w * Q; x++) if (d[(y * w * Q + x) * 4 + 3] > 110) px.push(x / Q, y / Q); if (!px.length) return;
+      /* where the word stands in the box, less how far the ball has carried the two of them */
+      var ox = t.offsetLeft + n.offsetLeft, oy = t.offsetTop + n.offsetTop, N = Math.min(230, 60 + n.textContent.length * 22);
+      for (i = 0; i < N; i++) { var j = (Math.random() * (px.length / 2) | 0) * 2, a = -Math.PI / 2 + (Math.random() - .5) * 2.5, q = W * .5 * (.78 + Math.random() * .16); G.push([W / 2 + Math.cos(a) * q, W / 2 - Math.sin(a) * q, ox + px[j], oy + px[j + 1], Math.random(), Math.random()]); }
+      gq.push({ t: now + wi * 45, g: G, n: n, x: ox, y: oy, dx: 0, dy: 0 });
+    });
+    if (!gf) gf = requestAnimationFrame(run);
+    function run(ms) {
+      gf = 0; if (gone || !gr.isConnected) return; var dp = gr._d, off = W * .2, i, k; gx.setTransform(dp, 0, 0, dp, off * dp, off * dp); gx.clearRect(-off, -off, W * 1.4, W * 1.4);
+      gq = gq.filter(function (q) { return ms - q.t < 900; }); var tint = 'rgb(' + col.map(Math.round).join() + ')';
+      gq.forEach(function (q) {
+        var s = (ms - q.t) / 1000; if (s < 0) return; if (q.n.isConnected) { q.dx += (t.offsetLeft + q.n.offsetLeft - q.x - q.dx) * .2; q.dy += (t.offsetTop + q.n.offsetTop - q.y - q.dy) * .2; }
+        for (i = 0; i < q.g.length; i++) { k = q.g[i]; var u = Math.max(0, Math.min(1, (s - k[4] * .16) / .46)), e = 1 - Math.pow(1 - u, 3), b = Math.sin(Math.PI * u) * 16 * (k[5] - .5), al = Math.min(1, u * 5) * (1 - Math.max(0, Math.min(1, (s - .5) / .32))); if (al <= .01) continue;
+          gx.globalAlpha = al * (.45 + .55 * k[5]); gx.fillStyle = e < .62 && k[5] > .35 ? tint : '#e2dad5'; gx.fillRect(k[0] + (k[2] + q.dx - k[0]) * e + b - .5, k[1] + (k[3] + q.dy - k[1]) * e - b * .5 - .5, 1.05, 1.05); }
+      });
+      gx.globalAlpha = 1; if (gq.length) gf = requestAnimationFrame(run); else gx.clearRect(-off, -off, W * 1.4, W * 1.4);
+    }
   }
   /* NOTHING UNDER THE ORB while it listens, on request: a line of things to try went by there. It is only for
      what has gone wrong, and how to put it right */
@@ -4717,7 +4759,7 @@ function fuOrbOpen(meal, k, o) {
   function show(q, text) {
     var a = fuStatAns(q); was = q; $$('.fu-ans', ov).forEach(function (x) { x.remove(); });
     var W = fuStatDraw(a, text), D = box.offsetWidth, A = Math.min(D, Math.min(ov.clientWidth * .6, ov.clientHeight * .3, 250)); ov.insertBefore(W, $('.fu-orbf', ov));
-    var top = $('.fu-ansq', W).offsetTop + 46 + 12, big = $('.fu-ansb b', W), z = big.classList.contains('is-w') ? 24 : 58;
+    var top = $('.fu-ansq', W).offsetTop + 46 + 12, big = $('.fu-ansb b', W), z = big.classList.contains('is-w') ? 20 : 52;
     ov.style.setProperty('--ad', A + 'px'); ov.style.setProperty('--ay', top + A / 2 + 'px'); ov.style.setProperty('--sc', A / D); ov.style.setProperty('--dy', top + A / 2 - (box.offsetTop + D / 2) + 'px');
     for (; z > 15; z -= z > 30 ? 2 : 1) { big.style.fontSize = z + 'px'; if (big.scrollWidth <= big.clientWidth + 1 && big.parentNode.offsetHeight <= A * .54) break; }
     live(false); think(false); if (gl) gl.still(true); tell(''); m.setAttribute('aria-label', 'Ask or say something else'); shown = ''; ov.classList.add('is-ans');
@@ -4777,7 +4819,7 @@ function fuOrbOpen(meal, k, o) {
   function press() { if (gone) return; if (h) h.stop(); else go(); } m.addEventListener('click', press); $('#fuOrbB', ov).addEventListener('click', press);
   $('.fu-x', ov).addEventListener('click', function () { close(); });
   document.addEventListener('keydown', key, true); document.addEventListener('visibilitychange', hid);
-  document.body.appendChild(ov); ov.getBoundingClientRect(); try { gl = fuOrbGl(box, t); } catch (e) { gl = null; } ov.classList.add('is-up'); m.focus({ preventScroll: true });
+  document.body.appendChild(ov); ov.getBoundingClientRect(); try { gl = fuOrbGl(box, t); } catch (e) { gl = null; } if (!gl) fuBall($('.fu-orb', box), true); fuBall($('#fuOrbB .fu-orb', ov)); ov.classList.add('is-up'); m.focus({ preventScroll: true });
   fuBkLoad('eat').then(function () { return fuBkLoad('shop'); });
   orbApi = { close: close, el: ov }; if (o.q) { if (o.q.ab[0] === '?') wonder(o.ask, k); else show(o.q, o.ask); } else go();
   return orbApi;
