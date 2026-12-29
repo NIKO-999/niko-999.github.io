@@ -3847,6 +3847,12 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .ob-q { position: absolute; top: calc(var(--t) + 82px); left: 26px; right: 26px; } .ob-q h1 { margin: 0; font-size: 27px; line-height: 1.14; font-weight: 640; letter-spacing: -.034em; text-wrap: balance; outline: none; } .ob-q p { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: var(--dim); text-wrap: pretty; }
 .ob-f { position: absolute; left: 26px; right: 26px; bottom: calc(var(--b) + 10px); z-index: 4; }
 .ob-go { display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; border-radius: 25px; background: var(--ink); color: #0c0c0d; font-size: 15px; font-weight: 600; letter-spacing: -.014em; transition: transform .2s var(--oe); } .ob-go:active { transform: scale(.97); } .ob-go.is-dk { margin-top: 12px; background: #212124; color: var(--ink); }
+/* CONTINUE WITH APPLE AND GOOGLE, on the first page and on the card behind Account. On the first page Skip is straight under Google, on request, and the two small ways out are under that */
+.ob-go.is-si { gap: 9px; } .is-si > svg { width: 18px; height: 18px; flex: none; } .ob-go.is-si:disabled { opacity: .55; } .ob-si .ob-go + .ob-go, .ac-b .ob-go + .ob-go { margin-top: 10px; }
+.ob-f.is-si { display: flex; flex-wrap: wrap; justify-content: center; } .ob-f.is-si > h1, .ob-f.is-si > .ob-si { flex: 0 0 100%; } .ob-wel .ob-f.is-si > h1 { margin-bottom: 36px; }
+.ob-f.is-si > #lfObWas, .ob-f.is-si > .ob-lk { order: 2; width: auto; height: 46px; margin: 0; padding: 0 10px; background: none; color: rgba(255, 255, 255, .56); font-size: 13px; font-weight: 450; letter-spacing: 0; line-height: 46px; }
+.ob-f.is-si > #lfObGo { order: 1; height: 48px; margin-top: 4px; background: none; color: var(--ink); font-size: 16px; }
+.ac-p { margin: 0 2px 18px; font-size: 15px; line-height: 1.4; color: var(--dim); } .ac-b { margin: 0 0 14px; } .ac-h { display: flex; align-items: center; gap: 14px; margin: 2px 2px 16px; } .ac-h svg { width: 26px; height: 26px; flex: none; color: var(--ink); } .ac-h b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.02em; } .ac-h span { display: block; margin-top: 3px; font-size: 13px; color: var(--dim); }
 .ob-lk { display: block; width: 100%; height: 46px; color: rgba(255, 255, 255, .74); font-size: 13.5px; font-weight: 500; text-align: center; } a.ob-lk { line-height: 46px; text-decoration: none; }
 .ob-hd { position: absolute; z-index: 5; top: calc(var(--t) + 4px); left: 18px; right: 18px; height: 44px; display: flex; align-items: center; gap: 20px; transition: opacity .3s; } .ob-hd.is-off { opacity: 0; pointer-events: none; }
 .ob-hd button { height: 44px; min-width: 44px; display: grid; place-items: center; color: rgba(255, 255, 255, .74); font-size: 13.5px; font-weight: 500; } .ob-hd .lf-ic { width: 38px; height: 38px; padding: 10px; border-radius: 19px; background: rgba(255, 255, 255, .08); color: var(--ink); }
@@ -5205,6 +5211,7 @@ function lfSave() {
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
   if (typeof iclSoon === 'function') iclSoon();
+  if (typeof acSoon === 'function') acSoon();
   return kept;
 }
 /* TWO TABS, ONE RECORD. A save writes the whole of it, so a tab left open wrote its old copy over a workout logged in another. What this tab last read or wrote is kept (lfSeen), and when what is stored is no longer that, somebody else has saved: their changes are taken in first. A workout they added is added, one they deleted goes unless it was changed here, and one deleted here stays deleted. Everything else is taken setting by setting, and a thing changed in both is as this tab has it. */
@@ -5979,13 +5986,13 @@ function lfOb() {
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function intro(me, back) {
     var w = P.wel, h = $('h1', w), G = $$('span', h), on = function () { return me === run && !dead; }, D, mk = function () { D = lfObDust($('.ob-du', o), $('.ob-c .w', o), $('.ob-c .g', o)); $('.ob-c', o).style.setProperty('--nl', D.nl + 'px'); }, ff = Promise.race([document.fonts ? document.fonts.load('650 60px Inter').then(null, function () {}) : 0, wait(1500)]);
-    var all = function () { w.classList.add('at', 'i1', 'i3', 'i4'); G.forEach(function (x) { x.classList.add('w'); }); A.classList.add('is-lit'); setTimeout(function () { w.classList.remove('at'); }, 60); };
+    var all = function () { w.classList.add('at', 'i1', 'i3', 'i4'); lfOb.t4 = lfOb.t4 || performance.now(); G.forEach(function (x) { x.classList.add('w'); }); A.classList.add('is-lit'); setTimeout(function () { w.classList.remove('at'); }, 60); };
     if (back || calm) { mk(); D.end(); all(); if (!back) ff.then(function () { mk(); D.end(); }); return; } iv.M = []; iv.fast = 0; void w.offsetWidth; w.classList.remove('at');
     var hold = function (ms) { var n = Math.ceil(ms / 40), k = 0; return new Promise(function (r) { (function f() { if (!on() || iv.fast || k++ >= n) r(); else setTimeout(f, ms / n); })(); }); };
     var tap = function (x) { if (!iv.fast) buzz(x); }, seq = ff.then(function () { return new Promise(function (ok) { if (!on()) { ok(); return; } mk(); var t0 = 0, last = 0, tk = 0; du = function (T, dt) { if (!on()) { D.end(); du = null; ok(); return; } if (iv.fast) t0 = 9; t0 += dt; D.draw(t0 - .1, 201, H / 2 - 44, H, DP); var k = Math.floor((t0 - .6) / .085); if (k > tk && k < 6) { tk = k; tap(5); } if (!last && t0 > 1.08) { last = 1; tap(22); } if (t0 > 2.02) { w.classList.add('i1'); D.end(); du = null; ok(); } }; }); });
     seq = seq.then(function () { if (!on()) return; w.classList.add('i3'); A.classList.add('is-lit'); return hold(850); });
     G.forEach(function (s) { seq = seq.then(function () { if (!on()) return; s.classList.add('w'); tap(6); return hold(s.textContent === ',' ? 260 : 62); }); });
-    seq.then(function () { return hold(260); }).then(function () { if (on()) { w.classList.add('i4'); buzz(12); } });
+    seq.then(function () { return hold(260); }).then(function () { if (on()) { w.classList.add('i4'); lfOb.t4 = performance.now(); buzz(12); } });
   }
   /* SAND IN THE APP'S OWN COLOUR ROUND THE TWO ICONS, on request (it was a ring of grey dots): it is thrown out from behind Solva as Solva lands, hangs there, and is drawn in and let go again as the link pulls the two together */
   var hC = $('.ob-hp canvas', o), hx = hC.getContext('2d'), hG = [], hT = -1, hB = 0; (function () { var r = lfAsh.rand(31); for (var i = 0; i < 5200; i++) { var a = r() * 6.2832, d = 26 + Math.pow(r(), .74) * 190, q = r(); hG.push({ a: a, d: d, u: r(), w: r(), k: q < .34 ? 0 : q < .82 ? 1 : q < .96 ? 2 : 3, s: .75 + Math.pow(r(), 3) * 1.5, n: .38 + .62 * Math.pow(.5 + .5 * Math.sin(a * 3 + d * .034) * Math.sin(a * 5 - d * .021 + 1.7), .9) }); } hG.sort(function (a, b) { return a.k - b.k; }); })();
@@ -6022,7 +6029,18 @@ function lfOb() {
   $('.ob-bk', hd).addEventListener('click', function () { buzz(8); if (at === 'plan') turn('say', 0, -1); else if (at === 'say') turn('way', 0, -1); else if (at === 'was') turn('wel', 0, -1); else go(-1); });
   $('.ob-no', hd).addEventListener('click', function () { buzz(8); if (at === 'way' || at === 'plan' || at === 'say') enter(); else go(1); });
   P.wel.addEventListener('pointerdown', function () { if (!P.wel.classList.contains('i4')) iv.fast = 1; });
-  $('#lfObGo', o).addEventListener('click', function () { buzz(12); go(1); });
+  /* THE FIRST PAGE HAS TWO SETS OF BUTTONS. Where somebody can sign in: Apple, Google, and Skip straight under them, on request. Anywhere else, the website among them, Get started as it was. It is settled as the buttons come in and never changes under a finger: with Reduce Motion they are there from the first frame, before the phone has said what it can do, so there it has most of a second */
+  lfOb.t4 = 0;
+  lfOb.foot = function () {
+    if (dead || at !== 'wel' || acBusy || lfOb.t4 && performance.now() - lfOb.t4 > 900) return; var si = acCan() && !acMe, f = $('.ob-f', P.wel), a = $('.ob-si', f); if (a) a.remove(); f.classList.toggle('is-si', si); if (!si) return;
+    a = el('<div class="ob-si">' + acBtns(1) + '</div>'); f.insertBefore(a, $('h1', f).nextSibling); $('#lfObGo', f).textContent = 'Skip';
+    $$('[data-ac]', a).forEach(function (b) { b.addEventListener('click', function () { acIn(b.dataset.ac, a).then(function (r) {
+      if (!r || dead) return; if (r.v === 'back') { S.setup = true; lfSave(); acSync(); lfToast('Your workouts are back'); setTimeout(function () { location.reload(); }, 900); return; }
+      lfThump(); if (at === 'wel') go(1);
+    }); }); });
+  };
+  lfOb.foot();
+  $('#lfObGo', o).addEventListener('click', function () { if (acBusy) return; buzz(12); go(1); });
   /* NOTHING OPENS OVER THE START, on request ("you can remove any of the pop-ups that are inside the intro"). A new phone: the copy in iCloud comes straight back, since asking for it is what the press was, and it is only ever added to what is here. With none there, a page to paste the backup somebody kept */
   $('#lfObWas', o).addEventListener('click', function () {
     buzz(8); var b = this, page = function () { b.disabled = false; if (at === 'wel') turn('was', 0, 1); }; if (!iclCan()) { page(); return; } b.disabled = true;
@@ -13004,9 +13022,21 @@ function lfNtList() {
 }
 function lfNtSync(then) {
   if (!lfNtOk()) return; var l = lfNt.s ? lfNtList() : [], sig = JSON.stringify(l); if (sig === lfNtSig && !then) return; lfNtSig = sig;
-  try { var pr = LF_WGT.notesSet({ items: l, ask: !!then }); if (pr && pr.then) pr.then(function (q) { if (then) then(!q || q.ok !== false); }, function () { if (then) then(false); }); } catch (e) { if (then) then(false); }
+  try { var pr = LF_WGT.notesSet({ items: l, ask: !!then }); if (pr && pr.then) pr.then(function (q) { if (then) then(!q || q.ok !== false, q && q.why === 'off'); }, function () { if (then) then(false); }); } catch (e) { if (then) then(false); }
 }
-function lfNtNo() { lfNt.r = lfNt.d = lfNt.w = 0; lfNtKeep(); lfNtSync(); lfToast('Turn on notifications for Solva in your iPhone\u2019s Settings first'); }
+/* APPLE'S OWN ALLOW BOX COMES UP ON THE PRESS, on request, and an iPhone shows it once and never again. So there are three ways it ends. Allowed, now or before: said, since a press that brings up nothing reads as one that did nothing. Turned down in the box just now: that is an answer, and nothing more is asked. Turned down some other day (off): no box will ever come, so a card takes them to the one place it can be undone, and what they picked starts by itself when they come back */
+function lfNtNo(off) {
+  if (off && LF_WGT.openNotes) { lfNtOff(); return; }
+  lfNt.r = lfNt.d = lfNt.w = 0; lfNtKeep(); lfNtSync(); if (off) lfToast('Turn on notifications for Solva in your iPhone\u2019s Settings first'); if (lfSetSub) lfSetSub.draw();
+}
+var lfNtGone = 0;
+function lfNtOff() {
+  var b = el('<p style="margin:0 0 6px;color:var(--dim)">Your iPhone is blocking them. Turn on Allow Notifications for Solva, then come back.</p>'), go = el('<button type="button" class="lf-btn is-log is-full" id="lfNtSt">Open Settings</button>'), no = el('<button type="button" class="lf-btn is-full" id="lfNtSn">Not now</button>');
+  var s = lfSheet({ title: 'Notifications are off', body: b, foot: [no, go], q: 1, over: true, key: 'note', onClose: function () { if (!lfNtGone) lfNtNo(); } });
+  no.addEventListener('click', function () { s.close(); });
+  go.addEventListener('click', function () { lfNtGone = 1; LF_WGT.openNotes({}); setTimeout(function () { s.close(); }, 400); });
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden || !lfNtGone) return; lfNtGone = 0; lfNtSync(function (ok) { if (ok) { lfToast('Notifications are on'); if (lfSetSub) lfSetSub.draw(); } else lfNtNo(); }); });
 /* the three of them as Settings draws a switch, on the card that asks and in Settings alike */
 function lfNtTiles(g, id, on, press) { [['r', 'clock', 'Rest over', 'When your rest is over'], ['d', 'day', 'Workout days', 'Before you usually train'], ['w', 'bars', 'Your week', 'When your week closes']].forEach(function (x) { g.appendChild(lfSetTile(id + x[0], x[1], x[2], x[3], on[x[0]] ? 'On' : 'Off', !!on[x[0]], function () { press(x[0]); })); }); }
 /* once, over Home with nothing else on it, after the start or on the next open */
@@ -13017,7 +13047,7 @@ function lfNtAsk() {
   b.appendChild(g); function fill() { g.textContent = ''; lfNtTiles(g, 'lfNq', on, function (k) { on[k] = on[k] ? 0 : 1; fill(); go.disabled = !(on.r || on.d || on.w); var q = $('#lfNq' + k); if (q) q.focus({ preventScroll: true }); }); } fill();
   var s = lfSheet({ title: 'Notifications', body: b, foot: [no, go], q: 1, key: 'note', onClose: function () { lfNtOn = 0; lfNtKeep(); } }); lfNtOn = 1; buzz(12);
   no.addEventListener('click', function () { s.close(); });
-  go.addEventListener('click', function () { lfNt.r = on.r; lfNt.d = on.d; lfNt.w = on.w; s.close(); lfNtSync(function (ok) { if (!ok) lfNtNo(); }); });
+  go.addEventListener('click', function () { lfNt.r = on.r; lfNt.d = on.d; lfNt.w = on.w; s.close(); lfNtSync(function (ok, off) { if (ok) lfToast('Notifications are on'); else setTimeout(function () { lfNtNo(off); }, 320); }); });
   return true;
 }
 /* THE CYCLE THAT JUST CLOSED, once, in the first days of the next one: how long, how many workouts, and where they felt best and hardest. Only what the log can say; a row with nothing behind it is not drawn. */
@@ -14827,6 +14857,7 @@ function lfRenderYou() {
   if (!window.__lfInline) menu.appendChild(lfRow('lfTut', 'Tutorials', '', lfTutFill, null, 'is-mid is-tut'));
   if (!window.__lfInline) {
     menu.appendChild(lfRow('lfUnitQ', 'Units', S.unit, null, function () { S.unit = S.unit === 'kg' ? 'lb' : 'kg'; lfSave(); lfRender(); lfToast(S.unit === 'kg' ? 'Kilos' : 'Pounds'); }));
+    if (acCan()) menu.appendChild(lfRow('lfAcctQ', 'Account', acMe ? 'Signed in' : '', acFill, null, 'is-mid'));
     menu.appendChild(lfRow('lfBackQ', 'Backup', '', lfBackupFill, null, 'is-mid'));
   }
   menu.appendChild(lfRow('lfSet', 'Settings', '', lfSetFill, null, 'is-mid'));
@@ -14834,7 +14865,7 @@ function lfRenderYou() {
   if (S.wo.length) lfStatAsh(root);
 }
 /* YOU IS ICONS TOO, on request. The rows are the same rows, with the same screens behind them and the same "New" mark: this only gives each its picture and a shorter word, and sets the order, what you train by first and Settings last. */
-var LF_MNI = [['lfRowFocus', 'target', 'Targets'], ['lfRowCycle', 'drop', 'Cycle'], ['lfTheme', 'pal', 'Appearance'], ['lfBadges', 'badge', 'Badges'], ['lfMedals', 'cup', 'Medals'], ['lfRecords', 'cup', 'Trophies'], ['lfHealthRow', 'heart', 'Health'], ['lfFuelRow', 'food', 'Solva Food'], ['lfUnitQ', 'rule', 'Units'], ['lfBackQ', 'cloud', 'Backup'], ['lfDevRow', 'dev', 'Developer'], ['lfTut', 'play', 'Tutorials'], ['lfSet', 'gear', 'More']];
+var LF_MNI = [['lfRowFocus', 'target', 'Targets'], ['lfRowCycle', 'drop', 'Cycle'], ['lfTheme', 'pal', 'Appearance'], ['lfBadges', 'badge', 'Badges'], ['lfMedals', 'cup', 'Medals'], ['lfRecords', 'cup', 'Trophies'], ['lfHealthRow', 'heart', 'Health'], ['lfFuelRow', 'food', 'Solva Food'], ['lfUnitQ', 'rule', 'Units'], ['lfAcctQ', 'user', 'Account'], ['lfBackQ', 'cloud', 'Backup'], ['lfDevRow', 'dev', 'Developer'], ['lfTut', 'play', 'Tutorials'], ['lfSet', 'gear', 'More']];
 function lfMenuIcons(menu) {
   menu.classList.add('is-ic', 'st-g');
   LF_MNI.forEach(function (q) {
@@ -14907,6 +14938,7 @@ var lfSetSub = null, LF_SETI = {
   tree: '<path d="M12 3l4.200 5.500H14l4 5.500h-4.500v5h-3v-5H6l4-5.500H7.800z"/>',
   smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.700 14.200c.8 1.400 1.900 2.100 3.300 2.100s2.500-.7 3.300-2.100M9.200 9.700v.6M14.800 9.700v.6"/>',
   pals: '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c.5-3.400 2.800-5.200 6-5.200s5.500 1.800 6 5.200M15.500 5.600a3.100 3.100 0 010 5.800M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/>',
+  user: '<circle cx="12" cy="8.200" r="3.700"/><path d="M4.800 19.500c.9-3.700 3.700-5.600 7.200-5.600s6.300 1.900 7.200 5.600"/>',
   cloud: '<path d="M7.500 18.500a4.300 4.300 0 01-.5-8.570 5.500 5.500 0 0110.600 1.100 3.750 3.750 0 01-.6 7.470z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>',
   heart: '<path d="M12 19.500S4.500 15 4.500 9.700A3.900 3.900 0 0112 8a3.900 3.900 0 017.500 1.700C19.500 15 12 19.500 12 19.500z"/>'
 };
@@ -15158,7 +15190,7 @@ function lfSetFill(bd) {
   sw('lfRa', 'clock', 'Rest alert', 'Rest alert', S.ra, function (v) { S.ra = v; }, 'Tells you when your rest is up');
   if (lfNtOk()) more('lfNtT', 'bell', 'Alerts', 'Notifications', lfNt.r || lfNt.d || lfNt.w ? 'On' : 'Off', 'Notifications', function (w) {
     var q = el('<div class="st-g"></div>'); w.appendChild(q);
-    lfNtTiles(q, 'lfNt', lfNt, function (k) { var on = lfNt[k] = lfNt[k] ? 0 : 1; lfNtKeep(); lfNtSync(on ? function (ok) { if (!ok) { lfNtNo(); if (lfSetSub) lfSetSub.draw(); } } : null); if (lfSetSub) lfSetSub.draw(); lfRender(); });
+    lfNtTiles(q, 'lfNt', lfNt, function (k) { var on = lfNt[k] = lfNt[k] ? 0 : 1; lfNtKeep(); lfNtSync(on ? function (ok, off) { if (!ok) lfNtNo(off); } : null); if (lfSetSub) lfSetSub.draw(); lfRender(); });
   });
   sw('lfRl', 'lock', 'Lock screen', 'Rest on lock screen', S.rl, function (v) { S.rl = v; if (!v) lfLockStop(); }, 'Your rest counts down on the lock screen');
   sw('lfAf', 'flag', 'Auto finish', 'Finish a forgotten workout', S.af !== false, function (v) { S.af = v; lfIdleSync(); }, 'A workout you forget about finishes itself');
@@ -15555,6 +15587,8 @@ function lfApplyBackup(txt, sh) {
   /* A LIST CALLED wo IS NOT ENOUGH: another app's file has one too, and it put forty workouts aside for none. One with workouts in it has to give at least one this app can read, and an empty one has to be a record of this app's, which always says its unit or its goal. A backup damaged in places still comes back with everything that can be read. */
   if (o.wo.length ? !lfClean(o).wo.length : !(o.unit === 'kg' || o.unit === 'lb' || typeof o.goal === 'number')) { lfToast('That is not a backup'); return false; }
   var snap = JSON.stringify(S), mv = o.mv && typeof o.mv === 'object' ? o.mv : null;
+  /* a record put back by hand is not a list of what to delete from the account: the two are put together */
+  if (acMe) { acMe.b = null; acMe.rev = 0; acMe.sig = ''; acKeep(); }
   S = lfClean(o); /* the splits are a list of their own built from it: left as they were, Home and Start used the wrong one until the app was opened again */ lfProgSync(); lfSave();
   if (mv && lfApplyMv(mv)) {
     /* friends, colour and the rest are read once at the start, so the page begins again with all of it in place */
@@ -15671,7 +15705,7 @@ function lfPlugin() {
 }
 var LF_WGT = lfPlugin(), lfWgLast = '', lfWgT = 0, lfWRest = 0;
 /* WHAT THIS BUILD CAN DO. Health needs a capability the build is signed with, and a Health call without it crashes the app, so Health is offered only once the build says it has it. Until the answer arrives, or if there is none, nothing is offered. */
-var lfCaps = { health: false, group: false, cloud: false, version: '' };
+var lfCaps = { health: false, group: false, cloud: false, apple: false, version: '' };
 /* AN OUT-OF-DATE APP CAN BE MADE TO UPDATE. The installed app asks for the lowest version it may run as, on opening and on coming back to it; below that it shows one screen and nothing else works. The number is a file in this folder (min.json), so raising it is a one-line change and not a release. The web copy is always current and never asked; with no signal nothing is blocked. */
 var LF_MIN_URL = 'https://niko-999.github.io/lift/min.json';
 function lfVerCmp(a, b) { var x = String(a).split('.'), y = String(b).split('.'); for (var i = 0; i < 4; i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p < q ? -1 : 1; } return 0; }
@@ -15720,7 +15754,7 @@ function lfVersionCheck() {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { lfVersionCheck(); lfIdleCheck(); lfGarminIn(); } });
 setTimeout(lfIdleCheck, 1200);
-if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, cloud: !!r.cloud, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); iclLook(); setTimeout(lfGarminIn, 900); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
+if (LF_WGT && LF_WGT.caps) { try { LF_WGT.caps().then(function (r) { if (r) { lfCaps = { health: !!r.health, group: !!r.group, cloud: !!r.cloud, apple: !!r.apple, version: typeof r.version === 'string' ? r.version : '' }; lfVersionCheck(); iclLook(); acAsk(); acPaint(); setTimeout(acLook, 4000); setTimeout(lfGarminIn, 900); if (typeof view !== 'undefined' && (view === 'you' || view === 'home') && typeof lfRender === 'function') lfRender(); } }, function () {}); } catch (e) {} }
 /* what the Watch sends back is heard from here, once the plugin is known */
 if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('watchMsg', function (m) { lfWatchMsg(m); }); } catch (e) {} }
 /* ── ICLOUD BACKUP, on request and in place of any account: the record goes to the person's own iCloud by itself and is offered back on a new iPhone. On unless it is switched off, and only in a build signed for it (lfCaps.cloud).
@@ -15831,6 +15865,127 @@ function iclFill(c) {
 }
 if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('cloudChange', function (m) { if (m && m.why === 'full') { iclBig = true; iclPaint(); return; } iclLook(); }); } catch (e) {} }
 document.addEventListener('visibilitychange', function () { if (document.hidden && iclT) iclPut(); });
+/* ── YOUR ACCOUNT: Continue with Apple, Continue with Google, on request ("so you can have the saved data, so when we do transfer it over to other devices, they can keep that account"). It is a way to have your workouts on your next phone and nothing more: skipping it changes nothing, and neither a name nor an email is asked for.
+   SOMEBODY WHO ALREADY USES SOLVA SIGNS IN FROM SETTINGS, AND EVERYTHING ON THEIR PHONE GOES INTO THE ACCOUNT, on request. Signing in only ever adds: what the phone has and what the account has are put together, whichever came first.
+   WHAT STAYS ON THE PHONE is what iCloud was never given (ICL_NO): the cycle, body weight, the day's log and anything from Apple Health. The policy says so; the card did, and it was taken off on request.
+   TWO PHONES ON ONE ACCOUNT follow the rules two tabs already do (lfTwoTabs). Each save says which one it was made on, so a phone that is behind is told and puts the two together. What was last agreed is kept as one short number a thing (acMe.b), since a second whole copy could fill the phone: with it a workout deleted on one phone goes from the other, and without it nothing is ever taken away.
+   Only drawn in an app that can do it: the iPhone app signed for Apple, and Google once the server has its ID. */
+var ACK = 'lift.acct.v1', AC_L = ['wo', 'ex', 'rt'], acG = '', acBusy = 0, acGo = null, acMore = 0, acT = 0, acAt = 0, acTo = 0;
+var acMe = (function () { var o; try { o = JSON.parse(localStorage.getItem(ACK)); } catch (e) {} return o && /^[ag]$/.test(o.p) && /^[0-9a-f]{64}$/.test(o.id) && /^[0-9a-f]{64}$/.test(o.t) ? o : null; })();
+var AC_IA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.365 12.790c-.02-2.360 1.930-3.490 2.020-3.550-1.100-1.610-2.810-1.830-3.420-1.850-1.460-.15-2.850.86-3.590.86-.74 0-1.880-.84-3.090-.82-1.590.02-3.060.93-3.880 2.350-1.650 2.870-.42 7.120 1.190 9.450.79 1.140 1.730 2.420 2.960 2.370 1.190-.05 1.640-.77 3.080-.77s1.840.77 3.100.74c1.280-.02 2.090-1.160 2.870-2.310.9-1.320 1.280-2.600 1.300-2.670-.03-.01-2.490-.96-2.540-3.800zM14 5.850c.66-.8 1.100-1.900.98-3-.95.04-2.090.63-2.770 1.420-.61.7-1.140 1.830-1 2.900 1.060.09 2.130-.53 2.790-1.320z"/></svg>';
+var AC_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.560 12.250c0-.78-.07-1.530-.2-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.98 7.280-2.660l-3.570-2.770c-.98.66-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860l3.660-2.840z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.56 4.210 1.640l3.150-3.150C17.450 2.090 14.970 1 12 1A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></svg>';
+function acCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.signIn && lfCaps.apple); }
+function acKeep() { try { if (acMe) localStorage.setItem(ACK, JSON.stringify(acMe)); else localStorage.removeItem(ACK); } catch (e) {} }
+function acBtns(i) { return '<button type="button" class="ob-go is-si" data-ac="a"' + (i ? ' style="--i:0"' : '') + '>' + AC_IA + '<span>Continue with Apple</span></button>' + (acG ? '<button type="button" class="ob-go is-dk is-si" data-ac="g"' + (i ? ' style="--i:1"' : '') + '>' + AC_IG + '<span>Continue with Google</span></button>' : ''); }
+/* whether Google's button will work is for the server to say, so it can be turned on without a new version. Asked as the app opens, and remembered for a phone with no signal */
+function acAsk() {
+  if (!acCan()) return; try { acG = localStorage.getItem('lift.acg.v1') || ''; } catch (e) {}
+  fetch(FR_URL + '/v1/acct').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j) return; var g = typeof j.g === 'string' && /^[\w-]+\.apps\.googleusercontent\.com$/.test(j.g) ? j.g : '', was = acG; acG = g; try { localStorage.setItem('lift.acg.v1', g); } catch (e) {} if (g !== was) acPaint(); }).catch(function () {});
+}
+function acFetch(m, q, body) { return fetch(FR_URL + '/v1/acct/' + q, { method: m, headers: Object.assign(acMe ? { Authorization: 'Bearer ' + acMe.id + '.' + acMe.t } : {}, body ? { 'Content-Type': 'application/json' } : {}), body: body || undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); }); }
+/* one short number for a thing, the same for the same thing on every phone: a thing is always read through lfClean first, which puts it together in one order */
+function acH(v) {
+  var t = JSON.stringify(v) || '', a = 0xdeadbeef, b = 0x41c6ce57; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function acTidy(o) { var mv = o.mv; o = lfClean(o); ICL_NO.forEach(function (k) { delete o[k]; }); o.wo = o.wo.filter(function (w) { return w.src !== 'garmin'; }); if (mv && typeof mv === 'object') o.mv = mv; return o; }
+function acPack() { return acTidy(JSON.parse(lfMoveBundle())); }
+function acIx(l) { var o = {}; (l || []).forEach(function (x) { if (x) o[x.id] = x; }); return o; }
+function acBase(o) { var b = { l: {}, k: {} }; AC_L.forEach(function (k) { var q = b.l[k] = {}; (o[k] || []).forEach(function (x) { q[x.id] = acH(x); }); }); Object.keys(o).forEach(function (k) { if (AC_L.indexOf(k) < 0 && k !== 'mv') b.k[k] = acH(o[k]); }); return b; }
+/* A PHONE THAT HAS LOST ITS RECORD HAS NOT DELETED IT. With most of what was agreed gone from here at once, what was agreed is forgotten, and the account gives it all back */
+function acLost(m) { var w = acMe.b && acMe.b.l && acMe.b.l.wo, ids = w ? Object.keys(w) : [], h = acIx(m.wo); if (ids.length < 5 || ids.filter(function (i) { return h[i]; }).length * 2 >= ids.length) return false; acMe.b = null; acMe.rev = 0; return true; }
+/* what the account has, put together with what is here. Returns true when friends or colours came with it, which are read once at the start */
+function acMerge(o) {
+  var T = acTidy(o), M = acPack(), B = acMe.b, map = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); }, lead = T.wo.length >= M.wo.length, fresh = !M.wo.length;
+  var both = function (a, b) { return a === undefined ? b : map(a) && map(b) ? Object.assign({}, b, a) : a; };
+  AC_L.forEach(function (k) {
+    var t = acIx(T[k]), m = acIx(M[k]), w = B && B.l[k] || null;
+    S[k] = S[k].filter(function (x) { return !m[x.id] || t[x.id] || !w || !w[x.id] || w[x.id] !== acH(m[x.id]); });
+    /* the same object, filled in again: a sheet open on it is holding it */
+    if (w) S[k].forEach(function (x) { var q = t[x.id]; if (!q || !m[x.id] || acH(m[x.id]) !== w[x.id] || acH(q) === w[x.id]) return; Object.keys(x).forEach(function (z) { delete x[z]; }); Object.assign(x, q); });
+    (T[k] || []).forEach(function (x) { if (!m[x.id] && !(w && w[x.id] && w[x.id] === acH(x))) S[k].push(x); });
+  });
+  S.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); });
+  Object.keys(Object.assign({}, T, M)).forEach(function (k) {
+    if (AC_L.indexOf(k) >= 0 || k === 'mv') return; var hm = acH(M[k]), ht = acH(T[k]), w = B && B.k[k], v; if (hm === ht) return;
+    if (B) { if (ht === (w || acH(undefined))) return; v = hm === (w || acH(undefined)) ? T[k] : both(M[k], T[k]); } else v = lead ? both(T[k], M[k]) : both(M[k], T[k]);
+    if (v === undefined) delete S[k]; else S[k] = v;
+  });
+  var mv = map(o.mv) && !B ? o.mv : null, moved = false;
+  if (mv) moved = lfApplyMv(fresh ? mv : FRS.on ? {} : { fr: mv.fr });
+  acMe.b = acBase(T); lfProgSync(); lfSave();
+  return moved;
+}
+/* ONE AT A TIME, and whatever asks meanwhile is done straight after. pull: look first whether another phone has saved */
+function acSync(pull) {
+  clearTimeout(acT); acT = 0; if (!acMe) return Promise.resolve(false);
+  if (acGo) { acMore = 1; return acGo; }
+  var moved = false, tries = 0, me = acMe;
+  var out = function (s) { if (me !== acMe) return false; if (s === 401) { acMe = null; acKeep(); acPaint(); lfToast('Signed out of your account. Your workouts are still on this iPhone.'); } else { acMe.no = s === 413 ? 2 : 1; acKeep(); acPaint(); } return false; };
+  var take = function () { return acFetch('GET', 'me?rev=' + (acMe.b ? acMe.rev : 0)).then(function (r) {
+    if (me !== acMe) return false; if (r.s !== 200) return out(r.s); if (r.j.same) { acMe.at = r.j.at; return true; }
+    if (r.j.o && typeof r.j.o === 'object' && Array.isArray(r.j.o.wo)) moved = acMerge(r.j.o) || moved; acMe.rev = r.j.rev; acMe.sig = ''; acMe.n = r.j.n; acMe.at = r.j.at; return true;
+  }); };
+  var put = function () {
+    var o = acPack(); if (acLost(o)) return take().then(function (y) { return y && put(); });
+    var js = JSON.stringify(o), sig = acH(js); if (sig === acMe.sig) return true; if (!S.setup && !o.wo.length) return true;
+    return acFetch('PUT', 'me?base=' + acMe.rev + '&n=' + o.wo.length, js).then(function (r) {
+      if (me !== acMe) return false; if (r.s === 409 && tries++ < 4) return take().then(function (y) { return y && put(); });
+      if (r.s !== 200) return out(r.s); acMe.rev = r.j.rev; acMe.n = r.j.n; acMe.at = r.j.at; acMe.sig = sig; acMe.b = acBase(o); return true;
+    });
+  };
+  acAt = pull ? Date.now() : acAt;
+  acGo = Promise.resolve(pull && !acLost(acPack()) ? take() : true).then(function (y) { return y && put(); }).then(function (y) { if (y && me === acMe) { delete acMe.no; acKeep(); acPaint(); } return y; }, function () { return out(0); }).then(function (y) {
+    acGo = null; if (moved) { setTimeout(function () { location.reload(); }, 900); return y; }
+    if (acMore) { acMore = 0; acSoon(); } return y;
+  });
+  return acGo;
+}
+/* after a save, once nothing is being pressed or is moving. Never in a workout that is going: it is not in the record until it is finished */
+function acSoon() { if (!acMe || acT || acTo) return; acT = setTimeout(function w() { if (act || !lfQuiet(900) && !document.hidden) { acT = setTimeout(w, 1500); return; } acSync(); }, 2500); }
+function acLook() { if (!acMe || act || document.hidden || Date.now() - acAt < 60000) return; var was = acH(S); acSync(1).then(function (y) { if (!y || acH(S) === was) return; var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName) || act || stack.length) return; lfRender(); }); }
+document.addEventListener('visibilitychange', function () { if (document.hidden) { if (acT && !act) acSync(); } else setTimeout(acLook, 700); });
+/* THE PRESS. Signing in is all or nothing: with the signal lost half way the phone is as it was, and says so. back: their workouts were in the account, new: it had nothing in it */
+function acIn(p, w) {
+  if (acBusy || !acCan()) return Promise.resolve(''); acBusy = 1; var bs = $$('[data-ac]', w), had = S.wo.length, on = bs.filter(function (b) { return b.dataset.ac === p; })[0], sp = on && $('span', on), tx = sp && sp.textContent;
+  bs.forEach(function (b) { b.disabled = true; });
+  var end = function (v, t) { acBusy = 0; bs.forEach(function (b) { b.disabled = false; }); if (sp) sp.textContent = tx; if (t) lfToast(t); return v; };
+  return LF_WGT.signIn({ p: p, client: p === 'g' ? acG : '' }).then(function (r) {
+    if (!r || !r.ok || !r.jwt) return end('', r && r.why === 'cancel' ? '' : r && r.why === 'net' ? 'No signal. Try again in a minute.' : (p === 'a' ? 'Apple' : 'Google') + ' could not sign you in. Try again.');
+    if (sp) sp.textContent = 'Signing in\u2026';
+    return acFetch('POST', 'in', JSON.stringify({ p: p, jwt: r.jwt, nonce: r.nonce, code: r.code || '' })).then(function (q) {
+      if (q.s !== 200 || !q.j.t) return end('', q.s === 401 ? 'That sign-in did not go through. Try again.' : 'Signing in is not working right now. Try again in a minute.');
+      acMe = { p: p, id: q.j.id, t: q.j.t, rev: 0, n: 0, at: 0, sig: '', b: null };
+      var full = q.j.rev > 0; acTo = 1;
+      return acSync(full ? 1 : 0).then(function (y) {
+        acTo = 0; if (full && !y || !acMe) { acMe = null; acKeep(); return end('', 'No signal. Try again in a minute.'); }
+        acKeep(); buzz([40, 26, 60]); return end(full && acMe.n ? 'back' : 'new', '');
+      });
+    });
+  }).catch(function () { acTo = 0; return end('', 'No signal. Try again in a minute.'); }).then(function (v) { if (v) v = { v: v, had: had }; return v; });
+}
+function acWhen() { var d = new Date(acMe.at); return (ymd(d) === ymd(today()) ? 'today' : iclDay(ymd(d))) + ' at ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+function acWos(n) { return n + (n === 1 ? ' workout' : ' workouts'); }
+/* the card behind Account in Settings */
+function acFill(w) {
+  w.classList.add('ac-w'); w.textContent = '';
+  var say = function (t, c) { var q = el('<p class="' + (c || 'icl-s') + '"></p>'); q.textContent = t; w.appendChild(q); return q; };
+  if (!acMe) {
+    say('Sign in and your workouts are saved to your account.', 'ac-p'); w.insertAdjacentHTML('beforeend', '<div class="ac-b">' + acBtns() + '</div>');
+    $$('[data-ac]', w).forEach(function (b) { b.addEventListener('click', function () { acIn(b.dataset.ac, w).then(function (r) { if (!r) return; acFill(w); lfRender(); var n = acMe ? acMe.n : 0; lfToast(!n ? 'Signed in. Your workouts will be saved as you log them.' : r.v === 'back' && !r.had ? 'Your workouts are back' : 'Signed in. ' + acWos(n) + ' in your account.'); }); }); });
+  } else {
+    var h = el('<div class="ac-h">' + (acMe.p === 'a' ? AC_IA : AC_IG) + '<div><b></b><span></span></div></div>'); $('b', h).textContent = 'Signed in with ' + (acMe.p === 'a' ? 'Apple' : 'Google');
+    $('span', h).textContent = acMe.no === 2 ? 'Too much to save. Use Copy a backup.' : acMe.no ? 'Waiting for signal' : !acMe.at ? 'Starts with your first workout' : acWos(acMe.n) + ' \u00b7 saved ' + acWhen(); w.appendChild(h);
+  }
+  if (!acMe) return;
+  var two = el('<div class="icl-2"><button type="button" class="lf-btn" id="lfAcOut">Sign out</button><button type="button" class="lf-btn is-bad" id="lfAcDel">Delete account</button></div>'); w.appendChild(two);
+  $('#lfAcOut', two).addEventListener('click', function () { var b = this; b.disabled = true; acSync().then(function () { var gone = acMe ? acFetch('POST', 'out') : null; acMe = null; acKeep(); acFill(w); lfRender(); lfToast('Signed out. Your workouts are still on this iPhone.'); if (gone) gone.catch(function () {}); }); });
+  $('#lfAcDel', two).addEventListener('click', function () { lfAsk('Delete your account?', (acMe.n ? 'The ' + acWos(acMe.n) + ' saved in it will be deleted. ' : '') + 'Everything on this iPhone stays.', 'Delete account', function () {
+    acTo = 1; (acGo || Promise.resolve()).then(function () { return acFetch('DELETE', 'me'); }).then(function (r) { acTo = 0; if (r.s !== 200 && r.s !== 401) throw 0; acMe = null; acKeep(); acFill(w); lfRender(); lfToast('Account deleted'); }).catch(function () { acTo = 0; lfToast('No signal, so nothing was deleted. Try again in a minute.'); });
+  }); });
+}
+function acPaint() { var w = $('.ac-w'); if (w && !acBusy) acFill(w); if (lfOb.foot) lfOb.foot(); }
 /* ── APPLE HEALTH, in the iPhone app only: a finished workout is saved to Health as a strength session (its start, its end and its name, never a set or a weight), and your latest body weight can be read back. Both are switched on by you, here, and the first press is when iPhone asks. */
 function lfHealthSave(w) {
   if (!LF_WGT || !lfCaps.health || !S.hk || !w || (S.hkd && S.hkd[w.id])) return;

@@ -1,0 +1,156 @@
+/* ═══════════════════════════════════════════════════════════════
+   SOLVA — ACCOUNTS. Continue with Apple and Continue with Google, from the
+   press to the workouts being on the next phone.
+
+   THE SERVER IS THE REAL ONE: worker/index.js runs in this process, and
+   every phone here talks to it. Only the two ends that cannot be here are
+   stood in for: the iPhone's own sign-in box (SolvaSignIn.swift), which
+   hands over a token signed with a key made here, and the page Apple and
+   Google publish their keys on. So a sign-in that works here is one the
+   server checked, and a workout on the second phone went up and came down.
+
+   What this cannot show is Apple's box itself, on a real iPhone.
+   The clock is frozen at Friday 30 October 2026, 18:00, moved on by hand.
+   ═══════════════════════════════════════════════════════════════ */
+const { chromium, chrome, BASE } = require('./lib.js'), C = require('crypto'), path = require('path');
+let pass = 0, fail = 0;
+const ok = (name, cond, extra) => {
+  if (cond) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${name}`); }
+  else { fail++; console.log(`  \x1b[31m✗ FAIL\x1b[0m ${name}` + (extra === undefined ? '' : ` → ${JSON.stringify(extra)}`)); }
+};
+const SHOT = process.env.AC_SHOT || '', GID = '123-abc.apps.googleusercontent.com', T0 = Date.parse('2026-10-30T18:00:00Z');
+const wo = (i, d, src) => Object.assign({ id: 'w' + i, d, s: Date.parse(d + 'T07:00:00Z'), e: Date.parse(d + 'T08:00:00Z'), n: 'Push', rt: null, x: src ? [] : [{ id: 'bench', n: 'Bench press', sets: [{ w: 60 + i, r: 8 }] }] }, src ? { src, cd: { k: 'run', m: 30 } } : {});
+const many = (n, from) => Array.from({ length: n }, (_, i) => wo((from || 0) + i, new Date(Date.UTC(2026, 5, 1 + ((from || 0) + i) * 2)).toISOString().slice(0, 10)));
+const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', prog: 'ul' };
+
+(async () => {
+  /* ── the server, Apple and Google */
+  const W = await import('file://' + path.resolve(__dirname, '..', 'worker', 'index.js'));
+  const mk = (kid) => { const k = C.generateKeyPairSync('rsa', { modulusLength: 2048 }); return { kid, priv: k.privateKey, jwk: Object.assign(k.publicKey.export({ format: 'jwk' }), { kid, alg: 'RS256' }) }; }, A = mk('a'), G = mk('g');
+  const hubs = new Map(), kvm = new Map(), store = () => { const m = new Map(); return { m, get: async (k) => m.get(k), put: async (k, v) => { if (typeof k === 'object') Object.keys(k).forEach((q) => m.set(q, structuredClone(k[q]))); else m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, deleteAll: async () => { m.clear(); } }; };
+  const env = { GOOGLE_IOS: GID, SCHED: { get: async (k) => kvm.get(k) || null, put: async (k, v) => { kvm.set(k, v); }, delete: async (k) => { kvm.delete(k); }, list: async () => ({ keys: [] }) },
+    LIVE: { idFromName: (n) => n, get: (id) => { if (!hubs.has(id)) { const st = store(); hubs.set(id, { st, h: new W.LiveHub({ storage: st }) }); } return { fetch: (u, i) => hubs.get(id).h.fetch(new Request(u, i)) }; } } };
+  const real = globalThis.fetch; globalThis.fetch = async (u, i) => { u = String(u); if (u.includes('appleid.apple.com/auth/keys')) return new Response(JSON.stringify({ keys: [A.jwk] })); if (u.includes('oauth2/v3/certs')) return new Response(JSON.stringify({ keys: [G.jwk] })); return real(u, i); };
+  const b64 = (x) => Buffer.from(x).toString('base64url'), sign = (p, sub, over) => { const k = p === 'a' ? A : G, nonce = C.randomBytes(32).toString('hex'), n = Math.floor(Date.now() / 1000), t = b64(JSON.stringify({ alg: 'RS256', kid: k.kid })) + '.' + b64(JSON.stringify(Object.assign({ iss: p === 'a' ? 'https://appleid.apple.com' : 'https://accounts.google.com', aud: p === 'a' ? 'com.nikorapullin.lift' : GID, exp: n + 600, iat: n, sub, nonce: C.createHash('sha256').update(nonce).digest('hex') }, over))); return { ok: true, jwt: t + '.' + C.sign('RSA-SHA256', Buffer.from(t), k.priv).toString('base64url'), nonce, code: '' }; };
+  const box = () => { const a = [...hubs].filter(([k, v]) => k.startsWith('acct:') && v.st.m.has('a')); return a.map(([k, v]) => { const m = v.st.m, h = m.get('a'); let t = ''; for (let i = 0; i < h.k; i++) t += m.get('r' + i); return { k, h, o: t ? JSON.parse(t) : null, t }; }); };
+
+  const browser = await chromium.launch({ executablePath: chrome(), args: ['--no-sandbox'] }), errors = [], calls = [];
+  /* rec: null is a new phone. o.who: which person presses. o.apple false: an app not signed for it. */
+  async function phone(rec, o) {
+    o = o || {}; let net = true, answer = null;
+    const c = await browser.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, deviceScaleFactor: SHOT ? 2 : 1, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'UTC', colorScheme: 'dark', serviceWorkers: 'block' });
+    if (!o.live) await c.addInitScript('window.__lfCalm = 1');
+    await c.exposeFunction('__sign', (p, client) => { calls.push([p, client]); if (answer) return answer; return sign(p, o.who || 'sam'); });
+    await c.addInitScript(`(() => { const R = Date, k = 'fake.t'; const now = () => ${T0} + (+localStorage.getItem(k) || 0); window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [now()])); } static now() { return now(); } };
+      ${rec || o.nostart ? 'window.__lfNoIntro = 1;' : ''} window.__lfNoCyAsk = 1; const seed = (k, v) => { if (v !== null && localStorage.getItem(k) === null) localStorage.setItem(k, v); };
+      seed('lift.mode.v1', 'dark'); seed('lift.v1', ${JSON.stringify(rec ? JSON.stringify(Object.assign({}, REC, rec)) : null)}); ${o.fr ? `seed('lift.fr.v1', ${JSON.stringify(JSON.stringify(o.fr))});` : ''} ${o.skin ? `seed('lift.skin.v1', '${o.skin}');` : ''}
+      const P = { caps: () => Promise.resolve({ health: false, group: false, cloud: false, apple: ${o.apple === false ? 'false' : 'true'}, version: '9.9' }), addListener: () => Promise.resolve({ remove() {} }), signIn: (a) => window.__sign(a.p, a.client || '') };
+      if (${o.web ? 'false' : 'true'}) window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy(P, { get: (t, k) => k === 'then' ? undefined : t[k] || (() => Promise.resolve({})) }) } }; })();`);
+    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, async (r) => {
+      const q = r.request(), u = new URL(q.url()); if (!u.pathname.startsWith('/v1/acct')) return r.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+      if (!net || net !== true && net(u, q.method())) return r.abort(); h.sent.push(q.method() + ' ' + u.pathname.slice(8) + (q.postData() ? ' ' + q.postData().length : ''));
+      const a = await W.default.fetch(new Request(u, { method: q.method(), headers: Object.assign({}, q.headers(), { origin: 'capacitor://localhost' }), body: q.method() === 'GET' ? undefined : q.postData() || undefined }), env);
+      await r.fulfill({ status: a.status, headers: Object.assign({}, Object.fromEntries(a.headers), { 'access-control-allow-origin': '*' }), body: await a.text() });
+    });
+    const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
+    const h = { c, p, sent: [], net: (v) => { net = v; }, answer: (v) => { answer = v; },
+      rec: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))), ac: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.acct.v1'))), ids: async () => (await h.rec()).wo.map((w) => w.id).join(),
+      tap: async (q, wait) => { const n = await p.evaluate((q) => { const e = [...document.querySelectorAll(q)].filter((x) => x.offsetParent && !x.disabled).pop(); if (e) e.click(); return !!e; }, q); await p.waitForTimeout(wait || 450); return n; },
+      toast: () => p.evaluate(() => [...document.querySelectorAll('.lf-toast')].map((x) => x.textContent).join('|')), card: () => p.evaluate(() => { const w = document.querySelector('.ac-w'); return w ? w.innerText.replace(/\s*\n\s*/g, '|') : ''; }),
+      open: async () => { await h.tap('.lf-bar [data-v="you"]'); return h.tap('#lfAcctQ'); }, shut: async () => { await p.evaluate(() => { const x = [...document.querySelectorAll('.lf-sheet.is-up .lf-x')].pop(); if (x) x.click(); }); await p.waitForTimeout(450); },
+      until: async (f, ms, a) => { try { await p.waitForFunction(f, a, { timeout: ms || 9000, polling: 100 }); return true; } catch (e) { return false; } },
+      settle: () => h.until(() => { const a = JSON.parse(localStorage.getItem('lift.acct.v1')); return a && a.sig && a.rev > 0; }),
+      /* away and back, a while later */
+      hide: async () => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; }); await p.waitForTimeout(500); },
+      back: async (min) => { await p.evaluate((m) => { localStorage.setItem('fake.t', (+localStorage.getItem('fake.t') || 0) + m * 60000); document.dispatchEvent(new Event('visibilitychange')); }, min || 5); await p.waitForTimeout(1700); },
+      /* what a day of using it does to the record, saved the way the app saves it: with the page closed and opened */
+      edit: async (f, a) => { await p.evaluate(([f, a]) => { const r = JSON.parse(localStorage.getItem('lift.v1')); (0, eval)('(' + f + ')')(r, a); localStorage.setItem('lift.v1', JSON.stringify(r)); }, [f.toString(), a]); await p.reload(); await p.waitForTimeout(700); },
+      saved: async (n) => { const t = Date.now(); while (Date.now() - t < 12000) { const b = box().filter((x) => x.o)[0]; if (b && n(b.o)) return true; await p.waitForTimeout(150); } return false; },
+      shot: async (n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${n}.png` }); } };
+    await p.goto(`${BASE}/lift/`); await p.waitForTimeout(o.wait || 900); return h;
+  }
+  const seen = async (h) => (await h.until(() => { const w = document.querySelector('.ob-wel'); return w && w.classList.contains('i4'); }, 14000)) && h.p.evaluate(() => [...document.querySelectorAll('.ob-wel .ob-f button, .ob-wel .ob-f a')].filter((e) => e.offsetParent).map((e) => ({ t: e.textContent.trim(), y: Math.round(e.getBoundingClientRect().top), b: Math.round(e.getBoundingClientRect().bottom), h: Math.round(e.getBoundingClientRect().height) })).sort((a, b) => a.y - b.y));
+
+  /* ── THE FIRST PAGE */
+  const nu = await phone(null, { live: !!SHOT, who: 'new' }); let l = await seen(nu); await nu.p.waitForTimeout(SHOT ? 1500 : 700); l = await seen(nu); await nu.shot('first');
+  ok('the first page offers Apple, then Google, with Skip straight under them and the small ways out last', l && l.length === 5 && l[0].t === 'Continue with Apple' && l[1].t === 'Continue with Google' && l[2].t === 'Skip' && l[2].y - l[1].b < 12 && l[3].y >= l[2].b && l[4].y === l[3].y, l);
+  ok('and still has the way in for somebody with a backup, and the policy', l && l.some((x) => /used Solva before/.test(x.t)) && l.some((x) => x.t === 'Privacy'), l);
+  ok('every one of them is big enough to press, and all of it is on the screen', l && l.every((x) => x.h >= 44 && x.b <= 844), l);
+  /* these three have nothing to do with one another, so they are looked at together */
+  await Promise.all([(async () => { const s = await phone(null, { w: 320, h: 568 }); const m = await seen(s); await s.p.waitForTimeout(600); const hd = await s.p.evaluate(() => Math.round(document.querySelector('.ob-wel h1').getBoundingClientRect().top)); await s.shot('first-320'); ok('on the smallest iPhone too', m && hd > 120 && m[2].t === 'Skip' && m[m.length - 1].b <= 568 && m[0].y > hd + 60, { hd, m }); await s.c.close(); })(),
+  (async () => { const s = await phone(null, { apple: false }); const m = await seen(s); ok('an app that cannot sign in has the page as it was: Get started, and nothing that does nothing', m && m[0].t === 'Get started' && !m.some((x) => /Apple|Google|Skip/.test(x.t)), m); await s.c.close(); })(),
+  (async () => { const s = await phone(null, { web: true }); const m = await seen(s); ok('and so has the website', m && m[0].t === 'Get started' && !m.some((x) => /Apple|Google|Skip/.test(x.t)), m); await s.c.close(); })()]);
+  nu.answer({ ok: false, why: 'cancel' }); await nu.tap('[data-ac="a"]', 500); ok('changing your mind in Apple\u2019s box says nothing and leaves you where you were', await nu.toast() === '' && await nu.p.evaluate(() => !document.querySelector('.ob-wel').inert && ![...document.querySelectorAll('[data-ac]')].some((b) => b.disabled)));
+  nu.answer({ ok: false, why: 'fail' }); await nu.tap('[data-ac="a"]', 500); ok('Apple failing says so', /Apple could not sign you in/.test(await nu.toast()), await nu.toast());
+  nu.answer(sign('a', 'new', { aud: 'com.other' })); await nu.tap('[data-ac="a"]', 700); ok('a sign-in the server does not believe signs nobody in', /did not go through/.test(await nu.toast()) && await nu.ac() === null && box().length === 0, await nu.toast());
+  nu.answer(null); nu.net(false); await nu.tap('[data-ac="a"]', 700); ok('with no signal it says so and nothing is half done', /No signal/.test(await nu.toast()) && await nu.ac() === null, await nu.toast()); nu.net(true);
+  await nu.tap('[data-ac="a"]', 1200); const on2 = await nu.p.evaluate(() => { const p = [...document.querySelectorAll('.ob-p')].find((x) => !x.inert); return p && p.dataset.p; });
+  ok('a new person signs in and goes on to the questions', on2 === 'sex' && /^[0-9a-f]{64}$/.test((await nu.ac()).t) && box().length === 1, on2);
+  ok('nothing is saved to it while there is nothing to save', box()[0].o === null);
+  await nu.c.close(); hubs.clear();
+  { const s = await phone(null); await seen(s); await s.tap('#lfObGo', 1000); ok('Skip goes on to the questions with no account', await s.p.evaluate(() => [...document.querySelectorAll('.ob-p')].find((x) => !x.inert).dataset.p) === 'sex' && await s.ac() === null && box().length === 0 && !s.sent.some((x) => x !== 'GET '), s.sent); await s.c.close(); }
+
+  /* ── SOMEBODY WHO ALREADY USES IT */
+  const FR = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Sam', list: [] };
+  const one = await phone({ goal: 5, wo: [...many(40), wo(900, '2026-10-20', 'garmin')], ex: [{ id: 'c1', n: 'My press', m: 'Chest' }], rd: { '2026-10-02': 1 }, bw: [{ d: '2026-10-01', kg: 81.3 }], bwGoal: 78, sex: 'f', cy: { on: 1, cl: 28, pl: 5, d: { '2026-10-02': 2 }, sx: { '2026-10-02': ['cramps'] } }, dl: { '2026-10-01': { st: [{ t: 1, v: 9000 }], fd: [], wa: [] } }, hk: true, hkr: true, hkw: 'garmin' }, { fr: FR, skin: 'teal' });
+  ok('they are not shown the first page, and nothing is sent about them until they sign in', await one.p.evaluate(() => !document.querySelector('#lfOb')) && !one.sent.some((x) => x !== 'GET '), one.sent);
+  ok('Account is in Settings, with both buttons', await one.open() && /Continue with Apple\|Continue with Google/.test(await one.card()), await one.card()); await one.p.waitForTimeout(SHOT ? 700 : 0); await one.shot('card-out');
+  await one.tap('.ac-w [data-ac="a"]', 300); await one.settle(); await one.p.waitForTimeout(300); let k = box()[0];
+  ok('EVERYTHING ON THEIR PHONE GOES INTO THE ACCOUNT the moment they sign in: every workout, their exercises, their split, their goal, their friends and colour', k && k.o && k.o.wo.length === 40 && k.o.ex.some((x) => x.id === 'c1') && k.o.goal === 5 && k.o.prog === 'ul' && k.o.rd['2026-10-02'] === 1 && JSON.parse(k.o.mv.fr).code === 'ABCD2345' && k.o.mv.skin === 'teal' && k.h.n === 40, k && k.o && { n: k.o.wo.length, g: k.o.goal, mv: k.o.mv });
+  ok('and it says so', /40 workouts in your account/.test(await one.toast()) && /Signed in with Apple\|40 workouts . saved .+ at \d/.test(await one.card()), [await one.toast(), await one.card()]);
+  await one.p.waitForTimeout(SHOT ? 3000 : 0); await one.shot('card-in');
+  ok('no health data goes: not the cycle, body weight, the day\u2019s log, or anything from Apple Health', !['cy', 'cyAsk', 'cyQ', 'cyNo', 'sex', 'bw', 'bwGoal', 'dl', 'dg', 'hk', 'hkr', 'hkd', 'hki', 'hkw', 'hkg'].some((x) => x in k.o) && !/cramps|81\.3|garmin|"v":9000/.test(k.t), Object.keys(k.o));
+  ok('and the card says only who and how many', !/cycle|body weight/i.test(await one.card()), await one.card());
+  ok('the phone keeps all of it', await one.rec().then((r) => r.wo.length === 41 && r.cy && r.bw.length === 1 && r.hkw === 'garmin'));
+  ok('nobody\u2019s name for them is in what is kept, nor the phone\u2019s key', await one.ac().then((a) => { const t = JSON.stringify([...hubs].map(([q, v]) => [q, [...v.st.m]])); return !t.includes('"sam"') && !t.includes(a.t); }));
+  ok('a copied backup does not carry the account\u2019s key', await one.ac().then((a) => one.p.evaluate((t) => !JSON.stringify(localStorage.getItem('lift.v1')).includes(t), a.t)) && !k.t.includes((await one.ac()).t));
+  await one.shut();
+
+  /* ── THE NEXT PHONE */
+  const two = await phone(null); await seen(two); await two.tap('[data-ac="a"]', 400); await two.until(() => !document.querySelector('#lfOb') && document.querySelector('#lfHome')); await two.p.waitForTimeout(1500); let r2 = await two.rec();
+  ok('ON A NEW PHONE one press brings it all back: the workouts, the split, the goal, the friends and the colour, with no questions asked again', r2.wo.length === 40 && r2.goal === 5 && r2.ex.some((x) => x.id === 'c1') && r2.setup === true && !(await two.p.evaluate(() => !!document.querySelector('#lfOb'))) && await two.p.evaluate(() => JSON.parse(localStorage.getItem('lift.fr.v1')).code + localStorage.getItem('lift.skin.v1')) === 'ABCD2345teal', { n: r2.wo.length, g: r2.goal, s: r2.setup });
+  ok('and it is Home, with their streak and their week, not an empty page', await two.p.evaluate(() => document.body.dataset.v === 'home' || !!document.querySelector('#lfHome').offsetParent)); await two.shot('new-phone');
+  await two.settle();
+  /* a workout on the new one */
+  await two.edit((r, w) => { r.wo.push(w); }, wo(200, '2026-10-29')); await two.saved((o) => o.wo.length === 41); await one.back();
+  ok('a workout logged on one is on the other when it is next opened', (await one.ids()).split(',').includes('w200') && (await one.rec()).wo.length === 42, (await one.rec()).wo.length);
+  /* the same moment on both */
+  await one.edit((r, w) => { r.wo.push(w); r.goal = 6; }, wo(201, '2026-10-30')); await two.edit((r, w) => { r.wo.push(w); r.unit = 'lb'; }, wo(202, '2026-10-28'));
+  await one.saved((o) => o.wo.some((w) => w.id === 'w201')); await two.hide(); await two.back(); await two.saved((o) => o.wo.some((w) => w.id === 'w201') && o.wo.some((w) => w.id === 'w202')); await one.back();
+  { const a = await one.rec(), b = await two.rec(), f = (r) => r.wo.filter((w) => !w.src).map((w) => w.id).sort().join(); ok('used on both at once, both keep both, and a setting changed on each is kept too', f(a) === f(b) && f(a).includes('w201') && f(a).includes('w202') && a.goal === 6 && b.goal === 6 && a.unit === 'lb' && b.unit === 'lb', { a: a.wo.length, b: b.wo.length, ag: a.goal, bg: b.goal, au: a.unit, bu: b.unit }); }
+  /* deleting, and changing */
+  await two.edit((r) => { r.wo = r.wo.filter((w) => w.id !== 'w3'); r.wo.find((w) => w.id === 'w5').x[0].sets[0].r = 11; }); await two.saved((o) => !o.wo.some((w) => w.id === 'w3')); await one.back();
+  { const a = await one.rec(); ok('a workout deleted on one goes from the other and is not brought back, and one changed is changed', !a.wo.some((w) => w.id === 'w3') && a.wo.find((w) => w.id === 'w5').x[0].sets[0].r === 11 && !box()[0].o.wo.some((w) => w.id === 'w3'), a.wo.length); }
+  ok('the watch\u2019s own run stays on the phone it came to', (await one.rec()).wo.some((w) => w.src === 'garmin') && !(await two.rec()).wo.some((w) => w.src === 'garmin'));
+
+  /* ── NOTHING IS EVER WIPED */
+  const n0 = box()[0].o.wo.length; await one.edit((r) => { r.wo = []; r.goal = 2; }); await one.until((n) => JSON.parse(localStorage.getItem('lift.v1')).wo.length >= n, 9000, n0);
+  ok('a phone that has lost its record is given it back, and the account is not emptied', box()[0].o.wo.length === n0 && (await one.rec()).wo.length === n0 && (await one.rec()).goal === 6, [n0, box()[0].o.wo.length, (await one.rec()).wo.length]);
+  await one.settle(); one.net(false); await one.edit((r, w) => { r.wo.push(w); }, wo(203, '2026-10-30')); await one.p.waitForTimeout(3600); await one.open();
+  ok('with no signal a workout is kept here and the card says it is waiting', (await one.ids()).includes('w203') && /Waiting for signal/.test(await one.card()) && !box()[0].o.wo.some((w) => w.id === 'w203'), await one.card()); await one.shut();
+  one.net(true); await one.back(); ok('and it goes up when the signal is back', await one.saved((o) => o.wo.some((w) => w.id === 'w203')));
+  { const s0 = one.sent.length; await one.settle(); await one.p.waitForTimeout(300); const s1 = one.sent.length; await one.p.evaluate(() => 0); await one.hide(); await one.hide(); ok('nothing is sent when nothing has changed', one.sent.length === s1, one.sent.slice(s0)); }
+
+  /* ── ANOTHER PERSON'S PHONE, AND GOOGLE */
+  const goo = await phone({ goal: 2, wo: many(3, 300) }, { who: 'gail' }); await goo.open(); await goo.tap('.ac-w [data-ac="g"]', 300); await goo.settle();
+  ok('Google works the same, and is handed the ID the server gave', calls[calls.length - 1].join() === 'g,' + GID && box().length === 2 && box()[1].o.wo.length === 3 && /Signed in with Google/.test(await goo.card()), [calls[calls.length - 1], box().length, await goo.card()]);
+  ok('and one person never sees another\u2019s', !box()[1].t.includes('"w200"') && !(await goo.ids()).includes('w1,'));
+  /* two lots of workouts that have never met */
+  const old = await phone({ goal: 2, wo: many(4, 500) }, {}); await old.open(); await old.tap('.ac-w [data-ac="a"]', 300); await old.settle(); { const r = await old.rec(); ok('signing in on a phone with workouts of its own puts the two together, and the fuller one\u2019s settings are kept', r.wo.length === box()[0].o.wo.length && r.wo.some((w) => w.id === 'w500') && r.wo.some((w) => w.id === 'w200') && r.goal === 6 && r.wo.every((w, i) => !i || r.wo[i - 1].d <= w.d), { n: r.wo.length, g: r.goal }); }
+
+  /* ── LEAVING */
+  await old.tap('#lfAcOut', 300); await old.until(() => !localStorage.getItem('lift.acct.v1')); await old.p.waitForTimeout(200); ok('signing out keeps the workouts here and in the account', await old.ac() === null && (await old.rec()).wo.length === box()[0].o.wo.length && /Signed out/.test(await old.toast()) && /Continue with Apple/.test(await old.card()), await old.toast());
+  await goo.tap('#lfAcDel', 600); const q0 = await goo.p.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.is-up')].pop(); return s && s.innerText.replace(/\s*\n\s*/g, '|'); }); await goo.p.waitForTimeout(SHOT ? 700 : 0); await goo.shot('delete');
+  ok('deleting asks first, and says what goes and what stays', /Delete your account\?/.test(q0) && /3 workouts saved in it will be deleted\. Everything on this iPhone stays/.test(q0) && box().length === 2, q0);
+  goo.net(false); await goo.p.evaluate(() => [...document.querySelectorAll('.lf-sheet.is-up button')].filter((b) => b.textContent === 'Delete account' && b.id !== 'lfAcDel').pop().click()); await goo.p.waitForTimeout(700); ok('with no signal nothing is deleted, and it says so', /nothing was deleted/.test(await goo.toast()) && box().length === 2 && await goo.ac() !== null, await goo.toast());
+  goo.net(true); await goo.tap('#lfAcDel', 600); await goo.p.evaluate(() => [...document.querySelectorAll('.lf-sheet.is-up button')].filter((b) => b.textContent === 'Delete account' && b.id !== 'lfAcDel').pop().click()); await goo.p.waitForTimeout(900);
+  ok('deleted, there is nothing of it left on the server, and the phone still has its workouts', box().length === 1 && [...hubs.values()].filter((v) => v.st.m.size).length === 1 && await goo.ac() === null && (await goo.rec()).wo.length === 3, box().length);
+  /* deleted on one phone, still signed in on another */
+  await two.p.evaluate(() => { document.dispatchEvent(new Event('x')); }); await two.open(); await two.tap('#lfAcDel', 600); await two.p.evaluate(() => [...document.querySelectorAll('.lf-sheet.is-up button')].filter((b) => b.textContent === 'Delete account' && b.id !== 'lfAcDel').pop().click()); await two.p.waitForTimeout(900); await one.back();
+  ok('another phone on a deleted account is signed out, told, and keeps everything', await one.ac() === null && (await one.rec()).wo.length > 40 && /Signed out of your account/.test(await one.toast()) && box().length === 0, [await one.toast(), box().length]);
+
+  ok('no page errors', errors.length === 0, errors.slice(0, 3));
+  await browser.close(); globalThis.fetch = real;
+  console.log(`\n  ${pass} passed, ${fail} failed\n`); process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
