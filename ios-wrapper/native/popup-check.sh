@@ -9,11 +9,13 @@ grep -q LiftWidgetsPlugin ios/App/App/capacitor.config.json
 gem list xcodeproj -i >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
 ruby native/popup-check.rb
 P=ios/App/App/Info.plist
+# the version the next build has: an old one is met by the app's own Update card and nothing else
+V=$(grep -m1 MARKETING_VERSION: ../.github/workflows/ios-widgets.yml | tr -dc '0-9.'); [ -n "$V" ]
 /usr/libexec/PlistBuddy -c "Add :LiftApple bool true" "$P"; /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Dark" "$P"
 D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(k,x['udid'],x['name']) for k in sorted(d,key=lambda k:[int(n) for n in k.split('iOS-')[-1].split('-')] if 'iOS-' in k else [0]) if 'iOS-' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']];print(l[-1][1]);print(l[-1],file=sys.stderr)")
 xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b >/dev/null
 cd ios/App; DD="$(mktemp -d)"
-xcodebuild build-for-testing -workspace App.xcworkspace -scheme PopUps -configuration Debug -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | head -40; tail -30 "$DD/build.log"; exit 1; }
+xcodebuild build-for-testing -workspace App.xcworkspace -scheme PopUps -configuration Debug -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION=1 > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | head -40; tail -30 "$DD/build.log"; exit 1; }
 echo "--- what the app is allowed"; codesign -d --entitlements :- "$DD"/Build/Products/Debug-iphonesimulator/App.app 2>&1 | head -20 || true
 BAD=0
 for T in test1Apple test2Allow test3Refused; do

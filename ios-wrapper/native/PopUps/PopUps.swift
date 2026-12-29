@@ -4,7 +4,8 @@ import XCTest
 /// Run by ios-wrapper/native/popup-check.sh, each test on a phone that has never had Solva on it: iPhone asks about notifications once and never again.
 final class PopUps: XCTestCase {
     let app = XCUIApplication(), phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    override func setUp() { continueAfterFailure = false; app.launch() }
+    /// the word writes itself first, and the buttons are there before they can be seen
+    override func setUp() { continueAfterFailure = false; app.launch(); _ = web("Continue with Apple").waitForExistence(timeout: 60); sleep(8) }
 
     func shot(_ n: String) {
         let d = ProcessInfo.processInfo.environment["SHOTS"] ?? "/tmp/popups"
@@ -32,7 +33,7 @@ final class PopUps: XCTestCase {
     func test1Apple() {
         let b = web("Continue with Apple")
         XCTAssertTrue(b.waitForExistence(timeout: 45), "no Continue with Apple on the first page")
-        sleep(1); shot("1-first-page"); press("Continue with Apple")
+        shot("1-first-page"); press("Continue with Apple")
         // the simulated phone has no Apple Account on it, so what Apple brings up is its own words about that. An app that is not allowed to ask gets nothing at all, and the page says it could not
         var up = false
         for i in 0..<12 where !up {

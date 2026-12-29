@@ -16015,7 +16015,7 @@ function acIn(p, w) {
     });
   }).catch(function () { acTo = 0; return end('', 'No signal. Try again in a minute.'); }).then(function (v) { if (v) v = { v: v, had: had }; return v; });
 }
-function acWhen() { var d = new Date(acMe.at); return (ymd(d) === ymd(today()) ? 'today' : iclDay(ymd(d))) + ' at ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+function acWhen() { var d = new Date(acMe.at); return (ymd(d) === ymd(today()) ? 'today' : iclDay(ymd(d))) + ' at ' + fmtAt(d); }
 function acWos(n) { return n + (n === 1 ? ' workout' : ' workouts'); }
 /* the card behind Account in Settings */
 function acFill(w) {
