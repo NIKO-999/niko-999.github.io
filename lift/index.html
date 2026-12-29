@@ -19141,7 +19141,7 @@ function lfRenderFr() {
   /* Arriving at the tab fetches; drawing it only draws. A paint that
      fetched would repaint inside its own fetch, which is a loop. */
   var askW = ymd(monday(today())) + (Date.now() >= frSix(addDays(monday(today()), -7)) ? '+' : '');
-  if (frArrive || frAskW !== askW) {
+  if (frArrive || frAskW && frAskW !== askW) {
     /* and once more when the week turns with the tab left open, and again at six that Monday, whatever it was that drew it */
     frArrive = 0; frAskW = askW; frPush(me.s);
     /* the pull repaints only if it brought something new, and not until the
