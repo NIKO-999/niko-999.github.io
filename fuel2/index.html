@@ -185,7 +185,7 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 .fu-ansb { position: absolute; left: 50%; top: var(--ay); width: calc(var(--ad) * .76); margin: 0; transform: translate(-50%, -54%); text-align: center; animation: fuOrbI .45s .16s var(--ease) both; } .fu-ansb { color: color-mix(in srgb, var(--sand) 82%, transparent); } .fu-ansb b { display: block; font-size: 58px; font-weight: 400; letter-spacing: -.04em; line-height: 1.05; white-space: nowrap; } .fu-ansb b.is-w { letter-spacing: -.016em; line-height: 1.24; white-space: normal; overflow-wrap: anywhere; } .fu-ansb span { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.25; opacity: .86; } .fu-ansb span:empty { display: none; }
 .fu-ansd { position: absolute; top: calc(var(--ay) + var(--ad) / 2 + 12px); bottom: calc(var(--safe-b) + 78px); left: 0; right: 0; margin: 0 auto; max-width: 460px; padding: 12px 20px 16px; overflow-y: auto; pointer-events: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent); animation: fuAnsIn .5s .2s var(--ease) both; } .fu-ansd::-webkit-scrollbar { display: none; }
 .fu-anss { margin: 0; text-align: center; font-size: 15px; line-height: 1.4; color: var(--dim); text-wrap: balance; }
-.fu-ansc { --ab: var(--log); position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 8px); height: 92px; margin-top: 22px; } .fu-ansc.is-l { --ab: var(--lift); }
+.fu-ansc { --ab: var(--log); position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 8px); height: 92px; margin-top: 22px; } 
 .fu-ansc i { flex: 1; max-width: 3px; margin: 0 auto; border-radius: 2px; background: linear-gradient(color-mix(in srgb, var(--ab) 60%, #fff), var(--ab) 30%, transparent); opacity: .72; transform-origin: bottom; animation: fuAnsB .55s calc(.2s + var(--i) * 22ms) var(--ease) both; } .fu-ansc i.is-lit { opacity: 1; background: linear-gradient(#fff, var(--ab) 34%, transparent); box-shadow: 0 -2px 12px -2px var(--ab); } .fu-ansc i.is-none { background: var(--mark-off); } @keyframes fuAnsB { from { transform: scaleY(0); } }
 .fu-ansc em { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(255, 255, 255, .2); }
 .fu-ansx { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 12px; color: var(--quiet); }
@@ -478,7 +478,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-trvs > div { background: none; border-radius: 0; padding: 0; }
 .fu-trvs small { display: block; font-size: 11.5px; color: var(--dim); }
 .fu-trvs b { display: block; font-size: 19px; font-weight: 700; margin-top: 2px; }
-.fu-trvs .is-tr small { color: var(--lift-ink); }
+.fu-trvs .is-tr small { color: var(--log-ink); }
 .fu-trvs span { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
 .fu-trn { font-size: 13px; color: var(--dim); margin-top: 10px; line-height: 1.35; }
 .fu-exc { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 0; }
@@ -5610,9 +5610,9 @@ function fuAiAllowed(then, no) {
   if ($('#fuAiAsk')) return;
   var b = el('<div></div>');
   /* TWO SHORT LINES, on request: it went in as two paragraphs and read as small print. What
-     leaves, where to and that it is not kept is still said, once, here; the rest is the
+     leaves, whose AI it is (Apple asks that it is named) and that it is not kept is still said, once, here; the rest is the
      privacy policy's, one press away */
-  b.appendChild(el('<p class="fu-p">Your words are sent to an AI to work out what you mean. Only the words, and they aren\u2019t kept.</p>'));
+  b.appendChild(el('<p class="fu-p">Your words are sent to an AI run by Cloudflare to work out what you mean. Only the words, and they aren\u2019t kept.</p>'));
   b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
   var nb = el('<button type="button" class="fu-btn" id="fuAiNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuAiYes">Allow</button>'), yes = false;
   var sh = fuSheet({ title: 'Use AI to read this?', body: b, foot: [nb, go], id: 'fuAiAsk', over: true, onClose: function () { if (!yes && no) no(); } });

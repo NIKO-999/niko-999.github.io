@@ -775,7 +775,11 @@ for (const app of APPS) {
   for (const mm of listing.matchAll(/^- ([A-Za-z &]+): Data (Not Linked|Linked) to You/gm)) label[LBL[mm[1]] || '?' + mm[1]] = mm[2] === 'Linked';
   const mani = {};
   ((got['the app'] && got['the app'].NSPrivacyCollectedDataTypes) || []).forEach((x) => { mani[String(x.NSPrivacyCollectedDataType).replace('NSPrivacyCollectedDataType', '')] = x.NSPrivacyCollectedDataTypeLinked; if (x.NSPrivacyCollectedDataTypeTracking !== false) mani['tracking:' + x.NSPrivacyCollectedDataType] = 1; });
-  ok('fuel2: the app\'s manifest collects what the App Privacy label lists, linked as it lists, tracking nothing', Object.keys(label).length >= 5 && JSON.stringify(Object.keys(label).sort().map((k) => [k, label[k]])) === JSON.stringify(Object.keys(mani).sort().map((k) => [k, mani[k]])), { label, mani });
+  ok('fuel2: the app\'s manifest collects what the App Privacy label lists, linked as it lists, tracking nothing', Object.keys(label).length >= 2 && JSON.stringify(Object.keys(label).sort().map((k) => [k, label[k]])) === JSON.stringify(Object.keys(mani).sort().map((k) => [k, mani[k]])), { label, mani });
+  /* while Friends is hidden there is nothing with a name on it, and once it is shown what it sends has to be there: the two go together */
+  const frHid = /var FR_HIDE = localStorage\.getItem\('fuel2\.frshow\.v1'\) !== '1'/.test(read('fuel2/index.html'));
+  ok('fuel2: the label and Friends agree: nothing linked to anybody while it is hidden, its name, code and days declared once it is shown', frHid ? Object.values(label).every((x) => x === false) : ['Fitness', 'Name', 'Contacts', 'UserID', 'OtherUserContent'].every((k) => label[k] === true), { frHid, label });
+  ok('fuel2: the keywords and the subtitle fit what Apple allows', (listing.match(/^\*\*Keywords \(100 characters\):\*\* (.+)$/m) || [, 'x'.repeat(101)])[1].length <= 100 && (listing.match(/^\*\*Subtitle:\*\* (.+)$/m) || [, 'x'.repeat(31)])[1].length <= 30);
   /* nothing runs xcodebuild here, so the wiring is read: each copied, each a resource of its target */
   const rb = read('fuel2-ios/native/add-widgets.rb').replace(/^\s*#.*$/gm, '');
   ok('fuel2: add-widgets.rb puts each manifest in its own target\'s resources', /FileUtils\.cp\(File\.join\(root, 'native', 'App', 'PrivacyInfo\.xcprivacy'\)/.test(rb) && /ext\.resources_build_phase\.add_file_reference\(pv/.test(rb) && /app\.resources_build_phase\.add_file_reference\(pa/.test(rb) && /pv = grp\.new_reference\('PrivacyInfo\.xcprivacy'\)/.test(rb));

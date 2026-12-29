@@ -108,8 +108,8 @@ old way and is refused until it is updated.
 5. **Terms of use:** paste the terms URL from the listing as the custom
    EULA, or leave it in the description's last line.
 6. **Screenshots:** upload the sets in `fuel2-ios/screenshots`. If the
-   screens have changed since, run `node fuel2-ios/screenshots.js` first.
-7. **Review notes:** paste them from the listing. They tell the reviewer
-   to add `TRYFUEL2` to try Friends, Report and Block.
+   screens have changed since, run `node fuel2-ios/store-shots.js` first.
+7. **Review notes:** paste them from the listing. They say how to try the
+   microphone, when the AI is used and that no sign-in is needed.
 8. **Build:** the App Group is made (above) and the TestFlight build was run
    with **capabilities** ticked, so the widgets show your day.
