@@ -56,6 +56,8 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "cloudGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudPut", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudDrop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openNotes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
     ]
 
@@ -307,7 +309,31 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let health = (Bundle.main.object(forInfoDictionaryKey: "LiftCaps") as? Bool) ?? false
         let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupId) != nil
         let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
-        call.resolve(["health": health, "group": group, "cloud": cloudOn, "version": version])
+        // Continue with Apple, only in a build signed for it (LiftApple in its Info.plist), as Health and iCloud are: without it Apple's box says the app cannot
+        let apple = (Bundle.main.object(forInfoDictionaryKey: "LiftApple") as? Bool) ?? false
+        call.resolve(["health": health, "group": group, "cloud": cloudOn, "apple": apple, "version": version])
+    }
+
+    // ── SIGNING IN: Apple's box or Google's page, one at a time (SolvaSignIn.swift). The page is given what they signed and takes it to the server.
+    private var signer: SolvaSignIn?
+    @objc func signIn(_ call: CAPPluginCall) {
+        let apple = (call.getString("p") ?? "") == "a", client = call.getString("client") ?? ""
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, let w = self.bridge?.viewController?.view.window, self.signer == nil else { call.resolve(["ok": false, "why": "fail"]); return }
+            let s = SolvaSignIn(window: w)
+            self.signer = s
+            let then: ([String: Any]) -> Void = { [weak self] r in self?.signer = nil; call.resolve(r) }
+            if apple { s.apple(then) } else { s.google(client, then) }
+        }
+    }
+    // iPhone asks about notifications ONCE. After a no, the only way back is Solva's own page in the iPhone's Settings, and this opens it.
+    @objc func openNotes(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            var at = UIApplication.openSettingsURLString
+            if #available(iOS 16.0, *) { at = UIApplication.openNotificationSettingsURLString }
+            guard let u = URL(string: at) else { call.resolve(["ok": false]); return }
+            UIApplication.shared.open(u, options: [:]) { ok in call.resolve(["ok": ok]) }
+        }
     }
 
     // ── iCloud backup: one entry in the person's own iCloud key-value store, which outlives the app being deleted. The page decides what goes (never health data); here it is only packed small and kept.
@@ -482,7 +508,8 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 book()
                 call.resolve(["ok": true])
             default:
-                call.resolve(["ok": false])
+                // said no before: iPhone will not show its box again
+                call.resolve(["ok": false, "why": "off"])
             }
         }
     }

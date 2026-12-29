@@ -535,10 +535,146 @@ async function aiSay(req, env) {
   const t = aiText(body.t, FOOD_TEXT).replace(/\n+/g, ' '); if (t.length < 2) return json(req, { error: 'empty' }, 400);
   return aiGo(req, env, { n: 60, s: 'f', e: FOOD_EACH, own: 1 }, { messages: [{ role: 'system', content: FOOD_ASK }, { role: 'user', content: t }], max: 500, schema: FOOD_SCHEMA }, aiFood);
 }
+/* ══════════════════════════════════════════════════════
+   SOLVA ACCOUNTS: Continue with Apple, Continue with Google, on request, so
+   somebody's workouts are there on their next phone.
+
+   WHO THEY ARE IS THE ONE NUMBER APPLE OR GOOGLE GIVES THIS APP FOR THEM, and
+   even that is kept only as a hash: no name, no email, no password. The app
+   asks for neither. An account is one durable object named for that hash, so
+   there is no list of accounts and nothing here can look somebody up.
+
+   A SIGN-IN IS BELIEVED ONLY WHEN IT IS SIGNED: the token has to carry Apple's
+   or Google's own signature, have been made for THIS app (aud), still be in
+   date, and answer the number this phone made up for this one press (nonce).
+   Anything less is a stranger with somebody else's workouts.
+
+   THE RECORD IS OPAQUE TEXT, never parsed: the app cleans what it reads, and
+   parsing a year of sets twice a workout is the processor time a free worker
+   does not have. It is kept in the object rather than KV because KV allows a
+   thousand writes a day for everybody together, and can be a minute behind,
+   which on a second phone reads as a workout that never saved. */
+const AC_APPLE = 'com.nikorapullin.lift';
+const AC_MAX = 6 * 1024 * 1024, AC_PART = 400000, AC_DEV = 20;
+const AC_ISS = {
+  a: { jwks: 'https://appleid.apple.com/auth/keys', iss: ['https://appleid.apple.com'] },
+  g: { jwks: 'https://www.googleapis.com/oauth2/v3/certs', iss: ['https://accounts.google.com', 'accounts.google.com'] },
+};
+const acKeys = {};
+const b64uJson = (t) => JSON.parse(new TextDecoder().decode(unb64(t)));
+/* the keys they sign with, kept a few hours and asked for again when one turns up that is not among them, a minute apart at most */
+async function acKey(p, kid) {
+  let c = acKeys[p]; const find = () => c && c.keys.find((k) => k.kid === kid && k.kty === 'RSA');
+  if (!c || Date.now() - c.at > 6 * 36e5 || !find() && Date.now() - c.at > 6e4) {
+    const res = await fetch(AC_ISS[p].jwks); if (!res.ok) throw new Error('keys');
+    const j = await res.json(); c = acKeys[p] = { at: Date.now(), keys: Array.isArray(j.keys) ? j.keys : [] };
+  }
+  return find() || null;
+}
+/* the person's number, or null. Throws only when Apple or Google could not be reached */
+async function acWho(env, p, jwt, nonce) {
+  let h, b, a; const t = typeof jwt === 'string' && jwt.length < 8192 ? jwt.split('.') : [];
+  if (t.length !== 3 || !/^[0-9a-f]{64}$/.test(nonce || '')) return null;
+  try { h = b64uJson(t[0]); b = b64uJson(t[1]); a = unb64(t[2]); } catch (e) { return null; }
+  if (h.alg !== 'RS256' || typeof h.kid !== 'string') return null;
+  const jwk = await acKey(p, h.kid); if (!jwk) return null;
+  let ok = false;
+  try {
+    const k = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', k, a, new TextEncoder().encode(t[0] + '.' + t[1]));
+  } catch (e) { return null; }
+  const aud = p === 'a' ? AC_APPLE : env.GOOGLE_IOS, now = Date.now() / 1000;
+  if (!ok || !aud || b.aud !== aud || !AC_ISS[p].iss.includes(b.iss) || !(b.exp > now) || !(b.iat < now + 300)) return null;
+  if (typeof b.sub !== 'string' || !b.sub || b.nonce !== await sha256hex(nonce)) return null;
+  return b.sub;
+}
+/* APPLE ASKS TO BE TOLD WHEN AN ACCOUNT IS DELETED (App Review 5.1.1), which takes a key made in the developer account: APPLE_TEAM, APPLE_SI_KID and APPLE_SI_KEY. Until they are set none of this runs, and signing in, saving and deleting all work without it. */
+const acTell = (env) => !!(env.APPLE_TEAM && env.APPLE_SI_KID && env.APPLE_SI_KEY);
+async function acAsk(env, path, q) {
+  const e = (o) => b64u(new TextEncoder().encode(JSON.stringify(o))), now = Math.floor(Date.now() / 1000);
+  const head = e({ alg: 'ES256', kid: env.APPLE_SI_KID }) + '.' + e({ iss: env.APPLE_TEAM, iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: AC_APPLE });
+  const k = await crypto.subtle.importKey('pkcs8', unb64(env.APPLE_SI_KEY.replace(/-----[^-]+-----|\s/g, '')), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, new TextEncoder().encode(head));
+  return fetch('https://appleid.apple.com/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.assign({ client_id: AC_APPLE, client_secret: head + '.' + b64u(new Uint8Array(sig)) }, q)).toString() });
+}
+/* a whole record or none of it: one cut off at a ceiling can still end on a bracket, and would be saved over a good one */
+async function acText(req) {
+  if (!req.body) return '';
+  const rd = req.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > AC_MAX) { try { await rd.cancel(); } catch (e) {} return null; } parts.push(value); }
+  const all = new Uint8Array(n); let at = 0; for (const x of parts) { all.set(x, at); at += x.length; }
+  return new TextDecoder().decode(all);
+}
+const acHub = (env, id, path, init) => env.LIVE.get(env.LIVE.idFromName('acct:' + id)).fetch('https://live/acct/' + path, init);
+async function acRoute(req, env, url, p) {
+  if (p === '/v1/acct' && req.method === 'GET') return json(req, { a: env.LIVE ? 1 : 0, g: env.LIVE && /^[\w-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_IOS || '') ? env.GOOGLE_IOS : '' });
+  if (!env.LIVE) return json(req, { error: 'off' }, 503);
+  if (p === '/v1/acct/in') {
+    if (req.method !== 'POST') return json(req, { error: 'no' }, 405);
+    let q; try { q = JSON.parse(await readCapped({ body: req.body, text: () => req.text() }, 16384)); } catch (e) { q = null; }
+    if (!q || (q.p !== 'a' && q.p !== 'g')) return json(req, { error: 'bad shape' }, 400);
+    let sub; try { sub = await acWho(env, q.p, q.jwt, q.nonce); } catch (e) { return json(req, { error: 'keys' }, 502); }
+    if (!sub) return json(req, { error: 'not signed' }, 401);
+    const id = await sha256hex('solva:' + q.p + ':' + sub), t = Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) => x.toString(16).padStart(2, '0')).join('');
+    let rt = '';
+    if (q.p === 'a' && acTell(env) && typeof q.code === 'string' && q.code.length < 2048) { try { const r = await (await acAsk(env, 'token', { grant_type: 'authorization_code', code: q.code })).json(); if (typeof r.refresh_token === 'string') rt = r.refresh_token.slice(0, 2048); } catch (e) {} }
+    const a = await (await acHub(env, id, 'in', { method: 'POST', body: JSON.stringify({ p: q.p, h: await sha256hex(t), rt }) })).json();
+    return json(req, Object.assign({ id, t }, a));
+  }
+  const m = /^Bearer ([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(req.headers.get('Authorization') || '');
+  if (!m) return json(req, { error: 'signed out' }, 401);
+  const h = await sha256hex(m[2]);
+  if (p === '/v1/acct/out' && req.method === 'POST') return json(req, { ok: (await acHub(env, m[1], 'out?h=' + h, { method: 'POST' })).status === 200 });
+  if (p !== '/v1/acct/me') return json(req, { error: 'no' }, 404);
+  let res;
+  if (req.method === 'GET') res = await acHub(env, m[1], 'me?h=' + h + '&rev=' + (parseInt(url.searchParams.get('rev'), 10) || 0));
+  else if (req.method === 'PUT') {
+    const t = await acText(req);
+    if (t === null) return json(req, { error: 'too large' }, 413);
+    if (t[0] !== '{' || t[t.length - 1] !== '}') return json(req, { error: 'bad shape' }, 400);
+    const n = (k) => Math.max(0, parseInt(url.searchParams.get(k), 10) || 0);
+    res = await acHub(env, m[1], 'me?h=' + h + '&base=' + n('base') + '&n=' + n('n'), { method: 'PUT', body: t });
+  } else if (req.method === 'DELETE') {
+    res = await acHub(env, m[1], 'me?h=' + h, { method: 'DELETE' });
+    if (res.status === 200) {
+      const d = await res.json(); let told = false;
+      if (d.rt && acTell(env)) { try { told = (await acAsk(env, 'revoke', { token: d.rt, token_type_hint: 'refresh_token' })).ok; } catch (e) {} }
+      return json(req, { ok: true, told });
+    }
+  } else return json(req, { error: 'no' }, 405);
+  return new Response(await res.text(), { status: res.status, headers: { ...cors(req), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
+
 export class LiveHub {
   constructor(state) { this.state = state; }
+  /* ONE PERSON'S ACCOUNT. a: which button, when, the phones that are signed in (a hash of each one's token) and how many times it has been saved. The record is beside it in parts, since one value can hold two megabytes. A SAVE SAYS WHICH ONE IT WAS MADE ON (base): when another phone has saved since, it is turned away with 409, and the app puts the two together rather than one wiping the other. */
+  async acct(req, url) {
+    const S = this.state.storage, J = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
+    const op = url.pathname.slice(6), h = url.searchParams.get('h') || '', a = (await S.get('a')) || null, face = (x) => ({ rev: x.rev, n: x.n, at: x.at });
+    if (op === 'in') {
+      const q = await req.json(), x = a || { p: q.p, c: Date.now(), rev: 0, n: 0, at: 0, k: 0, dev: [] };
+      x.dev = x.dev.concat([{ h: q.h, at: Date.now() }]).slice(-AC_DEV); if (q.rt) x.rt = q.rt;
+      await S.put('a', x); return J(Object.assign({ p: x.p }, face(x)));
+    }
+    if (!a || !/^[0-9a-f]{64}$/.test(h) || !a.dev.some((d) => d.h === h)) return J({ error: 'signed out' }, 401);
+    if (op === 'out') { a.dev = a.dev.filter((d) => d.h !== h); await S.put('a', a); return J({ ok: true }); }
+    if (req.method === 'DELETE') { await S.deleteAll(); return J({ rt: a.rt || '' }); }
+    if (req.method === 'PUT') {
+      const base = +url.searchParams.get('base'), t = await req.text(); if (base !== a.rev) return J({ error: 'moved', rev: a.rev }, 409);
+      const parts = []; for (let i = 0; i < t.length; i += AC_PART) parts.push(t.slice(i, i + AC_PART));
+      const was = a.k; Object.assign(a, { rev: a.rev + 1, n: +url.searchParams.get('n') || 0, at: Date.now(), k: parts.length });
+      /* all in one go: the object writes them together or not at all */
+      const all = { a }; parts.forEach((x, i) => { all['r' + i] = x; }); await S.put(all);
+      for (let i = parts.length; i < was; i++) await S.delete('r' + i);
+      return J(face(a));
+    }
+    if (a.rev && +url.searchParams.get('rev') === a.rev) return J(Object.assign({ same: 1 }, face(a)));
+    let t = ''; for (let i = 0; i < a.k; i++) t += (await S.get('r' + i)) || '';
+    return new Response(JSON.stringify(face(a)).slice(0, -1) + ',"o":' + (t || 'null') + '}', { headers: { 'Content-Type': 'application/json' } });
+  }
   async fetch(req) {
     const path = new URL(req.url).pathname, H = { headers: { 'Content-Type': 'application/json' } };
+    if (path.startsWith('/acct/')) return this.acct(req, new URL(req.url));
     /* THE RECORD IS HELD HERE TOO, for the same reason: a friend's last thirty days read from KV can be a minute behind the workout they just finished. KV keeps its copy for the expiry; this one is what is read first. */
     if (path === '/rec') {
       if (req.method === 'PUT') { await this.state.storage.put('r', await req.json()); return new Response('ok'); }
@@ -1021,6 +1157,8 @@ export default {
 
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, '');
+
+    if (p === '/v1/acct' || p.startsWith('/v1/acct/')) return acRoute(req, env, url, p);
 
     /* ══════════════════════════════════════════════════════
        EPISODES
