@@ -4505,7 +4505,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await A.bringToFront(); await A.click('.lf-bar [data-v="lib"]'); await settle(A); await A.click('#lfActOpen'); await settle(A);
     await A.locator('.lf-sheet button', { hasText: /^Yoga$/ }).click(); await A.locator('.lf-sheet button', { hasText: /^20$/ }).click(); await A.click('#lfAcGo'); await settle(A);
     const r0 = await rec(); await B.waitForTimeout(300); const seen = await B.evaluate(() => { const c = document.querySelectorAll('#lfCal .lf-cell.is-on').length; document.querySelector('.lf-bar [data-v="cal"]').click(); return new Promise((r) => setTimeout(() => r(document.querySelector('.lf-cell.is-now').classList.contains('is-on')), 500)); });
-    await goalIn(B, 5); const r1 = await rec();
+    /* one tab takes a moment to hear of a save in the other: waited for, and it still has to come */
+    await goalIn(B, 5); await A.waitForFunction(() => JSON.parse(localStorage.getItem('lift.v1')).goal === 5, null, { timeout: 4000, polling: 50 }).catch(() => {}); const r1 = await rec();
     ok('a workout logged in one tab is still there after the other tab saves, and the tab behind already shows it', r0.ids.length === 6 && r1.ids.length === 6 && r1.goal === 5 && seen, [r0, r1, seen]);
     /* the other way round: the first tab saves next, and the goal set in the second stands */
     await A.bringToFront(); await A.click('.lf-bar [data-v="cal"]'); await settle(A); await A.click('.lf-cell[data-d="2026-10-20"]'); await settle(A);
