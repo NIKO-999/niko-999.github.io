@@ -5087,7 +5087,8 @@ function lfClean(o) {
 }
 function lfCleanPgs(list) {
   var ok = function (v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v); }, seen = {};
-  return list.slice(0, 20).map(function (p) {
+  /* more than one phone can make: two of them on one account are put together */
+  return list.slice(0, 60).map(function (p) {
     if (!p || typeof p.id !== 'string' || !/^u[a-z0-9]{3,16}$/.test(p.id) || seen[p.id] || typeof p.n !== 'string' || !Array.isArray(p.d)) return null;
     seen[p.id] = 1; var dows = {};
     var days = p.d.slice(0, 7).map(function (d) {
@@ -5211,7 +5212,7 @@ function lfSave() {
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
   if (typeof iclSoon === 'function') iclSoon();
-  if (typeof acSoon === 'function') acSoon();
+  acRoom = kept ? 1 : 0; if (typeof acSoon === 'function') acSoon();
   return kept;
 }
 /* TWO TABS, ONE RECORD. A save writes the whole of it, so a tab left open wrote its old copy over a workout logged in another. What this tab last read or wrote is kept (lfSeen), and when what is stored is no longer that, somebody else has saved: their changes are taken in first. A workout they added is added, one they deleted goes unless it was changed here, and one deleted here stays deleted. Everything else is taken setting by setting, and a thing changed in both is as this tab has it. */
@@ -6040,7 +6041,7 @@ function lfOb() {
     }); }); });
   };
   lfOb.foot();
-  $('#lfObGo', o).addEventListener('click', function () { if (acBusy) return; buzz(12); go(1); });
+  $('#lfObGo', o).addEventListener('click', function () { acStop(); buzz(12); go(1); });
   /* NOTHING OPENS OVER THE START, on request ("you can remove any of the pop-ups that are inside the intro"). A new phone: the copy in iCloud comes straight back, since asking for it is what the press was, and it is only ever added to what is here. With none there, a page to paste the backup somebody kept */
   $('#lfObWas', o).addEventListener('click', function () {
     buzz(8); var b = this, page = function () { b.disabled = false; if (at === 'wel') turn('was', 0, 1); }; if (!iclCan()) { page(); return; } b.disabled = true;
@@ -15587,8 +15588,8 @@ function lfApplyBackup(txt, sh) {
   /* A LIST CALLED wo IS NOT ENOUGH: another app's file has one too, and it put forty workouts aside for none. One with workouts in it has to give at least one this app can read, and an empty one has to be a record of this app's, which always says its unit or its goal. A backup damaged in places still comes back with everything that can be read. */
   if (o.wo.length ? !lfClean(o).wo.length : !(o.unit === 'kg' || o.unit === 'lb' || typeof o.goal === 'number')) { lfToast('That is not a backup'); return false; }
   var snap = JSON.stringify(S), mv = o.mv && typeof o.mv === 'object' ? o.mv : null;
-  /* a record put back by hand is not a list of what to delete from the account: the two are put together */
-  if (acMe) { acMe.b = null; acMe.rev = 0; acMe.sig = ''; acKeep(); }
+  /* a record put back by hand is not a list of what to delete from the account: the two are put together, and where they differ it is the backup that is believed */
+  var agreed = acMe && { b: acMe.b, rev: acMe.rev, sig: acMe.sig }, whose = acMe; if (acMe) { acMe.b = null; acMe.rev = 0; acMe.sig = ''; acMe.own = 1; acRaw = null; acKeep(); }
   S = lfClean(o); /* the splits are a list of their own built from it: left as they were, Home and Start used the wrong one until the app was opened again */ lfProgSync(); lfSave();
   if (mv && lfApplyMv(mv)) {
     /* friends, colour and the rest are read once at the start, so the page begins again with all of it in place */
@@ -15596,7 +15597,7 @@ function lfApplyBackup(txt, sh) {
     if (sh) sh.close(true); lfToast('Moved. Your workouts, streak and friends came with you.'); setTimeout(function () { location.reload(); }, 700); return true;
   }
   if (sh) sh.close(true); lfRender();
-  lfToast('Restored', function () { S = lfClean(JSON.parse(snap)); lfProgSync(); lfSave(); lfRender(); });
+  lfToast('Restored', function () { S = lfClean(JSON.parse(snap)); if (agreed && acMe === whose && acMe.own) { Object.assign(acMe, agreed); delete acMe.own; } lfProgSync(); lfSave(); acKeep(); lfRender(); });
   return true;
 }
 /* the web side: copy everything, and stop posting to friends from here */
@@ -15870,19 +15871,24 @@ document.addEventListener('visibilitychange', function () { if (document.hidden 
    WHAT STAYS ON THE PHONE is what iCloud was never given (ICL_NO): the cycle, body weight, the day's log and anything from Apple Health. The policy says so; the card did, and it was taken off on request.
    TWO PHONES ON ONE ACCOUNT follow the rules two tabs already do (lfTwoTabs). Each save says which one it was made on, so a phone that is behind is told and puts the two together. What was last agreed is kept as one short number a thing (acMe.b), since a second whole copy could fill the phone: with it a workout deleted on one phone goes from the other, and without it nothing is ever taken away.
    Only drawn in an app that can do it: the iPhone app signed for Apple, and Google once the server has its ID. */
-var ACK = 'lift.acct.v1', AC_L = ['wo', 'ex', 'rt'], acG = '', acBusy = 0, acGo = null, acMore = 0, acT = 0, acAt = 0, acTo = 0;
+var ACK = 'lift.acct.v1', ACO = 'lift.acct.old.v1', AC_L = ['wo', 'ex', 'rt', 'pg'], acG = '', acBusy = 0, acGo = null, acMore = 0, acT = 0, acAt = 0, acTo = 0, acCut = 0, acWire = null, acRaw = null, acRoom = 1, acLk = 0, acNew = 0;
 var acMe = (function () { var o; try { o = JSON.parse(localStorage.getItem(ACK)); } catch (e) {} return o && /^[ag]$/.test(o.p) && /^[0-9a-f]{64}$/.test(o.id) && /^[0-9a-f]{64}$/.test(o.t) ? o : null; })();
 var AC_IA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.365 12.790c-.02-2.360 1.930-3.490 2.020-3.550-1.100-1.610-2.810-1.830-3.420-1.850-1.460-.15-2.850.86-3.590.86-.74 0-1.880-.84-3.090-.82-1.590.02-3.060.93-3.880 2.350-1.650 2.870-.42 7.120 1.190 9.450.79 1.140 1.730 2.420 2.960 2.370 1.190-.05 1.640-.77 3.080-.77s1.840.77 3.100.74c1.280-.02 2.090-1.160 2.870-2.310.9-1.320 1.280-2.600 1.300-2.670-.03-.01-2.490-.96-2.540-3.800zM14 5.850c.66-.8 1.100-1.900.98-3-.95.04-2.090.63-2.770 1.420-.61.7-1.140 1.830-1 2.900 1.060.09 2.130-.53 2.790-1.320z"/></svg>';
 var AC_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.560 12.250c0-.78-.07-1.530-.2-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.98 7.280-2.660l-3.570-2.770c-.98.66-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860l3.660-2.840z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.56 4.210 1.640l3.150-3.150C17.450 2.090 14.970 1 12 1A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></svg>';
 function acCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.signIn && lfCaps.apple); }
-function acKeep() { try { if (acMe) localStorage.setItem(ACK, JSON.stringify(acMe)); else localStorage.removeItem(ACK); } catch (e) {} }
+/* WHAT WAS AGREED IS ONLY WRITTEN DOWN WHEN THE WORKOUTS WERE. On a phone out of room the workouts could not be kept but this could, and the next open read them as deleted here and took them out of the account */
+function acKeep() { try { if (!acMe) localStorage.removeItem(ACK); else if (acRoom) localStorage.setItem(ACK, JSON.stringify(acMe)); } catch (e) {} }
+/* signed out: what was last agreed is put by, as it stands in storage beside the record it is about. Coming back to the same account it says which of the two has changed since. Without it this phone's old copy won, over newer edits, and brought back what had been deleted */
+function acOff() { try { var m = JSON.parse(localStorage.getItem(ACK)); if (m && m.b && m.rev) localStorage.setItem(ACO, JSON.stringify({ id: m.id, c: m.c, rev: m.rev, b: m.b })); } catch (e) {} acMe = null; acRaw = null; acKeep(); }
+function acOld(id, c) { try { var o = JSON.parse(localStorage.getItem(ACO)); return o && o.id === id && o.c === c && o.rev > 0 && o.b && o.b.l && o.b.k ? o : null; } catch (e) { return null; } }
 function acBtns(i) { return '<button type="button" class="ob-go is-si" data-ac="a"' + (i ? ' style="--i:0"' : '') + '>' + AC_IA + '<span>Continue with Apple</span></button>' + (acG ? '<button type="button" class="ob-go is-dk is-si" data-ac="g"' + (i ? ' style="--i:1"' : '') + '>' + AC_IG + '<span>Continue with Google</span></button>' : ''); }
 /* whether Google's button will work is for the server to say, so it can be turned on without a new version. Asked as the app opens, and remembered for a phone with no signal */
 function acAsk() {
   if (!acCan()) return; try { acG = localStorage.getItem('lift.acg.v1') || ''; } catch (e) {}
   fetch(FR_URL + '/v1/acct').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j) return; var g = typeof j.g === 'string' && /^[\w-]+\.apps\.googleusercontent\.com$/.test(j.g) ? j.g : '', was = acG; acG = g; try { localStorage.setItem('lift.acg.v1', g); } catch (e) {} if (g !== was) acPaint(); }).catch(function () {});
 }
-function acFetch(m, q, body) { return fetch(FR_URL + '/v1/acct/' + q, { method: m, headers: Object.assign(acMe ? { Authorization: 'Bearer ' + acMe.id + '.' + acMe.t } : {}, body ? { 'Content-Type': 'application/json' } : {}), body: body || undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); }); }
+/* an answer that never comes is no signal, in the end: twenty seconds, and a minute where a whole record is on its way */
+function acFetch(m, q, body) { var w = typeof AbortController === 'function' ? new AbortController() : null, t = w && setTimeout(function () { w.abort(); }, m === 'GET' || m === 'PUT' ? 60000 : 20000), off = function () { clearTimeout(t); if (acWire === w) acWire = null; }; acWire = w; return fetch(FR_URL + '/v1/acct/' + q, { method: m, signal: w ? w.signal : undefined, headers: Object.assign(acMe ? { Authorization: 'Bearer ' + acMe.id + '.' + acMe.t } : {}, body ? { 'Content-Type': 'application/json' } : {}), body: body || undefined }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); }).then(function (x) { off(); return x; }, function (e) { off(); throw e; }); }
 /* one short number for a thing, the same for the same thing on every phone: a thing is always read through lfClean first, which puts it together in one order */
 function acH(v) {
   var t = JSON.stringify(v) || '', a = 0xdeadbeef, b = 0x41c6ce57; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
@@ -15892,75 +15898,114 @@ function acH(v) {
 function acTidy(o) { var mv = o.mv; o = lfClean(o); ICL_NO.forEach(function (k) { delete o[k]; }); o.wo = o.wo.filter(function (w) { return w.src !== 'garmin'; }); if (mv && typeof mv === 'object') o.mv = mv; return o; }
 function acPack() { return acTidy(JSON.parse(lfMoveBundle())); }
 function acIx(l) { var o = {}; (l || []).forEach(function (x) { if (x) o[x.id] = x; }); return o; }
+function acEven(a, b) { var n = 0; return Object.keys(a).every(function (k) { n++; return typeof a[k] === 'object' ? !!b[k] && acEven(a[k], b[k]) : a[k] === b[k]; }) && n === Object.keys(b).length; }
 function acBase(o) { var b = { l: {}, k: {} }; AC_L.forEach(function (k) { var q = b.l[k] = {}; (o[k] || []).forEach(function (x) { q[x.id] = acH(x); }); }); Object.keys(o).forEach(function (k) { if (AC_L.indexOf(k) < 0 && k !== 'mv') b.k[k] = acH(o[k]); }); return b; }
-/* A PHONE THAT HAS LOST ITS RECORD HAS NOT DELETED IT. With most of what was agreed gone from here at once, what was agreed is forgotten, and the account gives it all back */
-function acLost(m) { var w = acMe.b && acMe.b.l && acMe.b.l.wo, ids = w ? Object.keys(w) : [], h = acIx(m.wo); if (ids.length < 5 || ids.filter(function (i) { return h[i]; }).length * 2 >= ids.length) return false; acMe.b = null; acMe.rev = 0; return true; }
-/* what the account has, put together with what is here. Returns true when friends or colours came with it, which are read once at the start */
+/* A PHONE THAT HAS LOST ITS RECORD HAS NOT DELETED IT: nothing in it at all, not even that it was ever set up. What was agreed is forgotten, and the account gives it all back */
+function acLost() { if (!acMe.b || !acMe.b.l || S.setup || S.wo.length || !Object.keys(acMe.b.l.wo || {}).length) return false; acMe.b = null; acMe.rev = 0; return true; }
+/* WHAT IS SENT KEEPS WHAT THIS VERSION CANNOT READ. A phone still on an older Solva cleans away anything a newer one has added, and saved the rest over it. So a thing it has not changed goes back exactly as it came, and a setting it has never heard of goes with it */
+function acWeave(o, n) {
+  if (!acRaw || !acMe.b || !acMe.rev || acRaw.rev !== acMe.rev) return JSON.stringify(o);
+  /* what was agreed is what the account's own reads as here */
+  var R = JSON.parse(acRaw.s), h = acMe.b, out = {};
+  Object.keys(o).forEach(function (k) {
+    if (k === 'mv') { out.mv = o.mv; return; }
+    if (AC_L.indexOf(k) < 0) { out[k] = k in R && h.k[k] === n.k[k] ? R[k] : o[k]; return; }
+    var q = acIx(R[k]); out[k] = o[k].map(function (x) { return q[x.id] && h.l[k][x.id] === n.l[k][x.id] ? q[x.id] : x; });
+  });
+  Object.keys(R).forEach(function (k) { if (!(k in out) && !(k in h.k) && k !== 'mv' && AC_L.indexOf(k) < 0 && ICL_NO.indexOf(k) < 0) out[k] = R[k]; });
+  return JSON.stringify(out);
+}
+/* NOTHING COMES IN WHILE UNDO CAN STILL BE PRESSED. It puts the whole record back as it was, and a workout another phone had just sent went with it, from the account too */
+function acStill() { return new Promise(function (f) { (function w() { if ($('.lf-toast button')) setTimeout(w, 250); else f(); })(); }); }
+/* what the account has, put together with what is here. Returns true when friends or colours came with it, which are read once at the start.
+   With what was last agreed (B), each side's changes since are both kept. Without it, which is a phone new to the account, everything either has is kept, and where the same thing differs it is the side with more workouts that is believed: a tie is the account's, and a backup just put back by hand (own) is the phone's */
 function acMerge(o) {
-  var T = acTidy(o), M = acPack(), B = acMe.b, map = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); }, lead = T.wo.length >= M.wo.length, fresh = !M.wo.length;
-  var both = function (a, b) { return a === undefined ? b : map(a) && map(b) ? Object.assign({}, b, a) : a; };
+  var T = acTidy(o), M = acPack(), B = acMe.b, map = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); }, lead = !acMe.own && T.wo.length >= M.wo.length, fresh = !M.wo.length;
+  var by = function (l, f) { var q = {}; (l || []).forEach(function (x) { q[f ? x[f] : x] = x; }); return q; };
+  var both = function (k, a, b) {
+    if (a === undefined || b === undefined) return a === undefined ? b : a; if (map(a) && map(b)) return Object.assign({}, b, a);
+    /* days a freeze was used on, and the goal each week had: a list of days, so both are kept */
+    if (k !== 'fz' && k !== 'fzd' && k !== 'gh') return a; var f = k === 'gh' ? 'w' : '', q = Object.assign(by(b, f), by(a, f)); return Object.keys(q).sort().map(function (z) { return q[z]; });
+  };
   AC_L.forEach(function (k) {
-    var t = acIx(T[k]), m = acIx(M[k]), w = B && B.l[k] || null;
+    var t = acIx(T[k]), m = acIx(M[k]), w = B && (B.l[k] || {}) || null; S[k] = S[k] || [];
     S[k] = S[k].filter(function (x) { return !m[x.id] || t[x.id] || !w || !w[x.id] || w[x.id] !== acH(m[x.id]); });
     /* the same object, filled in again: a sheet open on it is holding it */
-    if (w) S[k].forEach(function (x) { var q = t[x.id]; if (!q || !m[x.id] || acH(m[x.id]) !== w[x.id] || acH(q) === w[x.id]) return; Object.keys(x).forEach(function (z) { delete x[z]; }); Object.assign(x, q); });
+    S[k].forEach(function (x) { var q = t[x.id], hm, hq; if (!q || !m[x.id]) return; hm = acH(m[x.id]); hq = acH(q); if (hm === hq || (w ? hm !== w[x.id] || hq === w[x.id] : !lead)) return; Object.keys(x).forEach(function (z) { delete x[z]; }); Object.assign(x, q); });
     (T[k] || []).forEach(function (x) { if (!m[x.id] && !(w && w[x.id] && w[x.id] === acH(x))) S[k].push(x); });
   });
+  if (!S.pg.length) delete S.pg;
   S.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); });
   Object.keys(Object.assign({}, T, M)).forEach(function (k) {
-    if (AC_L.indexOf(k) >= 0 || k === 'mv') return; var hm = acH(M[k]), ht = acH(T[k]), w = B && B.k[k], v; if (hm === ht) return;
-    if (B) { if (ht === (w || acH(undefined))) return; v = hm === (w || acH(undefined)) ? T[k] : both(M[k], T[k]); } else v = lead ? both(T[k], M[k]) : both(M[k], T[k]);
+    if (AC_L.indexOf(k) >= 0 || k === 'mv') return; var hm = acH(M[k]), ht = acH(T[k]), no = acH(undefined), w = B && B.k[k] || no, v; if (hm === ht) return;
+    if (B) { if (ht === w) return; v = hm === w ? T[k] : both(k, M[k], T[k]); } else v = lead ? both(k, T[k], M[k]) : both(k, M[k], T[k]);
     if (v === undefined) delete S[k]; else S[k] = v;
   });
   var mv = map(o.mv) && !B ? o.mv : null, moved = false;
   if (mv) moved = lfApplyMv(fresh ? mv : FRS.on ? {} : { fr: mv.fr });
-  acMe.b = acBase(T); lfProgSync(); lfSave();
+  acMe.b = acBase(T); delete acMe.own; acNew++; lfProgSync(); lfSave();
   return moved;
 }
+/* friends, the colour and the look are read once as the page starts, so it starts again: once nobody is in the middle of anything, a workout above all */
+function acAgain() { if (act || stack.length || $('#lfOb') || !lfQuiet(900)) { setTimeout(acAgain, 1500); return; } location.reload(); }
 /* ONE AT A TIME, and whatever asks meanwhile is done straight after. pull: look first whether another phone has saved */
 function acSync(pull) {
   clearTimeout(acT); acT = 0; if (!acMe) return Promise.resolve(false);
   if (acGo) { acMore = 1; return acGo; }
   var moved = false, tries = 0, me = acMe;
-  var out = function (s) { if (me !== acMe) return false; if (s === 401) { acMe = null; acKeep(); acPaint(); lfToast('Signed out of your account. Your workouts are still on this iPhone.'); } else { acMe.no = s === 413 ? 2 : 1; acKeep(); acPaint(); } return false; };
-  var take = function () { return acFetch('GET', 'me?rev=' + (acMe.b ? acMe.rev : 0)).then(function (r) {
-    if (me !== acMe) return false; if (r.s !== 200) return out(r.s); if (r.j.same) { acMe.at = r.j.at; return true; }
-    if (r.j.o && typeof r.j.o === 'object' && Array.isArray(r.j.o.wo)) moved = acMerge(r.j.o) || moved; acMe.rev = r.j.rev; acMe.sig = ''; acMe.n = r.j.n; acMe.at = r.j.at; return true;
-  }); };
-  var put = function () {
-    var o = acPack(); if (acLost(o)) return take().then(function (y) { return y && put(); });
-    var js = JSON.stringify(o), sig = acH(js); if (sig === acMe.sig) return true; if (!S.setup && !o.wo.length) return true;
-    return acFetch('PUT', 'me?base=' + acMe.rev + '&n=' + o.wo.length, js).then(function (r) {
-      if (me !== acMe) return false; if (r.s === 409 && tries++ < 4) return take().then(function (y) { return y && put(); });
-      if (r.s !== 200) return out(r.s); acMe.rev = r.j.rev; acMe.n = r.j.n; acMe.at = r.j.at; acMe.sig = sig; acMe.b = acBase(o); return true;
+  var out = function (s) { if (me !== acMe) return false; if (s === 401) { acOff(); acPaint(); lfToast('Signed out of your account. Your workouts are still on this iPhone.'); } else { acMe.no = s === 413 ? 2 : 1; acKeep(); acPaint(); } return false; };
+  /* all: the whole of it, even when it is the one this phone last saw */
+  var take = function (all) { return acFetch('GET', 'me?rev=' + (acMe.b && !all ? acMe.rev : 0)).then(function (r) {
+    if (me !== acMe || acCut) return false; if (r.s !== 200) return out(r.s); if (r.j.same) { acMe.n = r.j.n; acMe.at = r.j.at; me.in = 1; return true; }
+    return acStill().then(function () {
+      if (me !== acMe || acCut) return false;
+      if (r.j.o && typeof r.j.o === 'object' && Array.isArray(r.j.o.wo)) { var raw = JSON.stringify(r.j.o); moved = acMerge(r.j.o) || moved; acRaw = { rev: r.j.rev, s: raw }; }
+      acMe.rev = r.j.rev; acMe.sig = ''; acMe.n = r.j.n; acMe.at = r.j.at; me.in = 1; return true;
     });
+  }); };
+  /* years of workouts are a few pieces of work and not one: a breath between them, so nothing on the screen waits. o is the record as it was at the first of them */
+  var rest = function (v) { return new Promise(function (f) { setTimeout(function () { f(v); }, 24); }); };
+  var put = function () {
+    if (acLost()) return take().then(function (y) { return y && put(); });
+    var o = acPack(), sig = acH(JSON.stringify(o)); if (sig === acMe.sig) return true; if (!S.setup && !o.wo.length) return true;
+    return rest().then(function () { var n = acBase(o);
+    /* only what this phone has and the account has not is worth a save: two phones that each looked were saving it back to each other for ever */
+    if (acMe.rev && acMe.b && acEven(acMe.b, n)) { acMe.sig = sig; return true; }
+    if (acMe.rev && (!acRaw || acRaw.rev !== acMe.rev) && tries++ < 4) return take(1).then(function (y) { return y && put(); });
+    return rest().then(function () { return acWeave(o, n); }).then(rest).then(function (js) { return me !== acMe || acCut ? false : acFetch('PUT', 'me?base=' + acMe.rev + '&n=' + o.wo.length, js).then(function (r) {
+      if (me !== acMe) return false; if (r.s === 409 && tries++ < 4) return take().then(function (y) { return y && put(); });
+      if (r.s !== 200) return out(r.s); acMe.rev = r.j.rev; acMe.n = r.j.n; acMe.at = r.j.at; acMe.sig = sig; acMe.b = n; acRaw = { rev: r.j.rev, s: js }; return true;
+    }); }); });
   };
   acAt = pull ? Date.now() : acAt;
-  acGo = Promise.resolve(pull && !acLost(acPack()) ? take() : true).then(function (y) { return y && put(); }).then(function (y) { if (y && me === acMe) { delete acMe.no; acKeep(); acPaint(); } return y; }, function () { return out(0); }).then(function (y) {
-    acGo = null; if (moved) { setTimeout(function () { location.reload(); }, 900); return y; }
+  acGo = Promise.resolve(pull && !acLost() ? take() : true).then(function (y) { return y && put(); }).then(function (y) { if (y && me === acMe) { delete acMe.no; acKeep(); acPaint(); } return y; }, function () { return acCut ? false : out(0); }).then(function (y) {
+    acGo = null; if (moved) { setTimeout(acAgain, 900); return y; }
     if (acMore) { acMore = 0; acSoon(); } return y;
   });
   return acGo;
 }
 /* after a save, once nothing is being pressed or is moving. Never in a workout that is going: it is not in the record until it is finished */
 function acSoon() { if (!acMe || acT || acTo) return; acT = setTimeout(function w() { if (act || !lfQuiet(900) && !document.hidden) { acT = setTimeout(w, 1500); return; } acSync(); }, 2500); }
-function acLook() { if (!acMe || act || document.hidden || Date.now() - acAt < 60000) return; var was = acH(S); acSync(1).then(function (y) { if (!y || acH(S) === was) return; var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName) || act || stack.length) return; lfRender(); }); }
+function acLook() { if (!acMe || act || document.hidden || Date.now() - acAt < 60000) return; if (!lfQuiet(900)) { clearTimeout(acLk); acLk = setTimeout(acLook, 1500); return; } var was = acNew; acSync(1).then(function (y) { if (!y || acNew === was) return; var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName) || act || stack.length) return; lfRender(); }); }
 document.addEventListener('visibilitychange', function () { if (document.hidden) { if (acT && !act) acSync(); } else setTimeout(acLook, 700); });
-/* THE PRESS. Signing in is all or nothing: with the signal lost half way the phone is as it was, and says so. back: their workouts were in the account, new: it had nothing in it */
+/* Skip while it is still going, or a page closed on it: whatever comes back is let go of */
+function acStop() { if (!acBusy) return; acCut = 1; if (acWire) try { acWire.abort(); } catch (e) {} }
+/* THE PRESS. Until what the account has is here, signing in is all or nothing: with the signal lost the phone is as it was, and says so. Once it is here they are signed in, and what is left to save waits for signal. back: their workouts were in the account, new: it had nothing in it */
 function acIn(p, w) {
-  if (acBusy || !acCan()) return Promise.resolve(''); acBusy = 1; var bs = $$('[data-ac]', w), had = S.wo.length, on = bs.filter(function (b) { return b.dataset.ac === p; })[0], sp = on && $('span', on), tx = sp && sp.textContent;
+  if (acBusy || !acCan()) return Promise.resolve(''); acBusy = 1; acCut = 0; var bs = $$('[data-ac]', w), had = S.wo.length, on = bs.filter(function (b) { return b.dataset.ac === p; })[0], sp = on && $('span', on), tx = sp && sp.textContent;
   bs.forEach(function (b) { b.disabled = true; });
-  var end = function (v, t) { acBusy = 0; bs.forEach(function (b) { b.disabled = false; }); if (sp) sp.textContent = tx; if (t) lfToast(t); return v; };
+  var end = function (v, t) { if (acCut) { v = t = ''; } acBusy = acCut = 0; bs.forEach(function (b) { b.disabled = false; }); if (sp) sp.textContent = tx; if (t) lfToast(t); return v; };
   return LF_WGT.signIn({ p: p, client: p === 'g' ? acG : '' }).then(function (r) {
-    if (!r || !r.ok || !r.jwt) return end('', r && r.why === 'cancel' ? '' : r && r.why === 'net' ? 'No signal. Try again in a minute.' : (p === 'a' ? 'Apple' : 'Google') + ' could not sign you in. Try again.');
+    if (acCut) return end(''); if (!r || !r.ok || !r.jwt) return end('', r && r.why === 'cancel' ? '' : r && r.why === 'net' ? 'No signal. Try again in a minute.' : (p === 'a' ? 'Apple' : 'Google') + ' could not sign you in. Try again.');
     if (sp) sp.textContent = 'Signing in\u2026';
     return acFetch('POST', 'in', JSON.stringify({ p: p, jwt: r.jwt, nonce: r.nonce, code: r.code || '' })).then(function (q) {
       if (q.s !== 200 || !q.j.t) return end('', q.s === 401 ? 'That sign-in did not go through. Try again.' : 'Signing in is not working right now. Try again in a minute.');
-      acMe = { p: p, id: q.j.id, t: q.j.t, rev: 0, n: 0, at: 0, sig: '', b: null };
-      var full = q.j.rev > 0; acTo = 1;
-      return acSync(full ? 1 : 0).then(function (y) {
-        acTo = 0; if (full && !y || !acMe) { acMe = null; acKeep(); return end('', 'No signal. Try again in a minute.'); }
-        acKeep(); buzz([40, 26, 60]); return end(full && acMe.n ? 'back' : 'new', '');
+      var full = q.j.rev > 0, old = full && acOld(q.j.id, q.j.c), me = acMe = { p: p, id: q.j.id, t: q.j.t, c: q.j.c, rev: old && old.rev <= q.j.rev ? old.rev : 0, n: 0, at: 0, sig: '', b: old && old.rev <= q.j.rev ? old.b : null };
+      if (acCut) { acFetch('POST', 'out').catch(function () {}); acMe = null; return end(''); } acTo = 1; acRaw = null;
+      return acSync(full ? 1 : 0).then(function () {
+        acTo = 0; if (me !== acMe) return end('', 'No signal. Try again in a minute.');
+        if (full && !me.in) { acFetch('POST', 'out').catch(function () {}); acMe = null; acKeep(); return end('', 'No signal. Try again in a minute.'); }
+        /* it is here: too late to have been skipped */ acCut = 0; delete me.in; acKeep(); buzz([40, 26, 60]); return end(full && acMe.n ? 'back' : 'new', '');
       });
     });
   }).catch(function () { acTo = 0; return end('', 'No signal. Try again in a minute.'); }).then(function (v) { if (v) v = { v: v, had: had }; return v; });
@@ -15976,13 +16021,13 @@ function acFill(w) {
     $$('[data-ac]', w).forEach(function (b) { b.addEventListener('click', function () { acIn(b.dataset.ac, w).then(function (r) { if (!r) return; acFill(w); lfRender(); var n = acMe ? acMe.n : 0; lfToast(!n ? 'Signed in. Your workouts will be saved as you log them.' : r.v === 'back' && !r.had ? 'Your workouts are back' : 'Signed in. ' + acWos(n) + ' in your account.'); }); }); });
   } else {
     var h = el('<div class="ac-h">' + (acMe.p === 'a' ? AC_IA : AC_IG) + '<div><b></b><span></span></div></div>'); $('b', h).textContent = 'Signed in with ' + (acMe.p === 'a' ? 'Apple' : 'Google');
-    $('span', h).textContent = acMe.no === 2 ? 'Too much to save. Use Copy a backup.' : acMe.no ? 'Waiting for signal' : !acMe.at ? 'Starts with your first workout' : acWos(acMe.n) + ' \u00b7 saved ' + acWhen(); w.appendChild(h);
+    $('span', h).textContent = !acRoom ? 'This iPhone is out of room' : acMe.no === 2 ? 'Too much to save. Use Copy a backup.' : acMe.no ? 'Waiting for signal' : !acMe.at ? 'Starts with your first workout' : acWos(acMe.n) + ' \u00b7 saved ' + acWhen(); w.appendChild(h);
   }
   if (!acMe) return;
   var two = el('<div class="icl-2"><button type="button" class="lf-btn" id="lfAcOut">Sign out</button><button type="button" class="lf-btn is-bad" id="lfAcDel">Delete account</button></div>'); w.appendChild(two);
-  $('#lfAcOut', two).addEventListener('click', function () { var b = this; b.disabled = true; acSync().then(function () { var gone = acMe ? acFetch('POST', 'out') : null; acMe = null; acKeep(); acFill(w); lfRender(); lfToast('Signed out. Your workouts are still on this iPhone.'); if (gone) gone.catch(function () {}); }); });
+  $('#lfAcOut', two).addEventListener('click', function () { var b = this; b.disabled = true; acSync().then(function () { var gone = acMe ? acFetch('POST', 'out') : null; acOff(); acFill(w); lfRender(); lfToast('Signed out. Your workouts are still on this iPhone.'); if (gone) gone.catch(function () {}); }); });
   $('#lfAcDel', two).addEventListener('click', function () { lfAsk('Delete your account?', (acMe.n ? 'The ' + acWos(acMe.n) + ' saved in it will be deleted. ' : '') + 'Everything on this iPhone stays.', 'Delete account', function () {
-    acTo = 1; (acGo || Promise.resolve()).then(function () { return acFetch('DELETE', 'me'); }).then(function (r) { acTo = 0; if (r.s !== 200 && r.s !== 401) throw 0; acMe = null; acKeep(); acFill(w); lfRender(); lfToast('Account deleted'); }).catch(function () { acTo = 0; lfToast('No signal, so nothing was deleted. Try again in a minute.'); });
+    acTo = 1; (acGo || Promise.resolve()).then(function () { return acFetch('DELETE', 'me'); }).then(function (r) { acTo = 0; if (r.s !== 200 && r.s !== 401) throw 0; /* this phone's key no longer works, so nothing was deleted and it must not say so */ if (r.s === 401) acOff(); else { acMe = null; acRaw = null; acKeep(); try { localStorage.removeItem(ACO); } catch (e) {} } acFill(w); lfRender(); lfToast(r.s === 401 ? 'You were signed out, so nothing was deleted. Sign in again to delete it.' : 'Account deleted', null, '', r.s === 401 ? 5000 : 0); }).catch(function () { acTo = 0; lfToast('No signal, so nothing was deleted. Try again in a minute.'); });
   }); });
 }
 function acPaint() { var w = $('.ac-w'); if (w && !acBusy) acFill(w); if (lfOb.foot) lfOb.foot(); }

@@ -1061,11 +1061,13 @@ const kv = () => {
     const C = require('crypto'), sha = (t) => C.createHash('sha256').update(t).digest('hex'), b64 = (x) => Buffer.from(x).toString('base64url');
     const mk = (kid) => { const k = C.generateKeyPairSync('rsa', { modulusLength: 2048 }); return { kid, priv: k.privateKey, jwk: Object.assign(k.publicKey.export({ format: 'jwk' }), { kid, use: 'sig', alg: 'RS256' }) }; };
     const A = mk('apple1'), A2 = mk('apple2'), G = mk('goog1'), X = mk('apple1');
-    const GID = '123-abc.apps.googleusercontent.com', nonce = 'ab'.repeat(32), now = () => Math.floor(Date.now() / 1000);
+    const GID = '123-abc.apps.googleusercontent.com', now = () => Math.floor(Date.now() / 1000);
+    /* the number a press is made for is good once, so there is a new one after every sign-in that worked */
+    let nonce = 'ab'.repeat(32); const turn = () => { nonce = C.randomBytes(32).toString('hex'); };
     const tok = (k, b, h) => { const t = b64(JSON.stringify(Object.assign({ alg: 'RS256', kid: k.kid }, h))) + '.' + b64(JSON.stringify(b)); return t + '.' + C.sign('RSA-SHA256', Buffer.from(t), k.priv).toString('base64url'); };
     const ap = (o) => Object.assign({ iss: 'https://appleid.apple.com', aud: 'com.nikorapullin.lift', exp: now() + 600, iat: now(), sub: '001.sam', nonce: sha(nonce) }, o);
     const gg = (o) => Object.assign({ iss: 'https://accounts.google.com', aud: GID, exp: now() + 3600, iat: now(), sub: '117', nonce: sha(nonce) }, o);
-    const store = () => { const m = new Map(); return { m, get: async (k) => m.get(k), put: async (k, v) => { if (typeof k === 'object') Object.keys(k).forEach((q) => m.set(q, structuredClone(k[q]))); else m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, deleteAll: async () => { m.clear(); } }; };
+    const store = () => { const m = new Map(); return { m, /* a copy, and not at once, as the real one does: handing back the thing itself hid two phones saving over each other */ get: async (k) => { await new Promise(setImmediate); return structuredClone(m.get(k)); }, put: async (k, v) => { if (typeof k === 'object') Object.keys(k).forEach((q) => m.set(q, structuredClone(k[q]))); else m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); }, deleteAll: async () => { m.clear(); } }; };
     const hubs = new Map(), ns = { idFromName: (n) => n, get: (id) => { if (!hubs.has(id)) { const st = store(); hubs.set(id, { st, h: new LiveHub({ storage: st }) }); } return { fetch: (u, i) => hubs.get(id).h.fetch(new Request(u, i)) }; } };
     const real = globalThis.fetch, went = []; let keys = [A.jwk], down = false;
     globalThis.fetch = async (u, i) => { u = String(u); went.push([u, i && i.body]); if (down) throw new Error('down');
@@ -1073,7 +1075,7 @@ const kv = () => {
       if (u.endsWith('/auth/token')) return new Response(JSON.stringify({ refresh_token: 'rt-sam' })); if (u.endsWith('/auth/revoke')) return new Response('', { status: 200 }); return new Response('', { status: 404 }); };
     env = { SCHED: kv(), LIVE: ns };
     const raw = (m, p, o = {}) => worker.fetch(new Request('https://w.dev' + p, { method: m, headers: Object.assign({ Origin: 'capacitor://localhost' }, o.t ? { Authorization: 'Bearer ' + o.t } : {}), body: o.body }), env);
-    const inn = async (p, jwt, n, code) => { const q = await raw('POST', '/v1/acct/in', { body: JSON.stringify({ p, jwt, nonce: n === undefined ? nonce : n, code }) }); return { s: q.status, b: await q.json() }; };
+    const inn = async (p, jwt, n, code) => { const q = await raw('POST', '/v1/acct/in', { body: JSON.stringify({ p, jwt, nonce: n === undefined ? nonce : n, code }) }); if (q.status === 200) turn(); return { s: q.status, b: await q.json() }; };
     ok('account: the app is told which buttons will work, and Google is off until its ID is set', await (await raw('GET', '/v1/acct')).text() === '{"a":1,"g":""}');
     ok('account: with no Google ID a Google token is refused, however good', (await inn('g', tok(G, gg()))).s === 401);
     env.GOOGLE_IOS = GID; ok('account: and once it is, the app is given it', (await (await raw('GET', '/v1/acct')).json()).g === GID);
@@ -1104,6 +1106,14 @@ const kv = () => {
     q = await put(T, 3, { wo: [] }, 0); ok('account: a smaller one after it leaves no old parts behind', q.s === 200 && [...box.keys()].filter((k) => k[0] === 'r').length === 1 && JSON.stringify((await get(T)).b.o) === '{"wo":[]}');
     ok('account: what is not a record, or is cut short, is refused', (await put(T, 4, 'hello')).s === 400 && (await put(T, 4, '{"wo":[')).s === 400 && (await put(T, 4, '')).s === 400);
     ok('account: one over the ceiling is refused whole, even when it ends on a bracket', (await put(T, 4, '{' + '\u20ac}'.repeat(1600000) + '}')).s === 413 && (await get(T)).b.rev === 4);
+    /* TWO PHONES AT THE VERY SAME MOMENT: one is told to put the two together, and is never told yes over the other */
+    { const n0 = nonce, same = tok(A, ap()), first = await inn('a', same, n0), re = await inn('a', same, n0); ok('account: a sign-in works once: the same one sent again by anybody is refused', first.s === 200 && re.s === 401 && !re.b.t, JSON.stringify(re)); }
+    { const m0 = (await inn('a', tok(A, ap({ sub: '009.race' })))).b, m1 = (await inn('a', tok(A, ap({ sub: '009.race' })))).b, a = m0.id + '.' + m0.t, b = m1.id + '.' + m1.t; ok('account: when it was made comes with it, so one deleted and made again can be told apart', m0.c > 1e12 && m0.c === m1.c, [m0.c, m1.c]); let both = 0, lost = 0;
+      for (let i = 0; i < 12; i++) { const r = (await get(a)).b.rev, z = await Promise.all([put(a, r, { wo: [{ id: 'a' + i }] }, 1), put(b, r, { wo: [{ id: 'b' + i }] }, 1)]), said = z.filter((x) => x.s === 200).length; if (said !== 1) both++; const at = (await get(a)).b, id = z[0].s === 200 ? 'a' + i : 'b' + i; if (at.rev !== r + 1 || at.o.wo[0].id !== id) lost++; }
+      ok('account: two phones saving at the same moment: one is taken, the other is turned away, and the one taken is the one kept', !both && !lost, [both, lost]);
+      const dev = hubs.get('acct:' + m0.id).st.m.get('a').dev.length, r1 = (await get(a)).b.rev, tk = tok(A, ap({ sub: '009.race' })), z = await Promise.all([put(a, r1, { wo: [] }, 0), inn('a', tk)]); ok('account: and one signing in as another saves is not thrown out by it', z[0].s === 200 && z[1].s === 200 && hubs.get('acct:' + m0.id).st.m.get('a').dev.length === dev + 1 && (await get(z[1].b.id + '.' + z[1].b.t)).s === 200);
+      const box9 = hubs.get('acct:' + m0.id).st.m, h9 = box9.get('a'), day = Math.floor(Date.now() / 864e5); box9.set('a', Object.assign({}, h9, { w: [day, 500] })); const r2 = (await get(a)).b.rev, no = await put(a, r2, { wo: [] }, 0); box9.set('a', Object.assign({}, box9.get('a'), { w: [day - 1, 500] })); const yes = await put(a, r2, { wo: [] }, 0);
+      ok('account: five hundred saves in a day is the end of it until the next', no.s === 429 && yes.s === 200, [no.s, yes.s]); await raw('DELETE', '/v1/acct/me', { t: a }); }
     /* WHO MAY READ IT */
     const other = g1.b.id + '.' + g1.b.t;
     ok('account: nobody reads it with no key, a wrong key, or their own key on its name', (await get('')).s === 401 && (await get(one.b.id + '.' + '0'.repeat(64))).s === 401 && (await get(one.b.id + '.' + g1.b.t)).s === 401 && (await put(one.b.id + '.' + g1.b.t, 4, { wo: [] })).s === 401 && (await raw('DELETE', '/v1/acct/me', { t: one.b.id + '.' + g1.b.t })).status === 401 && (await get(other)).b.o === null);

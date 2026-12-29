@@ -555,7 +555,7 @@ async function aiSay(req, env) {
    thousand writes a day for everybody together, and can be a minute behind,
    which on a second phone reads as a workout that never saved. */
 const AC_APPLE = 'com.nikorapullin.lift';
-const AC_MAX = 6 * 1024 * 1024, AC_PART = 400000, AC_DEV = 20;
+const AC_MAX = 6 * 1024 * 1024, AC_PART = 400000, AC_DEV = 20, AC_DAY = 500;
 const AC_ISS = {
   a: { jwks: 'https://appleid.apple.com/auth/keys', iss: ['https://appleid.apple.com'] },
   g: { jwks: 'https://www.googleapis.com/oauth2/v3/certs', iss: ['https://accounts.google.com', 'accounts.google.com'] },
@@ -618,7 +618,8 @@ async function acRoute(req, env, url, p) {
     const id = await sha256hex('solva:' + q.p + ':' + sub), t = Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) => x.toString(16).padStart(2, '0')).join('');
     let rt = '';
     if (q.p === 'a' && acTell(env) && typeof q.code === 'string' && q.code.length < 2048) { try { const r = await (await acAsk(env, 'token', { grant_type: 'authorization_code', code: q.code })).json(); if (typeof r.refresh_token === 'string') rt = r.refresh_token.slice(0, 2048); } catch (e) {} }
-    const a = await (await acHub(env, id, 'in', { method: 'POST', body: JSON.stringify({ p: q.p, h: await sha256hex(t), rt }) })).json();
+    const a = await (await acHub(env, id, 'in', { method: 'POST', body: JSON.stringify({ p: q.p, h: await sha256hex(t), rt, u: await sha256hex(q.nonce) }) })).json();
+    if (a.error) return json(req, a, 401);
     return json(req, Object.assign({ id, t }, a));
   }
   const m = /^Bearer ([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(req.headers.get('Authorization') || '');
@@ -649,18 +650,28 @@ export class LiveHub {
   constructor(state) { this.state = state; }
   /* ONE PERSON'S ACCOUNT. a: which button, when, the phones that are signed in (a hash of each one's token) and how many times it has been saved. The record is beside it in parts, since one value can hold two megabytes. A SAVE SAYS WHICH ONE IT WAS MADE ON (base): when another phone has saved since, it is turned away with 409, and the app puts the two together rather than one wiping the other. */
   async acct(req, url) {
+    /* ONE AT A TIME, FROM THE LOOK TO THE SAVE. While a body is still arriving the object is free to answer somebody else, so two phones that both looked, and then waited, were both told yes and one workout was gone from everywhere. The body is read first, and everything after it stands in a line */
+    const body = req.method === 'PUT' || req.method === 'POST' ? await req.text() : '', run = () => this.acctDo(req.method, url, body), r = (this.line || Promise.resolve()).then(run, run);
+    this.line = r.catch(() => {}); return r;
+  }
+  async acctDo(method, url, body) {
     const S = this.state.storage, J = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
-    const op = url.pathname.slice(6), h = url.searchParams.get('h') || '', a = (await S.get('a')) || null, face = (x) => ({ rev: x.rev, n: x.n, at: x.at });
+    /* c: when this account was made. One deleted and made again is another account, and a phone has to be able to tell */
+    const op = url.pathname.slice(6), h = url.searchParams.get('h') || '', a = (await S.get('a')) || null, face = (x) => ({ rev: x.rev, n: x.n, at: x.at, c: x.c });
     if (op === 'in') {
-      const q = await req.json(), x = a || { p: q.p, c: Date.now(), rev: 0, n: 0, at: 0, k: 0, dev: [] };
-      x.dev = x.dev.concat([{ h: q.h, at: Date.now() }]).slice(-AC_DEV); if (q.rt) x.rt = q.rt;
+      const q = JSON.parse(body), x = a || { p: q.p, c: Date.now(), rev: 0, n: 0, at: 0, k: 0, dev: [] };
+      /* a sign-in works once: the number one press was made for is not taken again */
+      if ((x.u || []).includes(q.u)) return J({ error: 'not signed' }, 401);
+      x.u = (x.u || []).concat([q.u]).slice(-AC_DEV); x.dev = x.dev.concat([{ h: q.h, at: Date.now() }]).slice(-AC_DEV); if (q.rt) x.rt = q.rt;
       await S.put('a', x); return J(Object.assign({ p: x.p }, face(x)));
     }
     if (!a || !/^[0-9a-f]{64}$/.test(h) || !a.dev.some((d) => d.h === h)) return J({ error: 'signed out' }, 401);
     if (op === 'out') { a.dev = a.dev.filter((d) => d.h !== h); await S.put('a', a); return J({ ok: true }); }
-    if (req.method === 'DELETE') { await S.deleteAll(); return J({ rt: a.rt || '' }); }
-    if (req.method === 'PUT') {
-      const base = +url.searchParams.get('base'), t = await req.text(); if (base !== a.rev) return J({ error: 'moved', rev: a.rev }, 409);
+    if (method === 'DELETE') { await S.deleteAll(); return J({ rt: a.rt || '' }); }
+    if (method === 'PUT') {
+      const base = +url.searchParams.get('base'), t = body, day = Math.floor(Date.now() / 864e5); if (base !== a.rev) return J({ error: 'moved', rev: a.rev }, 409);
+      /* more saves in a day than anybody trains: an account cannot be used to run the bill up */
+      if (a.w && a.w[0] === day && a.w[1] >= AC_DAY) return J({ error: 'too often' }, 429); a.w = [day, a.w && a.w[0] === day ? a.w[1] + 1 : 1];
       const parts = []; for (let i = 0; i < t.length; i += AC_PART) parts.push(t.slice(i, i + AC_PART));
       const was = a.k; Object.assign(a, { rev: a.rev + 1, n: +url.searchParams.get('n') || 0, at: Date.now(), k: parts.length });
       /* all in one go: the object writes them together or not at all */
