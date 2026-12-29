@@ -96,7 +96,7 @@ Single-file apps that share a design system:
   to press, a finger pressing it, one line saying it, and Try it at the end, which goes there. They are made with
   the app's own classes and words, so a button that is moved or renamed is changed here too.
   NOTHING IN ONE EVER GOES EMPTY, on report ("it's quite glitchy"): each loop and each page went by way of
-  black. A take is a layer that fades in whole over the last one (`play`), a page leaving fades off the one
+  black. A take is a layer that fades in whole over the last one, which goes once that is whole and never by a clock (`play`), a page leaving fades off the one
   under it, the ring and the finger are laid over the screen and never part of a button, and the finger comes
   up beside what it presses and leaves. A new step says what happens and never how long it lasts.
   Quick actions is your split with its seven days on a card, then two columns of one

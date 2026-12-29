@@ -43,6 +43,10 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
 
   ok('one take goes into the next and one page into another with nothing empty in between', [0, 1, 2, 3].every((i) => seen['g' + i].f > 200 && !seen['g' + i].bad), [0, 1, 2, 3].map((i) => seen['g' + i]));
 
+  /* a slow phone: it stands still for almost a second as one step goes to the next, and the picture that was there waits for the new one all the same. Timed by a clock, it was gone first and the screen went black */
+  await into(a.p, 'split'); const slow = await a.p.evaluate(() => new Promise((ok) => { document.querySelector('#lfTuNext').click(); const t = performance.now(); while (performance.now() - t < 900); let f = 0, bad = 0, two = 0; const go = () => { const l = [...[...document.querySelectorAll('.tu-st')].pop().querySelectorAll('.tu-in')]; f++; if (!l.some((x) => +getComputedStyle(x).opacity > .99)) bad++; if (l.length > 1) two++; if (performance.now() - t < 2600) requestAnimationFrame(go); else ok({ f, bad, two, left: l.length }); }; requestAnimationFrame(go); })); await out(a.p);
+  ok('on a phone that stops for a moment the old picture still waits for the new one', slow.f > 20 && !slow.bad && slow.left === 1, slow);
+
   /* what leaves fades: Chromium drops a transition on anything an entrance still holds, so a menu, its dim and a sheet each went in one frame */
   await into(a.p, 'swap'); const gone = await a.p.evaluate(() => new Promise((ok) => { const r = {}, t0 = performance.now(); const go = () => { for (const [k, q] of [['menu', '.tr-menu'], ['dim', '.tu-dm'], ['sheet', '.tu-sh']]) { const e = [...document.querySelectorAll('.tu-in ' + q)].find((x) => x.classList.contains('is-off')); if (e) { const o = +getComputedStyle(e).opacity; if (o > .05 && o < .95) r[k] = (r[k] || 0) + 1; } } if (performance.now() - t0 > 5600) ok(r); else requestAnimationFrame(go); }; go(); })); await out(a.p);
   ok('a menu, its dim and a sheet fade away and are not gone in a frame', gone.menu > 3 && gone.dim > 3 && gone.sheet > 3, gone);

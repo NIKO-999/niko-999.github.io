@@ -15178,8 +15178,8 @@ function lfTutOpen(q) {
     k = Math.min(st.clientHeight / 348 || 1, (st.clientWidth || 326) / 300);
     inn = el('<div class="tu-in"></div>'); inn.style.width = (st.clientWidth || 326) / k + 'px'; inn.style.height = (st.clientHeight || 348) / k + 'px'; inn.style.transform = 'scale(' + k + ')'; inn.innerHTML = s.h() + '<i class="tu-o"></i><i class="tu-f"></i>'; if (old && !still) inn.classList.add('is-new');
     A.f = inn.lastChild; A.o = A.f.previousSibling; A.one = A.up = 0; st.appendChild(inn); s.r(A); st.dataset.n = +(st.dataset.n || 0) + 1;
-    if (!old) return; var bye = function () { was.forEach(function (n) { n.remove(); }); }; if (still) { bye(); return; }
-    /* everything under it stays until it is whole: Next pressed while one take was still coming in took the one under it away, and that was a blink */
+    if (!old) return; var me = inn, bye = function () { if (!still && me.isConnected && +getComputedStyle(me).opacity < .995) { setTimeout(bye, 60); return; } was.forEach(function (n) { n.remove(); }); }; if (still) { bye(); return; }
+    /* everything under it stays until it is whole: Next pressed while one take was still coming in took the one under it away, and that was a blink. It is asked whether it is whole and never timed: on a slow phone the fade was not over when the clock was, and it went black */
     void inn.offsetWidth; inn.classList.remove('is-new'); setTimeout(bye, 700);
   }
   function show(i) {
