@@ -5665,9 +5665,9 @@ function lfSheet(o) {
     var btn = hit && hit.closest('.lf-sheet button');
     if (btn) btn.click();
   });
-  /* Pull down to put it away, from the grab bar or the head. NOT A PAGE: it has its way back, and pulled by its name it came away from the top of the screen with nothing behind it (reported) */
+  /* Pull down to put it away, from the grab bar or the head. NOTHING THAT IS THE WHOLE SCREEN, a page or the workout: it has its way back, and pulled by its name it came away from the top of the screen with nothing behind it (reported) */
   var y0 = null, dy = 0;
-  function down(e) { if (pg || e.target.closest('input, button:not(.lf-grab)')) return; y0 = e.clientY; dy = 0; sh.classList.add('is-drag'); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} }
+  function down(e) { if (sh.offsetTop < 1 && sh.offsetHeight > innerHeight - 2 || e.target.closest('input, button:not(.lf-grab)')) return; y0 = e.clientY; dy = 0; sh.classList.add('is-drag'); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} }
   function move(e) { if (y0 === null) return; var was = dy > 90; dy = Math.max(0, e.clientY - y0); if (dy > 90 !== was) buzz(24); sh.style.transform = 'translateY(' + dy + 'px)'; }
   function up() { if (y0 === null) return; y0 = null; sh.classList.remove('is-drag'); sh.style.transform = ''; if (dy > 90) api.close(); }
   [$('.lf-grab', sh), $('.lf-sh-hd', sh)].forEach(function (h) {
@@ -8167,7 +8167,7 @@ function lfOpenSession() {
   $('#lfSsDn', head).addEventListener('click', function () { if (sessSheet) sessSheet.close(); });
   var hdr = twb && $('.lf-sh-bd', sessSheet.el); if (hdr) hdr.parentNode.insertBefore(twb, hdr);
   lfFrLiveChip();
-  /* PUTTING IT AWAY: the arrow at the top left, the top pulled down, or Escape. It was a handle alone while this was a sheet; a whole screen needs a way out you can see. */
+  /* PUTTING IT AWAY: the arrow at the top left, or Escape. It was a handle alone while this was a sheet; a whole screen needs a way out you can see, and is not pulled down by its top any more, on request. */
   var discardAsk = function () {
     lfAsk('Discard this workout?', 'Every set logged in it goes, and there is no way back.', 'Discard', function () {
       act = null; lfLockStop(); lfSaveAct(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender();
