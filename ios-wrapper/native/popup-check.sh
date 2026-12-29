@@ -1,0 +1,24 @@
+#!/bin/bash
+# Apple's sign-in box and Apple's Allow box, seen coming up on a simulated iPhone: bash ios-wrapper/native/popup-check.sh <out folder>. Needs a Mac with Xcode. The app is the real one, with a made-up ID; no signing, no upload.
+set -eo pipefail
+OUT="$1"; mkdir -p "$OUT"; cd "$(dirname "$0")/.."; ID=solva.popups
+sed -i '' "s/com.yourname.lift/$ID/" capacitor.config.json
+npm install --silent; npm install --silent ./capacitor-widget-bridge
+sh build-www.sh; npx cap add ios; npx cap sync ios
+grep -q LiftWidgetsPlugin ios/App/App/capacitor.config.json
+gem list xcodeproj -i >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
+ruby native/popup-check.rb
+P=ios/App/App/Info.plist
+/usr/libexec/PlistBuddy -c "Add :LiftApple bool true" "$P"; /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Dark" "$P"
+D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(k,x['udid'],x['name']) for k in sorted(d,key=lambda k:[int(n) for n in k.split('iOS-')[-1].split('-')] if 'iOS-' in k else [0]) if 'iOS-' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']];print(l[-1][1]);print(l[-1],file=sys.stderr)")
+xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b >/dev/null
+cd ios/App; DD="$(mktemp -d)"
+xcodebuild build-for-testing -workspace App.xcworkspace -scheme PopUps -configuration Debug -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | head -40; tail -30 "$DD/build.log"; exit 1; }
+echo "--- what the app is allowed"; codesign -d --entitlements :- "$DD"/Build/Products/Debug-iphonesimulator/App.app 2>&1 | head -20 || true
+BAD=0
+for T in test1Apple test2Allow test3Refused; do
+  xcrun simctl uninstall "$D" $ID || true
+  TEST_RUNNER_SHOTS="$OUT" xcodebuild test-without-building -workspace App.xcworkspace -scheme PopUps -destination "id=$D" -derivedDataPath "$DD" -only-testing:PopUps/PopUps/$T > "$DD/$T.log" 2>&1 || BAD=1
+  echo "=== $T"; grep -E "error:|passed|failed|APPLE ALERT|ALLOW BOX|label:" "$DD/$T.log" | sort -u | head -40 || true
+done
+ls "$OUT"; exit $BAD

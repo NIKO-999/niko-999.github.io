@@ -151,6 +151,11 @@ jobs:
           codesign --force --sign - --entitlements App/App.entitlements "$APP"
           echo "--- the app, after"; codesign -d --entitlements :- "$APP" 2>&1 | head -30
           echo "--- a widget, after"; codesign -d --entitlements :- "$APP"/PlugIns/*.appex 2>&1 | head -12
+          # without this Apple's sign-in box never opens on the phone, and nothing before the phone would say so
+          if [ "${{ inputs.signin }}" = true ]; then
+            codesign -d --entitlements :- "$APP" 2>/dev/null | grep -q com.apple.developer.applesignin || { echo "The app is not signed for Sign in with Apple"; exit 1; }
+            /usr/libexec/PlistBuddy -c "Print :LiftApple" "$APP/Info.plist" | grep -qx true || { echo "The app does not know it can sign in with Apple"; exit 1; }
+          fi
 
       - name: Send it to TestFlight
         working-directory: ios-wrapper/ios/App
