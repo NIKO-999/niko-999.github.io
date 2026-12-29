@@ -769,6 +769,11 @@ Single-file apps that share a design system:
   moving like it's idle"). It was a grey speech bubble, two lines and a press for the rest. Typed words have no ball. A TICK
   THERE IS A WHITE MARK WITH A SOFT LIGHT BEHIND IT, picked off three (sand ticks, and the total written in sand, were the others),
   in the app's colour, and red on the page that removes.
+  A WORD HEARD WRONG IS PUT RIGHT WHERE IT STANDS (`fuSaidFix`, `fuSaidRedo`), on request ("what if the ai miss hears you"): the
+  words over the list are pressed, the one under the finger is picked out to be typed over, and Done reads the sentence again.
+  A pencil after the last word is all that says so. While it is open the button at the foot is Done and the list is out of
+  reach: nothing is logged off words that are not yet right. A row whose words did not change is the row you had, choices and
+  all; the meal, the day, a removal or a question come out of the new words as if they had been said.
   SAY "REMOVE" WHILE TALKING AND WHAT WAS JUST SAID GOES (`SAY_WIPE`, `fuSayWiped`), on request ("in case I can see that it's
   wrong"): the words go back into the sand, it says Removed. Go again, and it goes on listening. Only where the word ends what was said and
   nothing follows for 0.8 s; a sentence that OPENS on remove is still about the day, and nothing logged is ever touched by it.

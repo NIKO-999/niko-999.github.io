@@ -632,6 +632,14 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-said { display: flex; align-items: flex-start; gap: 14px; margin: 4px 0 18px; color: color-mix(in srgb, var(--sand) 74%, transparent); font-size: 13px; line-height: 1.45; text-align: left; }
 .fu-said > .fu-orb { flex: none; width: 54px; height: 54px; margin-left: -4px; animation: fuOrbS 5.6s ease-in-out infinite; } .fu-said > span { flex: 1; min-width: 0; align-self: center; overflow-wrap: anywhere; }
 .fu-lbl-said > .fu-said { margin: 14px 0 6px; }
+/* A WORD HEARD WRONG IS PUT RIGHT WHERE IT STANDS: the words are pressed and are a box of the same words, with no
+   box drawn round it, only a line of light under. The list they made waits, faint, until they are done */
+.fu-saidb { flex: 1; min-width: 0; align-self: center; min-height: 54px; padding: 0; text-align: left; font-size: 13px; line-height: 1.45; } .fu-saidb > span { overflow-wrap: anywhere; }
+.fu-saidb i { font-style: normal; } .fu-saidb i.is-w { white-space: nowrap; } .fu-saidb .fu-ic { width: 14px; height: 14px; margin: 0 0 -2px 7px; opacity: .8; }
+.fu-saidi { flex: 1; min-width: 0; align-self: center; display: block; margin: 0; padding: 6px 0 9px; border: 0; border-radius: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sand) 62%, transparent), transparent) left bottom / 100% 1px no-repeat; color: var(--sand); caret-color: var(--log); font-size: 16px; font-weight: 400; line-height: 1.4; resize: none; outline: none; overflow: hidden; }
+.fu-saidi::selection { background: color-mix(in srgb, var(--log) 46%, transparent); color: var(--ink); }
+#fuSayBody > *, #fuRmBody > *, #fuSayAgain, #fuRmAgain { transition: opacity .22s ease; }
+.fu-sheet.is-fix #fuSayBody > :not(.fu-said), .fu-sheet.is-fix #fuRmBody > :not(.fu-said), .fu-sheet.is-fix #fuSayAgain, .fu-sheet.is-fix #fuRmAgain { opacity: .22; pointer-events: none; }
 @keyframes fuOrbS { 0%, 100% { transform: translate(0, 1.5px); } 28% { transform: translate(1.2px, -2.5px) scale(1.03); } 55% { transform: translate(-.6px, 2px) scale(.985); } 80% { transform: translate(-1.4px, -1.5px) scale(1.015); } }
 @media (prefers-reduced-motion: reduce) { .fu-said > .fu-orb { animation: none; } }
 #fuSayList .fu-frw.is-out > .fu-row, #fuRmList .fu-frw.is-out > .fu-row { opacity: .45; }
@@ -2555,6 +2563,8 @@ function fuKeepInView() {
   for (var p = t; p && p !== bd; p = p.parentElement) if (getComputedStyle(p).position === 'sticky') return;
   /* a box with its name in it is in view when both are */
   var r = (t.closest('.fu-png > div, .fu-pnf') || t).getBoundingClientRect(), b = bd.getBoundingClientRect(), pad = 12;
+  /* a long sentence with the keyboard up is taller than what is left: the line being changed is what has to show */
+  if (t.tagName === 'TEXTAREA' && r.height > b.height - 2 * pad) { var y = r.top + r.height * (t.selectionEnd || 0) / (t.value.length || 1); r = { top: Math.max(r.top, y - 30), bottom: Math.min(r.bottom, y + 30) }; }
   if (r.bottom > b.bottom - pad) bd.scrollTop += r.bottom - b.bottom + pad;
   else if (r.top < b.top + pad) bd.scrollTop -= b.top + pad - r.top;
 }
@@ -3834,6 +3844,79 @@ function fuSaidBub(text, id, how) {
   w.firstChild.textContent = text; w.setAttribute('aria-label', (how || 'You said') + ' ' + text);
   if (!how || how === 'You said') { w.insertBefore(el(fuOrbArt()), w.firstChild); fuBall(w.firstChild); } return w;
 }
+/* ONE WORD HEARD WRONG IS ONE WORD PUT RIGHT, on request ("what if the AI mishears you"): the whole of it had to be
+   said again. The words at the top of the list are pressed; the one under the finger is picked out, so what is typed
+   takes its place, and Done reads the sentence again. While it is open the button at the foot is Done and nothing on
+   the page can be logged or taken off, since what is listed is not yet what was said. Escape leaves it as it was, a
+   press beside it is Done, and nothing changed is nothing done. at() is the sheet, redo(words) what is done with them,
+   and false from it means this page stays */
+function fuSaidFix(w, text, go, at, paint, redo) {
+  var sp = w.lastElementChild, bt = el('<button type="button" class="fu-saidb"></button>'), f = null, api = { on: false }, down = false;
+  var cut = text.search(/\S+$/), last = document.createElement('i');
+  bt.setAttribute('aria-label', 'Change what was heard'); sp.textContent = text.slice(0, cut); last.textContent = text.slice(cut); if (text.length - cut < 20) last.className = 'is-w'; last.insertAdjacentHTML('beforeend', IC.pen); sp.appendChild(last);
+  w.insertBefore(bt, sp); bt.appendChild(sp);
+  /* the word under the finger, as a place in the text; between words the nearer, and off the end of them, or with a
+     keyboard, the end. By where each word stands, never by asking the browser what is under a point: an iPhone
+     answers that for words that can be selected, and those in a button cannot */
+  function word(ev) {
+    var n = text.length, re = /[^\s,]+/g, R = document.createRange(), m, best = 12, at = [n, n]; if (!ev || !ev.detail) return at;
+    while ((m = re.exec(text))) {
+      var t = m.index >= cut ? last.firstChild : sp.firstChild, o = m.index >= cut ? cut : 0; R.setStart(t, m.index - o); R.setEnd(t, m.index + m[0].length - o);
+      [].forEach.call(R.getClientRects(), function (q) { var d = Math.max(q.left - ev.clientX, ev.clientX - q.right, q.top - ev.clientY, ev.clientY - q.bottom); if (d < best) { best = d; at = [m.index, m.index + m[0].length]; } });
+    }
+    return at;
+  }
+  /* what is under it glides to where it goes: the words are a size larger while they are changed */
+  function slide(turn) {
+    var K = [], x = w.nextElementSibling; for (; x; x = x.nextElementSibling) if (x.offsetHeight) K.push([x, x.getBoundingClientRect().top]);
+    turn(); if (fuReduced() || !w.animate) return;
+    K.forEach(function (q) { var d = q[1] - q[0].getBoundingClientRect().top; if (Math.abs(d) > .5) q[0].animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' }); });
+  }
+  function soft(x) { if (!fuReduced() && x.animate) x.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 240, easing: 'ease' }); }
+  function grow() { f.style.height = 'auto'; f.style.height = f.scrollHeight + 'px'; }
+  function here() { var s0 = at(); return !!s0 && w.isConnected && stack[stack.length - 1] === s0; }
+  function open(ev) {
+    var sel = word(ev), s0 = at(); if (api.on || !here() || s0.busy) return; api.on = true;
+    f = document.createElement('textarea'); f.className = 'fu-saidi'; f.rows = 1; f.value = text; f.setAttribute('aria-label', 'What you said'); f.setAttribute('enterkeyhint', 'done'); f.setAttribute('autocapitalize', 'none'); f.setAttribute('autocomplete', 'off'); f.maxLength = 600;
+    slide(function () { bt.replaceWith(f); grow(); }); soft(f); f.focus({ preventScroll: true }); try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {}
+    s0.el.classList.add('is-fix'); s0.el.addEventListener('click', beside, true); paint();
+    f.addEventListener('input', grow);
+    f.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); done(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } });
+    /* the keyboard's own way out is Done too; the app put behind another is not */
+    f.addEventListener('blur', function () { var f0 = f; setTimeout(function () { if (api.on && f === f0 && document.activeElement !== f0 && document.visibilityState === 'visible' && document.hasFocus() && !down && here()) done(); }, 220); });
+  }
+  function shut() {
+    if (!api.on) return; api.on = down = false; var f0 = f, s0 = at(); slide(function () { f0.replaceWith(bt); }); soft(bt); f = null;
+    if (s0) { s0.el.classList.remove('is-fix'); s0.el.removeEventListener('click', beside, true); } go.removeAttribute('aria-label'); paint();
+  }
+  function done() {
+    if (!api.on) return; var v = f.value.replace(/\s+/g, ' ').trim(); if (!v || v === text) { shut(); return; }
+    var s0 = at(); api.on = false; s0.el.removeEventListener('click', beside, true); f.blur(); if (redo(v) === false) { api.on = true; shut(); }
+  }
+  function beside(e) { if (e.target.closest('button, a, .fu-saidi')) return; e.stopPropagation(); done(); }
+  bt.addEventListener('click', open);
+  /* the press that is Done is never the Log or the Remove that comes back in its place */
+  go.addEventListener('pointerdown', function (e) { down = api.on; if (down) e.preventDefault(); });
+  go.addEventListener('click', function (e) { if (!api.on && !down) return; down = false; e.stopImmediatePropagation(); done(); }, true);
+  api.go = function () { go.disabled = false; go.textContent = 'Done'; go.setAttribute('aria-label', 'Done'); };
+  return api;
+}
+/* the words as they were put right: read again from the start, so a removal can come out of what was heard as a food,
+   or a question. A row whose words did not change is the row you had, with whatever you chose for it, and a food you
+   picked by hand stays picked where only its amount was put right */
+function fuSaidRedo(v, sh, meal, k, o, was) {
+  var m0 = o.at ? o.at[0] : meal, k0 = o.at ? o.at[1] : k, p = { back: o.back, done: o.done, at: [m0, k0] };
+  if (fuSayRm(v)) { fuSwap(sh, function () { return fuSayRmSheet(m0, fuSayDay(v, k0), v, p); }); return true; }
+  var q = fuStatRead(v); if (q) { fuOrbOpen(m0, k0, { q: q, ask: v, over: true }); return false; }
+  var now = fuSayItems(v), left = (was || []).slice(), key = function (it) { return JSON.stringify([it.said, it.g, it.n, it.u, it.sz, it.quick, it.qm, it.water, it.newFd ? it.newFd.per : 0]); }, kept = false;
+  now.forEach(function (it, i) { for (var j = 0; j < left.length; j++) if (key(left[j]) === key(it)) { now[i] = left[j]; left.splice(j, 1); kept = true; return; } });
+  now.forEach(function (it) {
+    if (it.quick || it.water != null || it.newFd || (was || []).indexOf(it) >= 0) return;
+    for (var j = 0; j < left.length; j++) { var x = left[j]; if (x.said !== it.said || !x.fd || x.quick || x.newFd || x.near || (x.cands && x.cands[0] === x.fd)) continue; it.fd = x.fd; it.ent = fuSayEnt(x.fd, it); it.on = true; it.near = false; it.amt = false; it.look = x.look; fuSayBig(it); left.splice(j, 1); kept = true; return; }
+  });
+  now.touched = !!(was && was.touched && kept); p.items = now;
+  fuSwap(sh, function () { return fuSaySheet(fuSayMeal(v) || m0, fuSayDay(v, k0), v, p); }); return true;
+}
 /* THE WORDS IN THE BOX ARE THE WORDS THAT ARE USED. The phone's reader
    sends what it has so far, over and over, and two things it does lost
    them: its last answer, after the microphone is stopped, can come back
@@ -4867,10 +4950,10 @@ function fuOrbOpen(meal, k, o) {
     if (!text && r.wiped) { if (!r.pressed && !r.failed) { go(true); return; } say('Removed', true, 'Tap to go again'); return; }
     if (!text) { say('Didn\u2019t catch that', true, 'Tap to try again'); return; }
     var op = fuSayOpen(text); if (op) { opens(op, text); return; }
-    if (fuSayRm(text)) { to(function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, {}); }); return; }
+    if (fuSayRm(text)) { to(function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, { at: [meal, k] }); }); return; }
     var q = fuStatNext(text, last) || fuStatRead(text); if (q) { if (q.ab[0] === '?') wonder(text, fuSayDay(text, k)); else show(q, text); return; }
     if (!fuSayParse(text).length && !S.ai) { say('No food in that', true, 'Tap to try again'); return; }
-    to(function () { return fuSaySheet(fuSayMeal(text) || meal, fuSayDay(text, k), text, {}); });
+    to(function () { return fuSaySheet(fuSayMeal(text) || meal, fuSayDay(text, k), text, { at: [meal, k] }); });
   }
   /* the words go back into the sand before it says so, and new ones coming in take their place at once */
   var wp = 0;
@@ -5797,11 +5880,12 @@ function fuSayRmItems(text, meal, k, names) {
 function fuSayRmSheet(meal, k, text, o) {
   o = o || {};
   var items = fuSayRmItems(text, meal, k, o.names) || [], b = el('<div id="fuRmBody"></div>'), sh;
-  b.appendChild(fuSaidBub(text, 'fuRmSaid'));
+  var bub = fuSaidBub(text, 'fuRmSaid'); b.appendChild(bub);
   var list = el('<div class="fu-list" id="fuRmList"></div>'); b.appendChild(list);
-  var go = el('<button type="button" class="fu-btn is-log" id="fuRmGo"></button>');
+  var go = el('<button type="button" class="fu-btn is-log" id="fuRmGo"></button>'), fix = fuSaidFix(bub, text, go, function () { return sh; }, paintGo, function (v) { return fuSaidRedo(v, sh, meal, k, o, null); });
   function picked() { return items.filter(function (it) { return it.x && it.on; }); }
   function paintGo() {
+    if (fix.on) { fix.go(); return; }
     var p = picked(), kk = 0; p.forEach(function (it) { kk += fuEntMac(it.x).k; });
     go.disabled = !p.length;
     go.textContent = p.length ? 'Remove ' + (p.length === 1 ? '1 food' : p.length + ' foods') + ' \u00b7 ' + fuE(kk) + ' ' + fuEU() : 'Nothing to remove';
@@ -5897,7 +5981,7 @@ function fuSaySheet(meal, k, text, o) {
   o = o || {};
   var items = o.items || fuSayItems(text, o.typed), b = el('<div id="fuSayBody"></div>'), sh;
   function again() { return fuSaySheet(meal, k, text, Object.assign({}, o, { items: items })); }
-  b.appendChild(fuSaidBub(text, 'fuSaid', o.typed ? 'You typed' : 'You said'));
+  var bub = fuSaidBub(text, 'fuSaid', o.typed ? 'You typed' : 'You said'), fix = null; b.appendChild(bub);
   if (fuSayMeals(text).length > 1) { var two = el('<p class="fu-note" id="fuSayTwo"></p>'); two.textContent = 'All of this goes to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase() + '. Untick the rest and add it after'; b.appendChild(two); }
   /* over the list, since the foot of twelve rows is off the screen, and by name, since the words go with the sheet */
   if (items.cut > 0) { var cutn = el('<p class="fu-note" id="fuSayCut"></p>'); cutn.textContent = 'Only the first 12 fit. Still to add: ' + (items.cutw || []).join(', '); b.appendChild(cutn); }
@@ -5929,16 +6013,20 @@ function fuSaySheet(meal, k, text, o) {
     if (!mine.length || items.touched || has < had || (has === had && mine.length === items.length && mine.every(function (it, i) { return items[i] && it.said === items[i].said; }))) { items.ai = mine.length ? 'same' : 'none'; }
     else { items.aiWas = mine.length < items.length ? items.length : 0; items.length = 0; mine.forEach(function (it) { items.push(it); }); items.ai = 'done'; fuSayLook(items); }
   }
+  /* THE LIST IS NOT CHANGED WHILE YOU ARE AWAY FROM IT: a row opened while the answer was out had its amount chosen
+     on a list the answer had already replaced, and the choice was gone. The answer is kept, and read when the list is
+     back: never a list you changed meanwhile, and never a second ask for the same words. Nor under words being put
+     right: it waits until they are left as they were, and with new words it is no answer at all */
+  function aiLand(f) {
+    if (!b.isConnected) { items.ai = ''; items.aiF = f; return; }
+    if (fix && fix.on) return new Promise(function (q) { setTimeout(q, 250); }).then(function () { return aiLand(f); });
+    aiTake(f);
+  }
   function aiAsk() {
     if (items.ai === 'busy') return;
     items.ai = 'busy'; aiPaint();
     fuAiFood(text).then(function (f) {
-      /* THE LIST IS NOT CHANGED WHILE YOU ARE AWAY FROM IT: a row opened while the answer was out had
-         its amount chosen on a list the answer had already replaced, and the choice was gone. The
-         answer is kept, and read when the list is back: never a list you changed meanwhile, and
-         never a second ask for the same words */
-      if (!b.isConnected) { items.ai = ''; items.aiF = f; return; }
-      aiTake(f);
+      return aiLand(f);
     }, function (e) { items.ai = e && (e.why === 'day' || e.why === 'you') ? e.why : 'fail'; }).then(function () { if (items.paint) items.paint(); });
   }
   /* the packets are the big list and can still be on their way in: a row with nothing is looked for again */
@@ -5956,7 +6044,9 @@ function fuSaySheet(meal, k, text, o) {
   }
   function picked() { return items.filter(function (it) { return it.fd && it.on; }); }
   function wet() { return items.reduce(function (a, it) { return a + (it.water != null && it.on ? it.water : 0); }, 0); }
+  if (!o.typed) fix = fuSaidFix(bub, text, go, function () { return sh; }, paintGo, function (v) { return fuSaidRedo(v, sh, meal, k, o, items); });
   function paintGo() {
+    if (fix && fix.on) { fix.go(); return; }
     var p = picked(), t = fuSum(p.map(ent)), ml = wet();
     go.disabled = !p.length && !ml;
     if (ml) {
@@ -6040,7 +6130,7 @@ function fuSaySheet(meal, k, text, o) {
   if (held) {
     /* the answer that landed while this list was away, once the list has settled on the screen */
     items.ai = 'busy';
-    setTimeout(function () { if (items.ai !== 'busy') return; if (!b.isConnected) { items.ai = ''; items.aiF = held; return; } aiTake(held); if (items.paint) items.paint(); }, 360);
+    setTimeout(function () { if (items.ai !== 'busy') return; Promise.resolve(aiLand(held)).then(function () { if (items.paint) items.paint(); }); }, 360);
   } else if (S.ai && !items.ai && !items.touched && stuck()) aiAsk();
   rows(); aiPaint();
   items.paint = function () { if (b.isConnected) { rows(); aiPaint(); paintGo(); } };
@@ -6123,13 +6213,13 @@ function fuAddSheet(meal, k, o) {
     if (r.unavailable) { fuToast('This iPhone cannot listen on its own yet. Turn on Dictation in Settings, under General, Keyboard'); return; }
     if (!text) { fuToast(wpd ? 'Removed. Tap the mic to go again' : 'Did not catch that. Tap the mic and say it again'); return; }
     /* a sentence that opens on remove, delete or undo is about what is already logged */
-    if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, { back: again, done: o.back }); }); return; }
+    if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, { back: again, done: o.back, at: [meal, k] }); }); return; }
     var op = pk ? null : fuSayOpen(text); if (op) { if (op.go === 'scan') tScan(); else { inp.value = op.q; paint(); inp.focus({ preventScroll: true }); } return; }
     /* a question is answered on the page that listens, over this one */
     var sq = fuStatRead(text); if (sq) { fuOrbOpen(meal, k, { q: sq, ask: text, over: true }); return; }
     if (!fuSayParse(text).length && !S.ai) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
     var to = fuSayMeal(text) || meal;
-    fuSwap(sh, function () { return fuSaySheet(to, fuSayDay(text, k), text, { back: again, done: o.back }); });
+    fuSwap(sh, function () { return fuSaySheet(to, fuSayDay(text, k), text, { back: again, done: o.back, at: [meal, k] }); });
   }
   function hearGo() {
     var P = fuNat('FuelWidgets'); if (!P || hearing) return;
