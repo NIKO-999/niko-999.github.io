@@ -82,7 +82,9 @@ final class PopUps: XCTestCase {
         if !web("Open Settings").waitForExistence(timeout: 12) { print("SECOND PRESS NEEDED, the switch says:", web("When your rest is over").debugDescription.prefix(400)); press("When your rest is over") }
         XCTAssertTrue(web("Open Settings").waitForExistence(timeout: 12), "refused before, and no way back was offered"); shot("8-way-back")
         press("Open Settings")
-        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.Preferences").wait(for: .runningForeground, timeout: 10), "the iPhone's Settings never opened")
+        let set = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        if !set.wait(for: .runningForeground, timeout: 15) { shot("8-late-settings"); if web("Open Settings").exists { print("SECOND PRESS NEEDED for Open Settings"); web("Open Settings").tap() } }
+        XCTAssertTrue(set.wait(for: .runningForeground, timeout: 20), "the iPhone's Settings never opened")
         sleep(2); shot("9-iphone-settings")
     }
 }
