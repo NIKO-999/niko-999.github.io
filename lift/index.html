@@ -3852,7 +3852,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .ob-hd button { height: 44px; min-width: 44px; display: grid; place-items: center; color: rgba(255, 255, 255, .74); font-size: 13.5px; font-weight: 500; } .ob-hd .lf-ic { width: 38px; height: 38px; padding: 10px; border-radius: 19px; background: rgba(255, 255, 255, .08); color: var(--ink); }
 .ob-hd i { flex: 1; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, .16); overflow: hidden; } .ob-hd i b { display: block; height: 100%; background: var(--ink); width: 0; transition: width .7s var(--oe); }
 /* THE NAME ON ITS OWN, on request: dust comes in from all round, writes it left to right and burns off, and the word glides up to its corner. No icon, no burst. It is a picture of the word, because the dust lands on that very picture (`lfObDust`) */
-#lfHello { position: fixed; inset: 0; z-index: 400; overflow: hidden; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; } #lfHello .hl-s { position: absolute; left: 0; top: 0; width: 402px; transform-origin: 0 0; } #lfHello .ob-c { width: 300px; height: 128px; transform: translate(51px, var(--cy)); } #lfHello .ob-c canvas { width: 300px; height: 128px; } #lfHello.is-out { opacity: 0; pointer-events: none; } /* the word goes, then the black: the two lay over each other and Home's own words could be read through it */ #lfHello.is-slow { transition: opacity 1s cubic-bezier(.4, 0, .3, 1); } #lfHello.is-go .hl-s { opacity: 0; transition: opacity .95s cubic-bezier(.4, 0, .55, 1); } #lfHello.is-quick { transition: opacity .26s ease; }
+#lfHello { position: fixed; inset: 0; z-index: 400; overflow: hidden; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; } #lfHello .hl-s { position: absolute; left: 0; top: 0; width: 402px; transform-origin: 0 0; } #lfHello .ob-c { width: 300px; height: 128px; transform: translate(51px, var(--cy)); } #lfHello .ob-c canvas { width: 300px; height: 128px; } #lfHello.is-out { opacity: 0; } #lfHello.is-thru { pointer-events: none; } /* the word goes, then the black: the two lay over each other and Home's own words could be read through it */ #lfHello.is-slow { transition: opacity 1s cubic-bezier(.4, 0, .3, 1); } #lfHello.is-go .hl-s { opacity: 0; transition: opacity .95s cubic-bezier(.4, 0, .55, 1); } #lfHello.is-quick { transition: opacity .26s ease; }
 .ob-c { position: absolute; left: 0; top: 0; width: 236px; height: 96px; transform-origin: 0 0; transform: translate(83px, var(--cy)); } .ob-c canvas { position: absolute; left: 0; top: 0; width: 236px; height: 96px; opacity: 0; } .ob-c .g { filter: blur(11px); }
 .ob-wel.i1 .ob-c .w { opacity: 1; } .ob-wel.i3 .ob-c { transform: translate(calc(26px - var(--nl, 36px) * .3542), calc(var(--t) + 16px)) scale(.3542); transition: transform 1s cubic-bezier(.5, .02, .16, 1); }
 .ob-du { position: absolute; left: 0; top: 0; width: 402px; height: 100%; pointer-events: none; }
@@ -5508,7 +5508,8 @@ function lfFlow() {
     for (var j = 0; j < 8; j++) { var a = to(Zn[j], Zv[j], Zt[j], 2.4); Zn[j] = a[0]; Zv[j] = a[1]; if (Math.abs(a[0] - Zt[j]) > .002 || Math.abs(a[1]) > .004) more = 1; } var b = to(off, offV, 0, 3.6); off = b[0]; offV = b[1]; if (Math.abs(off) > .3) more = 1;
     if (!more) { mv = 0; Zn = Zt.slice(); Zv = Zv.map(function () { return 0; }); off = offV = 0; } hold();
   }
-  function hold() { if (c) c.style.transform = off ? 'translate3d(0,' + (-off).toFixed(1) + 'px,0)' : ''; }
+  /* never lower than the top of the screen: a page that closed over one scrolled down held it there, and going straight to the top showed its cut edge with black over it */
+  function hold() { if (!c) return; var lo = !H ? 0 : H.className.indexOf('lf-glow') >= 0 ? lfPgY : H._y || 0, q = Math.max(off, -lo); c.style.transform = q ? 'translate3d(0,' + (-q).toFixed(1) + 'px,0)' : ''; }
   function still() { return lfReduced() || !!window.__lfCalm; }
   function make() {
     if (no || window.__lfCalm && !window.__lfBr) return false; /* the suite has no chip */ if (c) return !!g; c = document.createElement('canvas'); c.className = 'lf-br'; c.setAttribute('aria-hidden', 'true');
@@ -5843,17 +5844,18 @@ function lfObDust(cv, w0, w1, ic) {
 function lfHello(then) {
   var seen = 0; try { seen = sessionStorage.getItem('lift.hello.v1'); sessionStorage.setItem('lift.hello.v1', '1'); } catch (e) {}
   if (seen || lfReduced() || $('#lfOb') || lfBali.on || (window.__lfCalm || window.__lfNoIntro) && !window.__lfHello) { then(); return; }
-  var o = el('<div id="lfHello" aria-hidden="true"><div class="hl-s"><div class="ob-c"><canvas class="g"></canvas><canvas class="w"></canvas></div><canvas class="ob-du"></canvas></div></div>'), s = o.firstChild, w = innerWidth, h = innerHeight, K = w >= 600 ? Math.min(1.15, h / 850) : Math.min(w / 402, h / 690), H = h / K, DP = Math.min(2.5, (window.devicePixelRatio || 1) * K), D = null, t = 0, last = 0, tk = 0, land = 0, out = 0, gone = 0;
+  var o = el('<div id="lfHello" aria-hidden="true"><div class="hl-s"><div class="ob-c"><canvas class="g"></canvas><canvas class="w"></canvas></div><canvas class="ob-du"></canvas></div></div>'), s = o.firstChild, w = innerWidth, h = innerHeight, K = w >= 600 ? Math.min(1.15, h / 850) : Math.min(w / 402, h / 690), H = h / K, DP = Math.min(2.5, (window.devicePixelRatio || 1) * K), D = null, t = 0, last = 0, tk = 0, land = 0, out = 0, gone = 0, mine = 0;
   s.style.height = H + 'px'; s.style.transform = 'translateX(' + (w - 402 * K) / 2 + 'px) scale(' + K + ')'; s.style.setProperty('--cy', Math.round(H / 2 - 44 - LF_HL.h / 2) + 'px');
-  function end() { if (gone) return; gone = 1; if (D) D.end(); o.remove(); }
+  function end() { if (gone) return; gone = 1; if (D) D.end(); o.remove(); if (mine) { lfStkOn = 0; /* the week first, as it always was, and the month after it */ setTimeout(lfWeekSum, 120); } }
   /* FIRST IT FADES, SLOWLY, AND THEN HOME COMES UP, on request ("allow the thing to slowly fade out then it'll transition into the Home Screen"). While it is fading the black still takes every press, so a tap goes in at once and never lands on a page nobody can see */
   function leave(quick) { if (out > 1 || out && !quick) return; if (quick) { lift(1); return; } out = 1; o.classList.add('is-go'); setTimeout(lift, 980); }
-  function lift(quick) { if (out > 1) return; out = 2; quick = quick === 1; o.classList.add(quick ? 'is-quick' : 'is-slow', 'is-out'); setTimeout(end, quick ? 300 : 1080); then(); }
+  /* IT GOES ON TAKING PRESSES until Home can plainly be seen, and after a tap a little longer still: the second half of a double tap landed on Start and began a workout */
+  function lift(quick) { if (out > 1) return; out = 2; quick = quick === 1; o.classList.add(quick ? 'is-quick' : 'is-slow', 'is-out'); setTimeout(end, quick ? 480 : 1080); if (!quick) setTimeout(function () { o.classList.add('is-thru'); }, 640); lfStkOn = 0; then(1); if (!lfStkOn) mine = lfStkOn = 1; }
   function frame(T) {
     if (gone) return; requestAnimationFrame(frame); if (!D) return; /* by the clock, so a slow phone sees less of it and never longer */ t += last ? Math.min(.25, (T - last) / 1000) : .016; last = T; D.draw(t - .1, 201, H / 2 - 44, H, DP); if (out) return;
     var k = Math.floor((t - .6) / .085); if (k > tk && k < 6) { tk = k; buzz(5); } if (!land && t > 1.08) { land = 1; buzz(22); } if (t > 1.6) leave();
   }
-  o.addEventListener('click', function (e) { e.stopPropagation(); leave(1); }); document.body.appendChild(o);
+  o.addEventListener('click', function (e) { e.stopPropagation(); leave(1); }); /* everything that waits for the streak to play waits for this: the week and the month in review came up under it and were never seen arriving */ lfStkOn = 1; document.body.appendChild(o);
   /* the icon is the one on the Home Screen, in whatever colour was picked */
   var big = new Image(), pic = new Promise(function (ok) { big.onload = big.onerror = ok; big.src = 'icons/' + (lfBali.on ? 'solvas' : lfSknKey()) + '-l.webp'; });
   Promise.race([Promise.all([pic, document.fonts ? document.fonts.load('650 60px Inter').then(null, function () {}) : 0]), new Promise(function (ok) { setTimeout(ok, 900); })]).then(function () { if (!gone) D = lfObDust($('.ob-du', o), $('.w', o), $('.g', o), big.complete && big.naturalWidth ? big : lfAppIcon() || lfIcon()); }).then(null, function () { leave(1); });
@@ -15769,7 +15771,7 @@ function iclWhat() { return iclM.n + (iclM.n === 1 ? ' workout' : ' workouts'); 
 /* OFFERED ONCE A COPY, and never over something else that is open: on a new phone the questions about how you train wait for it, since the answers are in the copy */
 function iclOffer(i) {
   if (!iclHeld || iclUp || i > 40) return;
-  if (act || stack.length || document.querySelector('.lf-cv, .lf-ul, #lfForce, .lf-gq')) { setTimeout(function () { iclOffer(i + 1); }, 1500); return; }
+  if (act || stack.length || lfStkOn || document.querySelector('.lf-cv, .lf-ul, #lfForce, .lf-gq')) { setTimeout(function () { iclOffer(i + 1); }, 1500); return; }
   iclUp = true; if (!S.setup) { S.setup = true; lfSave(); }
   var b = el('<div class="icl-b"><p></p></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="iclGo">Restore</button>'), no = el('<button type="button" class="lf-btn is-full" id="iclNo">Not now</button>');
   $('p', b).textContent = iclWhat() + (iclM.last ? ', up to ' + iclDay(iclM.last) : '') + '.';
@@ -19512,7 +19514,7 @@ function lfLunar() { var o = {}; ['2023-01-22', '2024-02-10', '2025-01-29', '202
 /* COUNTED ONCE A RECORD: it goes through every set you have ever done, Settings asked for it twice each time it was opened, and after two years that was most of the wait. The answer is kept until the record, the day or anything else it is counted from changes; everybody gets a copy of their own. */
 var lfBgMemo = { k: '', s: '', v: null };
 function lfBadges() {
-  var n = 0; S.wo.forEach(function (w) { n += w.x.length * 1000; w.x.forEach(function (e) { n += e.sets.length; }); });
+  var n = 0; S.wo.forEach(function (w) { n += w.x.length * 1000; w.x.forEach(function (e) { n += e.sets.length; e.sets.forEach(function (q) { n += (+q.w || 0) * 1.37 + (+q.r || 0) * .013; }); }); });
   var k = [ymd(today()), S.wo.length, n, S.unit, S.goal, S.prog, S.fz, S.fx, S.slay, S.koi, lfOwner(), window.__lfPrMin].map(function (v) { return JSON.stringify(v); }).join();
   if (!lfBgMemo.v || lfBgMemo.k !== k || lfBgMemo.s !== lfSeen) { lfBgMemo.v = lfBadgesOf(); lfBgMemo.k = k; lfBgMemo.s = lfSeen; } else lfLiftRefresh();
   return lfBgMemo.v.map(function (x) { return { b: x.b, d: x.d, p: x.p && x.p.slice() }; });
@@ -24572,7 +24574,7 @@ lfProgLink();
 lfSetupFirst();
 setTimeout(lfCyAskSoon, 3400);
 addEventListener('hashchange', lfProgLink);
-lfHello(function () { if (!lfStkHi()) setTimeout(lfNtAsk, 900); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { if (!lfStkHi()) setTimeout(lfNtAsk, 700); }, 60); });
+lfHello(function (seen) { if (!lfStkHi()) setTimeout(lfNtAsk, seen ? 1500 : 900); if (seen) setTimeout(lfCyRecapSoon, 1500); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { if (!lfStkHi()) setTimeout(lfNtAsk, 700); }, 60); });
 /* An open counts for the board, a beat after the first paint. */
 if (FRS.on) setTimeout(frPush, 1500);
 /* A workout left open when the app was closed comes back up where it was. */

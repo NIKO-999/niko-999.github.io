@@ -205,7 +205,8 @@ Single-file apps that share a design system:
   SOLVA OPENS WITH ITS OWN NAME (`lfHello`), on request ("our Solva intro should play every [time] you close the app fully and open it"), with the icon beside it, on request
   too, and SMALL beside it (`LF_HL`; at the standard size it was asked to be smaller): both written in the start's own sand (`lfObDust` with a picture), in the icon somebody picked (`icons/*-l.webp`,
   `tools/icons-large.py`). Then the two FADE SLOWLY and only when they are gone does Home come up, on request. Under four seconds, a tap skips it. An app put aside and come back to is not opened, nor is one
-  loading itself again. The streak that has gone up waits for it. The first open keeps the word alone.
+  loading itself again. The first open keeps the word alone. IT IS `lfStkOn` WHILE IT PLAYS, so whatever waits for the streak (the week, the month, the streak itself) waits for it, and
+  it takes every press until Home can be seen: the second half of a double tap to skip it had started a workout.
   THE START (`lfOb`) IS ONE FULL SCREEN, on request, in place of the four-page card: the word Solva is written in sand of the app's own colour, on request (`lfObDust`: "just the
   writing"; no icon, no burst, and gold was wrong), glides to its corner, "Guesswork, gone." writes itself, then male or female, years lifting, building or maintaining (`S.gx`, which sets the
   weekly sets), days a week, Apple Health in the app, then Describe it (a page of its own; empty, the week comes from the answers,
