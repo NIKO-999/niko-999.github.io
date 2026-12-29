@@ -21,6 +21,6 @@ BAD=0
 for T in test1Apple test2Allow test3Refused; do
   xcrun simctl uninstall "$D" $ID || true
   TEST_RUNNER_SHOTS="$OUT" xcodebuild test-without-building -workspace App.xcworkspace -scheme PopUps -destination "id=$D" -derivedDataPath "$DD" -only-testing:PopUps/PopUps/$T > "$DD/$T.log" 2>&1 || BAD=1
-  echo "=== $T"; grep -E "error:|passed|failed|APPLE ALERT|ALLOW BOX|label:" "$DD/$T.log" | sort -u | head -40 || true
+  echo "=== $T"; grep -E "error:|passed|failed|APPLE ALERT|ALLOW BOX|SECOND PRESS|label:" "$DD/$T.log" | sort -u | head -40 || true
 done
 ls "$OUT"; exit $BAD

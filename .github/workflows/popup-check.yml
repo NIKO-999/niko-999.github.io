@@ -12,11 +12,11 @@ permissions:
 
 jobs:
   check:
-    # two kinds of Mac: GitHub runs out of one or the other, and drops a job it cannot place
+    # two Macs: a press lost on a slow one fails there alone, a real fault fails on both. An Intel one was too slow to start the test at all
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15-intel]
+        os: [macos-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:

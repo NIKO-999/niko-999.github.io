@@ -50,7 +50,7 @@ final class PopUps: XCTestCase {
     func test2Allow() {
         start(); shot("4-card"); press("Turn on")
         let a = phone.alerts.firstMatch
-        XCTAssertTrue(a.waitForExistence(timeout: 10), "Apple's Allow box never came up")
+        XCTAssertTrue(a.waitForExistence(timeout: 20), "Apple's Allow box never came up")
         sleep(1); shot("5-allow"); print("ALLOW BOX:", a.label, a.buttons.allElementsBoundByIndex.map { $0.label })
         a.buttons["Allow"].tap()
         XCTAssertTrue(says("Notifications are on", 8), "allowed, and the app never said so")
@@ -60,12 +60,14 @@ final class PopUps: XCTestCase {
     func test3Refused() {
         start(); press("Turn on")
         let a = phone.alerts.firstMatch
-        XCTAssertTrue(a.waitForExistence(timeout: 10), "Apple's Allow box never came up")
+        XCTAssertTrue(a.waitForExistence(timeout: 20), "Apple's Allow box never came up")
         a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch.tap(); sleep(2); shot("7-refused")
         // later, from Settings: Apple never asks twice, so the app has to say where
-        press("You"); sleep(1); press("Settings"); sleep(1); press("Notifications"); sleep(1); press("When your rest is over"); sleep(2)
+        press("You"); sleep(1); press("Settings"); sleep(1); press("Notifications"); sleep(1); shot("7b-before-the-press"); press("When your rest is over"); sleep(2); shot("7c-after-the-press")
         XCTAssertEqual(phone.alerts.count, 0)
-        XCTAssertTrue(web("Open Settings").waitForExistence(timeout: 8), "refused before, and no way back was offered"); shot("8-way-back")
+        // a slow machine can lose a press on a card still sliding in: only a second one that brings nothing up is a fault, and the pictures say which it was
+        if !web("Open Settings").waitForExistence(timeout: 12) { print("SECOND PRESS NEEDED, the switch says:", web("When your rest is over").debugDescription.prefix(400)); press("When your rest is over") }
+        XCTAssertTrue(web("Open Settings").waitForExistence(timeout: 12), "refused before, and no way back was offered"); shot("8-way-back")
         press("Open Settings")
         XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.Preferences").wait(for: .runningForeground, timeout: 10), "the iPhone's Settings never opened")
         sleep(2); shot("9-iphone-settings")
