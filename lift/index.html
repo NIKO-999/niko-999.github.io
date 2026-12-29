@@ -9232,12 +9232,12 @@ function lfUlPick(d) {
   return big.length ? { x: big[0], fresh: fresh } : null;
 }
 function lfUnlock(pk, done) {
-  var x = pk.x, r = x.b.r || 'r', rt = BD_RT[r], mon = x.b.k === 'month', sole = x.b.t === 5, what = x.b.sk ? 'Christmas medal' : mon ? 'Medal won' : rt.n;
+  var x = pk.x, r = x.b.r || 'r', rt = BD_RT[r], mon = x.b.k === 'month', sole = x.b.t === 5, what = sole ? 'One of one' : x.b.sk ? 'Christmas medal' : mon ? 'Medal won' : rt.n;
   var v = el('<div class="lf-ul" role="dialog" aria-modal="true"><div class="lf-ul-st"><div class="lf-ul-rays"></div><div class="lf-ul-halo"></div><div class="lf-ul-ring"></div><div class="lf-ul-md"><img alt=""></div>' + (r === 'h' ? '<div class="lf-ul-q" aria-hidden="true">?</div>' : '') + '</div>'
     + '<div class="lf-ul-tx"><div class="lf-ul-k"><i></i><span></span></div><div class="lf-ul-n"></div><p class="lf-ul-d"></p><p class="lf-ul-also" hidden></p><div class="lf-ul-b"><button type="button" class="lf-ul-sh">See shelf</button><button type="button" class="is-go lf-ul-ok">Nice</button></div></div></div>');
-  v.classList.add('is-' + r); v.style.setProperty('--c', x.b.id === 'koi' ? bdGlow(x.b) : rt.c);
-  v.setAttribute('aria-label', sole ? x.b.n : (x.b.sk || mon ? what : rt.n + ' badge earned') + ': ' + x.b.n);
-  $('.lf-ul-k span', v).textContent = what; $('.lf-ul-n', v).textContent = x.b.n; $('.lf-ul-d', v).textContent = x.b.d || ''; /* a one of one is its name and that is it, on request */ if (sole) { $('.lf-ul-k', v).remove(); $('.lf-ul-d', v).remove(); }
+  v.classList.add('is-' + r); v.style.setProperty('--c', sole ? bdGlow(x.b) : rt.c);
+  v.setAttribute('aria-label', (sole || x.b.sk || mon ? what : rt.n + ' badge earned') + ': ' + x.b.n);
+  $('.lf-ul-k span', v).textContent = what; $('.lf-ul-n', v).textContent = x.b.n; $('.lf-ul-d', v).textContent = x.b.d || ''; /* a one of one is its name and One of one, on request */ if (sole) $('.lf-ul-d', v).remove();
   /* the rest are named, and a long list says how many more there were: a record brought in from elsewhere can win thirty at once */
   var others = pk.fresh.filter(function (o) { return o !== x; });
   if (others.length) { var al = $('.lf-ul-also', v), nm = others.map(function (o) { return o.b.n; }); al.hidden = false; al.textContent = 'Also earned: ' + (nm.length > 6 ? nm.slice(0, 5).join(', ') + ' and ' + (nm.length - 5) + ' more' : nm.join(', ')); }
@@ -18959,7 +18959,7 @@ function lfRenderFr() {
 }
 /* THE OWNER BADGE is unlocked by one link, opened once on the owner's
    phone: the day it was opened is kept, and the link leaves the bar. */
-/* THE DAY SOLVA WAS MADE, which is the day the two one of ones are kept as won on, on request: it was the day the owner's link was opened. Their cards say no day at all */
+/* THE DAY SOLVA WAS MADE, which is the day the two one of ones are kept as won on, on request: it was the day the owner's link was opened. Their cards say no day at all, only One of one */
 var LF_BORN = '2026-11-01';
 function lfOwner() { try { var v = localStorage.getItem('lift.owner.v1'); return v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : ''; } catch (e) { return ''; } }
 function lfOwnerLink() {
@@ -23823,7 +23823,7 @@ function lfCoinView(x) {
   /* THE PILL NAMES THE TIER, in its colour, and the level if the badge is one of a run */
   { var rt = BD_RT[x.b.r || 'r'], tl = el('<span class="lf-cv-tier is-fx"></span>');
     tl.textContent = rt.n + (x.b.lv ? ' \u00b7 Level ' + x.b.lv : '');
-    /* a Christmas medal says so on the next line: the tier over it was the same thing twice. A one of one is its name and nothing else */
+    /* a Christmas medal says so on the next line: the tier over it was the same thing twice. A one of one says so under its name, and nothing else */
     if (x.b.t === 5) kd.remove(); else if (!x.b.sk) $('.lf-cv-cap', v).insertBefore(tl, kd); }
   /* THE SHOWCASE: three of yours, chosen here, are what friends see */
   if (x.d && !x.fr && BADGE[x.b.id]) {
@@ -23842,9 +23842,9 @@ function lfCoinView(x) {
     var eb = el('<button type="button" class="lf-btn lf-cv-sc" id="lfSkEq"></button>'), paintEq = function () { var on = lfShowSk().indexOf(x.b.sk) >= 0; eb.textContent = on ? 'On your profile \u00b7 take off' : 'Put on your profile'; eb.classList.toggle('is-ink', !on); eb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
     eb.addEventListener('click', function () { lfSkToggle(x.b.sk); paintEq(); }); paintEq(); $('.lf-cv-cap', v).insertBefore(eb, $('.lf-cv-h', v));
   }
-  /* THE DAY YOU WON IT, on request, is a line of its own on the special ones (festive, the Christmas medals, the Mythics), softly lit in the colour of its tier. A ONE OF ONE IS ITS NAME AND THAT IS IT, on request ("moving forward, make sure that the [one of ones] just say the name of it and then that's it"): no day, no Given, no line under it at all, here or on the card that comes up when it is won. Every other badge says it in the sentence, and carries it on its back. */
-  var own1 = x.d && BD_SCENE[x.b.id] && x.b.t !== 5;
-  if (own1) { var dl = el('<div class="lf-cv-d"></div>'), dd = parseYmd(x.d); dl.textContent = 'Earned ' + dd.getDate() + ' ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); dl.style.setProperty('--dc', 'var(--tn)'); $('p', v).after(dl); }
+  /* THE DAY YOU WON IT, on request, is a line of its own on the special ones (festive, the Christmas medals, the Mythics), softly lit in the colour of its tier. A ONE OF ONE IS ITS NAME AND, WHERE THE DAY WOULD BE, ONE OF ONE IN ITS OWN COLOUR, on request ("Have it say. Still one of one in its colour", after a day of the name alone): no day, no Given, nothing else, here or on the card that comes up when it is won. Every other badge says it in the sentence, and carries it on its back. */
+  var sole = x.b.t === 5, own1 = sole || x.d && BD_SCENE[x.b.id];
+  if (own1) { var dl = el('<div class="lf-cv-d"></div>'), dd = parseYmd(x.d || ymd(today())); dl.textContent = sole ? 'One of one' : 'Earned ' + dd.getDate() + ' ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); dl.style.setProperty('--dc', 'var(--tn)'); $('p', v).after(dl); }
   $('p', v).textContent = x.b.t === 5 ? '' : x.b.d + (own1 ? '' : x.d ? (x.r ? ' Set ' : ' Earned ') + fmtDay(x.d) + '.' : x.b.k === 'month' && x.p ? ' ' + x.p[0] + ' of ' + x.p[1] + ' weeks so far.' : x.p && x.p[1] > 1 ? ' ' + lfBadgeProg(x) + ' so far.' : '');
   var vb = el('<div class="lf-cvb" aria-hidden="true"></div>'); document.body.appendChild(vb);
   document.body.appendChild(v); document.body.classList.add('lf-lock');
