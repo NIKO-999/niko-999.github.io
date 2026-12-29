@@ -202,6 +202,10 @@ Single-file apps that share a design system:
   at the foot of a workout is your rest running (`lfRestLit`), strongest once you are over, and never passes the middle. A WORKOUT IS THE
   WHOLE SCREEN, on request, where it was a sheet: the arrow at its top left puts it away and the bar brings it back.
   DARK ONLY, on request: light mode and its buttons are gone from Solva (`data-mode` is always `dark`, the iPhone shell says `UIUserInterfaceStyle` Dark). Share cards and photos keep their own light ones.
+  SOLVA OPENS WITH ITS OWN NAME (`lfHello`), on request ("our Solva intro should play every [time] you close the app fully and open it"), with the icon beside it, on request
+  too, and SMALL beside it (`LF_HL`; at the standard size it was asked to be smaller): both written in the start's own sand (`lfObDust` with a picture), in the icon somebody picked (`icons/*-l.webp`,
+  `tools/icons-large.py`). Then the two FADE SLOWLY and only when they are gone does Home come up, on request. Under four seconds, a tap skips it. An app put aside and come back to is not opened, nor is one
+  loading itself again. The streak that has gone up waits for it. The first open keeps the word alone.
   THE START (`lfOb`) IS ONE FULL SCREEN, on request, in place of the four-page card: the word Solva is written in sand of the app's own colour, on request (`lfObDust`: "just the
   writing"; no icon, no burst, and gold was wrong), glides to its corner, "Guesswork, gone." writes itself, then male or female, years lifting, building or maintaining (`S.gx`, which sets the
   weekly sets), days a week, Apple Health in the app, then Describe it (a page of its own; empty, the week comes from the answers,
