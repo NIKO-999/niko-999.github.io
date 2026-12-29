@@ -15,9 +15,7 @@ jobs:
       matrix:
         include:
           - { pw: '1.62.1', half: '1', vp: 'p' }
-          - { pw: '1.62.1', half: '2', vp: 'p' }
           - { pw: '1.34.3', half: '1', vp: 'p' }
-          - { pw: '1.34.3', half: '2', vp: 'p' }
           - { pw: '1.44.1', half: '1', vp: 'p' }
     steps:
       - uses: actions/checkout@v4
