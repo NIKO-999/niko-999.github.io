@@ -1,0 +1,9 @@
+/* the gold standard iPhone's own geometry, written out for Blender */
+const { chromium } = require('playwright'), fs = require('fs'), R = require('path').join(__dirname, '../../');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', e => console.log(e.message));
+  await p.setContent('<canvas id="c"></canvas>'); await p.addScriptTag({ path: R + 'lift/three.min.js' }); await p.addScriptTag({ path: R + 'tools/iphone/phone3d.js' });
+  const o = await p.evaluate(() => { const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c') }), ph = PHONE3D(r), L = []; ph.group.updateMatrixWorld(true);
+    ph.group.traverse(m => { if (!m.isMesh) return; const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, q = m.material, V = new THREE.Vector3(), a = [], n = [], nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld);
+      for (let i = 0; i < P.count; i++) { V.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); a.push(+V.x.toFixed(6), +V.y.toFixed(6), +V.z.toFixed(6)); V.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); n.push(+V.x.toFixed(5), +V.y.toFixed(5), +V.z.toFixed(5)); }
+      L.push({ which: m === ph.screen ? 'screen' : m === ph.island ? 'island' : m === ph.glass ? 'glass' : '', col: q.color ? '#' + q.color.clone().convertLinearToSRGB().getHexString() : '', me: q.metalness, ro: q.roughness, tr: !!q.transparent, type: q.type, p: a, n, i: g.index ? [...g.index.array] : [...Array(P.count).keys()], uv: m === ph.screen && U ? [...U.array] : null }); }); return L; });
+  fs.writeFileSync('phone.json', JSON.stringify(o)); o.forEach(m => console.log(m.which || '-', m.type, m.col, m.me, m.ro, m.tr, m.p.length / 3, m.i.length / 3)); await b.close(); })();
