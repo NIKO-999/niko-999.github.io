@@ -307,8 +307,9 @@ Single-file apps that share a design system:
   THE SAND IS CHECKED AND STARTED AGAIN (`lfSand.ink`, `drop`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
   waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.
   NOTHING IS COUNTED UNDER THE NAME OF THE MONTH, on request: workouts, sets and weight stood there.
-  A DAY YOU TRAINED HAS A BLOOM BEHIND ITS NUMBER, on request, wider and warmer
-  the more you did, and the weeks in a row are twelve points of light. Rings of ash, flat bars and dots, then a line of light under each were turned down.
+  A DAY YOU TRAINED IS ITS NUMBER LIT UP, on request ("The number glows looks good"), in the app's
+  colour and giving off its own light, picked off four when a bloom behind a white number was too faint;
+  the small bloom left behind it is warmer the more you did. The weeks in a row are twelve points of light. Rings of ash, flat bars and dots, then a line of light under each were turned down.
   Today is a soft light behind its number, a day of the period has a small drop over its
   number, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
@@ -322,8 +323,8 @@ Single-file apps that share a design system:
   on that page is lit but the rest; a set count is words ("3 sets", "1 of 3", `.lf-ex-dots`); an icon that is on is THE ICON ITSELF IN THE APP'S COLOUR with a soft light round it on the same grey square, on request, after a filled block and then a glowing edge (in the cycle what is not picked is grey, mild is plain and strong is lit); Progress is every lift
   as one line with light under it (`lfPvAll`, real figures, never drawn under four weeks); a tab is lit from the floor. THE CALENDAR WAS LEFT ALONE, on request: its
   month as one patch of heat was drawn and turned down. Before putting the oval on something new, ask what that area is about.
-  NO STRIP UNDER THINGS, on request ("I don't like how we have that like strip under like everything ... that little bloom effect, but behind it"). What is picked,
-  and a day you trained, are white with a soft bloom BEHIND them; one of a row (a week, a day of ninety) is a
+  NO STRIP UNDER THINGS, on request ("I don't like how we have that like strip under like everything ... that little bloom effect, but behind it"). What is picked
+  is white with a soft bloom BEHIND it (a day you trained is its own number lit up, above); one of a row (a week, a day of ninety) is a
   small point of light and a speck when unlit. Friends is a smooth bar a person now, never a line a day (above). Today, not trained yet, is white light. A bar is still a hair-thin track and a line white where it has got to. One
   block at the end of the styles, THE LIGHT: gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
   A new mark joins that block. Friends' ring, share cards and medals keep theirs.
