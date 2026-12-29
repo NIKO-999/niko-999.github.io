@@ -54,7 +54,7 @@ if __name__=='__main__':
         for k in START:
             l=t-START[k]
             if 0<=l<=LEN[k]:
-                x=shot(k,int(round(l*FPS)))
+                x=shot(k,int(np.floor(l*FPS+1e-6)))   # never round: a shot that starts on half a frame showed every other frame twice
                 if x is not None: a+=x
         g=grade(a,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.35,t+.12)*(1-ss(25.55,26.55,t)); g=finish(g,f,.005); Image.fromarray(g).save(p)
     print('ok')
