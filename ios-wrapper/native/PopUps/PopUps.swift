@@ -21,7 +21,7 @@ final class PopUps: XCTestCase {
         b.tap()
     }
     /// a tap on a box that is still arriving can be lost, and then the next press meets the box and XCTest answers it for itself: so press until it has gone
-    func gone(_ box: XCUIElement, _ b: XCUIElement) { for _ in 0..<4 where box.exists { if b.exists { b.tap() }; if box.waitForNonExistence(timeout: 5) { return } }; XCTAssertFalse(box.exists, "Apple's box would not go away") }
+    func gone(_ box: XCUIElement, _ b: XCUIElement) { for _ in 0..<4 where box.exists { if b.exists { b.tap() }; for _ in 0..<10 where box.exists { usleep(500_000) } }; XCTAssertFalse(box.exists, "Apple's box would not go away") }
     func says(_ t: String, _ wait: TimeInterval) -> Bool { app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", t)).firstMatch.waitForExistence(timeout: wait) }
     /// past every question, the way somebody in a hurry goes, to Home and the card
     func start() {
