@@ -88,7 +88,7 @@ final class PopUps: XCTestCase {
         all.tap(); sleep(1); shot("h2-all-on")
         guard let yes = health("==", "Allow") else { XCTFail("no Allow on the Health sheet"); return }
         yes.tap(); answered("Allow", "h2b-after-allow")
-        let on = says("How do you want", 25); shot("h3-goes-on")
+        let on = web("Describe it").waitForExistence(timeout: 25); shot("h3-goes-on")
         if !on { print("AFTER ALLOW:", app.debugDescription.prefix(6000)) }
         XCTAssertTrue(on, "allowed, and the start did not go on")
         let q = healthSwitch(); shot("h4-switch"); print("HEALTH SWITCH after Allow:", q.exists ? "\(q.value ?? "nothing")" : "not there")
@@ -96,8 +96,11 @@ final class PopUps: XCTestCase {
     }
     func test5HealthNo() {
         guard healthSheet() != nil, let no = health("BEGINSWITH", "Don") else { XCTFail("no Don't Allow on the Health sheet"); return }
-        no.tap(); answered("Don", "h2c-after-no")
-        let on = says("How do you want", 25); shot("h3-goes-on-no")
+        no.tap(); sleep(2)
+        // Apple says where to change your mind, and its OK is part of saying no
+        if let ok = health("==", "OK") { shot("h2c-apple-says"); ok.tap(); sleep(1) }
+        answered("Don", "h2c-after-no")
+        let on = web("Describe it").waitForExistence(timeout: 25); shot("h3-goes-on-no")
         if !on { print("AFTER DON'T ALLOW:", app.debugDescription.prefix(6000)) }
         XCTAssertTrue(on, "turned down, and the start did not go on")
         let q = healthSwitch(); print("HEALTH SWITCH after Don't Allow:", q.exists ? "\(q.value ?? "nothing")" : "not there")
