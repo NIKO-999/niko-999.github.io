@@ -571,12 +571,18 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     private let hs = HKHealthStore()
     #endif
 
-    @objc func healthAuth(_ call: CAPPluginCall) {
+    @objc func healthAuth(_ call: CAPPluginCall) { askHealth(call, 1) }
+    /// Apple gives its own sheet half a minute to come up and then calls the whole thing off (100, "Authorization session timed out"): nobody has been asked anything yet, so it is asked once more before the page hears about it
+    private func askHealth(_ call: CAPPluginCall, _ more: Int) {
         #if canImport(HealthKit)
         guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { NSLog("SolvaHealth: there is no Health on this device"); call.resolve(["ok": false]); return }
         hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, err in
             // why Apple would not ask, in the phone's own log and nowhere else
             if let e = err as NSError? { NSLog("SolvaHealth: %@ %d %@", e.domain, e.code, e.localizedDescription) }
+            if !ok, (err as NSError?)?.code == 100 {
+                if more > 0 { DispatchQueue.main.async { self.askHealth(call, more - 1) } } else { call.resolve(["ok": false, "why": "slow"]) }
+                return
+            }
             // `ok` is only that Apple asked, whatever was answered: Don't Allow came back as yes, and the app said Health was on while nothing was ever saved. Whether a workout may be written is asked for by itself. (Reading is never told, by Apple's rule.)
             let may = self.hs.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
             NSLog("SolvaHealth: asked %d, may save %d", ok ? 1 : 0, may ? 1 : 0)

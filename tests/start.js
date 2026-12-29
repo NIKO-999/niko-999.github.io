@@ -59,7 +59,9 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     /* Don't Allow in Apple's sheet: an answer, so the start goes on, and nothing says it is on. Then back to it and Allow */
     await p.evaluate(() => { window.Capacitor.Plugins.LiftWidgets.healthAuth = () => Promise.resolve({ ok: false, why: 'off' }); }); await p.click('#lfObHk'); await at('way'); const no = await rec();
     ok('Don’t Allow goes on with the start, with Health off and nothing said', !(no && no.hk) && await p.locator('.lf-toast').count() === 0, no && no.hk);
-    await w(400); await p.click('.ob-bk'); await at('hea'); await p.waitForFunction(() => +getComputedStyle(document.querySelector('#lfObHk')).opacity > .98, null, { timeout: 12000 }); await p.evaluate(() => { window.Capacitor.Plugins.LiftWidgets.healthAuth = () => Promise.resolve({ ok: true }); });
+    await w(400); await p.click('.ob-bk'); await at('hea'); await p.waitForFunction(() => +getComputedStyle(document.querySelector('#lfObHk')).opacity > .98, null, { timeout: 12000 }); await p.evaluate(() => { window.Capacitor.Plugins.LiftWidgets.healthAuth = () => Promise.resolve({ ok: false, why: 'slow' }); }); await p.click('#lfObHk'); await p.waitForSelector('.lf-toast'); const late = await p.evaluate(() => ({ t: document.querySelector('.lf-toast').textContent, on: document.querySelector('[data-p="hea"]').classList.contains('is-on'), b: document.querySelector('#lfObHk').disabled }));
+    ok('Apple’s own pop-up not coming up in time is said as that, on the same page, with the button ready to press again', /did not answer\. Try again/.test(late.t) && late.on && !late.b && !((await rec()) || {}).hk, late);
+    await p.evaluate(() => { window.Capacitor.Plugins.LiftWidgets.healthAuth = () => Promise.resolve({ ok: true }); });
     await p.click('#lfObHk'); await at('way'); ok('and one press links it', (await rec()).hk === true); await p.click('.ob-no'); await p.waitForSelector('#lfOb', { state: 'detached' });
   });
   await run('own, on a phone in the US', { loc: 'en-US', w: 375, h: 667, ends: /^Create split/ }, async ({ p, w, ask, rec }) => {

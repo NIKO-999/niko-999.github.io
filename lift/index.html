@@ -6047,7 +6047,7 @@ function lfOb() {
     buzz(8); var b = this, page = function () { b.disabled = false; if (at === 'wel') turn('was', 0, 1); }; if (!iclCan()) { page(); return; } b.disabled = true;
     LF_WGT.cloudGet({}).then(function (r) { iclM = r && r.ok ? iclRead(r.meta) : null; if (!iclM) { page(); return; } iclHeld = true; iclBack(b, { close: function () {} }); }, page);
   });
-  $('#lfObHk', o).addEventListener('click', function () { var b = this; b.disabled = true; LF_WGT.healthAuth({}).then(function (r) { b.disabled = false; if (r && r.why === 'off') { /* Don't Allow is an answer, and the start goes on */ if (at === 'hea') turn('way', 0, 1); return; } if (!r || !r.ok) { lfToast('Health is not available here'); return; } S.hk = true; lfSave(); buzz([40, 26, 60]); if (at === 'hea') turn('way', 0, 1); }, function () { b.disabled = false; lfToast('Health is not available here'); }); });
+  $('#lfObHk', o).addEventListener('click', function () { var b = this; b.disabled = true; LF_WGT.healthAuth({}).then(function (r) { b.disabled = false; if (r && r.why === 'off') { /* Don't Allow is an answer, and the start goes on */ if (at === 'hea') turn('way', 0, 1); return; } if (!r || !r.ok) { /* Apple gave up on its own pop-up, twice: nobody was asked anything, so it can be pressed again */ lfToast(r && r.why === 'slow' ? 'Apple Health did not answer. Try again' : 'Health is not available here'); return; } S.hk = true; lfSave(); buzz([40, 26, 60]); if (at === 'hea') turn('way', 0, 1); }, function () { b.disabled = false; lfToast('Health is not available here'); }); });
   $('#lfObHn', o).addEventListener('click', function () { buzz(8); turn('way', 0, 1); });
   $$('[data-w]', o).forEach(function (b) { b.addEventListener('click', function () {
     var k = b.dataset.w, y = $('.ob-y', P.way), a, me = run; if (at !== 'way' || y.classList.contains('is-set')) return; lfThump();
@@ -15209,7 +15209,7 @@ function lfSetFill(bd) {
   if (LF_WGT && LF_WGT.healthAuth && lfCaps.health) g.appendChild(lfSetTile('lfHealth', 'heart', 'Save to Health', 'Save workouts to Apple Health', S.hk ? 'On' : 'Off', !!S.hk, function () {
     if (S.hk) { S.hk = false; redo('lfHealth'); return; }
     LF_WGT.healthAuth({}).then(function (r) {
-      /* turned down before, and Apple does not ask twice: say where it is */ if (!r || !r.ok) { lfToast('Turn on Workouts for Solva in your iPhone\u2019s Settings: Privacy & Security, then Health', null, '', 6000); return; }
+      if (r && r.why === 'slow') { lfToast('Apple Health did not answer. Try again'); return; } /* turned down before, and Apple does not ask twice: say where it is */ if (!r || !r.ok) { lfToast('Turn on Workouts for Solva in your iPhone\u2019s Settings: Privacy & Security, then Health', null, '', 6000); return; }
       S.hk = true; redo('lfHealth'); lfToast('Workouts will be saved to Health');
     }, function () { lfToast('Health is not available here'); });
   }));
