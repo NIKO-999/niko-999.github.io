@@ -1,0 +1,27 @@
+name: Solva sign-in compiles
+
+# SolvaSignIn.swift can only be read by Apple's own compiler. This asks it on its own, in a minute, before a whole TestFlight build is spent finding out. No signing, no upload
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/SolvaSignIn.swift', '.github/workflows/signin-check.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read it as iOS 14
+        run: |
+          xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -parse-as-library \
+            -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -target arm64-apple-ios14.0 \
+            ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/SolvaSignIn.swift

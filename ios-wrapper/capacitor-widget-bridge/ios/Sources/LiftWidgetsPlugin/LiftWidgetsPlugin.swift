@@ -3,6 +3,8 @@ import Capacitor
 import UIKit
 import UserNotifications
 import AVFoundation
+import AudioToolbox
+import CoreHaptics
 import Vision
 import ImageIO
 import PDFKit
@@ -35,6 +37,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "idleSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "idleClear", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "remindSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notesSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthSave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthWeight", returnType: CAPPluginReturnPromise),
@@ -53,6 +56,10 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "cloudGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudPut", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudDrop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openNotes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sparePut", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "spareGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
     ]
 
@@ -107,12 +114,31 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 let g = UIImpactFeedbackGenerator(style: .heavy)
                 for i in 0..<3 { DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.16) { g.impactOccurred() } }
             case "medium": self.feelMedium.impactOccurred(); self.feelMedium.prepare()
+            case "count": self.shake(0.34)
+            case "go": self.shake(0.8)
             // a slide's own tick, the one the wheels in iOS give: a press repeated twenty times a second is a rattle
             case "notch": self.feelNotch.selectionChanged(); self.feelNotch.prepare()
             default: self.feelLight.impactOccurred(); self.feelLight.prepare()
             }
         }
         call.resolve()
+    }
+    // The whole phone, not a tap: the motor held at full strength, low and deep, with a hard knock at the front of it. A phone that cannot do that gets the buzz it gives for a call.
+    private var shaker: CHHapticEngine?
+    private func shake(_ secs: TimeInterval) {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate); return }
+        do {
+            let e = try shaker ?? CHHapticEngine()
+            if shaker == nil { e.playsHapticsOnly = true; e.isAutoShutdownEnabled = true; shaker = e }
+            try e.start()
+            let full = CHHapticEventParameter(parameterID: .hapticIntensity, value: 1)
+            let knock = CHHapticEvent(eventType: .hapticTransient, parameters: [full, CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.6)], relativeTime: 0)
+            let hum = CHHapticEvent(eventType: .hapticContinuous, parameters: [full, CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.2)], relativeTime: 0, duration: secs)
+            try e.makePlayer(with: CHHapticPattern(events: [knock, hum], parameters: [])).start(atTime: CHHapticTimeImmediate)
+        } catch {
+            shaker = nil
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        }
     }
     // Kept, and got ready again after each one: a new one made for every tick comes late, and some never come.
     private lazy var feelLight = UIImpactFeedbackGenerator(style: .light)
@@ -156,8 +182,22 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         }
     }
 
-    // NO NOTIFICATION WHEN A REST ENDS: the rest is its Live Activity countdown and the in-app tones. A notification that an older build scheduled is still cancelled below, so it cannot go off after a workout.
-    private func cancelRestNote() { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"]) }
+    // THE REST IS OVER, on a phone that is locked or in another app, and only when the page sends the words for it, which it does only once somebody has said yes to notifications. iOS does not show it while the app is open. Every rest replaces the one before, and the end of a rest or of the workout takes it back.
+    private func cancelRestNote() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"])
+        center.removeDeliveredNotifications(withIdentifiers: ["lift.rest.over"])
+    }
+    private func bookRestNote(_ endMs: Double, _ body: String) {
+        cancelRestNote()
+        let wait = endMs / 1000 - Date().timeIntervalSince1970
+        guard !body.isEmpty, wait > 1 else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Rest is over"
+        content.body = body
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "lift.rest.over", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)))
+    }
 
 
     // ── A story: the card's video goes straight into Instagram's or Facebook's story editor as the background, or into the share sheet.
@@ -271,7 +311,65 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         let health = (Bundle.main.object(forInfoDictionaryKey: "LiftCaps") as? Bool) ?? false
         let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupId) != nil
         let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? ""
-        call.resolve(["health": health, "group": group, "cloud": cloudOn, "version": version])
+        // Continue with Apple, only in a build signed for it (LiftApple in its Info.plist), as Health and iCloud are: without it Apple's box says the app cannot
+        let apple = (Bundle.main.object(forInfoDictionaryKey: "LiftApple") as? Bool) ?? false
+        call.resolve(["health": health, "group": group, "cloud": cloudOn, "apple": apple, "version": version])
+    }
+
+    // ── THE SPARE. The page keeps everything in its own storage, which iPhone may clear when it is short of room. So a copy is kept here as well, in a file of the app's own that it never clears: today's, and the last of each of the two days before. It stays on this phone: not in iCloud and not in a backup, since the cycle and body weight are in it.
+    private let spareLine = DispatchQueue(label: "solva.spare")
+    private func spareFile(_ i: Int) -> URL? {
+        guard let up = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
+        let dir = up.appendingPathComponent("SolvaSpare", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("\(i).json")
+    }
+    /// less: this one has fewer workouts in it than the last, so the last is put by even on the same day
+    @objc func sparePut(_ call: CAPPluginCall) {
+        guard let json = call.getString("json"), json.utf8.count > 2 else { call.resolve(["ok": false]); return }
+        let less = call.getBool("less") ?? false
+        spareLine.async { [weak self] in
+            guard let self = self, var a = self.spareFile(0), let b = self.spareFile(1), let c = self.spareFile(2) else { call.resolve(["ok": false]); return }
+            let fm = FileManager.default
+            if let d = (try? fm.attributesOfItem(atPath: a.path))?[.modificationDate] as? Date, less || !Calendar.current.isDateInToday(d) {
+                try? fm.removeItem(at: c); try? fm.moveItem(at: b, to: c); try? fm.copyItem(at: a, to: b)
+            }
+            do {
+                try Data(json.utf8).write(to: a, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                var v = URLResourceValues(); v.isExcludedFromBackup = true
+                try? a.setResourceValues(v)
+                call.resolve(["ok": true])
+            } catch { call.resolve(["ok": false]) }
+        }
+    }
+    @objc func spareGet(_ call: CAPPluginCall) {
+        let i = max(0, min(2, call.getInt("i") ?? 0))
+        spareLine.async { [weak self] in
+            guard let f = self?.spareFile(i), let d = try? Data(contentsOf: f), let t = String(data: d, encoding: .utf8) else { call.resolve(["ok": false]); return }
+            call.resolve(["ok": true, "json": t])
+        }
+    }
+
+    // ── SIGNING IN: Apple's box or Google's page, one at a time (SolvaSignIn.swift). The page is given what they signed and takes it to the server.
+    private var signer: SolvaSignIn?
+    @objc func signIn(_ call: CAPPluginCall) {
+        let apple = (call.getString("p") ?? "") == "a", client = call.getString("client") ?? ""
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, let w = self.bridge?.viewController?.view.window, self.signer == nil else { call.resolve(["ok": false, "why": "fail"]); return }
+            let s = SolvaSignIn(window: w)
+            self.signer = s
+            let then: ([String: Any]) -> Void = { [weak self] r in self?.signer = nil; call.resolve(r) }
+            if apple { s.apple(then) } else { s.google(client, then) }
+        }
+    }
+    // iPhone asks about notifications ONCE. After a no, the only way back is Solva's own page in the iPhone's Settings, and this opens it.
+    @objc func openNotes(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            var at = UIApplication.openSettingsURLString
+            if #available(iOS 16.0, *) { at = UIApplication.openNotificationSettingsURLString }
+            guard let u = URL(string: at) else { call.resolve(["ok": false]); return }
+            UIApplication.shared.open(u, options: [:]) { ok in call.resolve(["ok": ok]) }
+        }
     }
 
     // ── iCloud backup: one entry in the person's own iCloud key-value store, which outlives the app being deleted. The page decides what goes (never health data); here it is only packed small and kept.
@@ -348,6 +446,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
 
     @objc func startRest(_ call: CAPPluginCall) {
         saveRest(call.getDouble("end") ?? 0, call.getString("next") ?? "", call.getString("accent") ?? "#e1d4c2")
+        bookRestNote(call.getDouble("end") ?? 0, call.getString("note") ?? "")
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
             let ms = call.getDouble("end") ?? 0
@@ -357,7 +456,6 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let startMs = call.getDouble("start") ?? 0
             let start = startMs > 0 && startMs < ms ? Date(timeIntervalSince1970: startMs / 1000) : Date()
             toWatch("next", next); toWatch("restStart", start.timeIntervalSince1970 * 1000); toWatch("restEnd", ms)
-            cancelRestNote()
             Task {
                 for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
                 guard ActivityAuthorizationInfo().areActivitiesEnabled, end > Date() else { call.resolve(); return }
@@ -410,9 +508,13 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     }
 
     // THE CYCLE REMINDER: up to two dated notices, booked with the phone and worded by the page. Every call replaces the ones before it, so an empty list takes them all back. Permission is asked only when the switch is pressed ("ask"), and ok says whether they can be shown.
-    @objc func remindSet(_ call: CAPPluginCall) {
+    @objc func remindSet(_ call: CAPPluginCall) { bookNotes(call, ["lift.cycle.0", "lift.cycle.1"]) }
+
+    // THE TWO ALERTS ABOUT YOUR TRAINING (a workout day, the week closing on Sunday), booked and worded the same way and kept apart from the cycle's, so neither list takes the other's back.
+    @objc func notesSet(_ call: CAPPluginCall) { bookNotes(call, (0..<12).map { "lift.note.\($0)" }) }
+
+    private func bookNotes(_ call: CAPPluginCall, _ ids: [String]) {
         let center = UNUserNotificationCenter.current()
-        let ids = ["lift.cycle.0", "lift.cycle.1"]
         let items = (call.getArray("items") ?? []).compactMap { $0 as? [String: Any] }
         let ask = call.getBool("ask") ?? false
         center.removePendingNotificationRequests(withIdentifiers: ids)
@@ -442,7 +544,8 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 book()
                 call.resolve(["ok": true])
             default:
-                call.resolve(["ok": false])
+                // said no before: iPhone will not show its box again
+                call.resolve(["ok": false, "why": "off"])
             }
         }
     }
@@ -470,8 +573,17 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
 
     @objc func healthAuth(_ call: CAPPluginCall) {
         #if canImport(HealthKit)
-        guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { call.resolve(["ok": false]); return }
-        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, _ in call.resolve(["ok": ok]) }
+        guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { NSLog("SolvaHealth: there is no Health on this device"); call.resolve(["ok": false]); return }
+        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, err in
+            // why Apple would not ask, in the phone's own log and nowhere else
+            if let e = err as NSError? { NSLog("SolvaHealth: %@ %d %@", e.domain, e.code, e.localizedDescription) }
+            // Apple gives its own sheet a few seconds to come up and then calls it off (100, "Authorization session timed out"): nobody has been asked anything, so the page is told that and asks again if it is still there to
+            if !ok, (err as NSError?)?.code == 100 { call.resolve(["ok": false, "why": "slow"]); return }
+            // `ok` is only that Apple asked, whatever was answered: Don't Allow came back as yes, and the app said Health was on while nothing was ever saved. Whether a workout may be written is asked for by itself. (Reading is never told, by Apple's rule.)
+            let may = self.hs.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
+            NSLog("SolvaHealth: asked %d, may save %d", ok ? 1 : 0, may ? 1 : 0)
+            call.resolve(["ok": ok && may, "why": ok && !may ? "off" : ""])
+        }
         #else
         call.resolve(["ok": false])
         #endif

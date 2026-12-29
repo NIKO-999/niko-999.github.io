@@ -66,3 +66,15 @@ Then run the workflow with **capabilities** ticked. Left unticked (the default) 
 The policy says nothing about iCloud while it is off: before the first release with it on, put its section back in `lift/privacy.html` (it is in commit 5ddeb13). Then run the workflow with **capabilities** and **icloud** both ticked. Left unticked, the app is the same with no iCloud backup in it.
 
 Test it on a real iPhone before a release: log a workout, wait for "Sent to iCloud" under You, Settings, delete the app, install it again and open it. It should offer the workouts back.
+
+## Continue with Apple, and Google later
+
+Apple's needs nothing by hand: run the workflow with **capabilities** and **signin** both ticked, and it turns Sign in with Apple on for the App ID itself, with the key it already has. The server half has to be live first (`worker/` on `main`).
+
+Google's button stays hidden until the server has its ID:
+
+1. console.cloud.google.com, a project, **OAuth consent screen**: External, the app's name and your email, then **Publish app**. Only `openid` is asked for, so there is nothing for Google to review.
+2. **Credentials**, **Create credentials**, **OAuth client ID**, type **iOS**, with the app's bundle ID.
+3. Put the client ID (it ends in `.apps.googleusercontent.com`; it is not a secret) in `GOOGLE_IOS` in `worker/wrangler.toml`. The button comes up by itself, in the version people already have.
+
+Before the first App Store release with it on: a section on accounts in `lift/privacy.html`, the app's privacy answers in App Store Connect, and a **Sign in with Apple** key (Certificates, Identifiers & Profiles, Keys) saved on the worker as the secrets `APPLE_TEAM`, `APPLE_SI_KID` and `APPLE_SI_KEY`, so that deleting an account also tells Apple.
