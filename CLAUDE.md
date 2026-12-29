@@ -187,8 +187,12 @@ Single-file apps that share a design system:
   swaps the two rings, the two names and the two rows and says so (`is-sw`, `is-pass`, `is-up`),
   from where you last looked (`lift.lgrk.v1`, `lift.bdrk.v1`). LAST WEEK'S WINNER WEARS A CROWN
   ALL WEEK (`frLast`, worked out of the thirty days each phone already sends, so nothing new is
-  sent), and the first look at a new week shows it won (`frWinPlay`): once a week
-  (`lift.frwin.v1`), and only after everybody's record has been asked for. Being told on the phone
+  sent), and the first look at a new week shows it won (`frWinPlay`). IT IS SETTLED ONCE AND NEVER
+  MOVES (`lift.frwin.v1`), and only once every friend's record has answered: worked out afresh each
+  time, a goal changed on a Thursday took the crown off somebody. It goes by the goal, then days, then
+  where each stood when this phone last looked (`lift.frstood.v1`, the goals of that week with it);
+  level is nobody. Only somebody who was on the board that week can win it, so a new phone is told
+  nothing. The finish waits until nothing is over the page (`frWinTry`). Being told on the phone
   that somebody passed you was asked for too and is NOT built: it needs a push key from the
   owner's Apple account, and nothing here can send to an iPhone yet.
   The last ninety days, a square a day

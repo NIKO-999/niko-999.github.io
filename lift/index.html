@@ -3722,7 +3722,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 @keyframes fr-row-dn { 0%, 100% { opacity: 1; } 45% { opacity: .12; } }
 /* LAST WEEK'S WINNER WEARS A CROWN ALL WEEK, and the first look at a new week shows it won: one ring in their colour closes, then the new week's come up */
 .fr-cr { flex: none; width: 16px; height: 16px; fill: #ffd15a; filter: drop-shadow(0 0 5px rgba(255, 196, 64, .7)); } .fr-t > b:has(.fr-cr) { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
-.fr-cr.is-wait { opacity: 0; } .fr-cr.is-new { animation: fr-cr .6s calc(1.35s + var(--wt)) cubic-bezier(.2, 1.5, .4, 1) backwards; } @keyframes fr-cr { from { opacity: 0; transform: scale(.2) rotate(-20deg); } }
+.is-after .fr-rg-gl.is-late { animation: none; } .fr-cr.is-wait { opacity: 0; } .fr-cr.is-new { animation: fr-cr .6s calc(1.35s + var(--wt)) cubic-bezier(.2, 1.5, .4, 1) backwards; } @keyframes fr-cr { from { opacity: 0; transform: scale(.2) rotate(-20deg); } }
 .fr-rg-win { position: absolute; inset: 0; pointer-events: none; animation: fr-won-out .5s calc(3.1s + var(--wt)) ease-in forwards; } .fr-rg-win circle { stroke-dashoffset: var(--len); animation: fr-won 1.2s calc(.25s + var(--wt)) cubic-bezier(.4, .1, .2, 1) forwards; } .fr-rg-win .gl { stroke-dashoffset: 0; opacity: 0; filter: drop-shadow(0 0 9px var(--rc)); animation: fr-won-gl .5s calc(1.3s + var(--wt)) ease-out forwards; }
 @keyframes fr-won { to { stroke-dashoffset: 0; } } @keyframes fr-won-gl { to { opacity: 1; } } @keyframes fr-won-out { to { opacity: 0; } }
 #lfFr .is-won .fr-rg-w > :not(.fr-rg-win), #lfFr .is-won .fr-lg { animation: fr-won-dim 3.7s var(--wt) linear both; } @keyframes fr-won-dim { 0% { opacity: 1; } 5%, 86% { opacity: 0; } 100% { opacity: 1; } }
@@ -5882,6 +5882,8 @@ function lfHello(then) {
   Promise.race([Promise.all([pic, document.fonts ? document.fonts.load('650 60px Inter').then(null, function () {}) : 0]), new Promise(function (ok) { setTimeout(ok, 900); })]).then(function () { if (!gone) D = lfObDust($('.ob-du', o), $('.w', o), $('.g', o), big.complete && big.naturalWidth ? big : lfAppIcon() || lfIcon()); }).then(null, function () { leave(1); });
   requestAnimationFrame(frame); /* whatever happens it is never what somebody is left looking at */ setTimeout(function () { if (!document.hidden) leave(1); }, 5000);
 }
+/* APPLE GIVES ITS OWN HEALTH SHEET a few seconds to come up and then calls it off (`slow`), with nobody asked anything: it is asked once more, but never after the page that asked has gone, or it would come up over something else */
+function lfHkAsk(still) { return LF_WGT.healthAuth({}).then(function (r) { return r && r.why === 'slow' && still() ? LF_WGT.healthAuth({}) : r; }); }
 function lfOb() {
   var skin = lfSknKey(), calm = lfReduced(), clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, R = Math.random, now = function () { return performance.now() / 1000; };
   var bk = '<button type="button" class="ob-bk" aria-label="Back">' + IC.left + '</button>';
@@ -6054,7 +6056,7 @@ function lfOb() {
     buzz(8); var b = this, page = function () { b.disabled = false; if (at === 'wel') turn('was', 0, 1); }; if (!iclCan()) { page(); return; } b.disabled = true;
     LF_WGT.cloudGet({}).then(function (r) { iclM = r && r.ok ? iclRead(r.meta) : null; if (!iclM) { page(); return; } iclHeld = true; iclBack(b, { close: function () {} }); }, page);
   });
-  $('#lfObHk', o).addEventListener('click', function () { var b = this; b.disabled = true; LF_WGT.healthAuth({}).then(function (r) { b.disabled = false; if (r && r.why === 'off') { /* Don't Allow is an answer, and the start goes on */ if (at === 'hea') turn('way', 0, 1); return; } if (!r || !r.ok) { /* Apple gave up on its own pop-up, twice: nobody was asked anything, so it can be pressed again */ lfToast(r && r.why === 'slow' ? 'Apple Health did not answer. Try again' : 'Health is not available here'); return; } S.hk = true; lfSave(); buzz([40, 26, 60]); if (at === 'hea') turn('way', 0, 1); }, function () { b.disabled = false; lfToast('Health is not available here'); }); });
+  $('#lfObHk', o).addEventListener('click', function () { var b = this; b.disabled = true; lfHkAsk(function () { return at === 'hea'; }).then(function (r) { b.disabled = false; if (at !== 'hea' && !(r && r.ok)) return; if (r && r.why === 'off') { /* Don't Allow is an answer, and the start goes on */ if (at === 'hea') turn('way', 0, 1); return; } if (!r || !r.ok) { /* Apple gave up on its own pop-up, twice: nobody was asked anything, so it can be pressed again */ lfToast(r && r.why === 'slow' ? 'Apple Health did not answer. Try again' : 'Health is not available here'); return; } S.hk = true; lfSave(); buzz([40, 26, 60]); if (at === 'hea') turn('way', 0, 1); }, function () { b.disabled = false; if (at === 'hea') lfToast('Health is not available here'); }); });
   $('#lfObHn', o).addEventListener('click', function () { buzz(8); turn('way', 0, 1); });
   $$('[data-w]', o).forEach(function (b) { b.addEventListener('click', function () {
     var k = b.dataset.w, y = $('.ob-y', P.way), a, me = run; if (at !== 'way' || y.classList.contains('is-set')) return; lfThump();
@@ -15215,7 +15217,9 @@ function lfSetFill(bd) {
   more('lfBkT', 'cloud', 'Backup', 'Backup', !iclCan() ? 'By hand' : iclS.off ? 'Off' : iclHeld ? 'Choose' : 'iCloud', 'Backup', lfBackupFill);
   if (LF_WGT && LF_WGT.healthAuth && lfCaps.health) g.appendChild(lfSetTile('lfHealth', 'heart', 'Save to Health', 'Save workouts to Apple Health', S.hk ? 'On' : 'Off', !!S.hk, function () {
     if (S.hk) { S.hk = false; redo('lfHealth'); return; }
-    LF_WGT.healthAuth({}).then(function (r) {
+    var tile = $('#lfHealth'), on = function () { return document.contains(tile); };
+    lfHkAsk(on).then(function (r) {
+      if (!on() && !(r && r.ok)) return;
       if (r && r.why === 'slow') { lfToast('Apple Health did not answer. Try again'); return; } /* turned down before, and Apple does not ask twice: say where it is */ if (!r || !r.ok) { lfToast('Turn on Workouts for Solva in your iPhone\u2019s Settings: Privacy & Security, then Health', null, '', 6000); return; }
       S.hk = true; redo('lfHealth'); lfToast('Workouts will be saved to Health');
     }, function () { lfToast('Health is not available here'); });
@@ -16823,8 +16827,9 @@ function frPullOne(f) {
 }
 function frPullAll(done) {
   /* everybody on the list, and your own record for the reactions on it */
-  var left = FRS.list.length + 1;
-  function one() { if (--left === 0) { frGotT = Date.now(); frSave(); if (done) done(); } }
+  var left = FRS.list.length + 1, week = ymd(monday(today())), bad = 0;
+  /* everybody answered, there or not there any more, in the week it was asked: only then can last week be settled */
+  function one() { if (--left === 0) { if (!bad && FRS.list.length) frGotW = week; frSave(); if (done) done(); } }
   /* EIGHT AT A TIME: with a long list, asking for every friend at once is a burst the server and the phone both feel. */
   var queue = [], active = 0;
   function drain() { while (active < 8 && queue.length) { active++; fetchOne(queue.shift()); } }
@@ -16833,7 +16838,8 @@ function frPullAll(done) {
     frApi('GET', '/v1/lift/' + f.c).then(function (r) {
       if (r.st === 200) { f.n = r.j.n; f.s = r.j.s; f.at = r.j.at; f.ra = r.j.at; f.rx = Array.isArray(r.j.rx) ? r.j.rx : []; f.gone = false; lfSlayCheck(f); }
       else if (r.st === 404) f.gone = true;
-    }).catch(function () {}).then(function () { active--; one(); drain(); });
+      else bad++;
+    }).catch(function () { bad++; }).then(function () { active--; one(); drain(); });
   }
   frApi('GET', '/v1/lift/' + FRS.code).then(function (r) {
     if (r.st !== 200) return;
@@ -16921,16 +16927,39 @@ function frWkOf(st, me, mon) {
   for (var k = 0; k < 30; k++) { var t = addDays(end, -k), q = ymd(t); if (q < a) break; if (q <= z) o[(t.getDay() + 6) % 7] = d.charAt(29 - k); }
   return o.join('');
 }
-/* WHO WON LAST WEEK, on request ("a winner every week"): ranked as this one is, a goal hit first, then days, then sets, and whoever was closest to their own when nobody hit theirs. It takes two of you, a workout, and somebody in front: a dead heat has no crown. Worked out from what their phones have sent, so nothing new is sent for it */
-function frLast(rows) {
-  var mon = addDays(monday(today()), -7), now = ymd(monday(today())), was = ymd(mon);
-  var l = rows.filter(function (f) { return !f.gone && f.s; }).map(function (f) {
-    var n = frWkOf(f.s, f.me, mon).replace(/[^1]/g, '').length, g = Math.max(1, f.me ? lfGoalAt(mon) : +f.s.goal || 0), tr = f.s.tr || {}, w8 = Array.isArray(tr.w8) ? tr.w8 : [], w = w8[w8.length - (tr.m === now ? 2 : 1)];
-    return { f: f, n: n, k: Math.min(1, n / g), met: n >= g, st: (tr.m === now || tr.m === was) && Array.isArray(w) ? +w[1] || 0 : 0 };
+/* WHO WON LAST WEEK, on request ("a winner every week"). SETTLED ONCE and kept for the week (`frWin`), so the crown never changes hands after somebody has been told it is theirs until Sunday: a goal lowered on Tuesday, a friend added on Wednesday or a workout put in late moved it. Settled only when every friend's record has answered since the week turned (`frGotW`): on what was stored it crowned whoever was in front the last time you looked.
+   The order is the board's own: a goal hit first, then days, and closest to their own when nobody hit theirs. Two level on that go by where they stood the last time this phone looked at that week (`frStood`, kept as the board is drawn, with the goals of the time), which is what everybody watched; still level, or never looked at, and nobody has the crown. Nobody who was not on your list that week can win it, so turning Friends on never tells you who won before you came. Worked out from what their phones already send. */
+var frGotW = '', frWinT = 0, frWinB = 0, frWinTo = 0, frWin = {}, frStood = {};
+try { frWin = JSON.parse(localStorage.getItem('lift.frwin.v1') || '{}') || {}; } catch (e) {}
+try { frStood = JSON.parse(localStorage.getItem('lift.frstood.v1') || '{}') || {}; } catch (e) {}
+function frWinKeep() { try { localStorage.setItem('lift.frwin.v1', JSON.stringify(frWin)); } catch (e) {} }
+function frLast(rows, mon, st) {
+  var had = S.fx && S.fx.wk && S.fx.wk[ymd(mon)], p = st && st.w === ymd(mon) ? st.p : null;
+  /* a phone that had Friends before this was kept has only that it was looked at that week, once */
+  if (!p && !had) return '';
+  var l = rows.filter(function (f) { return !f.gone && f.s && (!p || p[frKey(f)]); }).map(function (f) {
+    var q = p && p[frKey(f)], n = frWkOf(f.s, f.me, mon).replace(/[^1]/g, '').length, g = Math.max(1, f.me ? lfGoalAt(mon) : q ? q[1] : +f.s.goal || 0);
+    return { k: frKey(f), n: n, d: Math.min(1, n / g), met: n >= g, r: q ? q[0] : 0 };
   });
-  var cmp = function (a, b) { return (b.met - a.met) || (a.met && b.met ? b.n - a.n || b.st - a.st : b.k - a.k || b.n - a.n || b.st - a.st); };
+  var cmp = function (a, b) { return (b.met - a.met) || (a.met && b.met ? 0 : b.d - a.d) || b.n - a.n || a.r - b.r; };
   l.sort(cmp);
-  return l.length > 1 && l[0].n > 0 && cmp(l[0], l[1]) < 0 ? { k: frKey(l[0].f), f: l[0].f, w: was } : null;
+  return l.length > 1 && l[0].n > 0 && cmp(l[0], l[1]) < 0 ? l[0].k : '';
+}
+function frWinner(rows) {
+  var now = monday(today()), was = addDays(now, -7), w = ymd(was);
+  if (frWin.w !== w) {
+    if (frGotW !== ymd(now)) return null;
+    frWin = { w: w, k: frLast(rows, was, frStood.w === w ? frStood : frStood.o) }; if (!frWin.k) frWin.s = 1; frWinKeep();
+  }
+  var f = frWin.k && rows.filter(function (x) { return !x.gone && frKey(x) === frWin.k; })[0];
+  return f ? { k: frWin.k, f: f, s: frWin.s } : null;
+}
+/* where everybody stands, each time the board is drawn: how many are in front of them, so two who are level have one place, and what they were aiming at. The week before is kept beside it until its winner is settled */
+function frStoodKeep(ls) {
+  var w = ymd(monday(today())), p = {}; if (ls.length < 2) return;
+  ls.forEach(function (x) { if (!x.f.gone && x.f.s) p[frKey(x.f)] = [ls.filter(function (y) { return frCmp(y, x) < 0; }).length, x.w.g]; });
+  if (frStood.w === w && JSON.stringify(frStood.p) === JSON.stringify(p)) return;
+  frStood = { w: w, p: p, o: frStood.w && frStood.w !== w ? { w: frStood.w, p: frStood.p } : frStood.o }; try { localStorage.setItem('lift.frstood.v1', JSON.stringify(frStood)); } catch (e) {}
 }
 function frNth(n) { var t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
 function frKey(f) { return f.me ? 'me' : String(f.c); }
@@ -18752,22 +18781,23 @@ function frSetsMet(st) {
 }
 function frStand(f) { var w = frWeekOf(f.s), k = f.gone ? -1 : Math.min(1, w.n / w.g); return { f: f, w: w, k: k, met: k >= 1, n: w.n, sf: frSetsMet(f.s), st: +(f.s && f.s.streak) || 0 }; }
 function frCmp(a, b) { return (b.met - a.met) || (a.met && b.met ? (b.n - a.n) || (b.sf - a.sf) || (b.st - a.st) : 0) || b.k - a.k || b.n - a.n; }
-/* THE FINISH OF A WEEK, the first time the tab is looked at in the next one: the winner's ring closes on its own, their crown comes up beside their name, and the new week's rings follow. Once a week, and only once everybody's record has been fetched, or it could crown whoever was in front when you last looked. The tab is drawn again as records come in, so it carries on from where it was (`--wt`). */
-function frWinDue(rows) { var l = frLast(rows), seen = ''; try { seen = localStorage.getItem('lift.frwin.v1') || ''; } catch (e) {} return !!l && seen < l.w; }
-function frWinPlay(c, last, r0, sw, rows) {
-  if (frGotT && frWinDue(rows)) {
-    try { localStorage.setItem('lift.frwin.v1', last.w); } catch (e) {}
-    var me = last.f.me, nm = me ? 'You' : (last.f.n || 'Friend');
-    setTimeout(function () { if (view !== 'fr') return; lfBanner('<svg class="lf-ic" viewBox="0 0 24 24"><path d="M3.500 8l4.500 3.500L12 5l4 6.500L20.500 8l-1.700 10H5.200z"/></svg>', nm + ' won last week', 'The crown is ' + (me ? 'yours' : 'theirs') + ' until Sunday', frColOf(last.f.s)); buzz([12, 40, 12]); }, 1500);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) frWinT = Date.now();
-    var cr = $('.fr-cr', c); if (cr) cr.classList.add('is-new');
-  }
+/* THE FINISH OF A WEEK, the first time the tab is looked at in the next one: the winner's ring closes on its own, their crown comes up beside their name, and the new week's rings follow. Once a week, and ONLY WHERE IT CAN BE SEEN: it waits for Solva's opening, the week in review and any page that is up, which on a Monday is most of them. The tab is drawn again as records come in, so it carries on from where it was (`--wt`). */
+function frWinTry() {
+  clearTimeout(frWinTo); if (view !== 'fr' || !frWin.k || frWin.s) return;
+  if (document.hidden || stack.length || sessSheet || lfStkOn || $('.lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, #lfOb, #lfHello')) { frWinTo = setTimeout(frWinTry, 900); return; }
+  frWin.s = 1; frWinKeep(); frWinT = Date.now(); frWinB = 1; lfRender();
+}
+function frWinPlay(c, last, r0, sw) {
+  if (last && !last.s) { clearTimeout(frWinTo); frWinTo = setTimeout(frWinTry, 1500); return; }
   var t = Date.now() - frWinT; if (!frWinT) return;
   if (!last || t > 3700) { frWinT = 0; return; }
+  var me = last.f.me, col = frColOf(last.f.s), nm = me ? 'You' : (last.f.n || 'Friend');
+  if (frWinB) { frWinB = 0; setTimeout(function () { if (view !== 'fr') return; lfBanner('<svg class="lf-ic" viewBox="0 0 24 24"><path d="M3.500 8l4.500 3.500L12 5l4 6.500L20.500 8l-1.700 10H5.200z"/></svg>', nm + ' won last week', 'The crown is ' + (me ? 'yours' : 'theirs') + ' until Sunday', col); buzz([12, 40, 12]); }, 1500); if (lfReduced()) { frWinT = 0; return; } }
   c.classList.add('is-won'); c.style.setProperty('--wt', -t + 'ms');
-  var len = 2 * Math.PI * r0, o = '<circle cx="75" cy="75" r="' + r0.toFixed(1) + '" stroke="' + frColOf(last.f.s) + '" stroke-width="' + sw + '" stroke-dasharray="' + len.toFixed(1) + ' ' + len.toFixed(1) + '"';
-  var w = el('<svg class="fr-rg-win" viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke-linecap="round" transform="rotate(-90 75 75)">' + o + '/>' + o + ' class="gl"/></g></svg>'); w.style.setProperty('--len', len.toFixed(1)); w.style.setProperty('--rc', frColOf(last.f.s));
-  $('.fr-rg-w', c).appendChild(w); setTimeout(function () { if (w.isConnected) { w.remove(); c.classList.remove('is-won'); } }, 3700 - t);
+  var len = 2 * Math.PI * r0, o = '<circle cx="75" cy="75" r="' + r0.toFixed(1) + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-dasharray="' + len.toFixed(1) + ' ' + len.toFixed(1) + '"';
+  var w = el('<svg class="fr-rg-win" viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke-linecap="round" transform="rotate(-90 75 75)">' + o + '/>' + o + ' class="gl"/></g></svg>'); w.style.setProperty('--len', len.toFixed(1)); w.style.setProperty('--rc', col);
+  /* put back as they were, and the glow does not come up a second time */
+  $('.fr-rg-w', c).appendChild(w); setTimeout(function () { if (w.isConnected) { w.remove(); c.classList.replace('is-won', 'is-after'); } }, 3700 - t);
 }
 function frRings(rows) {
   frFxNote(rows);
@@ -18781,7 +18811,7 @@ function frRings(rows) {
   if (!drawn.some(function (x) { return x.f.me; })) { var mine0 = live0.filter(function (x) { return x.f.me; })[0]; if (mine0) drawn = drawn.slice(0, 4).concat([mine0]); }
   if (!drawn.length) drawn = live0.slice(0, 1);
   n = drawn.length;
-  var sw = n <= 2 ? 15 : n <= 4 ? 12 : 10.5, step = sw + (n > 4 ? 2.6 : 3), r0 = 74.6 - sw / 2, last = frLast(rows), was0 = {};
+  var sw = n <= 2 ? 15 : n <= 4 ? 12 : 10.5, step = sw + (n > 4 ? 2.6 : 3), r0 = 74.6 - sw / 2, last = frWinner(rows), was0 = {};
   ls.forEach(function (x) { var k = frKey(x.f); was0[k] = k in frRgMem ? frRgMem[k] : +frRgSeen[k] || 0; });
   /* TRAINING NOW IS ON THE RING: theirs glows, a light rides its tip
      where the next workout will land, and the middle says who it is. */
@@ -18794,14 +18824,14 @@ function frRings(rows) {
   var arrive = frRgIn, grew = [], cur = frRgCur, done = [], mine = frMyRun(); frRgIn = 0; frRgCur = {};
   /* somebody has gone past somebody since you last looked: the rings start from where they were, so it can be seen happening, in place of sweeping in from nothing */
   /* a new week starts everybody again, so nobody passes anybody by it, and two who are level have not passed each other however they are listed */
-  var wkN = ymd(monday(today())); if (frLgPrev['#'] && frLgPrev['#'] !== wkN) frLgPrev = {}; if (frBdPrev['#'] && frBdPrev['#'] !== wkN) frBdPrev = {};
+  var wkN = ymd(monday(today())); if (frLgPrev['#'] !== wkN) frLgPrev = {}; if (frBdPrev['#'] !== wkN) frBdPrev = {};
   var overs = drawn.map(function (x, i) { var a = frLgPrev[frKey(x.f)]; return a > i ? drawn.filter(function (y, j) { return j > i && frLgPrev[frKey(y.f)] < a && frCmp(x, y) < 0; }) : []; }), beat = overs.some(function (o) { return o.length; });
   if (beat) arrive = 0;
   drawn.forEach(function (x, i) {
     var rr = r0 - i * step, len = 2 * Math.PI * rr, col = frColOf(x.f.s), lv = frLive(x.f.s), paint = col;
     if (rr < 8) return;
     if (lv) live.push(x);
-    var key = frKey(x.f), was = was0[key], from = arrive ? 0 : key in cur ? cur[key] / len : was, wi = frLgPrev[key], sw1 = beat && wi !== undefined && wi !== i && wi < n;
+    var key = frKey(x.f), was = was0[key], from = arrive ? 0 : key in cur ? Math.min(1, cur[key]) : was, wi = frLgPrev[key], sw1 = beat && wi !== undefined && wi !== i && wi < n;
     var up = x.k > was + 1e-6, shut = x.k >= 1 && was < 1;
     /* the tracks go under every ring: drawn in turn, each one painted out the glow of the ring before it */
     g.insertAdjacentHTML('afterbegin', '<circle cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + 'color-mix(in srgb, var(--ink) 8.5%, transparent)' + '" stroke-width="' + sw + '"/>');
@@ -18887,7 +18917,7 @@ function frRings(rows) {
     var sk = act.id + ':' + sync.map(function (x) { return x.f.c; }).sort().join(',');
     if (frSyncSaid !== sk) { frSyncSaid = sk; setTimeout(function () { if (view === 'fr') { lfBanner(IC_LINK, 'In sync', 'Training with ' + who + ' right now', frColOf(sync[0].f.s)); buzz([10, 50, 10]); } }, 500); }
   }
-  frWinPlay(c, last, r0, sw, rows);
+  frWinPlay(c, last, r0, sw); frStoodKeep(ls);
   /* the arcs move to where they stand on the next frame, so the move is drawn */
   requestAnimationFrame(function () { requestAnimationFrame(function () { $$('.fr-rg-a', c).forEach(function (a) { a.setAttribute('stroke-dasharray', a.dataset.to + ' 999'); }); }); });
   if (grew.length && !arrive) buzz(10);
@@ -18904,7 +18934,7 @@ function frRings(rows) {
       $('.fr-t b', row).appendChild(el('<span class="fr-em">' + lfEm(st.xl, 26) + '</span>'));
       if (st.xr >= LV_HOT && st.xm > 100) { var rl = el('<span class="fr-roll ' + (st.xr >= 4 ? 'is-pink' : 'is-gold') + '" role="img"><i></i></span>'), mv = Math.round(st.xm / 10) / 10; $('i', rl).textContent = (mv % 1 ? mv.toFixed(1) : String(mv)) + '×'; rl.setAttribute('aria-label', 'XP boost ' + mv + ' times, ' + st.xr + ' weeks ahead in a row'); $('.fr-t b', row).appendChild(rl); }
     }
-    if (last && last.k === key) $('.fr-t b', row).appendChild(el('<svg class="fr-cr' + (frWinT ? ' is-new' : frWinDue(rows) ? ' is-wait' : '') + '" viewBox="0 0 24 24" role="img" aria-label="Won last week"><path d="M3.200 7.600l4.500 3.700L12 4.600l4.300 6.700 4.500-3.700-1.700 10.200a1.300 1.300 0 0 1-1.300 1.100H6.200a1.300 1.300 0 0 1-1.300-1.100z"/></svg>'));
+    if (last && last.k === key) $('.fr-t b', row).appendChild(el('<svg class="fr-cr' + (frWinT ? ' is-new' : last.s ? '' : ' is-wait') + '" viewBox="0 0 24 24" role="img" aria-label="Won last week"><path d="M3.200 7.600l4.500 3.700L12 4.600l4.300 6.700 4.500-3.700-1.700 10.200a1.300 1.300 0 0 1-1.300 1.100H6.200a1.300 1.300 0 0 1-1.300-1.100z"/></svg>'));
     var sub = $('.fr-t > span', row);
     if (f.gone) sub.textContent = 'Turned friends off';
     else if (frLive(st)) {
@@ -19043,12 +19073,10 @@ try { frLgPrev = JSON.parse(localStorage.getItem('lift.lgrk.v1') || '{}') || {};
 /* and everybody's place in the list under it */
 var frBdPrev = {};
 try { frBdPrev = JSON.parse(localStorage.getItem('lift.bdrk.v1') || '{}') || {}; } catch (e) {}
-/* when everybody's record was last fetched, and when the finish of last week began to play */
-var frGotT = 0, frWinT = 0;
-/* where each ring's arc is on screen right now, read before the tab is cleared */
+/* how much of its circle each arc has on screen right now, read before the tab is cleared: a share, since it may be drawn next on another circle */
 var frRgCur = {};
 function frListSig() { return JSON.stringify([FRS.name, FRS.list.map(function (f) { return [f.c, f.n, f.s, f.gone]; })]); }
-function frRgSnap() { frRgCur = {}; $$('#frRings .fr-rg-a').forEach(function (a) { var v = parseFloat(getComputedStyle(a).strokeDasharray); if (isFinite(v)) frRgCur[a.dataset.k] = v; }); }
+function frRgSnap() { frRgCur = {}; $$('#frRings .fr-rg-a').forEach(function (a) { var v = parseFloat(getComputedStyle(a).strokeDasharray); if (isFinite(v)) frRgCur[a.dataset.k] = v / (2 * Math.PI * (+a.getAttribute('r') || 1)); }); }
 function lfRenderFr() {
   frRgSnap();
   var root = $('#lfFr'); root.textContent = '';
@@ -19097,7 +19125,7 @@ function lfRenderFr() {
        arc's easing, which is what read as a glitch going tab to tab */
     var sig0 = frListSig(), t0 = Date.now();
     frPullAll(function () {
-      if (view !== 'fr' || (frListSig() === sig0 && !frWinDue(rows))) return;
+      if (view !== 'fr' || (frListSig() === sig0 && (frWin.w === ymd(addDays(monday(today()), -7)) || !frGotW))) return;
       setTimeout(function () { if (view === 'fr') lfRender(); }, Math.max(0, 1300 - (Date.now() - t0)));
     });
   }
@@ -24804,7 +24832,7 @@ function lfDayTurn() {
   var t = ymd(today()); if (!lfDayOn || t === lfDayOn) return;
   var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) return;
   stack.slice().forEach(function (x) { if (x.key === 'cylog' || x.key === 'cyend') x.close(true); });
-  lfCyMemo = null; lfRender();
+  lfCyMemo = null; if (view === 'fr') frArrive = 1; lfRender();
 }
 setInterval(lfDayTurn, 20000);
 /* the graphics chip is readied while nothing is happening, so the first page of ash does not wait for it */
