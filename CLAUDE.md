@@ -46,6 +46,19 @@ Single-file apps that share a design system:
   iCloud, so the cycle, body weight, the day's log and anything from Apple Health
   are left out by name (`ICL_NO`). In a build only with the `icloud` box ticked,
   which needs iCloud ticked once for the App ID (`ios-wrapper/SETUP-CLOUD.md`).
+  ACCOUNTS ARE BACK, on request (29 December 2026: "It's just so you can have the saved
+  data, so when we do transfer it over to other devices, they can keep that account"), after
+  being turned down for iCloud above. Continue with Apple and Skip straight under it on the
+  first page; somebody already using it signs in from Account in Settings and everything on
+  the phone goes in. Google is built and HIDDEN, on request, until `GOOGLE_IOS` in
+  `worker/wrangler.toml` holds its ID: no new version is needed. No name or email is asked
+  for. Module YOUR ACCOUNT (`ac*`) in `lift/`, `/v1/acct*` on the worker, `SolvaSignIn.swift`
+  on the iPhone, tested by `tests/account.js` and `tests/worker.js`. Signing in only ever
+  adds; two phones are put together, never one thrown away (`acMerge`), and what iCloud is
+  never given (`ICL_NO`) is never given to this either. The card does not say so, on request.
+  In a build only with the `signin` box ticked. The website has none of it.
+  Turn on in the notifications card brings up Apple's own Allow box, on request, which an
+  iPhone shows once and never again: refused some other day, a card opens its Settings (`lfNtOff`).
   Settings is a card of icons in the middle of the screen (`lfSetFill`, `.is-mid`),
   on request: a press turns a thing on and its icon lights in the app colour, with
   On or Off under it so it is never colour alone. Sex and Backup open a small card of
