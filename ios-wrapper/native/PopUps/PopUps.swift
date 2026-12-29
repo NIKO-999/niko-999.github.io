@@ -20,6 +20,8 @@ final class PopUps: XCTestCase {
         for _ in 0..<20 where !b.isHittable { usleep(200_000) }
         b.tap()
     }
+    /// a tap on a box that is still arriving can be lost, and then the next press meets the box and XCTest answers it for itself: so press until it has gone
+    func gone(_ box: XCUIElement, _ b: XCUIElement) { for _ in 0..<4 where box.exists { if b.exists { b.tap() }; if box.waitForNonExistence(timeout: 5) { return } }; XCTAssertFalse(box.exists, "Apple's box would not go away") }
     func says(_ t: String, _ wait: TimeInterval) -> Bool { app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", t)).firstMatch.waitForExistence(timeout: wait) }
     /// past every question, the way somebody in a hurry goes, to Home and the card
     func start() {
@@ -52,7 +54,7 @@ final class PopUps: XCTestCase {
         let a = phone.alerts.firstMatch
         XCTAssertTrue(a.waitForExistence(timeout: 20), "Apple's Allow box never came up")
         sleep(1); shot("5-allow"); print("ALLOW BOX:", a.label, a.buttons.allElementsBoundByIndex.map { $0.label })
-        a.buttons["Allow"].tap()
+        gone(a, a.buttons["Allow"])
         XCTAssertTrue(says("Notifications are on", 8), "allowed, and the app never said so")
         shot("6-on")
     }
@@ -61,7 +63,7 @@ final class PopUps: XCTestCase {
         start(); press("Turn on")
         let a = phone.alerts.firstMatch
         XCTAssertTrue(a.waitForExistence(timeout: 20), "Apple's Allow box never came up")
-        a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch.tap(); sleep(2); shot("7-refused")
+        sleep(1); gone(a, a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch); sleep(2); shot("7-refused")
         // later, from Settings: Apple never asks twice, so the app has to say where
         press("You"); sleep(1); press("Settings"); sleep(1); press("Notifications"); sleep(1); shot("7b-before-the-press"); press("When your rest is over"); sleep(2); shot("7c-after-the-press")
         XCTAssertEqual(phone.alerts.count, 0)
