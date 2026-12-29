@@ -15141,6 +15141,8 @@ function lfTutOpen(q) {
     /* the first one on whatever lies on top. The finger comes up beside it, and stands a little off the middle, so the word it presses can still be read */
     aim: function (s, dx) {
       var n = null; live(Array.prototype.slice.call(inn.children)).reverse().some(function (c) { n = c === A.f || c === A.o ? null : c.matches(s) ? c : $(s, c); return n; }); if (!n) { miss('none', s); return null; }
+      /* a sheet still on its way up is put where it is going: aimed at while it moved, the finger pressed under the edge of the little screen */
+      var up = n.closest('.tu-sh, .lf-xmenu'); if (up && up.getAnimations) up.getAnimations().forEach(function (a) { try { a.finish(); } catch (e) {} });
       var b = box(n), x = b.x + (dx ? b.w / 2 + dx : b.w > 130 ? b.w - 34 : b.w / 2 + Math.min(11, b.w * .2)), y = b.y + b.h / 2 + (dx || b.w > 130 ? 0 : Math.min(11, b.h * .2)); 
       if (!A.up) { A.f.style.transition = 'none'; put(x + 8, y + 30); void A.f.offsetWidth; A.f.style.transition = ''; } A.up = 1; put(x, y); A.f.style.opacity = 1; return n;
     },
