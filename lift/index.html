@@ -5214,7 +5214,7 @@ function lfSave() {
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
   if (typeof iclSoon === 'function') iclSoon();
-  acRoom = kept ? 1 : 0; if (typeof acSoon === 'function') acSoon();
+  acRoom = kept ? 1 : 0; if (kept && acMe) try { localStorage.setItem(ACN, S.wo.length); } catch (e) {} if (typeof acSoon === 'function') acSoon();
   return kept;
 }
 /* TWO TABS, ONE RECORD. A save writes the whole of it, so a tab left open wrote its old copy over a workout logged in another. What this tab last read or wrote is kept (lfSeen), and when what is stored is no longer that, somebody else has saved: their changes are taken in first. A workout they added is added, one they deleted goes unless it was changed here, and one deleted here stays deleted. Everything else is taken setting by setting, and a thing changed in both is as this tab has it. */
@@ -15876,13 +15876,13 @@ document.addEventListener('visibilitychange', function () { if (document.hidden 
    WHAT STAYS ON THE PHONE is what iCloud was never given (ICL_NO): the cycle, body weight, the day's log and anything from Apple Health. The policy says so; the card did, and it was taken off on request.
    TWO PHONES ON ONE ACCOUNT follow the rules two tabs already do (lfTwoTabs). Each save says which one it was made on, so a phone that is behind is told and puts the two together. What was last agreed is kept as one short number a thing (acMe.b), since a second whole copy could fill the phone: with it a workout deleted on one phone goes from the other, and without it nothing is ever taken away.
    Only drawn in an app that can do it: the iPhone app signed for Apple, and Google once the server has its ID. */
-var ACK = 'lift.acct.v1', ACO = 'lift.acct.old.v1', AC_L = ['wo', 'ex', 'rt', 'pg'], acG = '', acBusy = 0, acGo = null, acMore = 0, acT = 0, acAt = 0, acTo = 0, acCut = 0, acWire = null, acRaw = null, acRoom = 1, acLk = 0, acNew = 0;
+var ACK = 'lift.acct.v1', ACO = 'lift.acct.old.v1', ACN = 'lift.acct.n.v1', AC_L = ['wo', 'ex', 'rt', 'pg'], acG = '', acBusy = 0, acGo = null, acMore = 0, acT = 0, acAt = 0, acTo = 0, acCut = 0, acWire = null, acRaw = null, acRoom = 1, acLk = 0, acNew = 0;
 var acMe = (function () { var o; try { o = JSON.parse(localStorage.getItem(ACK)); } catch (e) {} return o && /^[ag]$/.test(o.p) && /^[0-9a-f]{64}$/.test(o.id) && /^[0-9a-f]{64}$/.test(o.t) ? o : null; })();
 var AC_IA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.365 12.790c-.02-2.360 1.930-3.490 2.020-3.550-1.100-1.610-2.810-1.830-3.420-1.850-1.460-.15-2.850.86-3.590.86-.74 0-1.880-.84-3.090-.82-1.590.02-3.060.93-3.880 2.350-1.650 2.870-.42 7.120 1.190 9.450.79 1.140 1.730 2.420 2.960 2.370 1.190-.05 1.640-.77 3.080-.77s1.840.77 3.100.74c1.280-.02 2.090-1.160 2.870-2.310.9-1.320 1.280-2.600 1.300-2.670-.03-.01-2.490-.96-2.540-3.800zM14 5.850c.66-.8 1.100-1.900.98-3-.95.04-2.090.63-2.770 1.420-.61.7-1.140 1.830-1 2.900 1.060.09 2.130-.53 2.790-1.320z"/></svg>';
 var AC_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.560 12.250c0-.78-.07-1.530-.2-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.98 7.280-2.660l-3.570-2.770c-.98.66-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860l3.660-2.840z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.56 4.210 1.640l3.150-3.150C17.450 2.090 14.970 1 12 1A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></svg>';
 function acCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.signIn && lfCaps.apple); }
 /* WHAT WAS AGREED IS ONLY WRITTEN DOWN WHEN THE WORKOUTS WERE. On a phone out of room the workouts could not be kept but this could, and the next open read them as deleted here and took them out of the account */
-function acKeep() { try { if (!acMe) localStorage.removeItem(ACK); else if (acRoom) localStorage.setItem(ACK, JSON.stringify(acMe)); } catch (e) {} }
+function acKeep() { try { if (!acMe) localStorage.removeItem(ACK); else if (acRoom) { localStorage.setItem(ACK, JSON.stringify(acMe)); localStorage.setItem(ACN, S.wo.length); } } catch (e) {} }
 /* signed out: what was last agreed is put by, as it stands in storage beside the record it is about. Coming back to the same account it says which of the two has changed since. Without it this phone's old copy won, over newer edits, and brought back what had been deleted */
 function acOff() { try { var m = JSON.parse(localStorage.getItem(ACK)); if (m && m.b && m.rev) localStorage.setItem(ACO, JSON.stringify({ id: m.id, c: m.c, rev: m.rev, b: m.b })); } catch (e) {} acMe = null; acRaw = null; acKeep(); }
 function acOld(id, c) { try { var o = JSON.parse(localStorage.getItem(ACO)); return o && o.id === id && o.c === c && o.rev > 0 && o.b && o.b.l && o.b.k ? o : null; } catch (e) { return null; } }
@@ -15905,8 +15905,8 @@ function acPack() { return acTidy(JSON.parse(lfMoveBundle())); }
 function acIx(l) { var o = {}; (l || []).forEach(function (x) { if (x) o[x.id] = x; }); return o; }
 function acEven(a, b) { var n = 0; return Object.keys(a).every(function (k) { n++; return typeof a[k] === 'object' ? !!b[k] && acEven(a[k], b[k]) : a[k] === b[k]; }) && n === Object.keys(b).length; }
 function acBase(o) { var b = { l: {}, k: {} }; AC_L.forEach(function (k) { var q = b.l[k] = {}; (o[k] || []).forEach(function (x) { q[x.id] = acH(x); }); }); Object.keys(o).forEach(function (k) { if (AC_L.indexOf(k) < 0 && k !== 'mv') b.k[k] = acH(o[k]); }); return b; }
-/* A PHONE THAT HAS LOST ITS RECORD HAS NOT DELETED IT: nothing in it at all, not even that it was ever set up. What was agreed is forgotten, and the account gives it all back */
-function acLost() { if (!acMe.b || !acMe.b.l || S.setup || S.wo.length || !Object.keys(acMe.b.l.wo || {}).length) return false; acMe.b = null; acMe.rev = 0; return true; }
+/* A PHONE THAT HAS LOST ITS RECORD HAS NOT DELETED IT. Every save writes down how many workouts there were, and one deleted by hand is a save. So fewer of them as the app opens than when it last saved is the phone's doing and nobody's wish: what was agreed is forgotten, and the account gives them back. Without this the next workout logged was saved over everything in the account */
+if (acMe && acMe.b && S.wo.length < (+localStorage.getItem(ACN) || 0)) { acMe.b = null; acMe.rev = 0; acMe.sig = ''; }
 /* WHAT IS SENT KEEPS WHAT THIS VERSION CANNOT READ. A phone still on an older Solva cleans away anything a newer one has added, and saved the rest over it. So a thing it has not changed goes back exactly as it came, and a setting it has never heard of goes with it */
 function acWeave(o, n) {
   if (!acRaw || !acMe.b || !acMe.rev || acRaw.rev !== acMe.rev) return JSON.stringify(o);
@@ -15971,7 +15971,6 @@ function acSync(pull) {
   /* years of workouts are a few pieces of work and not one: a breath between them, so nothing on the screen waits. o is the record as it was at the first of them */
   var rest = function (v) { return new Promise(function (f) { setTimeout(function () { f(v); }, 24); }); };
   var put = function () {
-    if (acLost()) return take().then(function (y) { return y && put(); });
     var o = acPack(), sig = acH(JSON.stringify(o)); if (sig === acMe.sig) return true; if (!S.setup && !o.wo.length) return true;
     return rest().then(function () { var n = acBase(o);
     /* only what this phone has and the account has not is worth a save: two phones that each looked were saving it back to each other for ever */
@@ -15983,7 +15982,7 @@ function acSync(pull) {
     }); }); });
   };
   acAt = pull ? Date.now() : acAt;
-  acGo = Promise.resolve(pull && !acLost() ? take() : true).then(function (y) { return y && put(); }).then(function (y) { if (y && me === acMe) { delete acMe.no; acKeep(); acPaint(); } return y; }, function () { return acCut ? false : out(0); }).then(function (y) {
+  acGo = Promise.resolve(pull ? take() : true).then(function (y) { return y && put(); }).then(function (y) { if (y && me === acMe) { delete acMe.no; acKeep(); acPaint(); } return y; }, function () { return acCut ? false : out(0); }).then(function (y) {
     acGo = null; if (moved) { setTimeout(acAgain, 900); return y; }
     if (acMore) { acMore = 0; acSoon(); } return y;
   });

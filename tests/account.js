@@ -65,7 +65,7 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
       hide: async () => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; }); await p.waitForTimeout(500); },
       back: async (min) => { await p.evaluate((m) => { localStorage.setItem('fake.t', (+localStorage.getItem('fake.t') || 0) + m * 60000); document.dispatchEvent(new Event('visibilitychange')); }, min || 5); await p.waitForTimeout(1700); },
       /* what a day of using it does to the record, saved the way the app saves it: with the page closed and opened */
-      edit: async (f, a) => { await p.evaluate(([f, a]) => { const r = JSON.parse(localStorage.getItem('lift.v1')); (0, eval)('(' + f + ')')(r, a); localStorage.setItem('lift.v1', JSON.stringify(r)); }, [f.toString(), a]); await p.reload(); await p.waitForTimeout(700); },
+      edit: async (f, a, lost) => { await p.evaluate(([f, a, lost]) => { const r = JSON.parse(localStorage.getItem('lift.v1')); (0, eval)('(' + f + ')')(r, a); localStorage.setItem('lift.v1', JSON.stringify(r)); /* every save the app makes says how many there are */ if (!lost && localStorage.getItem('lift.acct.v1')) localStorage.setItem('lift.acct.n.v1', r.wo.length); }, [f.toString(), a, lost]); await p.reload(); await p.waitForTimeout(700); },
       saved: async (n) => { const t = Date.now(); while (Date.now() - t < 12000) { const b = box().filter((x) => x.o)[0]; if (b && n(b.o)) return true; await p.waitForTimeout(150); } return false; },
       shot: async (n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${n}.png` }); } };
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(o.wait || 900); return h;
@@ -125,8 +125,10 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
   ok('the watch\u2019s own run stays on the phone it came to', (await one.rec()).wo.some((w) => w.src === 'garmin') && !(await two.rec()).wo.some((w) => w.src === 'garmin'));
 
   /* ── NOTHING IS EVER WIPED */
-  const n0 = box()[0].o.wo.length; await one.edit((r) => { r.wo = []; r.goal = 2; }); await one.until((n) => JSON.parse(localStorage.getItem('lift.v1')).wo.length >= n, 9000, n0);
+  const n0 = box()[0].o.wo.length; await one.edit((r) => { r.wo = []; r.goal = 2; }, 0, 1); await one.until((n) => JSON.parse(localStorage.getItem('lift.v1')).wo.length >= n, 9000, n0);
   ok('a phone that has lost its record is given it back, and the account is not emptied', box()[0].o.wo.length === n0 && (await one.rec()).wo.length === n0 && (await one.rec()).goal === 6, [n0, box()[0].o.wo.length, (await one.rec()).wo.length]);
+  await one.settle(); await one.edit((r, w) => { r.wo = [w]; }, wo(204, '2026-10-30'), 1); await one.saved((o) => o.wo.some((w) => w.id === 'w204')); await one.p.waitForTimeout(1200);
+  ok('nor by the next workout logged on it', box()[0].o.wo.length === n0 + 1 && (await one.rec()).wo.length === n0 + 1, [box()[0].o.wo.length, (await one.rec()).wo.length]);
   await one.settle(); one.net(false); await one.edit((r, w) => { r.wo.push(w); }, wo(203, '2026-10-30')); await one.p.waitForTimeout(3600); await one.open();
   ok('with no signal a workout is kept here and the card says it is waiting', (await one.ids()).includes('w203') && /Waiting for signal/.test(await one.card()) && !box()[0].o.wo.some((w) => w.id === 'w203'), await one.card()); await one.shut();
   one.net(true); await one.back(); ok('and it goes up when the signal is back', await one.saved((o) => o.wo.some((w) => w.id === 'w203')));
@@ -149,6 +151,60 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
   /* deleted on one phone, still signed in on another */
   await two.p.evaluate(() => { document.dispatchEvent(new Event('x')); }); await two.open(); await two.tap('#lfAcDel', 600); await two.p.evaluate(() => [...document.querySelectorAll('.lf-sheet.is-up button')].filter((b) => b.textContent === 'Delete account' && b.id !== 'lfAcDel').pop().click()); await two.p.waitForTimeout(900); await one.back();
   ok('another phone on a deleted account is signed out, told, and keeps everything', await one.ac() === null && (await one.rec()).wo.length > 40 && /Signed out of your account/.test(await one.toast()) && box().length === 0, [await one.toast(), box().length]);
+
+  /* ── WHAT A SECOND PAIR OF EYES FOUND, each of which lost something for good. Every phone here is a new one on an account of its own */
+  const undoGone = (h) => h.until(() => !document.querySelector('.lf-toast button'), 9000), SI = async (h) => { await h.open(); await h.tap('.ac-w [data-ac="a"]', 300); await h.settle(); await h.shut(); }, mine = (id) => box().filter((x) => x.o && x.o.wo.some((w) => w.id === id)).pop();
+  const split = (id, n) => ({ id, n, d: [{ id: id + 'a', w: 0, n: n + ' day', sp: '', x: [['bench', 3, 8, 12]], ss: [] }] }), names = (r) => (r.pg || []).map((p) => p.n).sort().join();
+  await Promise.all([
+    (async () => { const a = await phone({ wo: many(3, 1000), pg: [split('uaaa1', 'First')], prog: 'uaaa1' }, { who: 'pg' }); await SI(a); const b = await phone({ wo: many(5, 1100), pg: [split('ubbb1', 'Second')], prog: 'ubbb1' }, { who: 'pg' }); await SI(b); await a.back();
+      ok('A SPLIT MADE ON EACH PHONE IS KEPT ON BOTH, and in the account', names(await a.rec()) === 'First,Second' && names(await b.rec()) === 'First,Second' && names(mine('w1000').o) === 'First,Second', [names(await a.rec()), names(await b.rec()), names(mine('w1000').o)]); await a.c.close(); await b.c.close(); })(),
+    (async () => { /* a tidy signing out, newer edits elsewhere, and back again */
+      const a = await phone({ wo: many(6, 1200) }, { who: 'back' }); await SI(a); await a.open(); await a.tap('#lfAcOut', 300); await a.until(() => !localStorage.getItem('lift.acct.v1')); await a.shut();
+      const b = await phone(null, { who: 'back' }); await seen(b); await b.tap('[data-ac="a"]', 400); await b.until(() => !document.querySelector('#lfOb')); await b.p.waitForTimeout(1500); await b.settle();
+      await b.edit((r) => { r.wo = r.wo.filter((w) => w.id !== 'w1201'); r.wo.find((w) => w.id === 'w1200').x[0].sets[0].r = 11; }); await b.saved(() => !mine('w1200').o.wo.some((w) => w.id === 'w1201'));
+      await SI(a); const r = await a.rec(); ok('SIGNING BACK IN takes what has changed since: a set edited on the other phone stays edited, and one deleted there stays deleted', r.wo.length === 5 && r.wo.find((w) => w.id === 'w1200').x[0].sets[0].r === 11 && !r.wo.some((w) => w.id === 'w1201') && mine('w1200').o.wo.length === 5, r.wo.length);
+      /* deleted and made again while this one was signed out: what was agreed with the old one says nothing about the new */
+      await a.open(); await a.tap('#lfAcOut', 300); await a.until(() => !localStorage.getItem('lift.acct.v1')); await a.shut(); hubs.delete(mine('w1200').k);
+      const c = await phone({ wo: many(2, 1290) }, { who: 'back' }); await SI(c); await SI(a); ok('and an account deleted and made again takes nothing off a phone that knew the old one', (await a.rec()).wo.length === 7 && mine('w1290').o.wo.length === 7, [(await a.rec()).wo.length, mine('w1290').o.wo.length]); await a.c.close(); await b.c.close(); await c.c.close(); })(),
+    (async () => { /* the signal goes after the workouts are here and before anything is saved */
+      const a = await phone({ wo: many(4, 1300) }, { who: 'cut', fr: Object.assign({}, FR, { code: 'QRST2345' }) }); await SI(a); await a.c.close();
+      const b = await phone(null, { who: 'cut' }); await seen(b); b.net((u, m) => m === 'PUT'); await b.tap('[data-ac="a"]', 700); await b.until(() => !document.querySelector('#lfOb') && document.querySelector('#lfHome')); await b.p.waitForTimeout(1200); b.net(true);
+      ok('signal lost once the workouts are here leaves them here AND signed in', (await b.rec()).wo.length === 4 && await b.ac() !== null, [(await b.rec()).wo.length, !!(await b.ac())]); await b.edit((r, w) => { r.wo.push(w); }, wo(1399, '2026-10-30')); ok('so the next workout still goes up', await b.saved(() => mine('w1300').o.wo.some((w) => w.id === 'w1399'))); await b.c.close(); })(),
+  ]);
+  await Promise.all([
+    (async () => { /* out of room: the workouts cannot be written down here, so what was agreed about them must not be either */
+      const a = await phone({ wo: many(5, 1400) }, { who: 'full' }); await SI(a); const b = await phone(null, { who: 'full' }); await seen(b); await b.tap('[data-ac="a"]', 400); await b.until(() => !document.querySelector('#lfOb')); await b.p.waitForTimeout(1500); await b.settle();
+      await b.edit((r, w) => { r.wo.push(w); }, wo(1450, '2026-10-29')); await b.saved(() => mine('w1400').o.wo.length === 6);
+      await a.p.evaluate(() => { let k = 0, n = 1 << 20; while (n > 0) { try { localStorage.setItem('fill' + k++, 'x'.repeat(n)); } catch (e) { n >>= 1; } } /* all but a word */ const v = localStorage.getItem('fill0'); localStorage.setItem('fill0', v.slice(0, v.length - 60)); }); await a.back(); const t = await a.toast();
+      await a.p.evaluate(() => { Object.keys(localStorage).filter((q) => /^fill/.test(q)).forEach((q) => localStorage.removeItem(q)); }); await a.p.reload(); await a.p.waitForTimeout(900); await a.back(); await a.p.waitForTimeout(1500); await b.back();
+      ok('A PHONE OUT OF ROOM takes nothing out of the account when it is opened again', /out of room/.test(t) && mine('w1400').o.wo.length === 6 && (await b.rec()).wo.length === 6 && (await a.rec()).wo.length === 6, [t, mine('w1400').o.wo.length, (await a.rec()).wo.length]); await a.c.close(); await b.c.close(); })(),
+    (async () => { /* Undo puts a whole old copy back */
+      const a = await phone({ wo: many(5, 1500), rt: [{ id: 'r1', n: 'Arms', sp: '', ex: ['bench'] }] }, { who: 'undo' }); await SI(a); const b = await phone(null, { who: 'undo' }); await seen(b); await b.tap('[data-ac="a"]', 400); await b.until(() => !document.querySelector('#lfOb')); await b.p.waitForTimeout(1500); await b.settle();
+      await b.edit((r, w) => { r.wo.push(w); }, wo(1550, '2026-10-29')); await b.saved(() => mine('w1500').o.wo.length === 6);
+      /* a card with an Undo on it is up while the other phone's workout arrives */
+      const held = await a.p.evaluate(async () => { const t = document.createElement('div'); t.className = 'lf-toast is-up'; t.innerHTML = '<span>Deleted Arms</span><button type="button">Undo</button>'; document.body.appendChild(t); localStorage.setItem('fake.t', (+localStorage.getItem('fake.t') || 0) + 300000); document.dispatchEvent(new Event('visibilitychange')); await new Promise((q) => setTimeout(q, 2600)); const n = JSON.parse(localStorage.getItem('lift.v1')).wo.length; t.remove(); return n; });
+      await a.p.waitForTimeout(1300); ok('NOTHING COMES IN WHILE UNDO CAN BE PRESSED, since it puts the whole record back, and it does straight after', held === 5 && (await a.rec()).wo.length === 6, [held, (await a.rec()).wo.length]);
+      /* and looking is not saving: two phones, opened again and again with nothing changed */
+      const p0 = a.sent.concat(b.sent).filter((x) => /^PUT/.test(x)).length; for (let i = 0; i < 3; i++) { await a.back(); await b.back(); } const p1 = a.sent.concat(b.sent).filter((x) => /^PUT/.test(x)).length; ok('two phones that only look do not save it back to each other', p1 === p0, [p0, p1]);
+      /* what a newer Solva wrote is not lost by an older one that cannot read it */
+      const k0 = mine('w1500'), st = [...hubs].find(([q]) => q === k0.k)[1].st.m, o2 = JSON.parse(k0.t); o2.zz9 = { later: 1 }; o2.wo[0].zq = 'kept'; st.set('r0', JSON.stringify(o2)); const h2 = st.get('a'); st.set('a', Object.assign({}, h2, { rev: h2.rev + 1, k: 1 })); await a.back();
+      await a.edit((r, w) => { r.wo.push(w); }, wo(1560, '2026-10-30')); await a.saved(() => mine('w1500').o.wo.length === 7); const o3 = mine('w1500').o; ok('A PHONE ON AN OLDER SOLVA sends back what it cannot read exactly as it came', o3.wo.length === 7 && o3.zz9 && o3.zz9.later === 1 && o3.wo[0].zq === 'kept', { n: o3.wo.length, z: o3.zz9, q: o3.wo[0].zq }); await a.c.close(); await b.c.close(); })(),
+    (async () => { /* a backup put back by hand is believed over the account */
+      const a = await phone({ wo: many(5, 1600), goal: 5, pg: [split('uccc1', 'New one')], prog: 'uccc1' }, { who: 'rest' }); await SI(a); const old = JSON.stringify(Object.assign({}, REC, { wo: many(5, 1600), goal: 2, pg: [split('uddd1', 'Old favourite')], prog: 'uddd1' }));
+      await a.tap('#lfBackQ', 700); const got = await a.p.evaluate(async (t) => { const wait = (n) => new Promise((q) => setTimeout(q, n)), b = [...document.querySelectorAll('.lf-sheet.is-up button')].find((x) => /Restore/.test(x.textContent)); if (b) b.click(); await wait(600); const ta = [...document.querySelectorAll('.lf-sheet.is-up textarea')].pop(); if (!ta) return 'no box'; ta.value = t; ta.dispatchEvent(new Event('input', { bubbles: true })); await wait(200); const g = [...document.querySelectorAll('.lf-sheet.is-up button')].filter((x) => /^Restore/.test(x.textContent.trim()) && !x.disabled).pop(); if (g) g.click(); await wait(300); return [...document.querySelectorAll('.lf-toast')].map((x) => x.textContent).join(); }, old);
+      await undoGone(a); await a.p.waitForTimeout(3200); const r = await a.rec(); ok('A BACKUP PUT BACK BY HAND STAYS PUT BACK: its split and its goal are not the account\u2019s again a moment later', /Restored/.test(got) && r.prog === 'uddd1' && r.goal === 2 && r.wo.length === 5, [got, r.prog, r.goal]); await a.c.close(); })(),
+  ]);
+  await Promise.all([
+    (async () => { /* no answer at all, and Skip */
+      const a = await phone(null, { who: 'slow' }); await seen(a); await a.c.route(/v1\/acct\/in/, () => {}); await a.tap('[data-ac="a"]', 900); await a.tap('#lfObGo', 1200); const at = await a.p.evaluate(() => [...document.querySelectorAll('.ob-p')].find((x) => !x.inert).dataset.p);
+      ok('SKIP WORKS WHILE SIGNING IN IS WAITING FOR AN ANSWER, and nobody is half signed in', at === 'sex' && await a.ac() === null && await a.toast() === '', [at, await a.toast()]); await a.c.close(); })(),
+    (async () => { /* friends come with the account, which starts the page again: never in a workout */
+      const a = await phone({ wo: many(4, 1700) }, { who: 'mid', fr: Object.assign({}, FR, { code: 'MNPQ2345' }) }); await SI(a); await a.c.close(); const b = await phone({ wo: many(2, 1750) }, { who: 'mid' }); await b.open(); await b.tap('.ac-w [data-ac="a"]', 300); await b.settle(); await b.p.evaluate(() => { window.__same = 1; }); await b.shut(); await b.tap('.lf-bar [data-v="home"]', 300); await b.tap('#lfGo', 3200); const same = await b.p.evaluate(() => [window.__same === 1, !!localStorage.getItem('lift.active.v1')]);
+      ok('THE PAGE NEVER STARTS AGAIN IN THE MIDDLE OF A WORKOUT, however much came with the account', same[0] && same[1] && (await b.rec()).wo.length === 6, same); await b.c.close(); })(),
+    (async () => { const a = await phone({ wo: many(3, 1800) }, { who: 'dead' }); await SI(a); const k0 = mine('w1800'), st = [...hubs].find(([q]) => q === k0.k)[1].st.m; st.set('a', Object.assign({}, st.get('a'), { dev: [] })); await a.open(); await a.tap('#lfAcDel', 600); await a.p.evaluate(() => [...document.querySelectorAll('.lf-sheet.is-up button')].filter((b) => b.textContent === 'Delete account' && b.id !== 'lfAcDel').pop().click()); await a.p.waitForTimeout(700);
+      ok('an account it could not delete is never said to be deleted', /nothing was deleted/.test(await a.toast()) && mine('w1800').o.wo.length === 3 && await a.ac() === null, await a.toast()); await a.c.close(); })(),
+  ]);
+  hubs.clear();
 
   ok('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close(); globalThis.fetch = real;
