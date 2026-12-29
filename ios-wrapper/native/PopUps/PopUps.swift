@@ -65,7 +65,7 @@ final class PopUps: XCTestCase {
     func healthSheet() -> XCUIElement? {
         press("Skip", 45)
         for _ in 0..<7 where !web("Link it").exists { sleep(1); if !web("Link it").exists { press("Skip") } }
-        sleep(4); shot("h0-page"); press("Link it")
+        sleep(4); shot("h0-page"); press("Link it"); usleep(900_000); shot("h0b-pressed"); print("HEALTH SAID not available:", says("not available here", 1))
         for i in 0..<30 { if let e = health("==", "Turn On All") { sleep(1); return e }; if i == 12 && web("Link it").isHittable { print("SECOND PRESS NEEDED for Link it"); web("Link it").tap() }; sleep(1) }
         shot("h1-nothing"); print("HEALTH TREE:", app.debugDescription.prefix(5000)); XCTFail("Apple's Health sheet never came up"); return nil
     }

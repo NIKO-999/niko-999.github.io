@@ -573,10 +573,13 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
 
     @objc func healthAuth(_ call: CAPPluginCall) {
         #if canImport(HealthKit)
-        guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { call.resolve(["ok": false]); return }
-        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, _ in
+        guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { NSLog("SolvaHealth: there is no Health on this device"); call.resolve(["ok": false]); return }
+        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, err in
+            // why Apple would not ask, in the phone's own log and nowhere else
+            if let e = err as NSError? { NSLog("SolvaHealth: %@ %d %@", e.domain, e.code, e.localizedDescription) }
             // `ok` is only that Apple asked, whatever was answered: Don't Allow came back as yes, and the app said Health was on while nothing was ever saved. Whether a workout may be written is asked for by itself. (Reading is never told, by Apple's rule.)
             let may = self.hs.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
+            NSLog("SolvaHealth: asked %d, may save %d", ok ? 1 : 0, may ? 1 : 0)
             call.resolve(["ok": ok && may, "why": ok && !may ? "off" : ""])
         }
         #else

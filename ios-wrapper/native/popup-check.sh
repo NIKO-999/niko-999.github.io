@@ -25,5 +25,6 @@ for T in test1Apple test4Health test5HealthNo test2Allow test3Refused; do
   xcrun simctl uninstall "$D" $ID || true
   TEST_RUNNER_SHOTS="$OUT" xcodebuild test-without-building -workspace App.xcworkspace -scheme PopUps -destination "id=$D" -derivedDataPath "$DD" -only-testing:PopUps/PopUps/$T > "$DD/$T.log" 2>&1 || BAD=1
   echo "=== $T"; grep -E "error:|passed|failed|APPLE ALERT|ALLOW BOX|SECOND PRESS|HEALTH|label:" "$DD/$T.log" | sort -u | head -40 || true
+  case $T in *Health*) xcrun simctl spawn "$D" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "SolvaHealth" OR ((subsystem == "com.apple.HealthKit" OR process == "healthd") AND messageType == error)' 2>/dev/null | grep -v "^Timestamp" | cut -c1-420 | tail -30 || true;; esac
 done
 ls "$OUT"; exit $BAD
