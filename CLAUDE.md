@@ -934,6 +934,10 @@ Single-file apps that share a design system:
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   The four tabs run end to end, on report: they start with the search box and
   end with the tiles, the room between shared evenly (`.fu-atabs`).
+  ITS WEBSITE (`fuel2/about`) IS IN THE LANGUAGE OF SOLVA'S, on request ("make the website look more like our theme"): one black
+  page, one light behind the part being read, ashes, and the app's own things to press, the ball of sand first, hearing a meal.
+  A meal logged from the list there is in the ring further down. `app.js` in it is cut out of the app by `tools/food-site/parts.py`
+  and never edited; the App Store address goes in `STORE` in `site.js`. It was violet, with cards and flat phones.
   Its privacy page is `fuel2/privacy.html` and You links it absolute,
   in a new tab: a Home Screen app has no back button, so a page opened
   inside it cannot be left. Its App Store shell is `fuel2-ios/`, Lift's

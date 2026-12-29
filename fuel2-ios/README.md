@@ -33,9 +33,10 @@ Every time the app changes: `sh build-www.sh && npx cap sync ios`, then Run.
 - `assets/icon-only.png`: the 1024 x 1024 App Store icon, square and with
   no transparency, which is what Apple wants. It is `../fuel2/icon.svg`:
   Lift's three-way cut and grey, as a flame.
-- `screenshots/6.9` and `screenshots/6.5`: the two screenshot sizes App
-  Store Connect asks for. Remake them with `node fuel2-ios/screenshots.js`
-  (instructions at the top of that file). The food in them is invented.
+- `screenshots/6.9`, `6.5` and `6.3`: the App Store photos, eight at each
+  size. Remake them with `node fuel2-ios/store-shots.js` (instructions at
+  the top of that file). `screenshots.js` is the invented month
+  they are taken over. The food in them is invented.
 - `APP-STORE-LISTING.md`: everything to paste into App Store Connect.
 
 ## Things to know
