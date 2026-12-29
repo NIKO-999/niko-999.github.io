@@ -417,7 +417,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       }
       await page.evaluate(() => fuCloseAll()); await settle(page); await page.click('[data-meal="d"] .fu-add'); await settle(page);
       await page.click('#fuAddCopy'); await settle(page); const copy = await page.locator('#fuCopy').count();
-      ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy meal, photo, quick add last, each going where it says', tiles === 'Barcode scan|Copy meal|Photo|Quick add' && photo === 1 && water === 1 && copy === 1, { tiles, photo, water, copy });
+      ok('logging food opens on four tiles where MyFitnessPal has them: barcode first, copy meal, photo, quick add last, each going where it says', tiles === 'Barcode|Copy meal|Photo|Quick add' && photo === 1 && water === 1 && copy === 1, { tiles, photo, water, copy });
       await page.evaluate(() => { fuCloseAll(); fuOwnSheet('s'); }); await settle(page); const own = await full('fuOwn');
       await page.evaluate(() => { fuCloseAll(); fuYouSheet('Appearance', 'fuYouLook', fuYouLook); }); await settle(page); const you = await full('fuYouLook');
       await page.evaluate(() => { fuCloseAll(); fuAsk('Sure?', 'x', 'Yes', () => {}); }); await settle(page);
@@ -1320,7 +1320,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const n1 = await nOf(page, 's'), left = await page.$$eval('#fuMealList .is-focus .fu-ent', (r) => r.length);
       await page.click('#fuToast button'); await page.waitForTimeout(400);
       const n2 = await nOf(page, 's');
-      ok('the day page has copy from, copy to and edit as tiles and Log more on the meal you pressed; remove takes what you pick, with undo', foot.join() === 'fuMlFrom,fuMlTo,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
+      ok('the day page has copy from, copy to and edit as tiles and Log more on the meal you pressed; remove takes what you pick, with undo', foot.join() === 'fuMlFrom,fuMlTo,fuMlEdit,fuMlMore' && off && delTxt === 'Remove 1 food' && n1 === n0 - 1 && left === n0 - 1 && n2 === n0, { foot, off, delTxt, n0, n1, left, n2 });
       /* THE DAY WALKS: › is tomorrow, and an empty day can still copy in */
       await page.click('#fuDayNext'); await page.waitForTimeout(250);
       const nm = await txt(page, '#fuDayName'), toOff = await page.$eval('#fuMlTo', (x) => x.disabled), fromOn = await page.$eval('#fuMlFrom', (x) => !x.disabled);
@@ -3187,7 +3187,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     });
     ok('the add page: back top left, the meal under it as the page\'s title, no meal bar, search then tabs then tiles', lay.back && !lay.x && lay.meal && !lay.seg && lay.order, lay);
     ok('the tabs are History, My Meals, My Recipes and Water, opening on History: there is no My Foods', lay.tabs.join() === 'History,My Meals,My Recipes,Water' && lay.on === 'History', lay);
-    ok('Barcode scan is first and Quick add last', lay.tiles[0] === 'Barcode scan' && lay.tiles[3] === 'Quick add', lay.tiles);
+    ok('Barcode scan is first and Quick add last', lay.tiles[0] === 'Barcode' && lay.tiles[3] === 'Quick add', lay.tiles);
     /* WHICH MEAL IS FOUR ICONS, the one it is on lit, on request: it was the phone's wheel of four words */
     await page.click('#fuAddMeal'); await page.waitForTimeout(450);
     const wm = await page.evaluate(() => ({ t: [...document.querySelectorAll('#fuWhich .fu-popi')].map((b) => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(), own: new Set([...document.querySelectorAll('#fuWhich svg')].map((x) => x.innerHTML)).size, said: document.querySelector('#fuAddMeal .fu-mealtap').getAttribute('aria-label') }));
@@ -3381,7 +3381,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const T = {};
     for (const t of ['M', 'R', 'W', 'H']) { await page.click('#fuTab' + t); await page.waitForTimeout(250); T[t] = await tabOf(t); }
     ok('each tab has its own tiles: History scan, copy meal, photo, quick add; My Meals create and copy previous; My Recipes create; Water none of these, its own bottle tiles are the logging',
-      T.H.words === 'Barcode scan|Copy meal|Photo|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe' && T.W.words === '', [T.H.words, T.M.words, T.R.words, T.W.words]);
+      T.H.words === 'Barcode|Copy meal|Photo|Quick add' && T.M.words === 'Create meal|Copy previous meal' && T.R.words === 'Create recipe' && T.W.words === '', [T.H.words, T.M.words, T.R.words, T.W.words]);
     ok('a tile keeps its id where its action appears, the new ones have their own, and no id is on the page twice',
       T.H.ids === 'fuAddScan|fuAddCopy|fuAddPhoto|fuAddOwn' && T.M.ids === 'fuAddMealNew|fuAddCopy' && T.R.ids === 'fuRecipeNew' && ['H', 'M', 'R', 'W'].every((t) => !T[t].dup.length), [T.H.ids, T.M.ids, T.R.ids, T.H.dup, T.W.dup]);
     ok('the first tile on My Meals and My Recipes is one box in one place, and History\'s four share a row', T.M.box.split('|')[0] === T.R.box && new Set(T.H.box.split('|').map((x) => x.split(',')[1])).size === 1, [T.M.box, T.R.box, T.H.box]);
@@ -5589,7 +5589,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       const { c, page } = await ctx({ v: 1, seen: true }, { ctx: { reducedMotion: 'reduce' }, frHide: true }), e0 = errors.length;
       await page.click('.fu-bar [data-v="prog"]'); await settle(page);
       const E = []; for (const v of ['k', 'm', 'p', 'w', 'a']) { E.push(await page.evaluate((v) => { const b = document.querySelector('#fuPgK [data-v="' + v + '"]'); b.click(); return [b.querySelector('em').textContent, document.querySelector('.fu-pgh').textContent, document.querySelector('.fu-pgs').textContent, document.querySelectorAll('.fu-pgo').length, /NaN|undefined|Infinity/.test(document.querySelector('#fuProg').innerHTML)]; }, v)); }
-      ok('with nothing logged every chart says so in words, no figure made up, and with less motion asked for it changes at once', E.every((x) => /^\u2013/.test(x[1]) && /Nothing logged|No water|Not logged/.test(x[2]) && x[3] === 0 && !x[4]) && E[3][0] === 'Log it' && E[0][0] === 'None yet', E);
+      ok('with nothing logged every chart says so in words, no figure made up, and with less motion asked for it changes at once', E.every((x) => /^None yet$/.test(x[1]) && /Nothing logged|No water|Not logged/.test(x[2]) && x[3] === 0 && !x[4]) && E[3][0] === 'Log it' && E[0][0] === 'None yet', E);
       await page.click('#fuPgK [data-v="t"]'); await settle(page);
       const cn = await page.evaluate(() => ({ id: stack.map((x) => x.id).join(), st: document.querySelector('#fuPgK [data-v="t"] em').textContent, lit: document.querySelector('#fuPgK [aria-pressed="true"]').dataset.v }));
       ok('Training with no Solva connected is the way to connect it', cn.id === 'fuYouLift' && cn.st === 'Connect' && cn.lit === 'a', cn);
@@ -6246,6 +6246,76 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const S2 = await ctx(base, { ctx: { viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' } }); await phone(S2.c); await S2.page.reload(); await S2.page.waitForTimeout(700); await S2.page.evaluate(() => __say('show me my stats from the past 3 months')); await S2.page.waitForTimeout(300);
     const sm = await S2.page.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), D = document.querySelector('.fu-ansd'); D.scrollTop = 9999; const l = [...D.querySelectorAll('.fu-ansr > div')].pop().getBoundingClientRect(); return { d: [b('.fu-ansd').top, b('.fu-ansd').bottom], m: b('#fuOrbM').bottom, f: [b('#fuOrbA').top, b('#fuOrbA').bottom], num: b('.fu-ansb').width, orb: b('#fuOrbM').width, last: l.bottom, sw: document.documentElement.scrollWidth, run: document.getAnimations().filter((x) => x.playState === 'running' && x.effect.target && x.effect.target.closest && x.effect.target.closest('.fu-orbs')).length }; });
     ok('on the smallest phone the list scrolls between the orb and the foot, all of it reached, and Reduce Motion is still', sm.d[0] >= sm.m && sm.d[1] <= sm.f[0] + 1 && sm.last <= sm.d[1] - 10 && sm.f[1] <= 568 && sm.num <= sm.orb && sm.sw <= 320 && sm.run === 0, sm); await S2.c.close();
+  }
+
+  /* ── EVERY PAGE GONE OVER, on request ("anything that looks out of ordinary or doesn't look clean, fix it ... every page
+     like switches cleanly and it isn't any lag to it"): each fault that was found, held ── */
+  {
+    console.log('\n  every page gone over');
+    const it = (n, br, g, q, sn) => ({ id: 'e' + n, m: 'b', fd: { id: 'f' + n, n, br, per: { g, p: 20, c: 40, f: 10 }, sv: [{ n: sn || '1 serving', m: 1 }], src: 'mine' }, sn: sn || '1 serving', sm: g ? 4.7 : 1, q, t: Date.now() });
+    const d0 = new Date(), k0 = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+    const base = { v: 1, seen: true, off: true, log: { [k0]: { e: [it('Rolled oats', '', 0, 1.4), it('Burger meal', '', 0, 2, '1 regular'), it('Grilled chicken burrito', 'Guzman y Gomez', 100, 1)], w: [600, 750] } }, wa: { goal: 2250, adds: [600, 750] }, tg: { goal: 'keep', cm: 180, age: 30, sex: 'm', act: 1 }, wlog: { [k0]: 82.8 },
+      meals: [{ id: 'm1', n: 'Oats and banana', items: [it('Rolled oats', '', 100, 1)] }] };
+    base.recent = base.log[k0].e.map((x) => x.fd);
+    const z = (p, t) => p.waitForTimeout(t);
+
+    { const { c, page } = await ctx(base, { frHide: true }), e0 = errors.length;
+      /* one page fades off the next: at no moment is there only black */
+      await page.evaluate(() => fuAddSheet('b', tk())); await settle(page);
+      const sw = async (go) => { const R = await page.evaluate((g) => new Promise((res) => { const L = [], t0 = performance.now(); (0, eval)(g); (function f() {
+        const P = [...document.querySelectorAll('.fu-sheet.is-page')], op = (e) => +getComputedStyle(e).opacity * +getComputedStyle(e.querySelector('.fu-sh-bd')).opacity, gone = P.filter((e) => e.classList.contains('is-gone')), now = P.filter((e) => !e.classList.contains('is-gone'));
+        L.push({ n: now.length, full: now.length === 1 && op(now[0]) > .99, g: gone.length, over: !gone.length || !!(now[0] && now[0].compareDocumentPosition(gone[0]) & 4), dead: gone.every((e) => e.inert && e.getAttribute('aria-hidden') === 'true') }); if (performance.now() - t0 < 520) requestAnimationFrame(f); else res(L); })(); }), go); return { ok: R.every((x) => x.n === 1 && x.full && x.over && x.dead) && R[0].g === 1 && R[R.length - 1].g === 0, first: R[0], last: R[R.length - 1] }; };
+      const a = await sw("document.querySelector('#fuAdd .fu-list .fu-row').click()"), top = await page.evaluate(() => (stack[stack.length - 1] || {}).id), b = await sw("document.querySelector('#fuFood .fu-hbk').click()"), back = await page.evaluate(() => (stack[stack.length - 1] || {}).id);
+      ok('from one page to the next the new one is whole at once and the old one fades off it, out of reach, there and back', a.ok && b.ok && top === 'fuFood' && back === 'fuAdd', { a, b, top, back });
+      await page.emulateMedia({ reducedMotion: 'reduce' }); const still = await page.evaluate(() => { document.querySelector('#fuAdd .fu-list .fu-row').click(); return document.querySelectorAll('.is-gone').length; }); await page.emulateMedia({ reducedMotion: 'no-preference' });
+      ok('with less motion asked for it changes at once', still === 0, still);
+      /* the way back is the list with what was typed in it, and logging goes on out */
+      await page.evaluate(() => { fuCloseAll(); fuAddSheet('b', tk()); }); await settle(page); await page.fill('#fuQ', 'burrito'); await page.click('#fuAdd .fu-list .fu-row:has-text("burrito")'); await settle(page); const lb = await page.getAttribute('#fuFood .fu-hbk', 'aria-label'); await page.click('#fuFood .fu-hbk'); await settle(page);
+      const kept = await page.evaluate(() => [(stack[stack.length - 1] || {}).id, (document.querySelector('#fuQ') || {}).value, S.log[tk()].e.length]); await page.click('#fuAdd .fu-list .fu-row:has-text("burrito")'); await settle(page); await page.click('#fuFood .fu-hlog'); await settle(page); const out = await page.evaluate(() => [stack.length, S.log[tk()].e.length]);
+      ok('back from a food is the list with what was typed still in it, and logging it closes the lot', lb === 'Back' && kept[0] === 'fuAdd' && kept[1] === 'burrito' && out[0] === 0 && out[1] === kept[2] + 1, { lb, kept, out });
+      await page.evaluate(() => { S.log[tk()].e.pop(); fuSave(); fuRender(); });
+      /* the amount is what stays */
+      await page.evaluate(() => { fuCloseAll(); fuAddSheet('b', tk()); }); await page.setViewportSize({ width: 320, height: 568 }); await settle(page);
+      const am = await page.evaluate(() => { const r = [...document.querySelectorAll('#fuAdd .fu-list .fu-row')].find((x) => /burrito/.test(x.textContent)), l = r.querySelector('.ld'), q = l.lastChild; return { said: l.textContent, whole: q.scrollWidth <= q.clientWidth + 1, amt: q.textContent.trim(), in0: l.getBoundingClientRect().right <= r.querySelector('.fu-pfc .p').getBoundingClientRect().left }; });
+      ok('on the smallest phone a food with a long maker still says how much of it', am.whole && /\d+ g$/.test(am.amt) && am.in0, am);
+      ok('1.4 of a serving is 1.4 servings, and two of anything else is still two of it', await page.evaluate(() => { const e = S.log[tk()].e; return fuAmt(e[0]) === '1.4 servings' && fuAmt(e[1]) === '2 × 1 regular'; }), await page.evaluate(() => S.log[tk()].e.map(fuAmt)));
+      /* titles stay on one line, and the calendar's longest month clears its arrows */
+      const one = await page.evaluate(async () => { const o = {}, L = { t: () => fuYouTarget(), c: () => fuYouSheet('Credits', 'fuYouAck', fuYouAck) }; for (const k in L) { fuCloseAll(); await new Promise((r) => setTimeout(r, 360)); L[k](); await new Promise((r) => setTimeout(r, 60)); const h = document.querySelector('.fu-sheet h2'); o[k] = [h.textContent, h.offsetHeight < 56]; } fuCloseAll(); fuGo('cal'); const h = document.querySelector('.fu-calh .fu-h1'); h.firstChild.textContent = 'September '; o.sep = h.scrollWidth <= h.clientWidth; return o; });
+      ok('the daily target and the credits have a title on one line at 320, and September does not run into the arrows', one.t[0] === 'Daily target' && one.t[1] && one.c[0] === 'Credits' && one.c[1] && one.sep, one);
+      await page.setViewportSize({ width: 390, height: 844 });
+      /* nothing is left to scroll by a sliver */
+      const sl = {}; for (const [w, h, t, b2] of [[390, 844, 47, 34], [393, 852, 59, 34], [375, 812, 50, 34]]) { await page.setViewportSize({ width: w, height: h }); sl[w + 'x' + h] = await page.evaluate(([t, b]) => { let s = document.querySelector('#zzSafe'); if (!s) { s = document.createElement('style'); s.id = 'zzSafe'; document.head.appendChild(s); } s.textContent = ':root{--safe-t:' + t + 'px!important;--safe-b:' + b + 'px!important}'; return ['cal', 'prog'].map((v) => { fuGo(v); const bar = document.querySelector('.fu-bar').getBoundingClientRect().top, sec = document.querySelector(v === 'cal' ? '#fuCal' : '#fuProg'), end = Math.max(...[...sec.querySelectorAll('.fu-it em, .fu-it b')].map((e) => e.getBoundingClientRect().bottom)); return [document.documentElement.scrollHeight - innerHeight, end < bar]; }); }, [t, b2]); }
+      ok('Calendar and Progress fit an iPhone whole, clear of the bar, with no sliver to scroll', Object.values(sl).every((q) => q.every((x) => x[0] <= 0 && x[1])), sl);
+      await page.setViewportSize({ width: 390, height: 844 });
+      const hd = await page.evaluate(() => { const mid = (e) => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return q.top + q.height / 2; }; fuGo('today'); fuDay = ymd(addDays(today(), -3)); fuRender(); const o = Math.abs(mid(document.querySelector('#fuDates span')) - mid(document.querySelector('.fu-back'))); fuDay = tk(); fuRender(); return o; });
+      ok('the day and the way back to today stand on one line', hd < 1.1, hd);
+      /* a bottle is what it holds */
+      const wt = await page.evaluate(() => { const o = [...(fuWaterSheet(tk()), document.querySelectorAll('#fuWaterSheet .fu-row b'))].map((x) => x.textContent), g = document.querySelector('#fuWaterSheet .fu-fig').textContent; fuCloseAll(); fuGo('you'); return [o, g, fuWIn(750), fuWaterSay(1250)]; });
+      ok('750 ml is 0.75 L where it was put in, and a goal of 2.25 L says so', wt[0].includes('0.75 L') && /of 2\.25 L/.test(wt[1]) && wt[2] === .75 && wt[3] === '1.25 L', wt);
+      /* a meal of yours opens to be changed */
+      await settle(page); await page.click('#fuRowMeals'); await settle(page); await page.click('#fuYouMeals .fu-row'); await settle(page); const me = await page.evaluate(() => ({ id: stack[stack.length - 1].id, n: (document.querySelector('#fuMeN') || {}).value }));
+      ok('a meal of yours opens to be changed, as a recipe does', me.id === 'fuMealEd' && me.n === 'Oats and banana', me);
+      /* what goes under a heading fades, and only while something is under it */
+      await page.evaluate(() => { fuCloseAll(); fuYouTarget(); }); await settle(page); const fd = async () => page.evaluate(() => getComputedStyle(document.querySelector('#fuYouTarget .fu-sh-hd'), '::after').opacity); const f0 = await fd(); await page.evaluate(() => { document.querySelector('#fuYouTarget .fu-sh-bd').scrollTop = 200; }); await z(page, 330); const f1 = await fd();
+      ok('what scrolls under a page\'s heading fades there, and at the top nothing is dimmed', f0 === '0' && f1 === '1', [f0, f1]);
+      const ht = await page.evaluate(() => ({ u: document.querySelector('#fuCm + .fu-sub').textContent, line: getComputedStyle(document.querySelector('#fuCm')).borderBottomWidth, age: getComputedStyle(document.querySelector('#fuAge')).borderBottomWidth, c: [...document.querySelectorAll('#fuBody .fu-lr > span:first-child')].map((e) => getComputedStyle(e).color) }));
+      ok('your height says cm, no box has a line of its own over the row\'s, and every label is one colour', ht.u === 'cm' && ht.line === '0px' && ht.age === '0px' && new Set(ht.c).size === 1, ht);
+      /* the lit tick, and red where it takes away */
+      await page.evaluate(() => { fuCloseAll(); fuSaveMealSheet('b', tk()); }); await settle(page); const tkc = (q) => page.evaluate((q) => { const e = document.querySelector(q), a = getComputedStyle(e, '::after'), m = /radial-gradient\([^,]*, *(?:color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)|rgba?\((\d+), (\d+), (\d+))/.exec(a.backgroundImage) || []; return { bg: getComputedStyle(e).backgroundColor, lit: a.opacity, c: m[1] ? m.slice(1, 4).map((x) => x * 255) : m.slice(4).map(Number) }; }, q);
+      const t1 = await tkc('#fuMealPick [aria-checked="true"] .fu-ck'); await page.evaluate(() => { fuCloseAll(); fuGo('today'); }); await settle(page); await page.click('#fuViewDiary'); await settle(page); await page.click('#fuMlEdit'); await settle(page); await page.click('#fuMealList .fu-pick'); await z(page, 380); const t2 = await tkc('#fuMealList .fu-pick[aria-checked="true"] .fu-ck'), clip = await page.evaluate(() => getComputedStyle(document.querySelector('#fuMealList .fu-pick').parentNode.closest('.fu-mlist') || document.body).overflowX);
+      ok('a tick is the lit one everywhere: the app\'s colour to keep, red to take away, and never cut off by its list', /, 0\)$|transparent/.test(t1.bg) && t1.lit === '1' && /, 0\)$|transparent/.test(t2.bg) && t2.lit === '1' && t2.c[0] > 200 && t2.c[1] < 60 && clip === 'visible' && Math.abs(t1.c[1] - t2.c[1]) > 20, { t1, t2, clip });
+      ok('no page errors going over them', errors.length === e0, errors.slice(e0)); await c.close(); }
+
+    { /* the heavy work waits until what it is on has arrived */
+      const { c, page } = await ctx(base, { ctx: { live: true }, frHide: true, foods: true }), e0 = errors.length; await z(page, 700);
+      const st = await page.evaluate(() => new Promise((res) => { const o = {}; fuSand.L.length = 0; fuStreakOpen(); setTimeout(() => { o.early = fuSand.L.length; }, 200); setTimeout(() => { o.then = fuSand.L.length; res(o); }, 900); }));
+      const yo = await page.evaluate(() => new Promise((res) => { const o = {}; fuCloseAll(); setTimeout(() => { fuSand.L.length = 0; document.querySelector('.fu-bar [data-v="you"]').click(); setTimeout(() => { o.early = fuSand.L.length; }, 160); setTimeout(() => { o.then = fuSand.L.length; res(o); }, 800); }, 400); }));
+      ok('the sand is cut once the card, or You, is up, and not while it is coming up', st.early === 0 && st.then === 1 && yo.early === 0 && yo.then >= 1, { st, yo });
+      const bk = await page.evaluate(() => new Promise((res) => { fuCloseAll(); fuGo('today'); bkP = {}; BKL.eat = BKL.shop = null; const g = [], F = window.fetch, ti = window.setTimeout; let asked = 0; const t0 = performance.now(); window.fetch = function (u) { if (/foods-/.test(u) && !asked) asked = performance.now() - t0; return F.apply(this, arguments); };
+        window.setTimeout = function (f, ms) { const isSlice = typeof f === 'function' && /BKL\[k\]/.test(String(f)); return ti(isSlice ? function () { const a = performance.now(); f(); g.push(performance.now() - a); } : f, ms); };
+        fuAddSheet('b', tk()); ti(function w() { if (!BKL.shop && performance.now() - t0 < 9000) return ti(w, 100); window.fetch = F; window.setTimeout = ti; g.sort((a, b) => a - b); res({ asked, n: g.length, mid: g[g.length >> 1], got: !!BKL.shop }); }, 100); }));
+      ok('the big food list is read in small slices, and not before the add page is up', bk.got && bk.asked > 300 && bk.n > 6 && bk.mid < 12, bk);
+      ok('no page errors there either', errors.length === e0, errors.slice(e0)); await c.close(); }
   }
 
   await browser.close();

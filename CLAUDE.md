@@ -953,6 +953,14 @@ Single-file apps that share a design system:
   light in the app's colour (`fuBreath`, `#fuGlow`); a card that takes something away has the same light in red (`fuAsk`,
   `.is-rm`: the white button does it, Keep it is words under it). The streak's number and the totals at the foot of You
   are Solva's sand (`fuSand`). BOTH ARE SOLVA'S CODE BROUGHT OVER, so a change to `lfBreath` or `lfSand` is made here too.
+  EVERY PAGE WAS GONE OVER, on request ("anything that looks out of ordinary or doesn't look clean, fix it ... every page
+  like switches cleanly"), and these hold for the next one. ONE PAGE FADES OFF THE NEXT (`fuSwap`, `.is-gone`): the new one is
+  whole at once under it, where each step went by way of black. A food's arrow goes back to the list with what was typed in it,
+  and logging goes on out (`done`). THE HEAVY WORK WAITS FOR WHAT IT IS ON: the sand is cut once its card or You is up (`wait`
+  on `fuSandRun`), and the big food list is read 5 ms at a time, after the add page has risen. What scrolls under a page's
+  heading fades (`is-under`), a title is one line at 320, Calendar and Progress leave no sliver to scroll, a tick is the lit
+  one (red where it takes away), and a row's amount is never what is cut to make room (`fuLead`). 1.4 of a serving is
+  1.4 servings; a 750 ml bottle is 0.75 L (`fuWx`), a day's total still to a tenth.
   THE SAND HAS NO BOX, on report ("where the sand comes up u can see its in a box"): a number's grains fly in from well outside
   it and were cut in a straight line at the end of a strip its own height. Its canvas is as tall as they fly, behind the words, what
   nears an end of it fades out (`E`), and the cloud it starts as is round (`Q`). Nothing round it may clip it. This part is this app's own.
