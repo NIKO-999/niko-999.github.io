@@ -3691,15 +3691,17 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       if (o.again) { await p.click('.lf-bar [data-v="home"]'); await p.waitForTimeout(600); await p.click('.lf-bar [data-v="fr"]'); await p.waitForTimeout(500); got.again = await p.evaluate(() => [...document.querySelectorAll('#lfFr .is-pass, #lfFr .is-passed, #lfFr .is-up, #lfFr .is-dn, #lfFr .is-sw')].map((e) => e.className + '').join()); }
       await c.close(); return got;
     };
-    const S1 = 'SAMWK234', [up, dn, calm, last, none] = await Promise.all([
+    const S1 = 'SAMWK234', [up, dn, calm, last, none, mon, tie] = await Promise.all([
       go({ me: 1, list: [['Sam', 1, 4]], was: { [S1]: 0, me: 1 }, again: 1 }), go({ me: 1, list: [['Sam', 3, 4]], was: { [S1]: 1, me: 0 } }), go({ me: 1, calm: 1, list: [['Sam', 1, 4]], was: { [S1]: 0, me: 1 } }),
-      go({ me: 0, list: [['Ana', 3, 4], ['Ben', 2, 4], ['Cat', 2, 5], ['Dan', 1, 3], ['Eli', 1, 4], ['Flo', 1, 5]] }), go({ me: 0, list: [['Sam', 0, 4]] })]);
+      go({ me: 0, list: [['Ana', 3, 4], ['Ben', 2, 4], ['Cat', 2, 5], ['Dan', 1, 3], ['Eli', 1, 4], ['Flo', 1, 5]] }), go({ me: 0, list: [['Sam', 0, 4]] }), go({ me: 1, list: [['Sam', 1, 4]], was: { [S1]: 0, me: 1, '#': '2026-12-07' } }), go({ me: 1, list: [['Sam', 1, 3]], was: { [S1]: 0, me: 1, '#': '2026-12-14' } })]);
     ok('you pass somebody: your name, your row and your ring go up past theirs, a whole place each, and it says so with your new place', up.up === 'Me' && up.dn === 'Sam' && up.rowUp === 'Me' && up.rowDn === 'Sam' && up.sw === 2 && up.y1 >= .95 && up.y2 >= .95 && up.s !== 1 && up.said === 'You passed Sam | You are 1st now', up);
     ok('and once seen it is not played again', up.again === '', up.again);
     ok('somebody passes you: the same the other way, and it says who', dn.up === 'Sam' && dn.dn === 'Me' && dn.rowDn === 'Me' && dn.said === 'Sam passed you | You are 2nd now', dn);
     ok('with Reduce Motion on nothing slides, and it is still said', calm.y1 === 0 && calm.y2 === 0 && calm.said === 'You passed Sam | You are 1st now', calm);
     ok('with seven of you the names are five and you are one of them, last with nothing done', last.lg.length === 5 && last.lg[0] === 'Ana 3/4' && last.lg[4] === 'Me 0/3' && !last.said, last);
     ok('and before anybody has trained there are no names, only the ring', none.lg.length === 0, none);
+    ok('a new week starts everybody again: nobody has passed anybody by it', !mon.up && !mon.rowUp && !mon.sw && !mon.said, mon);
+    ok('and two who are level have not passed each other', !tie.up && !tie.rowUp && !tie.sw && !tie.said && tie.lg.length === 2, tie);
   }
   /* ── ONE MESSAGE AT A TIME from the top: training with a friend says several things close together, and they lay on top of each other */
   {

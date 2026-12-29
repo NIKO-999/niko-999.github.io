@@ -18793,7 +18793,9 @@ function frRings(rows) {
      one is ON SCREEN at that moment: the move carries on, never jumps. */
   var arrive = frRgIn, grew = [], cur = frRgCur, done = [], mine = frMyRun(); frRgIn = 0; frRgCur = {};
   /* somebody has gone past somebody since you last looked: the rings start from where they were, so it can be seen happening, in place of sweeping in from nothing */
-  var beat = drawn.some(function (x, i) { var a = frLgPrev[frKey(x.f)]; return a > i && drawn.some(function (y, j) { var b = frLgPrev[frKey(y.f)]; return j > i && b < a; }); });
+  /* a new week starts everybody again, so nobody passes anybody by it, and two who are level have not passed each other however they are listed */
+  var wkN = ymd(monday(today())); if (frLgPrev['#'] && frLgPrev['#'] !== wkN) frLgPrev = {}; if (frBdPrev['#'] && frBdPrev['#'] !== wkN) frBdPrev = {};
+  var overs = drawn.map(function (x, i) { var a = frLgPrev[frKey(x.f)]; return a > i ? drawn.filter(function (y, j) { return j > i && frLgPrev[frKey(y.f)] < a && frCmp(x, y) < 0; }) : []; }), beat = overs.some(function (o) { return o.length; });
   if (beat) arrive = 0;
   drawn.forEach(function (x, i) {
     var rr = r0 - i * step, len = 2 * Math.PI * rr, col = frColOf(x.f.s), lv = frLive(x.f.s), paint = col;
@@ -18843,12 +18845,9 @@ function frRings(rows) {
     var now = {}, pass = [];
     on.forEach(function (x, i) { now[frKey(x.f)] = i; });
     on.forEach(function (x, i) {
-      var was = frLgPrev[frKey(x.f)];
-      if (was === undefined || was <= i) return;
-      var over = on.filter(function (y) { var ky = frKey(y.f); return frLgPrev[ky] !== undefined && frLgPrev[ky] < was && now[ky] > i; });
-      if (over.length) pass.push({ x: x, n: was - i, over: over });
+      var over = overs[i]; if (over.length) pass.push({ x: x, n: frLgPrev[frKey(x.f)] - i, over: over });
     });
-    frLgPrev = now; try { localStorage.setItem('lift.lgrk.v1', JSON.stringify(now)); } catch (e) {}
+    now['#'] = wkN; frLgPrev = now; try { localStorage.setItem('lift.lgrk.v1', JSON.stringify(now)); } catch (e) {}
     if (pass.length) {
       /* this is not on the page yet, so it has no height to ask for: asked anyway, it slid four pixels and nobody ever saw a pass */
       var rows = $$('.fr-lg-r', lg);
@@ -18934,7 +18933,7 @@ function frRings(rows) {
     $('.fr-open', row).addEventListener('click', function () { if (f.me) frSheet({ n: FRS.name || 'You', s: st, me: 1 }); else frSheet(f); });
     bd.appendChild(row);
   });
-  frBdPrev = rk; try { localStorage.setItem('lift.bdrk.v1', JSON.stringify(rk)); } catch (e) {}
+  rk['#'] = wkN; frBdPrev = rk; try { localStorage.setItem('lift.bdrk.v1', JSON.stringify(rk)); } catch (e) {}
   /* TEN AT A TIME, YOU ALWAYS. Two hundred rows is a page nobody reads; the top ten is the board, Show more opens twenty-five further, and a search finds anyone by name. Your own row is never hidden. */
   var rowsAll = $$('.fr-row', bd);
   if (rowsAll.length > FR_PAGE + 2) {
