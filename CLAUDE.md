@@ -375,8 +375,8 @@ Single-file apps that share a design system:
   ONE MEDAL, ONE COLOUR, on request ("it should just match the rarity"): the pill, the line
   over the name, the name, the day, the light behind it and the bar under it all take the
   tier's (`bdTone`, `bdGlow`). Never the colour of its finish or of what it is about. A one
-  of one is orange, and is its name and its day and nothing else; its day is the day Solva
-  was made (`LF_BORN`). Every medal on the friends board and the shelf has its tier's light
+  of one is orange, and is its name and the words One of one and nothing else, on request: no
+  day, and never the word given. The record still keeps its day, the day Solva was made (`LF_BORN`). Every medal on the friends board and the shelf has its tier's light
   behind it, the 3D ones too; only the eleven Christmas ones on the shelf have none.
   A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
   medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
