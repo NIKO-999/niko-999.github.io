@@ -2878,7 +2878,7 @@ const freeze = (at) => `(() => {
   }
   /* ── ONLY HOME IS LIT, WHAT REMOVES ASKS IN RED, AND THE FLAME COUNTS THE DAYS TRAINED ── */
   {
-    const EXPO = 'window.__k = { get S() { return S; }, get act() { return act; }, lfDayStreakNow: lfDayStreakNow, lfExRemove: lfExRemove, lfSsRemove: lfSsRemove, lfProg: lfProg, lfStart: lfStart, lfToday: lfToday, lfSand: lfSand, lfBrHome: lfBrHome , lfBrPage: lfBrPage, LF_SKY: LF_SKY};';
+    const EXPO = 'window.__k = { get S() { return S; }, get act() { return act; }, lfDayStreakNow: lfDayStreakNow, lfExRemove: lfExRemove, lfSsRemove: lfSsRemove, lfProg: lfProg, lfStart: lfStart, lfToday: lfToday, lfSand: lfSand, lfBrHome: lfBrHome , lfBrPage: lfBrPage, LF_SKY: LF_SKY, LF_PAGE: LF_PAGE, lfSheet: lfSheet, pages: { lib: lfLibSheet, prog: lfProgressSheet, prev: lfPrevSheet, mg: lfProgManage, split: lfSplitSheet } };';
     const open = async (seed, init) => {
       const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-11-04T07:00:00')); if (init) await c.addInitScript(init);
       await c.addInitScript(`try { localStorage.setItem('lift.frames.v1', '1'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 4, prog: 'ul', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', mseen: RK_SEEN, tour: true, setup: true, cyQ: 2, wo: [] }, seed)))}); } catch (e) {}`);
@@ -2916,8 +2916,20 @@ const freeze = (at) => `(() => {
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(500);
     /* a big page has it as well, a pop-up does not, and it goes up with the page as it is scrolled */
     await pg.click('.lf-bar [data-v="lib"]'); await pg.waitForTimeout(500); await pg.click('#lfLibOpen'); await pg.waitForTimeout(900);
-    const PG = await pg.evaluate(async () => { const s = [...document.querySelectorAll('.lf-sheet.is-up')].pop(), l = s.querySelector(':scope > .lf-pgl'), b = s.querySelector('.lf-sh-bd'), t0 = l.getBoundingClientRect().top; b.scrollTop = 200; await new Promise((r) => setTimeout(r, 200)); return { on: !!l, up: Math.round(t0 - l.getBoundingClientRect().top), under: +getComputedStyle(l).zIndex < 0 }; });
+    const PG = await pg.evaluate(async () => { const s = [...document.querySelectorAll('.lf-sheet.is-up')].pop(), l = s.querySelector(':scope > .lf-pgsky'), b = s.querySelector('.lf-sh-bd'), t0 = l.getBoundingClientRect().top; b.scrollTop = 200; await new Promise((r) => setTimeout(r, 200)); return { on: !!l, up: Math.round(t0 - l.getBoundingClientRect().top), under: +getComputedStyle(l).zIndex < 0 }; });
     ok('a big page has it too, behind its words, and it goes up as the page is scrolled', PG.on && PG.up === 200 && PG.under, PG); await pg.keyboard.press('Escape'); await pg.waitForTimeout(500);
+    /* THE WAY BACK IS PRESSED WHERE IT IS DRAWN, on every big page (reported: on Your splits a second light lay over it and took the press), and none of them can be pulled away from the top */
+    const WB = [];
+    await pg.click('.lf-bar [data-v="lib"]'); await pg.waitForTimeout(350);
+    for (const q of await pg.evaluate(() => Object.keys(window.__k.pages).concat(Object.keys(window.__k.LF_PAGE)))) {
+      await pg.evaluate((q) => { const k = window.__k; if (k.pages[q]) k.pages[q](); else { const b = document.createElement('div'); b.textContent = q; k.lfSheet({ title: q, body: b }); } }, q); await pg.waitForTimeout(600);
+      const at = await pg.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.is-page.is-up')].pop(); if (!s) return null; const x = s.querySelector('.lf-sh-hd .lf-x').getBoundingClientRect(), h = s.querySelector('.lf-sh-hd').getBoundingClientRect(), e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return { x: x.left + x.width / 2, y: x.top + x.height / 2, hx: h.right - 60, hit: !!(e && e.closest('.lf-x')), still: getComputedStyle(s.querySelector('.lf-sh-bd')).overscrollBehaviorY, sky: s.querySelectorAll('.lf-pgsky').length }; });
+      if (!at) { WB.push([q, 'no page']); continue; }
+      await pg.mouse.move(at.hx, at.y); await pg.mouse.down(); await pg.mouse.move(at.hx, at.y + 180, { steps: 5 }); const top0 = await pg.evaluate(() => Math.round([...document.querySelectorAll('.lf-sheet.is-page')].pop().getBoundingClientRect().top)); await pg.mouse.up(); await pg.waitForTimeout(120);
+      await pg.mouse.click(at.x, at.y); await pg.waitForTimeout(520); const left = await pg.locator('.lf-sheet').count(); if (!at.hit || at.still !== 'none' || at.sky > 1 || top0 || left) WB.push([q, at, top0, left]); if (left) { await pg.keyboard.press('Escape'); await pg.waitForTimeout(500); }
+    }
+    const root0 = await pg.evaluate(() => [document.documentElement, document.body].map((e) => getComputedStyle(e).overscrollBehaviorY).join());
+    ok('the way back on every big page can be pressed and closes it, and no page or tab can be pulled past its top', !WB.length && root0 === 'none,none', { WB, root0 });
     await pg.click('.lf-bar [data-v="home"]'); await pg.waitForTimeout(600); await pg.evaluate(() => window.__k.lfStart(window.__k.lfToday())); await pg.waitForTimeout(900);
     const n0 = await pg.evaluate(() => window.__k.act.x.length); await pg.evaluate(() => window.__k.lfExRemove(window.__k.act.x[1])); await pg.waitForTimeout(700);
     const q0 = await pg.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet')].pop(), h = s.querySelector('h2').getBoundingClientRect(), t = s.getBoundingClientRect(); return { rm: s.classList.contains('is-rm'), red: !!s.querySelector('.lf-lt.is-bad'), t: s.querySelector('h2').textContent, low: h.top - t.top, fit: t.bottom <= innerHeight + 1 && t.top >= 0, n: window.__k.act.x.length }; });

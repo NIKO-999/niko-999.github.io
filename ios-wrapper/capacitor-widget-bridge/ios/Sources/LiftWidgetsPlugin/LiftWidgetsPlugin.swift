@@ -68,6 +68,8 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     override public func load() {
         // THE REST TONES MUST NOT STOP THE MUSIC: the page's sounds play on top of whatever is playing.
         mixAudio()
+        // A TAB CANNOT BE PULLED PAST ITS TOP: the page says so itself from iOS 16, and this is for the one before
+        DispatchQueue.main.async { [weak self] in self?.bridge?.webView?.scrollView.bounces = false }
         if let last = UserDefaults.standard.string(forKey: "lift.ground") { DispatchQueue.main.async { [weak self] in self?.paintGround(last) } }
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.mixAudio() }
         cloudStart()

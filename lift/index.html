@@ -87,9 +87,10 @@ document.documentElement.setAttribute('data-mode', 'dark');
 [hidden] { display: none !important; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { background: var(--bg); }
+/* NO PAGE CAN BE PULLED PAST ITS TOP OR ITS END, on report: a pull at the top slid the light down with the page and left a black gap with a hard edge over it. Here for the tabs, on `.lf-sh-bd` for everything that opens, and a light behind a page never moves down (`sky._y`) on an iPhone too old for this */
+html { background: var(--bg); overscroll-behavior: none; }
 body {
-  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  overscroll-behavior: none; margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
   font: 400 14px/1.35 'Inter', -apple-system, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
   --foot: calc(var(--bar-h) + var(--safe-b) + 40px); padding: calc(var(--safe-t) + 14px) 16px var(--foot);
@@ -813,7 +814,7 @@ body.is-end .lf-bar::before { opacity: 0; }
 .lf-grab::after { content: ''; width: 38px; height: 5px; border-radius: 3px; background: var(--bar); }
 .lf-sh-hd { display: flex; align-items: center; gap: 10px; padding: 0 20px 10px; touch-action: none; }
 .lf-sh-hd h2 { margin: 0; font-size: 27px; line-height: 1.1; font-weight: 650; flex: 1; min-width: 0; letter-spacing: -.04em; }
-.lf-sh-bd { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 20px 20px; overscroll-behavior: contain; }
+.lf-sh-bd { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 20px 20px; overscroll-behavior: none; }
 .lf-sh-ft { flex: none; padding: 12px 20px calc(var(--safe-b) + 14px); border-top: 1px solid var(--line); display: flex; gap: 10px; }
 .lf-sh-ft > * { flex: 1; }
 .lf-sh-ft.is-wrap { flex-wrap: wrap; }
@@ -3390,7 +3391,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-gs-r { display: flex; align-items: flex-start; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); } .lf-gs-r:first-child { border-top: 0; padding-top: 2px; } .lf-gs-r > i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--card2); font-size: 13px; font-weight: 600; font-style: normal; } .lf-gs-r b { display: block; font-size: 15px; font-weight: 650; line-height: 1.3; } .lf-gs-r p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
 .lf-gs-t { justify-content: space-between; width: 100%; min-height: 52px; margin: 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--ink); } .lf-gs-f { margin: 0 0 4px; }
 .lf-hi-src { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; color: var(--dim); } .lf-hi-src i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #30b957; } .lf-hi-src.is-off i { background: var(--mark-off); }
-.lf-devm .lf-gq-c { max-width: 380px; max-height: calc(100dvh - 40px); overflow-y: auto; padding: 14px 16px 16px; text-align: left; } .lf-devm-h { display: flex; align-items: center; justify-content: space-between; } .lf-devm-h h2 { margin: 0; padding: 0 0 0 4px; } .lf-devm .lf-dev-p { margin: 0 0 14px; padding: 0 4px; } .lf-dev-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .lf-dev-t { display: flex; flex-direction: column; min-height: 112px; padding: 16px; border-radius: 22px; background: var(--card2); } .lf-dev-t span { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); } .lf-dev-t b { margin: 8px 0 4px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; } .lf-dev-t small { font-size: 13px; line-height: 1.35; color: var(--dim); }
+.lf-devm .lf-gq-c { max-width: 380px; max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: none; padding: 14px 16px 16px; text-align: left; } .lf-devm-h { display: flex; align-items: center; justify-content: space-between; } .lf-devm-h h2 { margin: 0; padding: 0 0 0 4px; } .lf-devm .lf-dev-p { margin: 0 0 14px; padding: 0 4px; } .lf-dev-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .lf-dev-t { display: flex; flex-direction: column; min-height: 112px; padding: 16px; border-radius: 22px; background: var(--card2); } .lf-dev-t span { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); } .lf-dev-t b { margin: 8px 0 4px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; } .lf-dev-t small { font-size: 13px; line-height: 1.35; color: var(--dim); }
 .lf-hi-t { display: grid; gap: 8px; align-content: start; padding: 14px; border-radius: 22px; background: var(--card2); }
 .lf-hi-h { display: flex; align-items: center; gap: 10px; }
 .lf-hi-i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -3608,7 +3609,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sheet:not(.is-page):not(.lf-session):has(> .lf-sh-ft) .lf-sh-bd { padding-bottom: 28px; -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent); mask: linear-gradient(#000 calc(100% - 26px), transparent); }
 .lf-sheet:not(.is-page):not(.lf-session) .lf-x svg, .lf-devm .lf-x svg, .lf-xm-x svg { width: 34px; height: 34px; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); } .lf-sheet:not(.is-page):not(.lf-session) .lf-sh-hd .lf-x { margin: -2px -5px 0 0; } .lf-sheet.no-title:not(.is-page) .lf-sh-hd .lf-x { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .lf-sheet .lf-btn:not(.is-ink):not(.is-log):not(.lf-cy-go), .lf-sheet .lf-pill:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.lf-sheet .lf-sh-ft .lf-btn { padding-left: 12px; padding-right: 12px; white-space: nowrap; } .lf-gq-c { max-height: calc(100dvh - 24px); overflow-y: auto; }
+.lf-sheet .lf-sh-ft .lf-btn { padding-left: 12px; padding-right: 12px; white-space: nowrap; } .lf-gq-c { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: none; }
 /* a tutorial is one size whatever is in it, so its words keep all of the room they had */
 .lf-sheet.is-mid.is-tut .lf-sh-hd h2 { font-size: 23px; white-space: nowrap; letter-spacing: -.034em; line-height: 1.4; } .lf-sheet.is-mid.is-tut .lf-sh-bd { padding-bottom: 0 !important; -webkit-mask: none !important; mask: none !important; } @media (max-width: 359px) { .lf-sheet.is-mid.is-tut .lf-sh-hd h2 { font-size: 20px; } }
 /* the workout in a tutorial is drawn as the workout is: lines, round ticks and no card */
@@ -3800,7 +3801,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* ═══ as near the mock-up as it goes ═══ */
 /* the light over every tab and every big page. A phone that cannot draw it moving has the plain one, shorter everywhere but Home */
 .lf-glow.is-gl::before { content: none; } .lf-glow { transform-origin: 50% 0; } body:not([data-v="home"]) .lf-glow:not(.is-gl) { transform: scaleY(.6); }
-.lf-sheet > .lf-pgl { position: absolute; left: 0; right: 0; top: 0; height: 520px; z-index: -1; pointer-events: none; overflow: clip; } .lf-pgl:not(.is-gl)::before { content: ''; position: absolute; left: -22%; right: -22%; top: -64px; height: 320px; background: var(--beam, none); -webkit-mask: linear-gradient(#000 60%, transparent 96%); mask: linear-gradient(#000 60%, transparent 96%); }
+.lf-sheet > .lf-pgsky { position: absolute; left: 0; right: 0; top: 0; height: 520px; z-index: -1; pointer-events: none; overflow: clip; } .lf-pgsky:not(.is-gl)::before { content: ''; position: absolute; left: -22%; right: -22%; top: -64px; height: 320px; background: var(--beam, none); -webkit-mask: linear-gradient(#000 60%, transparent 96%); mask: linear-gradient(#000 60%, transparent 96%); }
 #lfCal > .lf-seg button:not([aria-pressed="true"]), #lfCal .lf-calnav .lf-round:not(:disabled) { color: rgba(255, 255, 255, .84); }
 .lf-br { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 #lfCal .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal .lf-calnav b.is-turn > span:first-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 0 .22em 11px; border: solid var(--quiet); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); vertical-align: middle; } #lfCal[data-m="month"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="month"] .lf-calnav b.is-turn > span:first-child::after { margin-bottom: -.05em; transform: rotate(225deg); } #lfCal[data-m="week"] .lf-calnav b.is-turn:not(:has(> span))::after, #lfCal[data-m="week"] .lf-calnav b.is-turn > span:first-child::after { width: 6px; height: 6px; margin-left: 8px; }
@@ -5544,7 +5545,7 @@ function lfFlow() {
   /* let go of the chip: the plain light stands in until the next `show` */
   function drop() { short(); var x = g && !g.isContextLost() && g.getExtension('WEBGL_lose_context'), k = c; if (H) H.classList.remove('is-gl'); c = null; g = null; sure = 0; run = 0; off = offV = 0; cancelAnimationFrame(raf); raf = 0; clearTimeout(wait); if (k) k.remove(); if (x) x.loseContext(); }
   /* the phone took it away while the app is in front of you: the plain light stands in for a moment and a new one is asked for, three times at most */
-  function again() { var a = H; drop(); if (!a || document.hidden || ++lost > 3) return; setTimeout(function () { if (!a.isConnected || document.hidden) return; if (a.className.indexOf('lf-glow') >= 0) lfHomeLight(); else if (a.className.indexOf('lf-pgl') >= 0) lfPageLight(); }, 160); }
+  function again() { var a = H; drop(); if (!a || document.hidden || ++lost > 3) return; setTimeout(function () { if (!a.isConnected || document.hidden) return; if (a.className.indexOf('lf-glow') >= 0) lfHomeLight(); else if (a.className.indexOf('lf-pgsky') >= 0) lfPageLight(); }, 160); }
   /* the app's colour as a light: deep where it ends, pale where it is hottest, and never so bright that white words on it cannot be read */
   function ink() {
     if (bad) { C = { A: [.93, .055, .05], D: [.42, 0, .02], P: [1, .56, .44] }; return; }
@@ -5633,7 +5634,7 @@ function lfSheet(o) {
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
   if (o.over && stack.length) scrim.classList.add('is-on');
   var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !pg) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q'); if (o.bad) sh.classList.add('is-rm');
-  var sky = pg && !gw ? el('<div class="lf-pgl" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky._y = Math.min(560, bd.scrollTop); sky.style.transform = 'translate3d(0,' + -sky._y + 'px,0)'; }, { passive: true }); }
+  var sky = pg && !gw ? el('<div class="lf-pgsky" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky._y = Math.max(0, Math.min(560, bd.scrollTop)); sky.style.transform = 'translate3d(0,' + -sky._y + 'px,0)'; }, { passive: true }); }
   lfStir(420); document.body.appendChild(scrim); document.body.appendChild(sh);
   document.body.classList.add('lf-lock');
   var gone = false;
@@ -5664,9 +5665,9 @@ function lfSheet(o) {
     var btn = hit && hit.closest('.lf-sheet button');
     if (btn) btn.click();
   });
-  /* Pull down to put it away, from the grab bar or the head. */
+  /* Pull down to put it away, from the grab bar or the head. NOT A PAGE: it has its way back, and pulled by its name it came away from the top of the screen with nothing behind it (reported) */
   var y0 = null, dy = 0;
-  function down(e) { if (e.target.closest('input, button:not(.lf-grab)')) return; y0 = e.clientY; dy = 0; sh.classList.add('is-drag'); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} }
+  function down(e) { if (pg || e.target.closest('input, button:not(.lf-grab)')) return; y0 = e.clientY; dy = 0; sh.classList.add('is-drag'); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} }
   function move(e) { if (y0 === null) return; var was = dy > 90; dy = Math.max(0, e.clientY - y0); if (dy > 90 !== was) buzz(24); sh.style.transform = 'translateY(' + dy + 'px)'; }
   function up() { if (y0 === null) return; y0 = null; sh.classList.remove('is-drag'); sh.style.transform = ''; if (dy > 90) api.close(); }
   [$('.lf-grab', sh), $('.lf-sh-hd', sh)].forEach(function (h) {
@@ -6279,7 +6280,7 @@ var lfFin = null;
   function clear() { if (lean) { if (H === document.body) { lean.style.removeProperty('--gx'); lean.style.removeProperty('--gy'); } else lean.style.translate = ''; } if (lfFin && H && H.id === 'lfOb') lfFin(0, 0); H = lean = null; lx = ly = 0; }
   function down(ev, ax, ay) {
     if (lfReduced()) return; var h = host(ev.target); if (!h) return;
-    if (h !== H) { clear(); lean = h === document.body ? $('.lf-glow') : h.querySelector(':scope > .lf-lt > i, :scope > .lf-pgl > i'); if (!lean && h.id !== 'lfOb') return; H = h; }
+    if (h !== H) { clear(); lean = h === document.body ? $('.lf-glow') : h.querySelector(':scope > .lf-lt > i, :scope > .lf-pgsky > i'); if (!lean && h.id !== 'lfOb') return; H = h; }
     rc = h === document.body ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : h.getBoundingClientRect(); put(ax, ay); on = 1; t0 = performance.now(); if (!raf) { last = t0; raf = requestAnimationFrame(tick); }
   }
   function tick(t) {
