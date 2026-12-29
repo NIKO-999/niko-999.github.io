@@ -172,9 +172,26 @@ Single-file apps that share a design system:
   in one colour. The Watch takes the look's own ring, never the page's accent: that is
   darkened for the light face and its screen is always black. The small Lock Screen
   widgets are iOS's own one colour and are left alone.
-  The Friends tab is the ring in a card of its own (kept as it was, on request)
-  and under it a card a person: name, what they wear, days over goal, and this
-  week as seven bars in their colour. The last ninety days, a square a day
+  THE FRIENDS TAB IS A RING EACH WITH THE NAMES BESIDE IT, AND ONE BAR UNDER EVERYBODY FOR THEIR
+  WEEK, on request (29 December 2026), picked after some twenty looks. The five furthest ahead,
+  you always one of them: thick, round ends, lit at the tip, whoever is winning outside and first
+  of the names, each with a light in their colour and their days on the right, as in a screenshot
+  of the app the owner sent ("More like this"). NOTHING IS ON THE RINGS OR IN THE MIDDLE ("I don't
+  like how it has the profile circles on the ring", "I don't want anything to be said in the
+  ring"). Under it a row a person: name, medals, "2 of 4 this week" or Training now, and a bar as
+  full as their own goal (`.fr-bar`). The week as seven dashes is gone ("I don't like the streaks
+  that we got, like the dashes") and is not to come back. Tiles that fill up, places written out
+  and "1 more passes Maya" were drawn and turned down. TRAINING NOW GLOWS (`.fr-on`), on request:
+  a light with a ring going out from it, by transform and opacity alone.
+  IT IS A RACE, on request ("places and passing people", "a winner every week"): passing somebody
+  swaps the two rings, the two names and the two rows and says so (`is-sw`, `is-pass`, `is-up`),
+  from where you last looked (`lift.lgrk.v1`, `lift.bdrk.v1`). LAST WEEK'S WINNER WEARS A CROWN
+  ALL WEEK (`frLast`, worked out of the thirty days each phone already sends, so nothing new is
+  sent), and the first look at a new week shows it won (`frWinPlay`): once a week
+  (`lift.frwin.v1`), and only after everybody's record has been asked for. Being told on the phone
+  that somebody passed you was asked for too and is NOT built: it needs a push key from the
+  owner's Apple account, and nothing here can send to an iPhone yet.
+  The last ninety days, a square a day
   in a row in their colour (`d90`, picked off sixteen layouts; a phone that has not updated
   sends thirty and those are drawn), and the weeks you have both kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
@@ -300,12 +317,11 @@ Single-file apps that share a design system:
   month as one patch of heat was drawn and turned down. Before putting the oval on something new, ask what that area is about.
   NO STRIP UNDER THINGS, on request ("I don't like how we have that like strip under like everything ... that little bloom effect, but behind it"). What is picked,
   and a day you trained, are white with a soft bloom BEHIND them; one of a row (a week, a day of ninety) is a
-  small point of light and a speck when unlit. FRIENDS KEEPS ITS LINES OF LIGHT, on request, on the board and on a person's page. Today, not trained yet, is white light. A bar is still a hair-thin track and a line white where it has got to. One
+  small point of light and a speck when unlit. Friends is a smooth bar a person now, never a line a day (above). Today, not trained yet, is white light. A bar is still a hair-thin track and a line white where it has got to. One
   block at the end of the styles, THE LIGHT: gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
   A new mark joins that block. Friends' ring, share cards and medals keep theirs.
   IN A WORKOUT THE COACH IS WORDS IN THE APP'S COLOUR (`.lf-aim-t`), on request, a quiet word before them and nothing behind: orange capitals and a sparkle were the old look, a bloom behind white came next. The page is a
   size down, on request ("feels like it's so zoomed in"), with every press as big as it was and the figures you type at 16 or an iPhone zooms.
-  FRIENDS: the ring smaller with who is winning beside it, and a person is a name, what they wear, 3/6, and the week as seven bars under the name.
   APPEARANCE IS THE ICONS AND NOTHING ELSE, on request: move along and the app changes under it. Your name
   and your colour bar are in Friends (`lfMeSheet`, the pencil by the plus, and your own page), the Christmas
   switch is with the others behind More. SOLVAS IS PUT AWAY for now, on request: nothing offers it and whoever

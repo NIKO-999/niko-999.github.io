@@ -1267,21 +1267,17 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .fr-rg-gl { position: absolute; inset: 0; pointer-events: none; will-change: opacity; }
 .fr-rg-gl.is-late { animation: fr-gl-in .45s .8s ease-out backwards; }
 @keyframes fr-gl-in { from { opacity: 0; } }
-.fr-rg-g { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--rc) 70%, transparent)); }
-.fr-rg-cm { opacity: 0; animation: fr-comet 1.1s .15s cubic-bezier(.2,.8,.2,1) forwards; }
-@keyframes fr-comet { 0% { stroke-dashoffset: var(--o0); opacity: 0; } 15% { opacity: .95; } 80% { opacity: .95; } 100% { stroke-dashoffset: var(--o1); opacity: 0; } }
+.fr-rg-g { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--rc) 62%, transparent)); }
 .fr-rg-g.is-shut { animation: fr-rg-shut 1s 1.05s ease-out; }
 @keyframes fr-rg-shut { 35% { filter: drop-shadow(0 0 10px var(--rc)) brightness(1.35); } }
-@media (prefers-reduced-motion: reduce) { .fr-rg-a { transition: none; } .fr-rg-cm { display: none; } .fr-rg-g.is-shut, .fr-rg-gl.is-late { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fr-rg-a { transition: none; } .fr-rg-g.is-shut, .fr-rg-gl.is-late { animation: none; } }
 .fr-rg-w { position: relative; }
 /* NOTHING IN THE DRAWING MOVES ONCE IT HAS SWEPT IN, on report ("kind of laggy"): a pulsing filter, or any loop inside the svg, makes the phone draw the whole card again sixty times a second for as long as the tab is open, and the ring of whoever is in front always pulsed. The glow stands still. What still moves is the light at the tip of somebody training, and it is two elements OVER the svg, moved by transform and opacity alone, which is no drawing at all. */
-.fr-rg-g.is-live { filter: drop-shadow(0 0 5px var(--rc)); }
-.fr-rg-p, .fr-rg-h { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-.fr-rg-p { background: var(--rc); opacity: .7; will-change: transform, opacity; animation: fr-rg-ping 1.8s ease-out infinite; }
-.fr-rg-h { background: #fff; }
-.fr-rg-w.is-fl > .fr-rg-p, .fr-rg-w.is-fl > .fr-rg-h { display: none; }
-@keyframes fr-rg-ping { 0% { transform: translate(-50%, -50%) scale(1); opacity: .75; } 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .fr-rg-p { animation: none; opacity: 0; } }
+.fr-rg-g.is-live { filter: drop-shadow(0 0 8px var(--rc)); }
+.fr-rg-p { position: absolute; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: plus-lighter; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 40%, #fff), color-mix(in srgb, var(--rc) 55%, transparent) 38%, color-mix(in srgb, var(--rc) 16%, transparent) 68%, transparent); opacity: .5; will-change: transform, opacity; animation: fr-rg-ping 1.5s ease-in-out infinite alternate; }
+.fr-rg-w.is-fl > .fr-rg-p { display: none; }
+@keyframes fr-rg-ping { from { opacity: .3; transform: translate(-50%, -50%) scale(.82); } to { opacity: .8; transform: translate(-50%, -50%) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .fr-rg-p { animation: none; } }
 /* THE RING BESIDE ITS LEGEND, and past four friends the list closes up */
 .fr-top { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 2px 0 8px; }
 .fr-top .fr-rg-w { margin: 0; flex: none; }
@@ -1293,14 +1289,14 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .fr-lg-r b { font-size: 12px; font-weight: 600; color: var(--dim); }
 .fr-lg-r.is-pass { position: relative; z-index: 1; border-radius: 8px; animation: fr-pass 1.1s cubic-bezier(.2, .8, .2, 1); }
 .fr-lg-r.is-passed { animation: fr-passed 1.1s cubic-bezier(.2, .8, .2, 1); }
-@keyframes fr-pass { 0% { transform: translateY(calc(var(--n) * var(--rh))); background: transparent; } 45% { background: color-mix(in srgb, var(--rc) 22%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 45%, transparent); } 100% { transform: none; background: transparent; box-shadow: none; } }
-@keyframes fr-passed { 0% { transform: translateY(calc(var(--n) * var(--rh) * -1)); opacity: .55; } 100% { transform: none; opacity: 1; } }
+@keyframes fr-pass { from { transform: translateY(calc(var(--n) * 100%)); } }
+@keyframes fr-passed { 0% { transform: translateY(calc(var(--n) * -100%)); } 45% { opacity: .15; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fr-lg-r.is-pass, .fr-lg-r.is-passed { animation: none; } }
 .fr-lg-r.is-lead i { box-shadow: 0 0 6px 1px var(--rc), 0 0 14px color-mix(in srgb, var(--rc) 55%, transparent); }
 /* the name clips what does not fit, and it clipped its own glow into a box: the clip is wider, and nothing moves */
 .fr-lg-r.is-lead span { padding: 10px 12px; margin: -10px -12px; text-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
 .fr-lg-r.is-lead b { color: var(--ink); }
-.fr-rg-g.is-lead:not(.is-live) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); }
+.fr-rg-g.is-lead:not(.is-live) { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--rc) 78%, transparent)); }
 .fr-row.is-off { display: none !important; }
 #frSearch { margin: 0; }
 #frRings .fr-live { color: var(--rc); }
@@ -1362,13 +1358,6 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 #frBoard .lf-coin img { filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) !important; }
 /* EVERY MEDAL HERE IS LIT, and in its tier's colour, on report: the 3D ones and the Christmas ones had no light at all beside a flat one that did. One still light each, the same size for all of them, small enough to stay in the card. */
 #frBoard .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; inset: -34%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 78%, transparent), color-mix(in srgb, var(--gc) 34%, transparent) 55%, transparent); -webkit-mask: none; mask: none; filter: none; opacity: 1; animation: none; }
-#frBoard .fr-wk { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; white-space: nowrap; }
-#frBoard .fr-wk s { text-decoration: none; font-weight: 600; color: var(--dim); }
-.fr-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.fr-strip i { height: 5px; border-radius: 9px; background: var(--mark-off); }
-.fr-strip i.is-on { background: var(--rc, var(--ink)); }
-/* a freeze is one of THEIR days, so it wears their profile colour like the days beside it, never the app's */
-.fr-strip i.is-fz { background: color-mix(in srgb, var(--rc, var(--log)) 40%, transparent); box-shadow: inset 0 0 0 1px var(--rc, var(--log)); }
 @media (max-width: 359px) { #frBoard .fr-row { padding-left: 14px; padding-right: 14px; gap: 10px 8px; } }
 /* THE SEVEN APP COLOURS, four and three, each drawn as the icon it puts on the Home Screen. The one you are on has a ring in its own colour. */
 .lf-skn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; margin: 2px 0 6px; }
@@ -3229,9 +3218,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 
 @media (prefers-reduced-motion: reduce) { .lf-fl, .fr-ban-av::before, .fr-ban-av::after, .fm-em, .fm-em::after, .fm-em i, .tt-creator, .tt-creator em, .tt-creator::after, .fr-ti .tt *, .fr-ti .tt *::after, .fm-em svg path { animation: none !important; } }
 .fr-row.is-gone { opacity: .6; }
-.fr-wk { display: grid; justify-items: end; gap: 1px; }
-.fr-wk b { font-size: 17px; font-weight: 600; }
-.fr-wk small { font-size: 10.5px; color: var(--quiet); }
 .fr-hd { display: flex; align-items: center; justify-content: space-between; }
 .fr-plus { width: 44px; height: 44px; display: grid; place-items: center; margin: -8px -10px 0 0; color: var(--ink); }
 .fr-plus .lf-ic { width: 24px; height: 24px; }
@@ -3675,7 +3661,6 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 /* friends are a list with a line between each */
 #lfFr #frBoard { gap: 0; }
 #lfFr #frBoard .fr-row { background: none; box-shadow: none; border-radius: 0; padding: 16px 10px 17px; }
-#lfFr #frBoard .fr-row + .fr-row::before { content: ''; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--line); }
 #lfFr .fr-rg-c { padding: 4px 10px 12px; }
 /* ═══ THE PAGES, to the mock-up's own measure ═══ */
 .lf-sheet.is-page { top: 0; max-width: none; max-height: none; height: 100dvh; padding-top: var(--safe-t); border-radius: 0; background-color: var(--bg) !important; box-shadow: none !important; opacity: 0; transform: none; transition: opacity .21s ease .1s; }
@@ -3709,13 +3694,39 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfGoal { padding: 0; background: none; } #lfGoal button { height: 44px; border-radius: 14px; font-size: 14px; font-weight: 450; color: var(--quiet); } #lfGoal button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 10%, transparent); font-weight: 600; color: var(--ink); }
 /* Friends and Quick actions open on their picture, so their names are small */
 #lfFr .lf-h1, #lfLib .lf-h1 { margin: 6px 10px 0; font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; }
-#lfFr .fr-rg-c > .lf-hd { display: none; } #lfFr .fr-rg-c { padding: 14px 10px 22px; } #lfFr .fr-top { margin: 0; gap: 24px; } #lfFr .fr-top .fr-rg-w > svg { width: 148px; height: 148px; }
+#lfFr .fr-rg-c > .lf-hd { display: none; } #lfFr .fr-rg-c { padding: 14px 10px 22px; } #lfFr .fr-top { margin: 0; gap: 20px; } #lfFr .fr-top .fr-rg-w > svg { width: 180px; height: 180px; }
 /* who is winning, beside the ring, on request: it had been taken off with the names */
-#lfFr .fr-lg { gap: 5px; } #lfFr .fr-lg-r { font-size: 14.5px; } #lfFr .fr-lg-r i { width: 8px; height: 8px; } #lfFr .fr-lg-r span { font-weight: 550; letter-spacing: -.016em; } #lfFr .fr-lg-r b { font-size: 13px; font-weight: 500; }
-@media (max-width: 359px) { #lfFr .fr-top { gap: 16px; } #lfFr .fr-top .fr-rg-w > svg { width: 116px; height: 116px; } #lfFr .fr-lg-r { font-size: 13px; } }
-/* a person: their name, what they wear, how many of their days are done, and under the name the week as seven bars in their colour, on request */
-#lfFr #frBoard .fr-row { grid-template-columns: 8px minmax(min-content, 1fr) minmax(0, auto) auto; gap: 11px 13px; min-height: 66px; padding: 15px 10px 18px; align-items: center; } #lfFr #frBoard .fr-strip { grid-column: 2 / -1; } .fr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
-#lfFr #frBoard .fr-t > b { font-size: 16px; font-weight: 570; letter-spacing: -.018em; } #lfFr #frBoard .fr-t > span:empty { display: none; } #lfFr #frBoard .fr-t > span { font-size: 12.5px; } #lfFr #frBoard .fr-live::before { display: none; }
+#lfFr .fr-lg { gap: 0; } #lfFr .fr-lg-r { grid-template-columns: 8px minmax(0, 1fr) auto; gap: 11px; height: 34px; padding: 0; font-size: 15px; } #lfFr .fr-lg-r i { width: 8px; height: 8px; } #lfFr .fr-lg-r span { font-weight: 570; letter-spacing: -.018em; } #lfFr .fr-lg-r b { font-size: 14px; font-weight: 480; color: var(--quiet); } #lfFr .fr-lg-r.is-lead b { color: var(--ink); }
+@media (max-width: 379px) { #lfFr .fr-top { gap: 16px; } #lfFr .fr-top .fr-rg-w > svg { width: 156px; height: 156px; } #lfFr .fr-lg-r { gap: 9px; height: 30px; font-size: 14px; } } @media (max-width: 359px) { #lfFr .fr-top { gap: 14px; } #lfFr .fr-top .fr-rg-w > svg { width: 128px; height: 128px; } #lfFr .fr-lg-r { gap: 7px; height: 26px; font-size: 13px; } #lfFr .fr-lg-r b { font-size: 12.5px; } }
+/* a person: their name, what they wear, how many of their days are done, and ONE SMOOTH BAR under them for the week, full when their goal is, on request: seven dashes stood there ("I don't like the streaks that we got, like the dashes") */
+#lfFr #frBoard .fr-row { grid-template-columns: minmax(min-content, 1fr) minmax(0, auto); gap: 14px 13px; min-height: 66px; padding: 14px 10px 16px; align-items: center; }
+#lfFr #frBoard .fr-t { display: grid; gap: 4px; } #lfFr #frBoard .fr-t > b { font-size: 17px; font-weight: 570; letter-spacing: -.018em; } #lfFr #frBoard .fr-t > span { font-size: 13px; line-height: 16px; color: var(--quiet); } #lfFr #frBoard .fr-t .fr-live, #lfFr #frBoard .fr-t .fr-live-b { gap: 12px; padding-left: 5px; font-size: 13px; line-height: 16px; font-weight: 520; color: var(--ink); } #lfFr #frBoard .fr-live::before { display: none; }
+.fr-bar { grid-column: 1 / -1; position: relative; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.fr-bar u { position: absolute; inset: 0; border-radius: 3px; transform: scaleX(var(--k)); transform-origin: 0 50%; background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 34%, transparent), var(--rc) 62%, color-mix(in srgb, var(--rc) 45%, #fff)); }
+.fr-bar i { position: absolute; left: calc(var(--k) * 100%); top: 50%; width: 46px; height: 30px; margin: -15px 0 0 -30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 62%, transparent), color-mix(in srgb, var(--rc) 20%, transparent) 50%, transparent); }
+.fr-bar.is-mv u { animation: fr-bar 1.1s cubic-bezier(.2, .8, .2, 1) backwards; } .fr-bar.is-mv i { animation: fr-gl-in .45s .8s ease-out backwards; }
+@keyframes fr-bar { from { transform: scaleX(var(--k0)); } }
+/* TRAINING NOW GLOWS, on request ("a little icon that glows, like active now"): a small light in their colour with a ring going out from it. By transform and opacity alone, and never a shadow: an iPhone drew that as a dark square */
+.fr-on { position: relative; display: block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #fff 0 1.4px, color-mix(in srgb, var(--rc) 60%, #fff) 2.4px, var(--rc) 3.8px); }
+#lfFr .fr-lg-r .fr-on { background: radial-gradient(circle, #fff 0 1.4px, color-mix(in srgb, var(--rc) 60%, #fff) 2.4px, var(--rc) 3.8px); }
+.fr-on::before, .fr-on::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.fr-on::before { inset: -8px; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 78%, transparent), color-mix(in srgb, var(--rc) 26%, transparent) 55%, transparent); animation: fr-on-a 1.6s ease-in-out infinite alternate; }
+.fr-on::after { inset: -1px; border: 1.5px solid var(--rc); opacity: 0; animation: fr-on-b 2.4s ease-out infinite; }
+@keyframes fr-on-a { from { opacity: .45; transform: scale(.86); } to { opacity: 1; transform: scale(1.08); } }
+@keyframes fr-on-b { 0% { opacity: .9; transform: none; } 100% { opacity: 0; transform: scale(2.3); } }
+/* SOMEBODY PASSES SOMEBODY: their rings change places, and so do their rows. The one going up is over the one going down */
+.fr-rg-a.is-sw { transform-origin: 75px 75px; animation: fr-swap 1s cubic-bezier(.3, .75, .2, 1); }
+@keyframes fr-swap { from { transform: scale(var(--rs)); } }
+#frBoard .fr-row.is-up { z-index: 2; animation: fr-row-mv .9s .15s cubic-bezier(.3, .75, .2, 1) backwards; } #frBoard .fr-row.is-dn { animation: fr-row-mv .9s .15s cubic-bezier(.3, .75, .2, 1) backwards, fr-row-dn .9s .15s linear backwards; }
+@keyframes fr-row-mv { from { transform: translateY(calc(var(--n) * 100%)); } }
+@keyframes fr-row-dn { 0%, 100% { opacity: 1; } 45% { opacity: .12; } }
+/* LAST WEEK'S WINNER WEARS A CROWN ALL WEEK, and the first look at a new week shows it won: one ring in their colour closes, then the new week's come up */
+.fr-cr { flex: none; width: 16px; height: 16px; fill: #ffd15a; filter: drop-shadow(0 0 5px rgba(255, 196, 64, .7)); } .fr-t > b:has(.fr-cr) { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
+.fr-cr.is-wait { opacity: 0; } .fr-cr.is-new { animation: fr-cr .6s calc(1.35s + var(--wt)) cubic-bezier(.2, 1.5, .4, 1) backwards; } @keyframes fr-cr { from { opacity: 0; transform: scale(.2) rotate(-20deg); } }
+.fr-rg-win { position: absolute; inset: 0; pointer-events: none; animation: fr-won-out .5s calc(3.1s + var(--wt)) ease-in forwards; } .fr-rg-win circle { stroke-dashoffset: var(--len); animation: fr-won 1.2s calc(.25s + var(--wt)) cubic-bezier(.4, .1, .2, 1) forwards; } .fr-rg-win .gl { stroke-dashoffset: 0; opacity: 0; filter: drop-shadow(0 0 9px var(--rc)); animation: fr-won-gl .5s calc(1.3s + var(--wt)) ease-out forwards; }
+@keyframes fr-won { to { stroke-dashoffset: 0; } } @keyframes fr-won-gl { to { opacity: 1; } } @keyframes fr-won-out { to { opacity: 0; } }
+#lfFr .is-won .fr-rg-w > :not(.fr-rg-win), #lfFr .is-won .fr-lg { animation: fr-won-dim 3.7s var(--wt) linear both; } @keyframes fr-won-dim { 0% { opacity: 1; } 5%, 86% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fr-bar.is-mv u, .fr-bar.is-mv i, .fr-on::before, .fr-on::after, .fr-rg-a.is-sw, #frBoard .fr-row.is-up, #frBoard .fr-row.is-dn, .fr-cr.is-new { animation: none; } }
 #lfFr #frBoard .fr-bg { gap: 4px; margin: 0; justify-content: flex-end; min-width: 0; }
 /* a name is never cut: the medals beside it draw in instead, all of them alike */
 #lfFr #frBoard .fr-bg > * { flex: 0 1 auto; min-width: 0; } #lfFr #frBoard .fr-bg .lf-coin img { max-width: 100%; object-fit: contain; }
@@ -3786,7 +3797,6 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-session .lf-chk span { width: 28px; height: 28px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 26%, transparent); color: transparent; } .lf-session .is-live .is-next .lf-chk span { box-shadow: inset 0 0 0 1.5px var(--ink); } .lf-session .lf-set.is-done .lf-chk span, .lf-session .lf-ssr.is-done .lf-ssr-chk span { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 .lf-session .is-live .is-next > .lf-sn { color: var(--ink); }
 .lf-session .lf-sh-ft { border: 0; padding-left: 26px; padding-right: 26px; } .lf-session .lf-ss-rest { align-items: flex-end; padding: 0 0 6px; } .lf-session .lf-rs-c { min-width: 0; font-size: 44px; letter-spacing: -.05em; margin-left: -2px; } .lf-session .lf-rs-side { padding-bottom: 3px; gap: 1px; } .lf-session .lf-rs-l { font-size: 12.5px; } .lf-session .lf-rs-t { font-size: 11.5px; } .lf-session .lf-rs-btn { min-height: 44px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font-size: 13px; font-weight: 550; }
-#lfFr #frBoard .fr-wk { min-width: 30px; font-size: 15px; font-weight: 600; text-align: right; color: var(--ink); } #lfFr #frBoard .fr-wk s { font-weight: 450; color: var(--quiet); }
 /* ═══ as near the mock-up as it goes ═══ */
 /* the light over every tab and every big page. A phone that cannot draw it moving has the plain one, shorter everywhere but Home */
 .lf-glow.is-gl::before { content: none; } .lf-glow { transform-origin: 50% 0; } body:not([data-v="home"]) .lf-glow:not(.is-gl) { transform: scaleY(.6); }
@@ -3931,9 +3941,6 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-lsc { box-shadow: none; } .lf-lsc button.is-on::after { left: 0; right: 0; top: 50%; bottom: auto; height: 52px; margin-top: -26px; border-radius: 0; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 52%, transparent), color-mix(in srgb, var(--log) 19%, transparent) 52%, transparent); } .lf-lsc button.is-on { z-index: 0; }
 .lf-zn-lg i { width: 30px; height: 14px; border-radius: 0; box-shadow: none; background: linear-gradient(color-mix(in srgb, var(--log) 70%, transparent), color-mix(in srgb, var(--log) 70%, transparent)) 50% 50% / 100% 1px no-repeat, radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 42%, transparent), transparent); }
 .lf-zn-d .is-off i { box-shadow: none; color: var(--quiet); }
-/* a friend's week and dot are the same light in the colour they chose; a week off keeps its own frame */
-.fr-strip { gap: 2px; align-items: center; } .fr-strip i:not(.is-fz) { height: 14px; border-radius: 0; background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 60%, transparent), transparent); } .fr-strip i.is-on:not(.is-fz) { color: var(--rc, var(--ink)); background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--rc, var(--ink)) 25%, #fff), color-mix(in srgb, var(--rc, var(--ink)) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc, var(--ink)) 46%, transparent), transparent); } .fr-strip i.is-fz { margin: 0 3px; }
-.fr-dot { background: radial-gradient(circle, #fff 0 1.2px, var(--rc) 2.4px, color-mix(in srgb, var(--rc) 40%, transparent) 4.5px, transparent 9px); width: 18px; height: 18px; margin: 0 -5px; justify-self: center; }
 /* a set done, on the exercise's own line */
 .lf-ex-dots { gap: 6px; counter-reset: sn sd; font-size: 12px; font-weight: 500; color: var(--quiet); white-space: nowrap; }
 /* said in words, on request: 3 sets, then 1 of 3. The marks stay in the page with no size of their own, only to be counted. Finished, the tick says it */
@@ -16817,7 +16824,7 @@ function frPullOne(f) {
 function frPullAll(done) {
   /* everybody on the list, and your own record for the reactions on it */
   var left = FRS.list.length + 1;
-  function one() { if (--left === 0) { frSave(); if (done) done(); } }
+  function one() { if (--left === 0) { frGotT = Date.now(); frSave(); if (done) done(); } }
   /* EIGHT AT A TIME: with a long list, asking for every friend at once is a burst the server and the phone both feel. */
   var queue = [], active = 0;
   function drain() { while (active < 8 && queue.length) { active++; fetchOne(queue.shift()); } }
@@ -16902,21 +16909,31 @@ function frAgo(d) {
 }
 /* A FRIEND'S DASHBOARD, drawn the way your own home is: the same
    tiles, the same thirty marks, the same bars - only what they send. */
-/* THE LAST THIRTY DAYS under a name, a mark a day: trained, rest, nothing.
-   On the rings it is lit in that person's colour. */
-function frStrip(w7) {
-  var g = el('<div class="fr-strip" aria-hidden="true"></div>');
-  w7.split('').forEach(function (ch) { g.appendChild(el('<i class="' + (ch === '1' ? 'is-on' : ch === 'f' ? 'is-fz' : '') + '"></i>')); });
-  return g;
-}
 /* THIS WEEK, MONDAY TO SUNDAY, out of the thirty days a phone sent. Those end on the day it SENT them, not on today, so the end is found from the last workout: its date is in the record and so is its place in the thirty. A record from another week has nothing in this one. */
 function frWk7(st, me) {
-  var o = '0000000'.split(''), d = (st && st.d) || '', mon = ymd(monday(today())), end = today(), i = d.lastIndexOf('1');
-  if (d.length !== 30 || (!me && st.tr && st.tr.m && st.tr.m !== mon)) return o.join('');
+  var mon = monday(today());
+  return !me && st && st.tr && st.tr.m && st.tr.m !== ymd(mon) ? '0000000' : frWkOf(st, me, mon);
+}
+function frWkOf(st, me, mon) {
+  var o = '0000000'.split(''), d = (st && st.d) || '', end = today(), i = d.lastIndexOf('1'), a = ymd(mon), z = ymd(addDays(mon, 6));
+  if (d.length !== 30) return o.join('');
   if (!me && i >= 0 && /^\d{4}-\d\d-\d\d$/.test(st.last || '')) { var e = addDays(new Date(st.last + 'T00:00:00'), 29 - i); if (ymd(e) <= ymd(addDays(end, 1))) end = e; }
-  for (var k = 0; k < 8; k++) { var t = addDays(end, -k), q = ymd(t); if (q >= mon && q <= ymd(addDays(monday(today()), 6))) o[(t.getDay() + 6) % 7] = d.charAt(29 - k); }
+  for (var k = 0; k < 30; k++) { var t = addDays(end, -k), q = ymd(t); if (q < a) break; if (q <= z) o[(t.getDay() + 6) % 7] = d.charAt(29 - k); }
   return o.join('');
 }
+/* WHO WON LAST WEEK, on request ("a winner every week"): ranked as this one is, a goal hit first, then days, then sets, and whoever was closest to their own when nobody hit theirs. It takes two of you, a workout, and somebody in front: a dead heat has no crown. Worked out from what their phones have sent, so nothing new is sent for it */
+function frLast(rows) {
+  var mon = addDays(monday(today()), -7), now = ymd(monday(today())), was = ymd(mon);
+  var l = rows.filter(function (f) { return !f.gone && f.s; }).map(function (f) {
+    var n = frWkOf(f.s, f.me, mon).replace(/[^1]/g, '').length, g = Math.max(1, f.me ? lfGoalAt(mon) : +f.s.goal || 0), tr = f.s.tr || {}, w8 = Array.isArray(tr.w8) ? tr.w8 : [], w = w8[w8.length - (tr.m === now ? 2 : 1)];
+    return { f: f, n: n, k: Math.min(1, n / g), met: n >= g, st: (tr.m === now || tr.m === was) && Array.isArray(w) ? +w[1] || 0 : 0 };
+  });
+  var cmp = function (a, b) { return (b.met - a.met) || (a.met && b.met ? b.n - a.n || b.st - a.st : b.k - a.k || b.n - a.n || b.st - a.st); };
+  l.sort(cmp);
+  return l.length > 1 && l[0].n > 0 && cmp(l[0], l[1]) < 0 ? { k: frKey(l[0].f), f: l[0].f, w: was } : null;
+}
+function frNth(n) { var t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+function frKey(f) { return f.me ? 'me' : String(f.c); }
 /* YOUR SHOWCASE: up to three badges you have earned, the only ones friends
    see. Empty, it falls back to your three latest, as before. */
 function lfShow() { var got = {}; lfBadgesCache().forEach(function (x) { if (x.d) got[x.b.id] = x.d; }); return (S.show || []).filter(function (id) { return got[id]; }).slice(0, 3); }
@@ -18735,6 +18752,23 @@ function frSetsMet(st) {
 }
 function frStand(f) { var w = frWeekOf(f.s), k = f.gone ? -1 : Math.min(1, w.n / w.g); return { f: f, w: w, k: k, met: k >= 1, n: w.n, sf: frSetsMet(f.s), st: +(f.s && f.s.streak) || 0 }; }
 function frCmp(a, b) { return (b.met - a.met) || (a.met && b.met ? (b.n - a.n) || (b.sf - a.sf) || (b.st - a.st) : 0) || b.k - a.k || b.n - a.n; }
+/* THE FINISH OF A WEEK, the first time the tab is looked at in the next one: the winner's ring closes on its own, their crown comes up beside their name, and the new week's rings follow. Once a week, and only once everybody's record has been fetched, or it could crown whoever was in front when you last looked. The tab is drawn again as records come in, so it carries on from where it was (`--wt`). */
+function frWinDue(rows) { var l = frLast(rows), seen = ''; try { seen = localStorage.getItem('lift.frwin.v1') || ''; } catch (e) {} return !!l && seen < l.w; }
+function frWinPlay(c, last, r0, sw, rows) {
+  if (frGotT && frWinDue(rows)) {
+    try { localStorage.setItem('lift.frwin.v1', last.w); } catch (e) {}
+    var me = last.f.me, nm = me ? 'You' : (last.f.n || 'Friend');
+    setTimeout(function () { if (view !== 'fr') return; lfBanner('<svg class="lf-ic" viewBox="0 0 24 24"><path d="M3.500 8l4.500 3.500L12 5l4 6.500L20.500 8l-1.700 10H5.200z"/></svg>', nm + ' won last week', 'The crown is ' + (me ? 'yours' : 'theirs') + ' until Sunday', frColOf(last.f.s)); buzz([12, 40, 12]); }, 1500);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) frWinT = Date.now();
+    var cr = $('.fr-cr', c); if (cr) cr.classList.add('is-new');
+  }
+  var t = Date.now() - frWinT; if (!frWinT) return;
+  if (!last || t > 3700) { frWinT = 0; return; }
+  c.classList.add('is-won'); c.style.setProperty('--wt', -t + 'ms');
+  var len = 2 * Math.PI * r0, o = '<circle cx="75" cy="75" r="' + r0.toFixed(1) + '" stroke="' + frColOf(last.f.s) + '" stroke-width="' + sw + '" stroke-dasharray="' + len.toFixed(1) + ' ' + len.toFixed(1) + '"';
+  var w = el('<svg class="fr-rg-win" viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke-linecap="round" transform="rotate(-90 75 75)">' + o + '/>' + o + ' class="gl"/></g></svg>'); w.style.setProperty('--len', len.toFixed(1)); w.style.setProperty('--rc', frColOf(last.f.s));
+  $('.fr-rg-w', c).appendChild(w); setTimeout(function () { if (w.isConnected) { w.remove(); c.classList.remove('is-won'); } }, 3700 - t);
+}
 function frRings(rows) {
   frFxNote(rows);
   /* IN FRONT IS: a goal hit, then most days, then most set targets met, then the
@@ -18747,27 +18781,29 @@ function frRings(rows) {
   if (!drawn.some(function (x) { return x.f.me; })) { var mine0 = live0.filter(function (x) { return x.f.me; })[0]; if (mine0) drawn = drawn.slice(0, 4).concat([mine0]); }
   if (!drawn.length) drawn = live0.slice(0, 1);
   n = drawn.length;
-  var sw = n <= 2 ? 15 : n <= 4 ? 12 : 9, step = sw + 3, r0 = 69 - sw / 2;
+  var sw = n <= 2 ? 15 : n <= 4 ? 12 : 10.5, step = sw + (n > 4 ? 2.6 : 3), r0 = 74.6 - sw / 2, last = frLast(rows), was0 = {};
+  ls.forEach(function (x) { var k = frKey(x.f); was0[k] = k in frRgMem ? frRgMem[k] : +frRgSeen[k] || 0; });
   /* TRAINING NOW IS ON THE RING: theirs glows, a light rides its tip
      where the next workout will land, and the middle says who it is. */
   var live = [];
   /* THE RINGS SWEEP IN when you arrive. A ring that has grown since you
-     last looked has a light run along the new part, and one that has just
-     closed its goal flashes. The tab repaints while they move, as the
+     last looked goes on from where it was, and one that has just closed its
+     goal flashes. The tab repaints while they move, as the
      friends' records come in, so each new arc starts from where the old
      one is ON SCREEN at that moment: the move carries on, never jumps. */
   var arrive = frRgIn, grew = [], cur = frRgCur, done = [], mine = frMyRun(); frRgIn = 0; frRgCur = {};
+  /* somebody has gone past somebody since you last looked: the rings start from where they were, so it can be seen happening, in place of sweeping in from nothing */
+  var beat = drawn.some(function (x, i) { var a = frLgPrev[frKey(x.f)]; return a > i && drawn.some(function (y, j) { var b = frLgPrev[frKey(y.f)]; return j > i && b < a; }); });
+  if (beat) arrive = 0;
   drawn.forEach(function (x, i) {
     var rr = r0 - i * step, len = 2 * Math.PI * rr, col = frColOf(x.f.s), lv = frLive(x.f.s), paint = col;
     if (rr < 8) return;
     if (lv) live.push(x);
-    var key = x.f.me ? 'me' : String(x.f.c), was = key in frRgMem ? frRgMem[key] : (+frRgSeen[key] || 0), from = arrive ? 0 : key in cur ? cur[key] / len : was;
-    frRgMem[key] = x.k; frRgSeen[key] = x.k;
-    var up = x.k > was + 1e-6, shut = x.k >= 1 && was < 1, seg = Math.min(18, len * (x.k - was));
+    var key = frKey(x.f), was = was0[key], from = arrive ? 0 : key in cur ? cur[key] / len : was, wi = frLgPrev[key], sw1 = beat && wi !== undefined && wi !== i && wi < n;
+    var up = x.k > was + 1e-6, shut = x.k >= 1 && was < 1;
     /* the tracks go under every ring: drawn in turn, each one painted out the glow of the ring before it */
-    g.insertAdjacentHTML('afterbegin', '<circle cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="var(--card3)" stroke-width="' + sw + '"/>');
-    g.insertAdjacentHTML('beforeend', (x.k > 0 ? '<circle class="fr-rg-a' + (lv ? ' is-live' : '') + (shut ? ' is-shut' : '') + (x.k > 0 && frCmp(x, ls[0]) === 0 ? ' is-lead' : '') + '" data-k="' + esc(key) + (Math.abs(from - x.k) > 1e-3 ? '" data-mv="1' : '') + '" data-to="' + (len * x.k).toFixed(1) + '" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + paint + '" stroke-width="' + sw + '" stroke-dasharray="' + (len * from).toFixed(1) + ' ' + len.toFixed(1) + '" style="--rc:' + col + '"/>' : '')
-      + (up && x.k > 0 ? '<circle class="fr-rg-cm" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="#fff" stroke-width="' + (sw * .55).toFixed(1) + '" stroke-dasharray="' + seg.toFixed(1) + ' ' + len.toFixed(1) + '" style="--o0:' + (-len * was).toFixed(1) + 'px;--o1:' + (-(len * x.k - seg)).toFixed(1) + 'px;--rc:' + col + '"/>' : ''));
+    g.insertAdjacentHTML('afterbegin', '<circle cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + 'color-mix(in srgb, var(--ink) 8.5%, transparent)' + '" stroke-width="' + sw + '"/>');
+    g.insertAdjacentHTML('beforeend', (x.k > 0 ? '<circle class="fr-rg-a' + (lv ? ' is-live' : '') + (shut ? ' is-shut' : '') + (x.k > 0 && frCmp(x, ls[0]) === 0 ? ' is-lead' : '') + (sw1 ? ' is-sw' : '') + '" data-k="' + esc(key) + (Math.abs(from - x.k) > 1e-3 || sw1 ? '" data-mv="1' : '') + '" data-to="' + (len * x.k).toFixed(1) + '" cx="75" cy="75" r="' + rr.toFixed(1) + '" stroke="' + paint + '" stroke-width="' + sw + '" stroke-dasharray="' + (len * from).toFixed(1) + ' ' + len.toFixed(1) + '" style="--rc:' + col + (sw1 ? ';--rs:' + ((r0 - wi * step) / rr).toFixed(3) : '') + '"/>' : ''));
     if (up) grew.push(key);
     /* THEY FINISHED one since you last looked: confetti off the tip of their ring */
     var wl0 = x.f.me ? '' : (Array.isArray(x.f.s && x.f.s.wl) && x.f.s.wl[0] && x.f.s.wl[0].id) || '';
@@ -18775,9 +18811,7 @@ function frRings(rows) {
     if (lv) {
       var th = Math.min(x.k, .999) * 2 * Math.PI, hx = 75 + rr * Math.cos(th), hy = 75 + rr * Math.sin(th);
       /* over the svg, not in it (see .fr-rg-p): the drawing is turned a quarter back, so its x is up the box and its y is across it */
-      /* whole even pixels, or the screen rounds the two sides apart and the light is an egg; 112 is the ring on a phone under 360 wide */
-      var at = function (d) { var px = Math.round(d * (innerWidth < 360 ? 116 : 148) / 300) * 2; return 'left:' + (hy / 1.5).toFixed(2) + '%;top:' + ((150 - hx) / 1.5).toFixed(2) + '%;width:' + px + 'px;height:' + px + 'px'; };
-      $('.fr-rg-w', c).insertAdjacentHTML('beforeend', '<i class="fr-rg-p" style="' + at(sw) + ';--rc:' + col + '"></i><i class="fr-rg-h" style="' + at(sw - 4) + '"></i>');
+      $('.fr-rg-w', c).insertAdjacentHTML('beforeend', '<i class="fr-rg-p" style="left:' + (hy / 1.5).toFixed(2) + '%;top:' + ((150 - hx) / 1.5).toFixed(2) + '%;width:' + (sw * 2.5 / 1.5).toFixed(1) + '%;--rc:' + col + '"></i>');
     }
   });
   /* the glow over it (see .fr-rg-gl): the arcs that are standing still have theirs at once, the ones on the move when they land */
@@ -18786,17 +18820,20 @@ function frRings(rows) {
     if (!ar.length) return;
     var gl = el('<svg viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke-linecap="round" transform="rotate(-90 75 75)"></g></svg>');
     gl.setAttribute('class', 'fr-rg-gl' + (mv ? ' is-late' : ''));
-    ar.forEach(function (a) { var g2 = a.cloneNode(true); g2.classList.replace('fr-rg-a', 'fr-rg-g'); g2.setAttribute('stroke-dasharray', a.dataset.to + ' 999'); gl.firstChild.appendChild(g2); });
+    ar.forEach(function (a) { var g2 = a.cloneNode(true); g2.classList.replace('fr-rg-a', 'fr-rg-g'); g2.setAttribute('stroke-dasharray', a.dataset.to + ' 999'); gl.firstChild.appendChild(g2);
+      /* EACH IS LIT AT ITS TIP: the same arc again, white going out to nothing a little way back from the end. Drawn once with the glow, so nothing in here moves */
+      var rr = +a.getAttribute('r'), L = +a.dataset.to, th = Math.min(L / rr, 6.27), id = 'frTip' + mv + ar.indexOf(a), g3 = g2.cloneNode(true); g3.setAttribute('class', 'fr-rg-t'); g3.setAttribute('stroke', 'url(#' + id + ')'); g3.removeAttribute('style');
+      gl.firstChild.insertAdjacentHTML('beforeend', '<radialGradient gradientUnits="userSpaceOnUse" cx="' + (75 + rr * Math.cos(th)).toFixed(2) + '" cy="' + (75 + rr * Math.sin(th)).toFixed(2) + '" r="' + Math.min(34, rr * .62).toFixed(1) + '"><stop stop-color="#fff" stop-opacity=".46"/><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'); gl.firstChild.lastElementChild.setAttribute('id', id); gl.firstChild.appendChild(g3); });
     $('.fr-rg-w > svg', c).insertAdjacentElement('afterend', gl);
   });
-  /* THE LEGEND: only people with a day logged this week (or training right now) are on it, so a week nobody else has started is just your own name. Whoever is in front glows here and on the ring. */
+  /* THE NAMES BESIDE IT, laid out as in a picture of the app the owner sent ("more like this"): a light in their colour, the name, the days on the right, whoever is winning first. The same people as the rings in the same order, you always one of them, and nobody at all until somebody has trained. The light goes on glowing for anyone training now. */
   (function () {
-    var on = live0.filter(function (x) { return x.k > 0 || frLive(x.f.s); }).slice(0, 5), top = $('.fr-top', c);
-    if (!on.length) return;
+    var on = drawn, top = $('.fr-top', c);
+    if (!on.some(function (x) { return x.k > 0 || frLive(x.f.s); })) return;
     var lg = el('<div class="fr-lg"></div>');
     on.forEach(function (x) {
       var r = el('<div class="fr-lg-r"><i></i><span></span><b class="lf-num"></b></div>');
-      r.style.setProperty('--rc', frColOf(x.f.s));
+      r.style.setProperty('--rc', frColOf(x.f.s)); if (frLive(x.f.s)) $('i', r).className = 'fr-on';
       if (x.k > 0 && frCmp(x, ls[0]) === 0) r.classList.add('is-lead');
       $('span', r).textContent = x.f.me ? (FRS.name || 'You') : (x.f.n || 'Friend');
       $('b', r).textContent = x.w.n + '/' + x.w.g; lg.appendChild(r);
@@ -18804,29 +18841,31 @@ function frRings(rows) {
     top.appendChild(lg); c.classList.add('has-lg');
     /* AN OVERTAKE PLAYS: whoever has moved up past somebody slides up into their place with a flash of their colour, the one they passed slides down, and the ring arc flashes. Rank is by the legend's own order, and somebody new on it has nothing to pass. */
     var now = {}, pass = [];
-    on.forEach(function (x, i) { var k = x.f.me ? 'me' : String(x.f.c); now[k] = i; });
+    on.forEach(function (x, i) { now[frKey(x.f)] = i; });
     on.forEach(function (x, i) {
-      var k = x.f.me ? 'me' : String(x.f.c), was = frLgPrev[k];
+      var was = frLgPrev[frKey(x.f)];
       if (was === undefined || was <= i) return;
-      var over = on.filter(function (y) { var ky = y.f.me ? 'me' : String(y.f.c); return frLgPrev[ky] !== undefined && frLgPrev[ky] < was && now[ky] > i; });
+      var over = on.filter(function (y) { var ky = frKey(y.f); return frLgPrev[ky] !== undefined && frLgPrev[ky] < was && now[ky] > i; });
       if (over.length) pass.push({ x: x, n: was - i, over: over });
     });
     frLgPrev = now; try { localStorage.setItem('lift.lgrk.v1', JSON.stringify(now)); } catch (e) {}
     if (pass.length) {
-      var rh = lg.firstChild.offsetHeight + 4, rows = $$('.fr-lg-r', lg);
+      /* this is not on the page yet, so it has no height to ask for: asked anyway, it slid four pixels and nobody ever saw a pass */
+      var rows = $$('.fr-lg-r', lg);
       pass.forEach(function (q) {
-        var ro = rows[on.indexOf(q.x)]; ro.style.setProperty('--n', q.n); ro.style.setProperty('--rh', rh + 'px'); ro.classList.add('is-pass');
-        q.over.forEach(function (y) { var rp = rows[on.indexOf(y)]; if (rp && !rp.classList.contains('is-pass')) { rp.style.setProperty('--n', 1); rp.style.setProperty('--rh', rh + 'px'); rp.classList.add('is-passed'); } });
-        var key = q.x.f.me ? 'me' : String(q.x.f.c); $$('.fr-rg-g', c).forEach(function (a) { if (a.dataset.k === key) a.classList.add('is-shut'); });
+        var ro = rows[on.indexOf(q.x)]; ro.style.setProperty('--n', q.n); ro.classList.add('is-pass');
+        q.over.forEach(function (y) { var rp = rows[on.indexOf(y)]; if (rp && !rp.classList.contains('is-pass')) { rp.style.setProperty('--n', 1); rp.classList.add('is-passed'); } });
+        var key = frKey(q.x.f); $$('.fr-rg-g', c).forEach(function (a) { if (a.dataset.k === key) a.classList.add('is-shut'); });
       });
       buzz(12);
       var pq = pass[0], nmq = function (z) { return z.f.me ? 'You' : (z.f.n || 'Friend'); };
-      if (pq.x.f.me || pq.over.some(function (y) { return y.f.me; })) setTimeout(function () { if (view === 'fr') lfBanner(IC_LINK, pq.x.f.me ? 'You passed ' + nmq(pq.over[0]) : nmq(pq.x) + ' passed you', 'Weekly goal ring', frColOf(pq.x.f.s)); }, 700);
+      if (pq.x.f.me || pq.over.some(function (y) { return y.f.me; })) setTimeout(function () { if (view === 'fr') lfBanner(IC_LINK, pq.x.f.me ? 'You passed ' + nmq(pq.over[0]) : nmq(pq.x) + ' passed you', 'You are ' + frNth(ls.findIndex(function (z) { return z.f.me; }) + 1) + ' now', frColOf(pq.x.f.s)); }, 700);
     }
   })();
   /* IN SOLVAS THE RING IS A FLOWER. The rings stay in the document, unseen, because the sweep, the snap and the confetti all read them. */
 
-  /* THE MIDDLE IS EMPTY: who is in front is the glow in the legend beside the ring. */
+  /* NOTHING ON THE RINGS AND NOTHING IN THE MIDDLE, on request twice over ("I don't like how it has the profile circles on the ring", "I don't want anything to be said in the ring"): who is in front is the outside ring and the first name beside it. */
+  ls.forEach(function (x) { var k = frKey(x.f); frRgMem[k] = x.k; frRgSeen[k] = x.k; });
   try { localStorage.setItem('lift.rg.v1', JSON.stringify(frRgSeen)); localStorage.setItem('lift.frwo.v1', JSON.stringify(frWoSeen)); } catch (e) {}
   if (done.length) setTimeout(function () {
     /* the tab may have been drawn again since: aim at the rings that are there now */
@@ -18849,13 +18888,15 @@ function frRings(rows) {
     var sk = act.id + ':' + sync.map(function (x) { return x.f.c; }).sort().join(',');
     if (frSyncSaid !== sk) { frSyncSaid = sk; setTimeout(function () { if (view === 'fr') { lfBanner(IC_LINK, 'In sync', 'Training with ' + who + ' right now', frColOf(sync[0].f.s)); buzz([10, 50, 10]); } }, 500); }
   }
+  frWinPlay(c, last, r0, sw, rows);
   /* the arcs move to where they stand on the next frame, so the move is drawn */
   requestAnimationFrame(function () { requestAnimationFrame(function () { $$('.fr-rg-a', c).forEach(function (a) { a.setAttribute('stroke-dasharray', a.dataset.to + ' 999'); }); }); });
   if (grew.length && !arrive) buzz(10);
-  var bd = $('#frBoard', c);
-  ls.forEach(function (x) {
-    var f = x.f, st = f.s || {};
-    var row = el('<div class="fr-row"><button type="button" class="fr-open"></button><i class="fr-dot" aria-hidden="true"></i><div class="fr-t"><b></b><span></span></div><span class="fr-wk lf-num"></span></div>');
+  var bd = $('#frBoard', c), rk = {};
+  ls.forEach(function (x, i) {
+    var f = x.f, st = f.s || {}, key = frKey(f), wi = frBdPrev[key]; rk[key] = i;
+    var row = el('<div class="fr-row"><button type="button" class="fr-open"></button><div class="fr-t"><b></b><span></span></div></div>');
+    if (beat && wi !== undefined && wi !== i && Math.abs(wi - i) < 6) { row.classList.add(wi > i ? 'is-up' : 'is-dn'); row.style.setProperty('--n', wi - i); }
     row.dataset.c = f.c; row.dataset.n = f.me ? (FRS.name || 'You') : (f.n || ''); row.style.setProperty('--rc', frColOf(st));
     if (f.me) row.classList.add('is-me');
     if (f.gone) row.classList.add('is-gone');
@@ -18864,31 +18905,36 @@ function frRings(rows) {
       $('.fr-t b', row).appendChild(el('<span class="fr-em">' + lfEm(st.xl, 26) + '</span>'));
       if (st.xr >= LV_HOT && st.xm > 100) { var rl = el('<span class="fr-roll ' + (st.xr >= 4 ? 'is-pink' : 'is-gold') + '" role="img"><i></i></span>'), mv = Math.round(st.xm / 10) / 10; $('i', rl).textContent = (mv % 1 ? mv.toFixed(1) : String(mv)) + '×'; rl.setAttribute('aria-label', 'XP boost ' + mv + ' times, ' + st.xr + ' weeks ahead in a row'); $('.fr-t b', row).appendChild(rl); }
     }
+    if (last && last.k === key) $('.fr-t b', row).appendChild(el('<svg class="fr-cr' + (frWinT ? ' is-new' : frWinDue(rows) ? ' is-wait' : '') + '" viewBox="0 0 24 24" role="img" aria-label="Won last week"><path d="M3.200 7.600l4.500 3.700L12 4.600l4.300 6.700 4.500-3.700-1.700 10.200a1.300 1.300 0 0 1-1.300 1.100H6.200a1.300 1.300 0 0 1-1.300-1.100z"/></svg>'));
     var sub = $('.fr-t > span', row);
     if (f.gone) sub.textContent = 'Turned friends off';
     else if (frLive(st)) {
       row.classList.add('is-live');
-      if (f.me) { sub.textContent = 'Training now'; sub.className = 'fr-live'; }
+      if (f.me) { sub.textContent = 'Training now'; sub.className = 'fr-live'; sub.insertBefore(el('<i class="fr-on" aria-hidden="true"></i>'), sub.firstChild); }
       else {
         /* a button of its own, over the row's: pressing it shows what they are doing */
-        var lb = el('<button type="button" class="fr-live fr-live-b"></button>'); lb.textContent = 'Training now';
+        var lb = el('<button type="button" class="fr-live fr-live-b"></button>'); lb.textContent = 'Training now'; lb.insertBefore(el('<i class="fr-on" aria-hidden="true"></i>'), lb.firstChild);
         lb.setAttribute('aria-label', (f.n || 'Friend') + ' is training now. See their sets');
         lb.addEventListener('click', function (ev) { ev.stopPropagation(); frLiveSheet(f); });
         sub.textContent = ''; sub.appendChild(lb);
       }
     }
-    if (!f.gone) $('.fr-wk', row).innerHTML = x.w.n + '<s>/' + x.w.g + '</s>';
+    else { sub.className = 'fr-wk lf-num'; sub.textContent = x.w.n + ' of ' + x.w.g + ' this week'; }
     /* their week and their latest badges */
     if (!f.gone) {
       /* the badge column is always there, so every count lines up */
       var bg = frBadges(st), sk = frStickers(st), cw = bg.length + sk.length > 3 ? 28 : 36, ch = el('<div class="fr-bg"></div>');
-      bg.forEach(function (b) { ch.appendChild(lfCoinBtn(b, cw)); }); sk.forEach(function (x) { ch.appendChild(lfCoinBtn(lfXmX(x.id, x.d, !f.me), cw)); }); row.insertBefore(ch, $('.fr-wk', row));
-      row.appendChild(frStrip(frWk7(st, f.me)));
+      bg.forEach(function (b) { ch.appendChild(lfCoinBtn(b, cw)); }); sk.forEach(function (x) { ch.appendChild(lfCoinBtn(lfXmX(x.id, x.d, !f.me), cw)); }); row.appendChild(ch);
+      /* full at their goal, and past it is still full: the words say how many */
+      var k0 = arrive ? 0 : was0[key], br = el('<div class="fr-bar" aria-hidden="true"></div>'); br.style.setProperty('--k', Math.max(0, x.k).toFixed(3));
+      if (x.k > 0) { br.innerHTML = '<u></u><i></i>'; if (Math.abs(k0 - x.k) > 1e-3) { br.classList.add('is-mv'); br.style.setProperty('--k0', (+k0 || 0).toFixed(3)); } }
+      row.appendChild(br);
     }
     $('.fr-open', row).setAttribute('aria-label', (f.me ? (FRS.name || 'You') : (f.n || 'Friend')) + ', ' + x.w.n + ' of ' + x.w.g + ' this week. Open their dashboard');
     $('.fr-open', row).addEventListener('click', function () { if (f.me) frSheet({ n: FRS.name || 'You', s: st, me: 1 }); else frSheet(f); });
     bd.appendChild(row);
   });
+  frBdPrev = rk; try { localStorage.setItem('lift.bdrk.v1', JSON.stringify(rk)); } catch (e) {}
   /* TEN AT A TIME, YOU ALWAYS. Two hundred rows is a page nobody reads; the top ten is the board, Show more opens twenty-five further, and a search finds anyone by name. Your own row is never hidden. */
   var rowsAll = $$('.fr-row', bd);
   if (rowsAll.length > FR_PAGE + 2) {
@@ -18995,6 +19041,11 @@ try { frRgSeen = JSON.parse(localStorage.getItem('lift.rg.v1') || '{}') || {}; }
 /* WHO WAS IN FRONT OF WHOM when you last looked, so an overtake since then plays */
 var frLgPrev = {};
 try { frLgPrev = JSON.parse(localStorage.getItem('lift.lgrk.v1') || '{}') || {}; } catch (e) {}
+/* and everybody's place in the list under it */
+var frBdPrev = {};
+try { frBdPrev = JSON.parse(localStorage.getItem('lift.bdrk.v1') || '{}') || {}; } catch (e) {}
+/* when everybody's record was last fetched, and when the finish of last week began to play */
+var frGotT = 0, frWinT = 0;
 /* where each ring's arc is on screen right now, read before the tab is cleared */
 var frRgCur = {};
 function frListSig() { return JSON.stringify([FRS.name, FRS.list.map(function (f) { return [f.c, f.n, f.s, f.gone]; })]); }
@@ -19047,7 +19098,7 @@ function lfRenderFr() {
        arc's easing, which is what read as a glitch going tab to tab */
     var sig0 = frListSig(), t0 = Date.now();
     frPullAll(function () {
-      if (view !== 'fr' || frListSig() === sig0) return;
+      if (view !== 'fr' || (frListSig() === sig0 && !frWinDue(rows))) return;
       setTimeout(function () { if (view === 'fr') lfRender(); }, Math.max(0, 1300 - (Date.now() - t0)));
     });
   }
