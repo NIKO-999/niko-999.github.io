@@ -11,10 +11,8 @@ change to that screen in `lift/` is made here too.
 What was worked out by the app and only copied here: the described split (`SPLIT` in `data.js`), the badges'
 names, tiers and words (`MED`), the calendar's days, `month.js`, and the filmed phones in `img/tw-*`.
 
-THE SAND IS THE APP'S OWN CODE: `sand.py` copies `lfSand` out of `lift/index.html` into `site/sand.js`. Run it again when
-that painter changes, and never edit the copy. The 3, 2, 1 and the all-time numbers are drawn by it.
-
-Added on request ("making sure it actually has features we have on the app"), each read off the real screen: the count-in,
-a workout pasted in, the page after a workout, the all-time numbers, the reminders, and six more under Also. The two pasted
-messages are what the app and its own reader really made of them. The finished workout is the one on the share photo, and
-"+3%" and what to lift next time are what the app worked out for it.
+ONLY THE IMPORTANT FEATURES, on request: the phone, a workout, describing a split, the cycle, progress, friends, the
+calendar, the streak, the Watch, the widgets, the medals and the ending. Ten more parts were built and taken off for it: the
+count-in, setting up, pasting a workout in, the page after a workout, weekly targets, the all-time numbers, the month played
+back, sharing, the reminders and Also in Solva. All of them are whole in commit `bef8f2c0`, so any one can come back from there.
+`site/sand.js`, `site/month.js` and `sand.py` belonged to them and nothing loads them now.

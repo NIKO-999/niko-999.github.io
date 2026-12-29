@@ -490,7 +490,7 @@ Single-file apps that share a design system:
   THE NEXT ONE IS IN `tools/site-next` AND IS NOT LIVE, on request ("Don't update it straight away"). Whatever it shows of the
   app is the app's own drawing, on request ("looks exactly like how it looks on the app"): stand each part beside the real screen
   before calling it done, and change it when that screen changes.
-  NOT LAUNCHED UNTIL THEY SAY LAUNCH, their word for it. Its sand is the app's own code, copied by `tools/site-next/sand.py`, never edited there.
+  NOT LAUNCHED UNTIL THEY SAY LAUNCH, their word for it. It holds only the important features, on request; ten more parts are in commit `bef8f2c0`.
   THE BIG WATCH (`tools/watch/ultra.py`, `ultra-screen.js`, `ultra-pic.py`) was asked for off another app's picture, "exactly the same but with our
   theme": our own model, a woven strap in black and orange or in tan. Its screen is a picture and not what the Watch app draws yet.
   THE SITE BEFORE WAS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
