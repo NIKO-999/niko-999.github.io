@@ -53,6 +53,7 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
       const a = await W.default.fetch(new Request(u, { method: q.method(), headers: Object.assign({}, q.headers(), { origin: 'capacitor://localhost' }), body: q.method() === 'GET' ? undefined : q.postData() || undefined }), env);
       await r.fulfill({ status: a.status, headers: Object.assign({}, Object.fromEntries(a.headers), { 'access-control-allow-origin': '*' }), body: await a.text() });
     });
+    await c.route(/\/lift\/(\?.*)?$/, async (r) => { const q = await r.fetch(); let t = await q.text(); const i = t.lastIndexOf('})();'); t = t.slice(0, i) + 'window.__lf = { get S() { return S; }, get me() { return acMe; }, save: lfSave, sync: acSync, back: lfApplyBackup, render: lfRender };\n' + t.slice(i); await r.fulfill({ response: q, body: t, headers: Object.assign({}, q.headers(), { 'content-length': undefined }) }); });
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e)));
     const h = { c, p, sent: [], net: (v) => { net = v; }, answer: (v) => { answer = v; },
       rec: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1'))), ac: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.acct.v1'))), ids: async () => (await h.rec()).wo.map((w) => w.id).join(),
@@ -65,11 +66,12 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
       hide: async () => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; }); await p.waitForTimeout(500); },
       back: async (min) => { await p.evaluate((m) => { localStorage.setItem('fake.t', (+localStorage.getItem('fake.t') || 0) + m * 60000); document.dispatchEvent(new Event('visibilitychange')); }, min || 5); await p.waitForTimeout(1700); },
       /* what a day of using it does to the record, saved the way the app saves it: with the page closed and opened */
-      edit: async (f, a, lost) => { await p.evaluate(([f, a, lost]) => { const r = JSON.parse(localStorage.getItem('lift.v1')); (0, eval)('(' + f + ')')(r, a); localStorage.setItem('lift.v1', JSON.stringify(r)); /* every save the app makes says how many there are */ if (!lost && localStorage.getItem('lift.acct.v1')) localStorage.setItem('lift.acct.n.v1', r.wo.length); }, [f.toString(), a, lost]); await p.reload(); await p.waitForTimeout(700); },
+      edit: async (f, a, lost) => { await p.evaluate(([f, a, lost]) => { const r = JSON.parse(localStorage.getItem('lift.v1')), was = r.wo.map((w) => w.id); (0, eval)('(' + f + ')')(r, a); localStorage.setItem('lift.v1', JSON.stringify(r)); /* every save the app makes says how many there are, and what was deleted by hand */ if (!lost) { localStorage.setItem('lift.acct.n.v1', r.wo.length); const d = JSON.parse(localStorage.getItem('lift.acct.del.v1') || '{}'), now = r.wo.map((w) => w.id); was.filter((q) => !now.includes(q)).forEach((q) => { d[q] = Date.now(); }); localStorage.setItem('lift.acct.del.v1', JSON.stringify(d)); } }, [f.toString(), a, lost]); await p.reload(); await p.waitForTimeout(700); },
       saved: async (n) => { const t = Date.now(); while (Date.now() - t < 12000) { const b = box().filter((x) => x.o)[0]; if (b && n(b.o)) return true; await p.waitForTimeout(150); } return false; },
       shot: async (n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${n}.png` }); } };
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(o.wait || 900); return h;
   }
+  if (process.env.WORLDS) { globalThis.__only = 1; }
   const seen = async (h) => (await h.until(() => { const w = document.querySelector('.ob-wel'); return w && w.classList.contains('i4'); }, 14000)) && h.p.evaluate(() => [...document.querySelectorAll('.ob-wel .ob-f button, .ob-wel .ob-f a')].filter((e) => e.offsetParent).map((e) => ({ t: e.textContent.trim(), y: Math.round(e.getBoundingClientRect().top), b: Math.round(e.getBoundingClientRect().bottom), h: Math.round(e.getBoundingClientRect().height) })).sort((a, b) => a.y - b.y));
 
   /* ── THE FIRST PAGE */
@@ -204,6 +206,48 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
     (async () => { const a = await phone({ wo: many(3, 1800) }, { who: 'dead' }); await SI(a); const k0 = mine('w1800'), st = [...hubs].find(([q]) => q === k0.k)[1].st.m; st.set('a', Object.assign({}, st.get('a'), { dev: [] })); await a.open(); await a.tap('#lfAcDel', 600); await a.p.evaluate(() => [...document.querySelectorAll('.lf-sheet.is-up button')].filter((b) => b.textContent === 'Delete account' && b.id !== 'lfAcDel').pop().click()); await a.p.waitForTimeout(700);
       ok('an account it could not delete is never said to be deleted', /nothing was deleted/.test(await a.toast()) && mine('w1800').o.wo.length === 3 && await a.ac() === null, await a.toast()); await a.c.close(); })(),
   ]);
+  hubs.clear();
+
+  /* ── ABSENT IS NOT DELETED. Three more a second look found, all one thing: something missing here was read as something deleted here */
+  await Promise.all([
+    (async () => { const a = await phone({ wo: many(9, 2000) }, { who: 'res2' }); await SI(a); await a.open(); await a.tap('#lfAcOut', 300); await a.until(() => !localStorage.getItem('lift.acct.v1')); await a.shut();
+      await a.p.evaluate((t) => { window.__lf.back(t); }, JSON.stringify(Object.assign({}, REC, { wo: many(3, 2000) }))); await undoGone(a); await SI(a); await a.p.waitForTimeout(600);
+      ok('AN OLD BACKUP PUT BACK WHILE SIGNED OUT, then signing in, takes nothing out of the account', mine('w2000').o.wo.length === 9 && (await a.rec()).wo.length === 9, [mine('w2000').o.wo.length, (await a.rec()).wo.length]); await a.c.close(); })(),
+    (async () => { const a = await phone({ wo: many(9, 2100), goal: 6 }, { who: 'los2' }); await SI(a); await a.open(); await a.tap('#lfAcOut', 300); await a.until(() => !localStorage.getItem('lift.acct.v1')); await a.shut();
+      await a.edit((r) => { r.wo = []; r.goal = 2; }, 0, 1); await SI(a); await a.p.waitForTimeout(600); ok('nor does a record lost while signed out', mine('w2100').o.wo.length === 9 && (await a.rec()).wo.length === 9 && (await a.rec()).goal === 6, [mine('w2100').o.wo.length, (await a.rec()).goal]); await a.c.close(); })(),
+    (async () => { const a = await phone({ wo: many(9, 2200) }, { who: 'los3' }); await SI(a); a.net(false); await a.p.evaluate(() => localStorage.setItem('lift.v1', '{"wo":[{"id"')); await a.p.reload(); await a.p.waitForTimeout(700); await a.p.evaluate((w) => { window.__lf.S.wo.push(w); window.__lf.S.setup = true; window.__lf.save(); }, wo(2299, '2026-10-30')); await a.p.reload(); await a.p.waitForTimeout(700); a.net(true); await a.back(); await a.saved(() => mine('w2200').o.wo.some((w) => w.id === 'w2299')); await a.p.waitForTimeout(900);
+      ok('nor one lost with no signal, a workout logged on what was left, and the app closed at once', mine('w2200').o.wo.length === 10 && (await a.rec()).wo.length === 10, [mine('w2200').o.wo.length, (await a.rec()).wo.length]);
+      /* and by hand it is */
+      await a.p.evaluate(() => { const S = window.__lf.S; S.wo.splice(S.wo.findIndex((w) => w.id === 'w2203'), 1); window.__lf.save(); }); ok('WHAT IS DELETED BY HAND IS DELETED, there and here', await a.saved(() => !mine('w2200').o.wo.some((w) => w.id === 'w2203')) && mine('w2200').o.wo.length === 9);
+      /* a kind of workout this version has never heard of */
+      const k0 = mine('w2200'), st = [...hubs].find(([q]) => q === k0.k)[1].st.m, o2 = JSON.parse(k0.t); o2.wo.push({ zz: 1, kind: 'later' , id: 'w-later' }); o2.rt = (o2.rt || []).concat([{ id: 'r-later', shape: 9 }]); st.set('r0', JSON.stringify(o2)); st.set('a', Object.assign({}, st.get('a'), { rev: st.get('a').rev + 1, k: 1 })); await a.back(); await a.p.evaluate((w) => { window.__lf.S.wo.push(w); window.__lf.save(); }, wo(2298, '2026-10-30')); await a.saved(() => mine('w2200').o.wo.some((w) => w.id === 'w2298'));
+      ok('a kind of workout or routine an older Solva cannot read stays in the account when it saves', mine('w2200').o.wo.some((w) => w.id === 'w-later' && w.kind === 'later') && mine('w2200').o.rt.some((x) => x.id === 'r-later' && x.shape === 9), mine('w2200').o.wo.length); await a.c.close(); })(),
+  ]);
+  /* ── THREE PHONES, ONE ACCOUNT, AND EVERYTHING THAT CAN GO WRONG, in an order nobody chose. What has been logged and not deleted by hand has to be there at the end, on every phone and in the account */
+  const world = async (seed, steps) => {
+    let z = seed; const rnd = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; }, any = (l) => l[Math.floor(rnd() * l.length)], who = 'world' + seed, P = [], live = new Set(), dead = new Set(), log = []; let n = seed * 1000 + 10000;
+    for (let i = 0; i < 3; i++) P.push(await phone({ wo: [] }, { who }));
+    const rdy = (h) => h.p.waitForFunction(() => window.__lf && document.readyState === 'complete', null, { timeout: 9000 }), ids = async (h) => { await rdy(h); return h.p.evaluate(() => window.__lf.S.wo.map((w) => w.id)); }, acct = () => { const b = box().find((x) => x.o && x.o.wo.some((w) => w.zw === seed || +String(w.id).slice(1) >= seed * 1000 + 10000 && +String(w.id).slice(1) < seed * 1000 + 11000)); return b ? b.o.wo.map((w) => w.id) : []; };
+    const only = async (h) => { /* what is on this phone and nowhere else goes with it, and nothing can be done about that here */ const el = new Set(acct()); for (const o of P) if (o !== h) (await ids(o)).forEach((q) => el.add(q)); (await ids(h)).forEach((q) => { if (!el.has(q)) live.delete(q); }); };
+    const sign = async (h) => { if (await h.ac()) return; await h.p.evaluate(() => { document.querySelectorAll('.lf-sheet .lf-x').forEach((b) => b.click()); }); await h.p.waitForTimeout(350); await h.open(); await h.tap('.ac-w [data-ac="a"]', 500); await h.until(() => { const a = localStorage.getItem('lift.acct.v1'); return !!a && !document.querySelector('[data-ac]:disabled'); }, 5000); await h.shut(); };
+    const bk = {}; for (const h of P) await sign(h);
+    const act = {
+      log: async (h) => { const l = Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => wo(n++, new Date(Date.UTC(2025, 0, 1 + Math.floor(rnd() * 600))).toISOString().slice(0, 10))); await h.p.evaluate((l) => { window.__lf.S.setup = true; window.__lf.S.wo.push(...l); window.__lf.save(); }, l); l.forEach((w) => live.add(w.id)); },
+      del: async (h) => { const q = any((await ids(h)).filter((x) => live.has(x))); if (!q) return; live.delete(q); dead.add(q); await h.p.evaluate((q) => { const S = window.__lf.S; S.wo.splice(S.wo.findIndex((w) => w.id === q), 1); window.__lf.save(); }, q); },
+      look: async (h) => { await h.p.evaluate(() => window.__lf.sync(1)); }, off: async (h) => { h.net(false); h.dark = 1; }, on: async (h) => { h.net(true); h.dark = 0; await h.p.evaluate(() => window.__lf.sync(1)); },
+      open: async (h) => { await h.p.reload(); await h.p.waitForTimeout(600); },
+      lose: async (h) => { await only(h); await h.p.evaluate(() => localStorage.setItem('lift.v1', '{"wo":[')); await h.p.reload(); await h.p.waitForTimeout(600); },
+      cut: async (h) => { const all = await ids(h), keep = all.filter(() => rnd() < .5); await only(h); keep.forEach((q) => { if (!dead.has(q)) live.add(q); }); await h.p.evaluate((k) => { let r; try { r = JSON.parse(localStorage.getItem('lift.v1')); } catch (e) {} if (!r || !r.wo) return; r.wo = r.wo.filter((w) => k.includes(w.id)); localStorage.setItem('lift.v1', JSON.stringify(r)); }, keep); await h.p.reload(); await h.p.waitForTimeout(600); },
+      out: async (h) => { if (h.dark || !await h.ac()) return; await h.p.evaluate(() => { document.querySelectorAll('.lf-sheet .lf-x').forEach((b) => b.click()); }); await h.p.waitForTimeout(350); await h.open(); await h.tap('#lfAcOut', 900); await h.shut(); }, sin: async (h) => { if (!h.dark) await sign(h); },
+      copy: async (h) => { bk.t = await h.p.evaluate(() => JSON.stringify(window.__lf.S)); }, put: async (h) => { if (!bk.t || !JSON.parse(bk.t).wo.length) return; await only(h); await h.p.evaluate((t) => { window.__lf.back(t); }, bk.t); JSON.parse(bk.t).wo.forEach((w) => { if (!dead.has(w.id)) live.add(w.id); }); await undoGone(h); },
+    }, bag = ['log', 'log', 'log', 'log', 'log', 'log', 'del', 'del', 'look', 'look', 'off', 'on', 'on', 'open', 'lose', 'cut', 'out', 'sin', 'sin', 'copy', 'put'];
+    for (let i = 0; i < steps; i++) { const h = any(P), a = any(bag); log.push(P.indexOf(h) + a); await rdy(h); try { await act[a](h); } catch (e) { if (!/context was destroyed|navigation|__lf|reading 'S'/.test(String(e))) throw e; await rdy(h); } if (rnd() < .3) await h.p.waitForTimeout(500); }
+    for (const h of P) { h.net(true); h.dark = 0; await rdy(h); await h.p.waitForTimeout(200); await sign(h); }
+    for (let i = 0; i < 3; i++) for (const h of P) { await rdy(h); await h.p.evaluate(() => window.__lf.sync(1)).catch(() => {}); await h.p.waitForTimeout(250); }
+    const a = acct(), lost = [...live].filter((q) => !a.includes(q)), here = []; for (const h of P) here.push([...live].filter((q) => !h.has && !a.includes(q)).length + (await ids(h).then((l) => [...live].filter((q) => !l.includes(q)).length))); for (const h of P) await h.c.close();
+    return { seed, live: live.size, lost, here, log: lost.length || here.some(Boolean) ? log.join(' ') : '' };
+  };
+  { const seeds = (process.env.WORLDS || '1,2,3').split(',').map(Number), w = await Promise.all(seeds.map((q) => world(q, +process.env.STEPS || 34))); ok('THREE PHONES AT RANDOM, logging, deleting, losing what they had, losing signal, signing out and in, putting back old backups: not one workout gone', w.every((x) => x.live > 3 && !x.lost.length && !x.here.some(Boolean)), w); if (process.env.WORLDS) console.log(JSON.stringify(w.map((x) => [x.seed, x.live, x.lost.length, x.here]))); }
   hubs.clear();
 
   ok('no page errors', errors.length === 0, errors.slice(0, 3));

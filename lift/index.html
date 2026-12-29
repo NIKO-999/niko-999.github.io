@@ -5214,7 +5214,7 @@ function lfSave() {
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
   if (typeof iclSoon === 'function') iclSoon();
-  acRoom = kept ? 1 : 0; if (kept && ACN) try { localStorage.setItem(ACN, S.wo.length); } catch (e) {} if (typeof spSoon === 'function') spSoon(); if (typeof acSoon === 'function') acSoon();
+  acRoom = kept ? 1 : 0; if (kept && ACN) try { localStorage.setItem(ACN, S.wo.length); acDels(); } catch (e) {} if (typeof spSoon === 'function') spSoon(); if (typeof acSoon === 'function') acSoon();
   return kept;
 }
 /* TWO TABS, ONE RECORD. A save writes the whole of it, so a tab left open wrote its old copy over a workout logged in another. What this tab last read or wrote is kept (lfSeen), and when what is stored is no longer that, somebody else has saved: their changes are taken in first. A workout they added is added, one they deleted goes unless it was changed here, and one deleted here stays deleted. Everything else is taken setting by setting, and a thing changed in both is as this tab has it. */
@@ -15595,14 +15595,14 @@ function lfApplyBackup(txt, sh) {
   var snap = JSON.stringify(S), mv = o.mv && typeof o.mv === 'object' ? o.mv : null;
   /* a record put back by hand is not a list of what to delete from the account: the two are put together, and where they differ it is the backup that is believed */
   var agreed = acMe && { b: acMe.b, rev: acMe.rev, sig: acMe.sig }, whose = acMe; if (acMe) { acMe.b = null; acMe.rev = 0; acMe.sig = ''; acMe.own = 1; acRaw = null; acKeep(); }
-  S = lfClean(o); /* the splits are a list of their own built from it: left as they were, Home and Start used the wrong one until the app was opened again */ lfProgSync(); lfSave();
+  acIds = null; S = lfClean(o); /* the splits are a list of their own built from it: left as they were, Home and Start used the wrong one until the app was opened again */ lfProgSync(); lfSave();
   if (mv && lfApplyMv(mv)) {
     /* friends, colour and the rest are read once at the start, so the page begins again with all of it in place */
     try { localStorage.removeItem(LF_MV); localStorage.setItem(LF_MVC, '1'); } catch (e) {}
     if (sh) sh.close(true); lfToast('Moved. Your workouts, streak and friends came with you.'); setTimeout(function () { location.reload(); }, 700); return true;
   }
   if (sh) sh.close(true); lfRender();
-  lfToast('Restored', function () { S = lfClean(JSON.parse(snap)); if (agreed && acMe === whose && acMe.own) { Object.assign(acMe, agreed); delete acMe.own; } lfProgSync(); lfSave(); acKeep(); lfRender(); });
+  lfToast('Restored', function () { acIds = null; S = lfClean(JSON.parse(snap)); if (agreed && acMe === whose && acMe.own) { Object.assign(acMe, agreed); delete acMe.own; } lfProgSync(); lfSave(); acKeep(); lfRender(); });
   return true;
 }
 /* the web side: copy everything, and stop posting to friends from here */
@@ -15831,7 +15831,7 @@ function iclBack(btn, s) {
     o.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); });
     ICL_NO.forEach(function (k) { if (S[k] !== undefined) o[k] = S[k]; else delete o[k]; });
     o.setup = true; delete o.mv;
-    S = lfClean(o); lfProgSync(); lfSave(); lfApplyMv(mv);
+    acIds = null; S = lfClean(o); lfProgSync(); lfSave(); lfApplyMv(mv);
     iclS.take = 1; delete iclS.no; delete iclS.off; iclKeep();
     lfHomeIcon(mv.look === 'bali' && lfBali.shown ? 'AppIcon-Solvas' : LF_SKN[lfSknKey()].ic);
     s.close(true); lfToast('Your workouts are back');
@@ -15876,7 +15876,7 @@ document.addEventListener('visibilitychange', function () { if (document.hidden 
    WHAT STAYS ON THE PHONE is what iCloud was never given (ICL_NO): the cycle, body weight, the day's log and anything from Apple Health. The policy says so; the card did, and it was taken off on request.
    TWO PHONES ON ONE ACCOUNT follow the rules two tabs already do (lfTwoTabs). Each save says which one it was made on, so a phone that is behind is told and puts the two together. What was last agreed is kept as one short number a thing (acMe.b), since a second whole copy could fill the phone: with it a workout deleted on one phone goes from the other, and without it nothing is ever taken away.
    Only drawn in an app that can do it: the iPhone app signed for Apple, and Google once the server has its ID. */
-var ACK = 'lift.acct.v1', ACO = 'lift.acct.old.v1', ACN = 'lift.acct.n.v1', AC_L = ['wo', 'ex', 'rt', 'pg'], acG = '', acBusy = 0, acGo = null, acMore = 0, acT = 0, acAt = 0, acTo = 0, acCut = 0, acWire = null, acRaw = null, acRoom = 1, acLk = 0, acNew = 0;
+var ACK = 'lift.acct.v1', ACO = 'lift.acct.old.v1', ACN = 'lift.acct.n.v1', ACD = 'lift.acct.del.v1', AC_L = ['wo', 'ex', 'rt', 'pg'], acG = '', acBusy = 0, acGo = null, acMore = 0, acT = 0, acAt = 0, acTo = 0, acCut = 0, acWire = null, acRaw = null, acRoom = 1, acLk = 0, acNew = 0;
 var acMe = (function () { var o; try { o = JSON.parse(localStorage.getItem(ACK)); } catch (e) {} return o && /^[ag]$/.test(o.p) && /^[0-9a-f]{64}$/.test(o.id) && /^[0-9a-f]{64}$/.test(o.t) ? o : null; })();
 var AC_IA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.365 12.790c-.02-2.360 1.930-3.490 2.020-3.550-1.100-1.610-2.810-1.830-3.420-1.850-1.460-.15-2.850.86-3.590.86-.74 0-1.880-.84-3.090-.82-1.590.02-3.060.93-3.880 2.350-1.650 2.870-.42 7.120 1.190 9.450.79 1.140 1.730 2.420 2.960 2.370 1.190-.05 1.640-.77 3.080-.77s1.840.77 3.100.74c1.280-.02 2.090-1.160 2.870-2.310.9-1.320 1.280-2.600 1.300-2.670-.03-.01-2.490-.96-2.540-3.800zM14 5.850c.66-.8 1.100-1.900.98-3-.95.04-2.090.63-2.770 1.420-.61.7-1.140 1.830-1 2.900 1.060.09 2.130-.53 2.790-1.320z"/></svg>';
 var AC_IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.560 12.250c0-.78-.07-1.530-.2-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.98 7.280-2.660l-3.570-2.770c-.98.66-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860l3.660-2.840z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.56 4.210 1.640l3.150-3.150C17.450 2.090 14.970 1 12 1A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></svg>';
@@ -15885,7 +15885,7 @@ function acCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.signIn && lfCaps.appl
 function acKeep() { try { if (!acMe) localStorage.removeItem(ACK); else if (acRoom) { localStorage.setItem(ACK, JSON.stringify(acMe)); localStorage.setItem(ACN, S.wo.length); } } catch (e) {} }
 /* signed out: what was last agreed is put by, as it stands in storage beside the record it is about. Coming back to the same account it says which of the two has changed since. Without it this phone's old copy won, over newer edits, and brought back what had been deleted */
 function acOff() { try { var m = JSON.parse(localStorage.getItem(ACK)); if (m && m.b && m.rev) localStorage.setItem(ACO, JSON.stringify({ id: m.id, c: m.c, rev: m.rev, b: m.b })); } catch (e) {} acMe = null; acRaw = null; acKeep(); }
-function acOld(id, c) { try { var o = JSON.parse(localStorage.getItem(ACO)); return o && o.id === id && o.c === c && o.rev > 0 && o.b && o.b.l && o.b.k ? o : null; } catch (e) { return null; } }
+function acOld(id, c) { try { var o = JSON.parse(localStorage.getItem(ACO)); return o && o.id === id && o.c === c && o.rev > 0 && o.b && o.b.l && o.b.k && !acShort(o.b, 'wo') ? o : null; } catch (e) { return null; } }
 function acBtns(i) { return '<button type="button" class="ob-go is-si" data-ac="a"' + (i ? ' style="--i:0"' : '') + '>' + AC_IA + '<span>Continue with Apple</span></button>' + (acG ? '<button type="button" class="ob-go is-dk is-si" data-ac="g"' + (i ? ' style="--i:1"' : '') + '>' + AC_IG + '<span>Continue with Google</span></button>' : ''); }
 /* whether Google's button will work is for the server to say, so it can be turned on without a new version. Asked as the app opens, and remembered for a phone with no signal */
 function acAsk() {
@@ -15901,12 +15901,24 @@ function acH(v) {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
 function acTidy(o) { var mv = o.mv; o = lfClean(o); ICL_NO.forEach(function (k) { delete o[k]; }); o.wo = o.wo.filter(function (w) { return w.src !== 'garmin'; }); if (mv && typeof mv === 'object') o.mv = mv; return o; }
+/* who your friends are, the colour and the look, as one short number: not how your friends are getting on, which changes by the minute */
+function acMv(m) { var f = {}; m = m || {}; try { f = JSON.parse(m.fr) || {}; } catch (e) {} return acH([m.skin, m.accent, m.look, m.ow, f.on, f.code, f.name, (Array.isArray(f.list) ? f.list : []).map(function (x) { return x && (x.c || x.code); }).sort()]); }
 function acPack() { return acTidy(JSON.parse(lfMoveBundle())); }
 function acIx(l) { var o = {}; (l || []).forEach(function (x) { if (x) o[x.id] = x; }); return o; }
 function acEven(a, b) { var n = 0; return Object.keys(a).every(function (k) { n++; return typeof a[k] === 'object' ? !!b[k] && acEven(a[k], b[k]) : a[k] === b[k]; }) && n === Object.keys(b).length; }
 function acBase(o) { var b = { l: {}, k: {} }; AC_L.forEach(function (k) { var q = b.l[k] = {}; (o[k] || []).forEach(function (x) { q[x.id] = acH(x); }); }); Object.keys(o).forEach(function (k) { if (AC_L.indexOf(k) < 0 && k !== 'mv') b.k[k] = acH(o[k]); }); return b; }
-/* A PHONE THAT HAS LOST ITS RECORD HAS NOT DELETED IT. Every save writes down how many workouts there were, and one deleted by hand is a save. So fewer of them as the app opens than when it last saved is the phone's doing and nobody's wish: what was agreed is forgotten, and the account gives them back. Without this the next workout logged was saved over everything in the account */
-if (acMe && acMe.b && S.wo.length < (+localStorage.getItem(ACN) || 0)) { acMe.b = null; acMe.rev = 0; acMe.sig = ''; }
+/* ONLY WHAT WAS DELETED BY HAND IS EVER DELETED. Absent is not deleted: a record lost, cut short, or put back from an old backup is short of workouts too, and each of those once took them out of the account. So a save that has fewer of something than the save before it writes down which (ACD), and nothing leaves the account unless it is on that list. Anything else that is missing comes back. acIds is what the last save had; none, and the next save only looks: a backup or an Undo swaps the whole record and deletes nothing */
+var acDel = (function () { try { var o = JSON.parse(localStorage.getItem(ACD)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })(), acIds = acNow();
+function acNow() { var o = {}; AC_L.forEach(function (k) { (S[k] || []).forEach(function (x) { if (x) o[x.id] = 1; }); }); return o; }
+function acDels() {
+  var now = acNow(), was = acIds, ch = 0; acIds = now; Object.keys(acDel).forEach(function (q) { if (now[q]) { delete acDel[q]; ch = 1; } });
+  if (was) Object.keys(was).forEach(function (q) { if (!now[q] && !acDel[q]) { acDel[q] = Date.now(); ch = 1; } });
+  if (!ch) return; var l = Object.keys(acDel); if (l.length > 3000) l.sort(function (a, b) { return acDel[a] - acDel[b]; }).slice(0, l.length - 3000).forEach(function (q) { delete acDel[q]; }); localStorage.setItem(ACD, JSON.stringify(acDel));
+}
+/* something agreed on that is not here, and nobody deleted it */
+function acShort(b, one) { return !!b && !!b.l && AC_L.some(function (k) { if (one && k !== one) return false; var h = acIx(S[k]); return Object.keys(b.l[k] || {}).some(function (q) { return !h[q] && !acDel[q]; }); }); }
+/* workouts gone as the app opens: the settings beside them are not what anybody chose either, so what was agreed is forgotten, here and in storage at once, and the account is believed */
+if (acMe && acMe.b && (acShort(acMe.b, 'wo') || S.wo.length < (+localStorage.getItem(ACN) || 0))) { acMe.b = null; acMe.rev = 0; acMe.sig = ''; try { localStorage.setItem(ACK, JSON.stringify(acMe)); } catch (e) {} }
 /* WHAT IS SENT KEEPS WHAT THIS VERSION CANNOT READ. A phone still on an older Solva cleans away anything a newer one has added, and saved the rest over it. So a thing it has not changed goes back exactly as it came, and a setting it has never heard of goes with it */
 function acWeave(o, n) {
   if (!acRaw || !acMe.b || !acMe.rev || acRaw.rev !== acMe.rev) return JSON.stringify(o);
@@ -15916,7 +15928,9 @@ function acWeave(o, n) {
     if (k === 'mv') { out.mv = o.mv; return; }
     if (AC_L.indexOf(k) < 0) { out[k] = k in R && h.k[k] === n.k[k] ? R[k] : o[k]; return; }
     var q = acIx(R[k]); out[k] = o[k].map(function (x) { return q[x.id] && h.l[k][x.id] === n.l[k][x.id] ? q[x.id] : x; });
+    /* and one of a kind it does not know is not one that was deleted */ (Array.isArray(R[k]) ? R[k] : []).forEach(function (x) { if (x && x.id && !(h.l[k] || {})[x.id] && !n.l[k][x.id] && !acDel[x.id]) out[k].push(x); });
   });
+  AC_L.forEach(function (k) { if (!(k in out) && Array.isArray(R[k])) { var u = R[k].filter(function (x) { return x && x.id && !(h.l[k] || {})[x.id] && !acDel[x.id]; }); if (u.length) out[k] = u; } });
   Object.keys(R).forEach(function (k) { if (!(k in out) && !(k in h.k) && k !== 'mv' && AC_L.indexOf(k) < 0 && ICL_NO.indexOf(k) < 0) out[k] = R[k]; });
   return JSON.stringify(out);
 }
@@ -15937,7 +15951,7 @@ function acMerge(o) {
     S[k] = S[k].filter(function (x) { return !m[x.id] || t[x.id] || !w || !w[x.id] || w[x.id] !== acH(m[x.id]); });
     /* the same object, filled in again: a sheet open on it is holding it */
     S[k].forEach(function (x) { var q = t[x.id], hm, hq; if (!q || !m[x.id]) return; hm = acH(m[x.id]); hq = acH(q); if (hm === hq || (w ? hm !== w[x.id] || hq === w[x.id] : !lead)) return; Object.keys(x).forEach(function (z) { delete x[z]; }); Object.assign(x, q); });
-    (T[k] || []).forEach(function (x) { if (!m[x.id] && !(w && w[x.id] && w[x.id] === acH(x))) S[k].push(x); });
+    (T[k] || []).forEach(function (x) { if (!m[x.id] && !(acDel[x.id] && !(w && w[x.id] && w[x.id] !== acH(x)))) S[k].push(x); });
   });
   if (!S.pg.length) delete S.pg;
   S.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); });
@@ -15974,11 +15988,12 @@ function acSync(pull) {
     var o = acPack(), sig = acH(JSON.stringify(o)); if (sig === acMe.sig) return true; if (!S.setup && !o.wo.length) return true;
     return rest().then(function () { var n = acBase(o);
     /* only what this phone has and the account has not is worth a save: two phones that each looked were saving it back to each other for ever */
-    if (acMe.rev && acMe.b && acEven(acMe.b, n)) { acMe.sig = sig; return true; }
-    if (acMe.rev && (!acRaw || acRaw.rev !== acMe.rev) && tries++ < 4) return take(1).then(function (y) { return y && put(); });
+    var mv = acMv(o.mv); if (acMe.rev && acMe.b && acEven(acMe.b, n) && (!acMe.mv || acMe.mv === mv)) { acMe.sig = sig; acMe.mv = mv; return true; }
+    /* the whole of it first where there is nothing to hold this up against, or where something is missing here: it comes back before anything goes */
+    if (acMe.rev && (!acRaw || acRaw.rev !== acMe.rev || acShort(acMe.b)) && tries++ < 4) return take(1).then(function (y) { return y && put(); });
     return rest().then(function () { return acWeave(o, n); }).then(rest).then(function (js) { return me !== acMe || acCut ? false : acFetch('PUT', 'me?base=' + acMe.rev + '&n=' + o.wo.length, js).then(function (r) {
       if (me !== acMe) return false; if (r.s === 409 && tries++ < 4) return take().then(function (y) { return y && put(); });
-      if (r.s !== 200) return out(r.s); acMe.rev = r.j.rev; acMe.n = r.j.n; acMe.at = r.j.at; acMe.sig = sig; acMe.b = n; acRaw = { rev: r.j.rev, s: js }; return true;
+      if (r.s !== 200) return out(r.s); acMe.rev = r.j.rev; acMe.n = r.j.n; acMe.at = r.j.at; acMe.sig = sig; acMe.b = n; acMe.mv = mv; acRaw = { rev: r.j.rev, s: js }; return true;
     }); }); });
   };
   acAt = pull ? Date.now() : acAt;
