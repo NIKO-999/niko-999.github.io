@@ -3511,13 +3511,15 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lb-shut, .lb-shut body { background: #000 !important; overflow: hidden; }
 .lb-shut body > :not(#lbShut) { transition: scale .6s cubic-bezier(.5, 0, .75, .4); scale: .8; transform-origin: 50vw 50vh; }
 @keyframes lb-dark { to { opacity: 1; } }
-#lfStkHi { position: fixed; inset: 0; z-index: 90; overflow: hidden; touch-action: none; }
-#lfStkHi > i { position: absolute; inset: 0; background: #000; transition: opacity .75s ease .08s; } #lfStkHi.is-go > i { opacity: 0; }
-#lfStkHi > div { position: absolute; inset: 0; } #lfStkHi.is-go > div { opacity: 0; transition: transform .86s cubic-bezier(.62, 0, .2, 1), opacity .22s linear .72s; will-change: transform; }
-#lfStkHi canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-#lfStkHi u { position: absolute; left: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 58%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 46%, transparent); transition: opacity 1.5s ease; } #lfStkHi u.is-on { opacity: .8; }
-#lfStkHi b { position: absolute; left: 0; right: 0; text-align: center; font-size: 19px; font-weight: 640; letter-spacing: -.02em; color: var(--ink); opacity: 0; transition: opacity .5s ease; } #lfStkHi b.is-on { opacity: 1; } #lfStkHi.is-go b { opacity: 0; transition-duration: .2s; }
-#lfStkHi.is-out { pointer-events: none; animation: lf-cdout .32s ease forwards; } .is-stkhi #lfRunTop b { visibility: hidden; }
+#lfStkHi { position: fixed; inset: 0; z-index: 90; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#lfStkHi > i { position: absolute; inset: 0; background: #000; transition: opacity .8s ease .06s; } #lfStkHi.is-go > i { opacity: 0; }
+/* the flame is the card's own (.lf-fk), and so are its light and its sparks. Unlit there is nothing there at all: the card shows a grey one */
+#lfStkHi .lf-fk { position: absolute; left: 0; right: 0; top: 40%; margin-top: -150px; padding: 0; } #lfStkHi .lf-fk-f > i { opacity: 0; transform: scale(.34, .1); filter: none; } #lfStkHi .is-lit .lf-fk-f > i { opacity: 1; transform: none; }
+#lfStkHi .lf-fk > b { width: max-content; margin: 16px auto 0; display: flex; } #lfStkHi .lf-fk > b > span { position: relative; display: block; } #lfStkHi .lf-fk > b u, #lfStkHi .lf-fk > b em { display: block; font-style: normal; text-decoration: none; transition: transform .62s cubic-bezier(.2, 1, .3, 1), opacity .34s ease; } #lfStkHi .lf-fk > b em { position: absolute; inset: 0; text-align: center; opacity: 0; transform: translate3d(0, 38%, 0); } /* the old one is gone before the new one is there: laid over each other they were neither */ #lfStkHi .is-up > b em { opacity: 1; transform: none; transition-delay: .17s; } #lfStkHi .is-up > b em + u { opacity: 0; transform: translate3d(0, -34%, 0); transition-duration: .4s, .15s; }
+#lfStkHi .lf-fk > b, #lfStkHi .lf-fk > span { opacity: 0; transition: opacity .5s ease; } #lfStkHi .is-lit > b { opacity: .62; } #lfStkHi .is-up > b { opacity: 1; } #lfStkHi .is-up > span { opacity: 1; transition-delay: .16s; }
+/* on their way to their own places on Home, each to its own */
+#lfStkHi.is-go .lf-fk-f, #lfStkHi.is-go .lf-fk > b { will-change: transform; transition: transform .88s cubic-bezier(.6, 0, .18, 1); } /* there: the number is handed over at once, since the two are the same, and the flame turns into Home's paler one */ #lfStkHi.is-in .lf-fk > b { display: none; } #lfStkHi.is-in .lf-fk-f { opacity: 0; transition: opacity .3s ease; } #lfStkHi.is-go .lf-fk > span { opacity: 0; transition: opacity .22s ease; } #lfStkHi.is-go .lf-fk-f > u { opacity: 0; transition: opacity .7s ease; } #lfStkHi.is-go .lf-fk-f > s { visibility: hidden; }
+#lfStkHi.is-out { pointer-events: none; animation: lf-cdout .32s ease forwards; } .is-stkhi #lfRunTop { visibility: hidden; }
 #lfCount { position: fixed; inset: 0; z-index: 380; background: #000; overflow: hidden; touch-action: none; animation: lf-cdin .45s ease; }
 #lfCount.is-out { pointer-events: none; animation: lf-cdout .38s ease forwards; }
 #lfCount.is-end { animation: lf-cdout .75s ease .9s forwards; }
@@ -6925,29 +6927,32 @@ function lfStkTop(c) {
   b.setAttribute('aria-label', n + ' day streak'); b.addEventListener('click', function (e) { e.stopPropagation(); lfStreakCard(); });
   l.classList.add('has-stk'); l.appendChild(b);
 }
-/* YOUR STREAK, WHEN THE APP OPENS AND IT HAS GONE UP, chosen by the user off six that could be played ("I like that streak thing when you open the app"): yesterday's number in sand falls apart, today's comes out of it, and it flies to its own place at the top right of Home. Only over Home with nothing else on the screen, once for each time it goes up, never for a first day, and a tap skips it. The number it last showed is this phone's own (lift.stk.v1), in no backup. None with Reduce Motion */
+/* YOUR STREAK, WHEN THE APP OPENS AND IT HAS GONE UP, IS THE LITTLE FLAME, on request ("Like how it has that little flame ... make an intro with something to do with that matches that"). For two days it was yesterday's number in sand falling apart into today's, and that was asked to go. A spark comes up out of the black the opening ends on, the flame catches, the figure that changed rolls over and the others stay as they were, and then the flame and the number go to their own places at the top right of Home, so what is there afterwards is the very thing you watched. Only over Home with nothing else on the screen, once for each time it goes up, never for a first day, and a tap skips it. The number it last showed is this phone's own (lift.stk.v1), in no backup. None with Reduce Motion. It moves by transform and opacity alone */
 var lfStkOn = 0;
 function lfStkHi() {
   var n = lfDayStreakNow(), was, cb = $('#lfRunTop b'); if (lfStkOn || document.hidden || view !== 'home' || act || sessSheet || stack.length || !cb || $('.lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, #lfHello:not(.is-out)') || window.__lfCalm && !window.__lfStk) return false;
   try { was = parseInt(localStorage.getItem('lift.stk.v1'), 10); localStorage.setItem('lift.stk.v1', n); } catch (e) { return false; }
-  if (n < 2 || n <= was || lfReduced()) return false; if (!(was > 0)) was = n - 1;
-  var de = document.documentElement, c = el('<div id="lfStkHi" aria-hidden="true"><i></i><div><u></u><canvas></canvas><b>day streak</b></div></div>'), fly = $('div', c), cv = $('canvas', c), lit = $('u', c), DP = Math.min(3, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .4, px = Math.min(230, W * 1.5 / Math.max(2, String(n).length));
-  window.scrollTo(0, 0); var A = lfSand.fig(was, px), P = lfSand.fig(n, px);
-  function end() { if (!c.isConnected) return; if (lfSand.c && c.contains(lfSand.c)) lfSand.c.remove(); c.remove(); lfStkOn = 0; de.classList.remove('is-stkhi'); }
-  function skip() { if (at > 8) return; at = 9; c.classList.add('is-out'); setTimeout(end, 340); }
-  /* the size and place it lands at are the real number's own, read as it leaves */
-  function go() { var t = $('#lfRunTop b'), b = t && t.getBoundingClientRect(); if (!b || !b.width) { skip(); return; } c.classList.add('is-go'); fly.style.transform = 'translate3d(' + (b.left + b.width / 2 - cx) + 'px,' + (b.top + b.height / 2 - cy) + 'px,0) scale(' + (b.height / px).toFixed(4) + ')'; setTimeout(function () { de.classList.remove('is-stkhi'); var l = $('#lfRunTop b'); if (l && l.animate) l.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' }); buzz(12); }, 780); setTimeout(end, 1100); }
-  var at = 0, tm = 0, last = 0; function frame(T) {
-    if (!c.isConnected) return; T /= 1000; if (!last) last = T; var dt = Math.min(.05, T - last), t = tm += dt; last = T; /* its own clock: a phone that is slow draws it slower and never out of order */
-    if (at === 0 && t > 1.05) { at = 1; buzz(8); }
-    else if (at === 1 && t > 1.85) { at = 2; lit.classList.add('is-on'); }
-    else if (at === 2 && t > 3.1) { at = 3; $('b', c).classList.add('is-on'); buzz([14, 50, 8]); }
-    else if (at === 3 && t > 4) { at = 4; go(); }
-    lfSand.draw(cv, W, H, DP, T, { P: P, A: A, p: Math.max(0, Math.min(1, (t - 1.05) / 2.2)), x: cx, y: cy, S: 58, D: 64, l: Math.min(1, t / .5), ang: Math.sin(t * .8 - 1) * .42 });
-    requestAnimationFrame(frame);
+  if (n < 2 || n <= was || lfReduced() || !document.body.animate) return false; if (!(was > 0)) was = n - 1;
+  var de = document.documentElement, c = el('<div id="lfStkHi" aria-hidden="true"><i></i><div class="lf-fk"><div class="lf-fk-f"><u></u><i>' + LF_FLB + '</i><i>' + LF_FLC + '</i><s></s><s></s><s></s><s></s><s></s></div><b class="lf-num"></b><span>day streak</span></div></div>'), b = $('.lf-fk', c), fl = $('.lf-fk-f', c), num = $('b', c), T = [], gone = 0;
+  /* a column a figure: one that is the same in both numbers never moves */
+  var a = String(was), z = String(n); while (a.length < z.length) a = ' ' + a; z.split('').forEach(function (q, i) { var x = el('<span></span>'); if (a[i] !== q) { x.innerHTML = '<em></em>'; x.firstChild.textContent = q; } var o = el('<u></u>'); o.textContent = a[i] === ' ' ? '\u2007' : a[i]; x.appendChild(o); num.appendChild(x); });
+  function at(ms, f) { T.push(setTimeout(function () { if (c.isConnected) f(); }, ms)); }
+  function end() { if (gone) return; gone = 1; T.forEach(clearTimeout); c.remove(); lfStkOn = 0; de.classList.remove('is-stkhi'); }
+  function skip() { if (c.classList.contains('is-out')) return; T.forEach(clearTimeout); c.classList.add('is-out'); setTimeout(end, 340); }
+  /* sparks: one that lights it, and a few it throws as the number turns */
+  function dot(x0, y0, x1, y1, ms, k, to) { var o = el('<em class="lf-fk-s"><i></i></em>'), f = b.getBoundingClientRect(), g = fl.getBoundingClientRect(); o.style.left = g.left - f.left + g.width / 2 + 'px'; o.style.top = g.top - f.top + g.height * .72 + 'px'; b.appendChild(o);
+    $('i', o).animate([{ transform: 'translate3d(' + x0 + 'px,' + y0 + 'px,0) scale(' + k + ')', opacity: 0 }, { opacity: 1, offset: .24 }, { opacity: 1, offset: to || .6 }, { transform: 'translate3d(' + x1 + 'px,' + y1 + 'px,0) scale(' + k * (to ? 1.5 : .4) + ')', opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }); setTimeout(function () { o.remove(); }, ms + 40); }
+  /* the place and size each lands at are the real one's own, read as they leave */
+  function to(x, q, k) { var r = q && q.getBoundingClientRect(), m = x.getBoundingClientRect(); if (!r || !r.width) return false; x.style.transform = 'translate3d(' + (r.left + r.width / 2 - m.left - m.width / 2) + 'px,' + (r.top + r.height / 2 - m.top - m.height / 2) + 'px,0) scale(' + k(r, m).toFixed(4) + ')'; return true; }
+  function go() {
+    var h = $('#lfRunTop'), hb = h && $('b', h), hf = h && $('.lf-flm', h); if (!hb || !hf || view !== 'home') { skip(); return; } c.classList.add('is-go');
+    if (!to(fl, hf, function (r, m) { return r.width / m.width; }) || !to(num, hb, function () { return parseFloat(getComputedStyle(hb).fontSize) / parseFloat(getComputedStyle(num).fontSize); })) { skip(); return; }
+    at(900, function () { de.classList.remove('is-stkhi'); c.classList.add('is-in'); buzz(12); }); at(1240, end);
   }
-  lit.style.top = $('b', c).style.top = cy + 'px'; $('b', c).style.marginTop = px * .56 + 'px'; fly.style.transformOrigin = cx + 'px ' + cy + 'px';
-  c.addEventListener('click', function (e) { e.stopPropagation(); skip(); }); lfStkOn = 1; de.classList.add('is-stkhi'); document.body.appendChild(c); requestAnimationFrame(frame); return true;
+  /* it lights the moment the spark gets there */ at(90, function () { dot(0, 190, 0, 0, 640, 1.1, .82); }); at(520, function () { b.classList.add('is-lit'); buzz([10, 30, 22]); });
+  at(1450, function () { b.classList.add('is-up'); fl.animate([{ transform: 'none' }, { transform: 'scale(1.13)', offset: .3, easing: 'ease-out' }, { transform: 'none' }], { duration: 760, easing: 'ease-in-out' }); [[-62, -74], [-34, -108], [-6, -122], [30, -104], [58, -70]].forEach(function (q, i) { dot(q[0] * .2, -30, q[0], q[1], 760 + i * 40, .5); }); buzz([14, 50, 8]); });
+  at(2950, go); /* whatever happens it is never what somebody is left looking at */ T.push(setTimeout(skip, 6500));
+  c.addEventListener('click', function (e) { e.stopPropagation(); skip(); }); lfStkOn = 1; de.classList.add('is-stkhi'); window.scrollTo(0, 0); document.body.appendChild(c); return true;
 }
 /* cardio is a round button beside Start, and stays a line of its own on a day with no Start */
 function lfCdRow(c) {

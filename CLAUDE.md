@@ -262,8 +262,10 @@ Single-file apps that share a design system:
   press on a ticked set within half a second of another tick is not an undo (`lfTickAt`, `lfHoldRow`).
   YOUR STREAK IS AT THE TOP RIGHT OF HOME (`lfStkTop`), on request: a flame lit from inside and its number in white, nothing else. A press opens a card in the middle that plays (`lfStreakCard`), on request: the flame catches, the number counts up, then the week lights a day at a time, each by a spark off the flame. The flame is the only light on it, and How streaks work is a line of words at its foot. THE FLAME HAS TWO TONGUES AND A WIDE FOOT, on report ("That looks like a period"): with one point it was the calendar's own drop. A number that went from white to orange was turned down. ONLY A DAY
   YOU TRAINED ADDS ONE, on request (`lfDayStreakNow`): a rest day, a day off the split and a freeze add nothing and keep it going, and a missed workout ends it unless its week still reached the goal (`lfWkHeld`).
-  WHEN IT HAS GONE UP, THE NEXT OPEN SHOWS IT (`lfStkHi`), on request, chosen off six that could be played: yesterday's number in sand falls apart, today's
-  comes out of it and flies to its place. Once a rise, over Home and nothing else, a tap skips it, and the number last shown is `lift.stk.v1`, this phone's own.
+  WHEN IT HAS GONE UP, THE NEXT OPEN SHOWS IT (`lfStkHi`), WITH THE LITTLE FLAME, on request ("Like how it has that little flame"),
+  in place of the number in sand, asked to go: out of the black Solva's own opening ends on a spark comes up, the card's flame catches, only the figure that changed turns
+  over, and the flame and the number go to their own places at the top right of Home and become the real ones. Once a rise, over Home and nothing else, a tap skips it, and
+  the number last shown is `lift.stk.v1`, this phone's own. By transform and opacity alone.
   THE BIG NUMBERS STAY INSIDE THEIR OWN SMALL AREA: lines, liquid, glass, focus, gathering or rising lines, drops, a galaxy, a globe, a stream, lights,
   a sea of dots, and particles over the whole screen were each drawn and turned down before the sand.
   A profile's workouts are a list like the rest of its page, on request: the last three and a line for the others, where they were a grey pill.
