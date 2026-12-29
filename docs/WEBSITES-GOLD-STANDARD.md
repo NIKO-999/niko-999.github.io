@@ -51,6 +51,7 @@ Plain files: no build, no library but three.js r128 (`lift/three.min.js`), nothi
 | The live site's scroll, colours and pictures | `solva/kit.js`, `solva/stage.js`, `solva/world.html` |
 | The engine for a new page | `tools/scroll/ride.js`, `tools/scroll/ride.css` |
 | The phone, the only one | `tools/iphone/phone3d.js`, `docs/IPHONE-GOLD-STANDARD.md` |
+| A video that says coming soon | `docs/COMING-SOON-GOLD-STANDARD.md`, `tools/advert` |
 | The realistic scene | `tools/scroll/track/scene.py` |
 | A page into a video | `tools/scroll/video.js`, `tools/scroll/keys.js` |
 

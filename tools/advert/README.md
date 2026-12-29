@@ -1,6 +1,6 @@
 # The cinematic advert: "The new look. Coming soon."
 
-Asked for on 29 December 2026 off two short films by another maker: "Cinematic feel", "Slow and clean", "The cinematic music", "It feels premium. Be creative with it and make our own thing." Of the rough cut: "I love it just want it sharp". **There is no friend called Maya in it, on request.**
+Asked for on 29 December 2026 off two short films by another maker: "Cinematic feel", "Slow and clean", "The cinematic music", "It feels premium. Be creative with it and make our own thing." Of the rough cut: "I love it just want it sharp". **There is no friend called Maya in it, on request.** Of the finished film: "That should be the golden standard for coming soon videos", so what any other one has to keep is in `docs/COMING-SOON-GOLD-STANDARD.md`.
 
     tools/advert/make.sh <folder>        the finished film is solva-new-look.mp4, 1080 x 1920, 30 a second, 26.8 seconds
 

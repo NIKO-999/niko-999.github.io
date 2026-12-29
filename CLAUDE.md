@@ -353,6 +353,10 @@ Single-file apps that share a design system:
   frameworks you use ... applied to videos as well"): READ `docs/WEBSITES-GOLD-STANDARD.md`
   FIRST. `tools/scroll` is the engine, the rendered track and the page filmer. The track is
   a mock-up: the live site is not replaced unless the owner says so.
+  ANY COMING SOON VIDEO is held to the cinematic one, on request ("That should be the golden
+  standard for coming soon videos"): READ `docs/COMING-SOON-GOLD-STANDARD.md` FIRST.
+  `tools/advert` makes it. Slow, black, a few glimpses of the real app, one thing becoming the
+  next until it is the icon, and "Coming soon." in plain type only at the very end.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
   and judge it beside them with `tools/badge-compare.js`.
