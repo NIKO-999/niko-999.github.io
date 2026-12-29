@@ -1,9 +1,9 @@
-# FUEL2 for iPhone
+# Solva Food for iPhone
 
 A shell around the app so it can sit in the App Store. The app is
 `../fuel2` and is not changed by anything here: `build-www.sh` copies it in.
-It is Lift's wrapper (`../ios-wrapper`) without the widgets, the watch and
-Health, because FUEL2 has none of those.
+It is Solva's wrapper (`../ios-wrapper`) with widgets of its own, and without
+the watch and Health, because Solva Food has neither.
 
 ## The easy way: no Mac
 
@@ -31,8 +31,8 @@ Every time the app changes: `sh build-www.sh && npx cap sync ios`, then Run.
 ## What is in here
 
 - `assets/icon-only.png`: the 1024 x 1024 App Store icon, square and with
-  no transparency, which is what Apple wants. It is `../fuel2/icon.svg`:
-  Lift's three-way cut and grey, as a flame.
+  no transparency, which is what Apple wants. It is the
+  flame of `../fuel2/icon.svg`, in Ember.
 - `screenshots/6.9`, `6.5` and `6.3`: the App Store photos, eight at each
   size. Remake them with `node fuel2-ios/store-shots.js` (instructions at
   the top of that file). `screenshots.js` is the invented month
@@ -41,12 +41,12 @@ Every time the app changes: `sh build-www.sh && npx cap sync ios`, then Run.
 
 ## Things to know
 
-- The App Store app keeps its own copy of your diary, separate from FUEL2
+- The App Store app keeps its own copy of your diary, separate from Solva Food
   in Safari or on the Home Screen. Move it with **Copy a backup** there and
   **Restore** here, under You, Settings, Backup.
 - The server already accepts this app's origin, `capacitor://localhost`,
-  so Connect Lift works from it.
-- Apple rejects apps that are "a website in a box" (guideline 4.2). FUEL2
+  so Connect Solva works from it.
+- Apple rejects apps that are "a website in a box" (guideline 4.2). Solva Food
   is bundled and works offline, which is the usual answer, but it is a
   judgment call by the reviewer. If it is rejected for 4.2, reply in
   Resolution Center that the app runs entirely on the phone, scans barcodes

@@ -13,15 +13,21 @@ with **Friends hidden** (`FR_HIDE` in `fuel2/index.html`); what Friends needs is
 **Terms of use:** https://niko-999.github.io/fuel2/terms.html (it is the description's last line too)
 **Support URL:** https://niko-999.github.io/fuel2/about/ (the page names the support email)
 **Marketing URL:** https://niko-999.github.io/fuel2/about/
-**Keywords (100 characters):** macros,calorie,counter,protein,carbs,diet,nutrition,barcode,tracker,voice,meal,water,kj,australia,nz
+**Keywords (100 characters):** macros,calorie,counter,protein,carbs,diet,nutrition,barcode,tracker,voice,meal,water,kilojoule,fat
 
-**Promotional text:**
+**Copyright:** 2026 and your name or your business's (App Store Connect adds the © itself)
+**Content Rights:** Yes, it shows third-party content, and you have the rights to it (Open Food Facts under the Open Database Licence, Food Standards Australia New Zealand under CC BY 4.0, both credited in the app under You, Settings)
+**Regulated medical device** (App Compliance in the sidebar; asked of every Health & Fitness app): No
+**Digital Services Act** (the same page): your own answer. "This is not a trader account" needs no contact details; a trader's address, phone and email are shown on the App Store in the EU. It has to be answered even if the app is not sold there.
+**App Review contact:** your name, email, and a phone number that starts with + and the country code
+
+**Promotional text (170 characters):**
 Say what you ate and log it in one tap. Or scan it, search it, or weigh it to the gram.
 
-**Description:**
+**Description (4,000 characters):**
 Solva Food is the quick way to keep track of what you eat.
 
-Tap the microphone and say it: "two eggs on toast and a flat white". Solva Food finds the foods and the amounts, you check the list, and one tap logs it.
+Tap the microphone and say it: "two eggs on toast and a flat white". Solva Food finds the foods and the amounts, you check the list, and one tap logs it. If it heard a word wrong, tap the word and type the right one.
 
 Rather not talk? Scan a barcode, type a whole meal, or pick something you had before.
 
@@ -43,6 +49,8 @@ Rather not talk? Scan a barcode, type a whole meal, or pick something you had be
 Targets are general estimates and not medical advice.
 
 Terms of use: https://niko-999.github.io/fuel2/terms.html
+
+**Before pasting:** the widgets line, here and in the review notes, is true only of a build made with **capabilities** ticked (`SETUP-CLOUD.md`, Widgets). In any other build they say "Open Solva Food" and nothing else: take both lines out, or do not send that build.
 
 **App Privacy (nutrition label):**
 - Search History: Data Not Linked to You. Used for tracking: No. Purpose: App Functionality. (Search words and barcodes go to Open Food Facts when you press search or scan a product not already saved. Apple only counts data as collected if it is kept beyond the request; Open Food Facts is a third party, so declaring it is the safe answer.)
@@ -66,13 +74,13 @@ Terms of use: https://niko-999.github.io/fuel2/terms.html
 
 **Review notes (paste in "Notes for the reviewer"):**
 No sign-in is needed. The app works fully on the phone, and with no connection.
-Voice: tap +, then the microphone in the search box, and say "two eggs and a banana". Speech becomes text with Apple's Speech framework, on the device only (requiresOnDeviceRecognition); no audio is recorded or sent. Nothing is logged until the list is checked and Log is pressed.
+Voice: tap +, then the microphone in the search box, and say "two eggs and a banana". Speech becomes text with Apple's Speech framework, on the device only (requiresOnDeviceRecognition); no audio is recorded or sent. Nothing is logged until the list is checked and Log is pressed; tapping a word at the top of that list corrects it.
 AI: off until allowed. If the app cannot work out a sentence it offers "Have an AI read this", which first asks permission and names Cloudflare as the provider. Only the words are sent, never the diary, and they are not kept. It can be turned off under You, Settings.
 Photo: the Photo tile on the add page reads a nutrition panel on the phone with Apple's text recognition (Vision); nothing is uploaded.
 Widgets: log a food, then add a Solva Food widget; it shows today's totals.
 Solva: connecting our workout app, under You, is optional, and nothing else needs it.
 
-**Screenshots:** `screenshots/6.9` (1320 x 2868), `screenshots/6.5` (1284 x 2778) and `screenshots/6.3` (1179 x 2556), eight each, in order. App Store Connect needs the 6.9 set and shrinks it for the rest. Made by `store-shots.js` from the real app; run it again whenever the screens change.
+**Screenshots:** `screenshots/6.9` (1320 x 2868), `screenshots/6.5` (1284 x 2778) and `screenshots/6.3` (1179 x 2556), eight each, in order. Ten is the most Apple takes at a size, and none may be see-through; these are neither. Upload all three sets: App Store Connect fills a missing size from the next one up. Made by `store-shots.js` from the real app over an invented diary; run it again whenever the screens change.
 
 ## The day Friends is shown again
 

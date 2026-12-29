@@ -26,7 +26,7 @@ const SHOTS = [
 /* [after photo i, what it says, 1 when it is filled, y, lean, how far off the line so it covers no words] */
 const PILLS = JSON.parse(process.env.PILLS || 'null') || [
   [0, '132 of 165 g protein', 0, 372, 3, 4], [1, 'and an avocado', 1, 612, -3, 6], [2, '3 foods, one tap', 0, 566, -4, -22],
-  [3, 'Chicken breast \u00b7 220 g', 1, 690, 3, 34], [4, '68 g protein', 0, 440, -3, 6], [5, '27 of 28 days on protein', 1, 724, -3, 0], [6, '28-day streak', 0, 566, 3, 0]
+  [3, 'Chicken breast \u00b7 220 g', 1, 690, 3, 34], [4, '68 g protein', 0, 440, -3, 6], [5, '25 of 28 days on protein', 1, 730, -3, 0], [6, '28-day streak', 0, 566, 3, 0]
 ];
 
 const seed = fs.readFileSync(path.join(__dirname, 'screenshots.js'), 'utf8').match(/function seed\(\) \{[\s\S]*?\n\}\n/)[0];
@@ -51,6 +51,9 @@ async function screens() {
     });
     const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', (e) => { console.error('page:', e.message); process.exitCode = 1; });
     await p.goto(base + '/fuel2/'); await p.evaluate(`(${seed})()`); await p.evaluate((o) => { S.orb = o; S.tg.own = { p: 165, c: 225, f: 62 };
+      /* the days behind, nearer to that goal than screenshots.js's (219 g of protein a day beside a goal of 165 read as a mistake) */
+      const MORE = { chkc: .68, steak: .72, rice: 1.3, potato: 1.3, oats: 1.25 }, NM = {}; BASE.forEach((x) => { if (MORE[x[0]]) NM[fuBaseFood(x).n] = MORE[x[0]]; });
+      Object.keys(S.log).forEach((k) => { if (k !== tk()) S.log[k].e.forEach((e) => { if (NM[e.fd.n]) e.q = Math.round(e.q * NM[e.fd.n]); }); });
       /* how each session felt: stronger after the days with more on them, as the app goes on to say */
       const T = Object.keys(S.lift.days).sort(), ate = (k) => fuDayTot(ymd(addDays(parseYmd(k), -1))).c, m = T.map(ate).sort((a, b) => a - b)[Math.floor(T.length / 2)]; T.forEach((k, i) => { S.lift.days[k].f = ate(k) > m || i === 3 ? 1 : 2; });
       fuSaveNow(); }, orb); await p.reload(); await p.waitForTimeout(900);
@@ -59,12 +62,16 @@ async function screens() {
   };
   const blur = (p) => p.evaluate(() => document.activeElement && document.activeElement.blur());
   await Promise.all([
-    page(false, async (p, shot) => { await shot('today', 1800); console.log(await p.evaluate(() => JSON.stringify({ streak: fuStreak(), day: fuDayTot(tk()), goal: fuTarget(tk()), lift: S.lift.days[tk()], burn: fuBurn(tk()) }))); }),
+    page(false, async (p, shot) => { await shot('today', 1800); console.log(await p.evaluate(() => JSON.stringify({ streak: fuStreak(), day: fuDayTot(tk()), goal: fuTarget(tk()), lift: S.lift.days[tk()], burn: fuBurn(tk()), avg: ['k', 'p', 'c', 'f'].map((x) => { const D = Object.keys(S.log).filter((k) => k !== tk()).map((k) => fuDayTot(k)[x]); return Math.round(D.reduce((a, b) => a + b, 0) / D.length); }), low: Math.min(...Object.keys(S.log).filter((k) => k !== tk()).map((k) => fuDayTot(k).p)) }))); }),
     page(true, async (p, shot) => { await p.click('#fuBarAdd'); await p.waitForTimeout(1500); const vo = setInterval(() => p.evaluate(() => __lv(.55 + .4 * Math.random())).catch(() => {}), 90);
-      const w = '220 grams of chicken, rice and an avocado'.split(' '); for (let i = 1; i <= w.length; i++) { await p.evaluate((x) => __say(x), w.slice(0, i).join(' ')); await p.waitForTimeout(140); } await shot('talk', 1500); clearInterval(vo); }),
+      const w = '220 grams of chicken, rice and an avocado'.split(' '); for (let i = 1; i <= w.length; i++) { await p.evaluate((x) => __say(x), w.slice(0, i).join(' ')); await p.waitForTimeout(140); }
+      /* the ball goes about while it listens, so the one that is kept is the one where its words stand in the middle */
+      await p.waitForTimeout(1100); const mid = () => p.evaluate(() => { const r = document.querySelector('.fu-orbt').getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - 201); });
+      for (let i = 0, best = 99; i < 60 && best > 4; i++) { if (i % 6 === 5) await p.evaluate((x) => __say(x), w.join(' ')); /* still talking, or it moves on */ const m = await mid(); if (m > 7) { await p.waitForTimeout(60); continue; } const f = await p.screenshot({ clip: { x: 0, y: 0, width: 402, height: 869.667 } }), w2 = Math.max(m, await mid()); if (w2 < best) { best = w2; fs.writeFileSync(RAW + '/talk.png', f); console.log('ball off the middle by', w2.toFixed(1)); } }
+      clearInterval(vo); }),
     page(false, async (p, shot) => { await p.evaluate(() => fuSaySheet('d', tk(), '220 grams of chicken, rice and an avocado')); await shot('say', 1500); }),
     page(false, async (p, shot) => { await p.click('[data-meal="d"] .fu-add'); await shot('add', 1500); await p.click('#fuRecent button:has-text("Chicken")'); await p.waitForTimeout(500); await p.selectOption('#fuSvs', { label: '1 g' }); await p.fill('#fuQty', '220'); await p.dispatchEvent('#fuQty', 'input'); await blur(p); await shot('gram', 1300); }),
-    page(false, async (p, shot) => { await p.click('.fu-bar [data-v="prog"]'); await shot('prog', 1500); await p.click('#fuPgK [data-v="t"]'); await p.waitForTimeout(700); await p.evaluate(() => scrollTo(0, document.querySelector('#fuProg canvas, #fuProg .fu-pxc').getBoundingClientRect().top + scrollY - 40)); /* the line scrolled up behind the clock is left out of the picture */ await p.evaluate(() => document.querySelectorAll('#fuProg *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.height && r.bottom < 74) e.style.visibility = 'hidden'; })); await shot('train', 1200); await p.evaluate(() => scrollTo(0, 0)); await p.click('.fu-bar [data-v="cal"]'); await shot('cal', 1500); })
+    page(false, async (p, shot) => { await p.click('.fu-bar [data-v="prog"]'); await shot('prog', 1500); await p.click('#fuPgK [data-v="t"]'); await p.waitForTimeout(700); await p.evaluate(() => { const t = document.querySelector('#fuProg .fu-pgh'); scrollTo(0, t.getBoundingClientRect().top + scrollY - 66); }); /* from the figure down: the line over it would stand behind the clock */ await p.evaluate(() => document.querySelectorAll('#fuProg *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.height && r.bottom < 66) e.style.visibility = 'hidden'; })); await shot('train', 1200); await p.evaluate(() => scrollTo(0, 0)); await p.click('.fu-bar [data-v="cal"]'); await shot('cal', 1500); })
   ]);
   await b.close(); s.close(); console.log('screens');
 }
@@ -108,7 +115,12 @@ async function photos() {
   await Promise.all(Object.keys(SIZES).map(async (k) => {
     /* three pixels a point at every size and the strip zoomed to it, so each photo is exactly the size Apple asks for */
     const [w, h] = SIZES[k], cw = w / 3, ch = h / 3, p = await b.newPage({ viewport: { width: Math.ceil(SHOTS.length * cw), height: Math.ceil(ch) }, deviceScaleFactor: 3 }); fs.mkdirSync(OUT + '/' + k, { recursive: true });
-    await p.setContent(html.replace('<body>', `<body style="zoom:${cw / W}">`), { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+    await p.setContent(html.replace('<body>', `<body style="zoom:${cw / W}">`), { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
+    /* the store leaves a gap between two photos, so a pill is moved along until it is cut at a space and never through a letter */
+    await p.evaluate((cw) => document.querySelectorAll('.pill').forEach((e, i) => {
+      const t = e.lastChild, x = (i + 1) * cw, at = [...t.data].map((c, j) => { if (c !== ' ' && c !== '-') return null; const g = document.createRange(); g.setStart(t, j); g.setEnd(t, j + 1); const q = g.getBoundingClientRect(); return c === '-' ? q.right : (q.left + q.right) / 2; }).filter((v) => v !== null);
+      const by = at.map((v) => x - v).sort((a, b) => Math.abs(a) - Math.abs(b))[0]; e.style.left = parseFloat(e.style.left) + by / (cw / 393) + 'px';
+    }), cw); await p.waitForTimeout(400);
     for (let i = 0; i < SHOTS.length; i++) await p.screenshot({ path: OUT + '/' + k + '/' + SHOTS[i].n + '.png', clip: { x: i * cw, y: 0, width: cw, height: ch } });
     await p.close(); console.log(k, SHOTS.length);
   }));

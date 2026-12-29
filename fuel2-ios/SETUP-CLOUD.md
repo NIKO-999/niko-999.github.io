@@ -1,14 +1,14 @@
-# Build FUEL2 for iPhone without a Mac
+# Build Solva Food for iPhone without a Mac
 
-The workflow `.github/workflows/fuel2-testflight.yml` builds FUEL2 on one of
-GitHub's Macs and sends it to TestFlight. If Lift's build already works,
-FUEL2 needs only steps 1, 2 and 3: the team, the API key and four of the
+The workflow `.github/workflows/fuel2-testflight.yml` builds Solva Food on one of
+GitHub's Macs and sends it to TestFlight. If Solva's build already works,
+Solva Food needs only steps 1, 2 and 3: the team, the API key and four of the
 secrets are shared.
 
 ## 1. Choose the app's ID
 
 Something like `com.nikorapullin.fuel2`: lowercase, dots, no spaces. It
-must be different from Lift's. This is the **Bundle ID** below.
+must be different from Solva's. This is the **Bundle ID** below.
 
 ## 2. Register it and make the app
 
@@ -16,7 +16,7 @@ must be different from Lift's. This is the **Bundle ID** below.
    **Identifiers** > **+** > **App IDs** > **App**. Put the Bundle ID in.
    No capabilities are needed. Save.
 2. appstoreconnect.apple.com > **Apps** > **+** > **New App**. Platform
-   iOS, name **FUEL2: Macro Tracker** (if taken, "FUEL2 Macros"), language
+   iOS, name **Solva Food**, language
    English (Australia), your Bundle ID, any SKU (for example `fuel2`).
 
 ## 3. Add one secret in GitHub
@@ -25,23 +25,23 @@ In the repo on github.com: **Settings** > **Secrets and variables** >
 **Actions** > **New repository secret**. Name `FUEL2_BUNDLE_ID`, value your
 Bundle ID.
 
-If Lift has never been built, also add the four shared ones exactly as
+If Solva has never been built, also add the four shared ones exactly as
 `ios-wrapper/SETUP-CLOUD.md` steps 3 to 5 describe: `APPLE_TEAM_ID`,
 `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID` and `APPSTORE_KEY_P8`.
 
 ## 4. Run it
 
-**Actions** > **FUEL2 for iPhone (TestFlight)** > **Run workflow**. About
+**Actions** > **Solva Food for iPhone (TestFlight)** > **Run workflow**. About
 10 to 15 minutes. If it goes red, copy the red lines and send them over.
 
 ## 5. Try it, then send it for review
 
-1. App Store Connect > FUEL2 > **TestFlight**: after a few minutes the
+1. App Store Connect > Solva Food > **TestFlight**: after a few minutes the
    build appears. Add yourself under **Internal Testing** and install it
    with the TestFlight app.
 2. On the phone, check the three things that could not be checked here:
-   the camera scanner on a real barcode, a food search, and Connect Lift.
-3. App Store Connect > FUEL2 > the version page: paste everything from
+   the camera scanner on a real barcode, a food search, and Connect Solva.
+3. App Store Connect > Solva Food > the version page: paste everything from
    `APP-STORE-LISTING.md`, upload the screenshots from
    `fuel2-ios/screenshots`, fill **App Privacy** as the listing says, pick
    the TestFlight build and press **Add for Review**.
@@ -54,7 +54,7 @@ through an App Group. Apple's build key cannot create one, so make it once:
 
 1. developer.apple.com/account > **Certificates, Identifiers & Profiles** >
    **Identifiers** > **+** > **App Groups** > Continue.
-   Description `FUEL2`, Identifier `group.com.nikorapullin.fuel2` (exactly
+   Description `Solva Food`, Identifier `group.com.nikorapullin.fuel2` (exactly
    `group.` and the app's Bundle ID). Continue, Register.
 2. Identifiers > open `com.nikorapullin.fuel2` > tick **App Groups** >
    **Configure** > pick `group.com.nikorapullin.fuel2` > Continue > **Save**.
@@ -64,10 +64,10 @@ through an App Group. Apple's build key cannot create one, so make it once:
 4. Run the workflow with **capabilities** ticked.
 
 Unticked (the default) the widgets are still in the app, and say
-"Open FUEL2" because nothing can hand them the figures. Nothing else changes,
+"Open Solva Food" because nothing can hand them the figures. Nothing else changes,
 and the run says so in a yellow warning and on its summary page. **Never send
 a build made unticked for review**: the listing sells widgets that show your
-day, and those would only ever say "Open FUEL2".
+day, and those would only ever say "Open Solva Food".
 
 To check a build before sending it: install it from TestFlight, log a food,
 add the Calories widget to the Home Screen, and see the figure.
