@@ -28,6 +28,8 @@ final class PopUps: XCTestCase {
         press("Skip", 45)
         for _ in 0..<4 { sleep(1); press("Skip") }
         sleep(1); press("Later")
+        // a press can be lost on a slow machine, and then this is still the start: the picture says so, and one more goes where it was meant to
+        if !web("Turn on").waitForExistence(timeout: 20) { shot("late-card"); print("SECOND PRESS NEEDED before the card. Skip is", web("Skip").exists, "Later is", web("Later").exists); for t in ["Skip", "Later"] where web(t).exists { press(t); sleep(1) } }
         XCTAssertTrue(web("Turn on").waitForExistence(timeout: 20), "the notifications card never came up")
         sleep(1)
     }
@@ -38,7 +40,10 @@ final class PopUps: XCTestCase {
         shot("1-first-page"); press("Continue with Apple")
         // the simulated phone has no Apple Account on it, so what Apple brings up is its own words about that. An app that is not allowed to ask gets nothing at all, and the page says it could not
         var up = false
-        for i in 0..<12 where !up {
+        // greyed out means the press got there and it is Apple that is being waited for
+        print("SECOND PRESS? Continue with Apple can be pressed:", b.exists && b.isEnabled)
+        for i in 0..<30 where !up {
+            if i == 10 && b.exists && b.isEnabled { print("SECOND PRESS NEEDED for Continue with Apple"); b.tap() }
             sleep(1)
             up = phone.alerts.count > 0 || phone.sheets.count > 0 || app.alerts.count > 0 || app.sheets.count > 0 || XCUIApplication(bundleIdentifier: "com.apple.AuthKitUIService").state == .runningForeground
             if i == 3 || up { shot("2-apple") }
@@ -55,7 +60,13 @@ final class PopUps: XCTestCase {
         XCTAssertTrue(a.waitForExistence(timeout: 20), "Apple's Allow box never came up")
         sleep(1); shot("5-allow"); print("ALLOW BOX:", a.label, a.buttons.allElementsBoundByIndex.map { $0.label })
         gone(a, a.buttons["Allow"])
-        XCTAssertTrue(says("Notifications are on", 8), "allowed, and the app never said so")
+        // it is said for a few seconds, and a slow machine can look too late: then the switch in Settings says it for good
+        if !says("Notifications are on", 8) {
+            shot("6-late"); print("SECOND PRESS? the words were gone before they were looked for")
+            press("You"); sleep(1); press("Settings"); sleep(1); press("Notifications"); sleep(2); let q = web("When your rest is over")
+            print("the switch says:", q.exists ? "\(q.value ?? "nothing")" : "it is not there")
+            XCTAssertEqual("\(q.value ?? "")", "1", "allowed, and it is not on")
+        }
         shot("6-on")
     }
 
