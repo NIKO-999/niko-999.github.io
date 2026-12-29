@@ -370,13 +370,14 @@ Single-file apps that share a design system:
   purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
-  low in its tier's colour (`.lf-cv-d`; a one of one's is orange). The gold plates
+  low in its tier's colour (`.lf-cv-d`; a one of one has none). The gold plates
   are gone and the backs are finished instead. Every other badge is as it was.
   ONE MEDAL, ONE COLOUR, on request ("it should just match the rarity"): the pill, the line
   over the name, the name, the day, the light behind it and the bar under it all take the
   tier's (`bdTone`, `bdGlow`). Never the colour of its finish or of what it is about. A one
-  of one is orange, and is its name and the words One of one and nothing else, on request: no
-  day, and never the word given. The record still keeps its day, the day Solva was made (`LF_BORN`). Every medal on the friends board and the shelf has its tier's light
+  of one is orange, and is ITS NAME AND THAT IS IT, on request and for every one from now on: no
+  day, no Given, no Earned, no label over it, on its card or on the one for winning it. The
+  record still keeps a day (`LF_BORN`, the day Solva was made). Every medal on the friends board and the shelf has its tier's light
   behind it, the 3D ones too; only the eleven Christmas ones on the shelf have none.
   A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
   medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
