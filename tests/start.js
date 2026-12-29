@@ -17,12 +17,12 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => { sent.push(r.request().url() + ' ' + (r.request().postData() || '')); r.abort(); });
     const p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', (e) => errors.push(String(e)));
     const at = (k) => p.waitForFunction((k) => { const q = document.querySelector('.ob-p.is-on'); return q && q.dataset.p === k && !q.classList.contains('is-by'); }, k), w = (m) => p.waitForTimeout(m);
-    /* the slide to set is a button to a keyboard, and a press with no pointer behind it is one */
-    const next = () => p.$eval('.ob-p.is-on .ob-s button', (e) => e.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 })));
+    /* a button to press, on request, where it was slid across */
+    const next = () => p.click('.ob-p.is-on [data-set]');
     const text = () => p.$eval('.ob-p.is-on', (e) => e.innerText), rec = () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1') || 'null'));
     try {
       await p.goto(`${BASE}/lift/`); await p.waitForSelector('#lfOb'); await w(500); await p.mouse.click(200, 250); await p.waitForSelector('.ob-wel.i4', { timeout: 12000 }); await w(400);
-      const ask = async (sex) => { await p.click('#lfObGo'); await at('sex'); await w(700); const s = await text(); await p.click(`[data-k="${sex}"]`); await at('yrs'); await w(400); await next(); await at('aim'); await w(700); const a = await text(); await p.click('[data-k="build"]'); await at('days'); await w(400); await next(); await at('way'); await w(900); return { s, a }; };
+      const ask = async (sex) => { await p.click('#lfObGo'); await at('sex'); await w(700); const s = await text(); await p.click(`[data-k="${sex}"]`); await at('yrs'); await w(1100); const set = await p.$eval('.ob-p.is-on [data-set]', (e) => { const r = e.getBoundingClientRect(); return [e.textContent, Math.round(r.height), Math.round(r.width), +getComputedStyle(e).opacity > .9, document.querySelectorAll('.ob-s').length]; }); await next(); await at('aim'); await w(700); const a = await text(); await p.click('[data-k="build"]'); await at('days'); await w(400); await next(); await at('way'); await w(900); return { s, a, set }; };
       await f({ p, at, w, ask, text, rec, sent, next });
     } catch (e) { ok(name + ': gets to the end', false, e.message.split('\n').slice(0, 3).join(' | ')); }
     const up = await p.evaluate(() => window.__up); /* Make my own ends on the page it is made on, coming up as the start fades */
@@ -34,13 +34,17 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
   await run('described', {}, async ({ p, at, w, ask, text, rec, sent }) => {
     const q = await ask('m');
     ok('it asks male or female with nothing written under them', /Male/.test(q.s) && /Female/.test(q.s) && !/kilo|pound|kg|cycle/i.test(q.s), q.s);
+    ok('the years and the days are set with one press of a button, and nothing is slid', q.set[0] === 'Continue' && q.set[1] >= 44 && q.set[2] > 250 && q.set[3] && q.set[4] === 0, q.set);
     ok('and building or maintaining', /build/i.test(q.a) && /maintain/i.test(q.a), q.a);
     const ways = await p.$$eval('.ob-p.is-on [data-w]', (x) => x.map((e) => e.querySelector('b').textContent));
     ok('there are two ways to a plan, describing it and making your own', ways.join() === 'Describe it,Make my own', ways);
     await p.click('[data-w="say"]'); await at('say'); await w(400); await p.fill('.ob-ta:not(.is-bk)', 'push pull legs, 6 days a week, full growth'); await p.click('#lfObSay'); await at('plan'); await w(1200);
     ok('a described week comes back as that week', /six days/i.test(await text()), await text());
     ok('and nothing typed left the phone', !sent.some((x) => /push pull|v1\/ai/.test(x)), sent);
-    await p.click('#lfObUse'); await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400); const r = await rec();
+    /* THE LIGHT NEVER GOES OUT ON THE WAY INTO THE APP, on request: read off the screen from the whole page of colour to Home standing there. It was orange, then black, then Home's light coming on */
+    await p.click('#lfObUse'); await p.waitForSelector('#lfOb.is-in', { timeout: 12000 }); const lum = []; for (let i = 0, t = Date.now(); Date.now() - t < 3400; i++) { const png = (await p.screenshot({ type: 'jpeg', quality: 70 })).toString('base64'); lum.push(await p.evaluate(async (b) => { const im = new Image(); im.src = 'data:image/jpeg;base64,' + b; await im.decode(); const c = document.createElement('canvas'); c.width = 40; c.height = 87; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 87); const L = (y) => { const d = x.getImageData(1, y, 2, 2).data; return Math.round(.2126 * d[0] + .7152 * d[1] + .0722 * d[2]); }; return [L(1), L(52)]; }, png)); }
+    ok('the light of the start becomes Home’s: the top is never dark on the way, and the foot goes from full to black once', lum.length > 5 && lum[0][1] > 90 && Math.min(...lum.map((q) => q[0])) > 60 && lum[lum.length - 1][1] < 20 && lum.every((q, i) => !i || q[1] <= lum[i - 1][1] + 14), lum);
+    await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400); const r = await rec();
     ok('then it is the app, with the split in it and Start on the first day', await p.locator('#lfGo').count() === 1 && r.setup === true && r.sex === 'm' && r.gx, { gx: r.gx, prog: r.prog });
   });
   /* THE NAME IS WRITTEN IN SAND and nothing else stands with it; Apple Health links the two icons before it says a word */

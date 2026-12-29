@@ -237,7 +237,9 @@ Single-file apps that share a design system:
   their feet and pulls them together, and only then do the words come (`drawHealth`).
   ITS LIGHT MOVES, on request ("just how it moves"): one soft light a page, each with its own colour and side, that swells over the
   words as they go and draws back for the next (`sweep`), cool to hot while the week is made. Going into the app it fills the
-  screen and goes in one big fade as Home comes up (`enter`). Pools of colour in the
+  screen and BECOMES HOME'S OWN LIGHT, on request ("it should automatically flow into the next flow"): Home's light takes it over just as full and
+  draws up to where it hangs (`pour` in `lfFlow`), Home coming in under it from the foot up. It was a fade to a black Home, and the light came on after.
+  THE YEARS AND THE DAYS ARE SET WITH A BUTTON (Continue), on request, where it was slid across; the numbers themselves still move under a finger. Pools of colour in the
   middle were "mushed"; four colours with rings and lines on every page were "too much".
   NOTHING OPENS OVER THE START, on request: a described week is read on the phone (`aiWords`), the AI only for somebody who has already
   allowed it; the iCloud copy comes straight back; a pasted backup is a page of its own (`was`).
