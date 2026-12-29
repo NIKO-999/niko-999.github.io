@@ -66,7 +66,7 @@ def e1(t,f):
     s.frame_set(1); q=t-.70; k=float(smooth(np.array((q-.75)/5.0))); K0=ss(-.4,2.2,t)
     P=[a+(b-a)*k for a,b in zip((-.30+.10*K0,-1.02+.06*K0,.80),(0,.35,3.32))]; P[0]+=-.34*math.sin(math.pi*k); T_=[a+(b-a)*k for a,b in zip((.02,-.40,0),tuple(IC))]; fo=[a+(b-a)*float(smooth(np.array((q-1.0)/3.6))) for a,b in zip((.02,-.445,0),tuple(IC))]
     back_=float(smooth(np.array((t-HITT+.35)/3.4))); P[2]+=2.03*back_; P[1]-=.15*back_; T_=list(T_); T_[1]-=.15*back_
-    look(P,T_,-7*(1-k),fo,1.35+.8*k,46); on=ss(0,.45,t); lit=1-ss(1.55,2.7,q); screen('sandx',min(125,int(18+t*30)),1.45*on*lit,60,-1.0+1.5*ss(-.2,1.1,t),.5,.03)
+    look(P,T_,-7*(1-k),fo,(1.35+.8*k)*(1+2.2*(1-ss(2.1,3.2,t))),46); on=ss(0,.45,t); lit=1-ss(1.55,2.7,q); screen('sandx',min(125,int(18+t*30)),1.45*on*lit,60,-1.0+1.5*ss(-.2,1.1,t),.5,.03)
     drift(t); p,e=where(t); me=ex['o'].data; ex['ka'].data.foreach_set('co',where(t-1/30)[0].astype(np.float32).ravel()); ex['kb'].data.foreach_set('co',where(t+1/30)[0].astype(np.float32).ravel())
     kc=np.clip((e-.55)/.45,0,1)[:,None]**2.2; me.attributes['col'].data.foreach_set('color',np.column_stack([ex['P']*(1-kc)+ex['C']*kc,np.ones(ex['N'])]).astype(np.float32).ravel())
     vis=np.where(ex['num'],np.clip((t-ex['go']+.10)/.12,0,1),np.clip(e/.13,0,1)**1.5); dc=np.linalg.norm(p-np.array(P),axis=1); dc=np.clip((dc-.28)/.50,0,1); vis=vis*np.where(ex['num']&(e<.02),1,dc); me.attributes['s'].data.foreach_set('value',(ex['sz']*vis).astype(np.float32)); me.attributes['rot'].data.foreach_set('vector',(ex['rot']+ex['spin']*np.minimum(t,ex['go']+ex['dur'])[:,None]).astype(np.float32).ravel())

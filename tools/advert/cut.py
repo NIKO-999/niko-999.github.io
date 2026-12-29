@@ -56,5 +56,5 @@ if __name__=='__main__':
             if 0<=l<=LEN[k]:
                 x=shot(k,int(round(l*FPS)))
                 if x is not None: a+=x
-        g=grade(a,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.35,t+.12)*(1-ss(25.55,26.55,t)); g=finish(g,f); Image.fromarray(g).save(p)
+        g=grade(a,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.35,t+.12)*(1-ss(25.55,26.55,t)); g=finish(g,f,.005); Image.fromarray(g).save(p)
     print('ok')
