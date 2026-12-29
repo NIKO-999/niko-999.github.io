@@ -5214,7 +5214,7 @@ function lfSave() {
   if (typeof fuQueue === 'function') fuQueue();
   if (typeof lfWidgetSoon === 'function') lfWidgetSoon();
   if (typeof iclSoon === 'function') iclSoon();
-  acRoom = kept ? 1 : 0; if (kept && acMe) try { localStorage.setItem(ACN, S.wo.length); } catch (e) {} if (typeof acSoon === 'function') acSoon();
+  acRoom = kept ? 1 : 0; if (kept && ACN) try { localStorage.setItem(ACN, S.wo.length); } catch (e) {} if (typeof spSoon === 'function') spSoon(); if (typeof acSoon === 'function') acSoon();
   return kept;
 }
 /* TWO TABS, ONE RECORD. A save writes the whole of it, so a tab left open wrote its old copy over a workout logged in another. What this tab last read or wrote is kept (lfSeen), and when what is stored is no longer that, somebody else has saved: their changes are taken in first. A workout they added is added, one they deleted goes unless it was changed here, and one deleted here stays deleted. Everything else is taken setting by setting, and a thing changed in both is as this tab has it. */
@@ -5342,7 +5342,7 @@ function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAc
 function lfSaveAct() {
   /* THE LAST TICK IS KEPT ON THE WORKOUT: every set ticked or un-ticked goes through here, so the count of ticked sets changing IS a tick. It is what a forgotten workout is finished at. */
   if (act) { var okn = lfOkCount(); if (okn !== act.on) { act.la = Date.now(); act.on = okn; } }
-  lfAwakeSync(); lfWatchSoon();
+  lfAwakeSync(); lfWatchSoon(); if (typeof spSoon === 'function') spSoon();
   /* no room for it is said, though not on every key pressed: a tick that is only on the screen goes with the app */
   try { if (act) localStorage.setItem(ACTK, JSON.stringify(act)); else localStorage.removeItem(ACTK); lfActFull = 0; } catch (e) { if (Date.now() - lfActFull > 20000) { lfActFull = Date.now(); lfToast('This phone is out of room, so your last sets are not saved'); } }
   /* starting and ending a workout tell friends; a set ticked does not */
@@ -15988,6 +15988,37 @@ function acSync(pull) {
   });
   return acGo;
 }
+/* ── THE SPARE: NOTHING LOGGED IS EVER LOST, and nobody is told there is anything to know, on request. An iPhone short of room may clear what a page has stored, and a record that cannot be read starts empty. So the app keeps a copy of all of it in a file of its own (LiftWidgetsPlugin.swift), written when nothing is being pressed and as the app is put away.
+   As it opens, fewer workouts than there were at the last save (ACN), or nothing at all, means some have gone missing: deleting one is a save. They are put back without a word. With nothing here everything goes back as it was, over whatever the page has just begun with; with something here only what is missing does, and whatever is here stays as it is. Until that has been looked at the spare is never written over */
+var spN = +localStorage.getItem(ACN) || 0, spMiss = S.wo.length < spN || !S.wo.length && !S.setup, spOk = 0, spT = 0, spDue = 0, spAt = 0, spLast = -1;
+function spCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.sparePut && LF_WGT.spareGet); }
+function spPut() {
+  clearTimeout(spT); spT = 0; if (!spOk || !spDue || !S.wo.length && !S.setup) return; spDue = 0; spAt = Date.now();
+  var k = {}, i, q; try { for (i = 0; i < localStorage.length; i++) { q = localStorage.key(i); if (/^lift\./.test(q) && !/\.bad$/.test(q)) k[q] = localStorage.getItem(q); } } catch (e) { return; }
+  if (!k[KEY]) return; var n = S.wo.length, less = spLast >= 0 && spLast - n >= 3; spLast = n;
+  try { var pr = LF_WGT.sparePut({ json: JSON.stringify({ v: 1, n: n, t: Date.now(), k: k }), less: less }); if (pr && pr.then) pr.then(null, function () { spDue = 1; }); } catch (e) { spDue = 1; }
+}
+/* in a workout every three minutes at most: a set ticked is no time to be copying years of them */
+function spSoon() { spDue = 1; if (!spOk || spT) return; spT = setTimeout(function w() { if (!lfQuiet(act ? 2500 : 900) || act && Date.now() - spAt < 180000) { spT = document.hidden ? 0 : setTimeout(w, act ? 5000 : 1500); return; } spPut(); }, 4000); }
+document.addEventListener('visibilitychange', function () { if (document.hidden) spPut(); });
+function spLook() {
+  if (!spCan()) return; if (!spMiss) { spOk = 1; spLast = S.wo.length; spSoon(); return; }
+  var end = function () { spOk = 1; spLast = S.wo.length; if (S.setup || S.wo.length) spSoon(); };
+  (function look(i) {
+    if (i > 2) { end(); return; }
+    LF_WGT.spareGet({ i: i }).then(function (r) {
+      var o, was; try { o = JSON.parse(r.json); was = lfClean(JSON.parse(o.k[KEY])); } catch (e) {}
+      if (!was || was.wo.length <= S.wo.length) { look(i + 1); return; }
+      if (!S.wo.length && !S.setup) {
+        try { Object.keys(o.k).forEach(function (q) { if (/^lift\./.test(q) && typeof o.k[q] === 'string' && (q === KEY || !spN || localStorage.getItem(q) === null)) localStorage.setItem(q, o.k[q]); }); } catch (e) {}
+        /* only once it is really there: a phone with no room for it would open again for ever */ if (localStorage.getItem(KEY) === o.k[KEY]) { location.reload(); return; } look(i + 1); return;
+      }
+      ['wo', 'ex', 'rt', 'pg'].forEach(function (k) { var has = acIx(S[k]); (was[k] || []).forEach(function (x) { if (!has[x.id]) (S[k] = S[k] || []).push(x); }); });
+      S.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); }); lfProgSync(); lfSave(); lfRender(); end();
+    }, function () { look(i + 1); });
+  })(0);
+}
+spLook();
 /* after a save, once nothing is being pressed or is moving. Never in a workout that is going: it is not in the record until it is finished */
 function acSoon() { if (!acMe || acT || acTo) return; acT = setTimeout(function w() { if (act || !lfQuiet(900) && !document.hidden) { acT = setTimeout(w, 1500); return; } acSync(); }, 2500); }
 function acLook() { if (!acMe || act || document.hidden || Date.now() - acAt < 60000) return; if (!lfQuiet(900)) { clearTimeout(acLk); acLk = setTimeout(acLook, 1500); return; } var was = acNew; acSync(1).then(function (y) { if (!y || acNew === was) return; var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName) || act || stack.length) return; lfRender(); }); }

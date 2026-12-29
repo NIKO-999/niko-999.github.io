@@ -34,7 +34,7 @@ const SUITE = [
   'logtest', 'journal', 'bintest', 'snaptest', 'daytest', 'intest',
   'lenstest', 'besttest', 'scratch', 'tiles',
   'checkin', 'habits', 'reminders', 'days', 'jade', 'schedule',
-  'alignment', 'cadence', 'lift', 'liftfit', 'start', 'icloud', 'account', 'icons', 'tutorials', 'fuel2', 'doors', 'gxt', 'svc',
+  'alignment', 'cadence', 'lift', 'liftfit', 'start', 'icloud', 'account', 'spare', 'icons', 'tutorials', 'fuel2', 'doors', 'gxt', 'svc',
   'gauntlet',
 ];
 

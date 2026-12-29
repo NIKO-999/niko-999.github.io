@@ -555,7 +555,7 @@ async function aiSay(req, env) {
    thousand writes a day for everybody together, and can be a minute behind,
    which on a second phone reads as a workout that never saved. */
 const AC_APPLE = 'com.nikorapullin.lift';
-const AC_MAX = 6 * 1024 * 1024, AC_PART = 400000, AC_DEV = 20, AC_DAY = 500;
+const AC_MAX = 6 * 1024 * 1024, AC_PART = 400000, AC_DEV = 20, AC_DAY = 500, AC_OLD = 5;
 const AC_ISS = {
   a: { jwks: 'https://appleid.apple.com/auth/keys', iss: ['https://appleid.apple.com'] },
   g: { jwks: 'https://www.googleapis.com/oauth2/v3/certs', iss: ['https://accounts.google.com', 'accounts.google.com'] },
@@ -628,7 +628,7 @@ async function acRoute(req, env, url, p) {
   if (p === '/v1/acct/out' && req.method === 'POST') return json(req, { ok: (await acHub(env, m[1], 'out?h=' + h, { method: 'POST' })).status === 200 });
   if (p !== '/v1/acct/me') return json(req, { error: 'no' }, 404);
   let res;
-  if (req.method === 'GET') res = await acHub(env, m[1], 'me?h=' + h + '&rev=' + (parseInt(url.searchParams.get('rev'), 10) || 0));
+  if (req.method === 'GET') res = await acHub(env, m[1], 'me?h=' + h + '&rev=' + (parseInt(url.searchParams.get('rev'), 10) || 0) + (url.searchParams.has('old') ? '&old=' + (parseInt(url.searchParams.get('old'), 10) || 'all') : ''));
   else if (req.method === 'PUT') {
     const t = await acText(req);
     if (t === null) return json(req, { error: 'too large' }, 413);
@@ -673,12 +673,23 @@ export class LiveHub {
       /* more saves in a day than anybody trains: an account cannot be used to run the bill up */
       if (a.w && a.w[0] === day && a.w[1] >= AC_DAY) return J({ error: 'too often' }, 429); a.w = [day, a.w && a.w[0] === day ? a.w[1] + 1 : 1];
       const parts = []; for (let i = 0; i < t.length; i += AC_PART) parts.push(t.slice(i, i + AC_PART));
-      const was = a.k; Object.assign(a, { rev: a.rev + 1, n: +url.searchParams.get('n') || 0, at: Date.now(), k: parts.length });
+      /* WHAT IT WAS IS KEPT A WHILE: the last one of a day, and whatever was here before a save that takes three workouts or more away. Five of them, the oldest going first, so a bad save by any phone can be undone. Nobody is told, and deleting the account takes them too */
+      const all = {}, gone = [], nn = +url.searchParams.get('n') || 0;
+      if (a.k && (Math.floor(a.at / 864e5) !== day || a.n - nn >= 3)) {
+        const s = ((a.hs || 0) + 1) % AC_OLD, over = (a.h || []).find((x) => x.s === s);
+        for (let i = 0; i < a.k; i++) all['h' + s + '.' + i] = (await S.get('r' + i)) || '';
+        for (let i = a.k; over && i < over.k; i++) gone.push('h' + s + '.' + i);
+        a.hs = s; a.h = (a.h || []).filter((x) => x.s !== s).concat([{ s, rev: a.rev, n: a.n, at: a.at, k: a.k }]);
+      }
+      const was = a.k; Object.assign(a, { rev: a.rev + 1, n: nn, at: Date.now(), k: parts.length });
       /* all in one go: the object writes them together or not at all */
-      const all = { a }; parts.forEach((x, i) => { all['r' + i] = x; }); await S.put(all);
-      for (let i = parts.length; i < was; i++) await S.delete('r' + i);
+      all.a = a; parts.forEach((x, i) => { all['r' + i] = x; }); await S.put(all);
+      for (let i = parts.length; i < was; i++) gone.push('r' + i); for (const k of gone) await S.delete(k);
       return J(face(a));
     }
+    /* one from before, by its number, or which there are: for putting right what went wrong, and only with a key to this account */
+    const old = url.searchParams.get('old');
+    if (old) { const x = (a.h || []).find((q) => q.rev === +old); if (!x) return J({ h: (a.h || []).map(face).sort((p, q) => q.rev - p.rev) }); let u = ''; for (let i = 0; i < x.k; i++) u += (await S.get('h' + x.s + '.' + i)) || ''; return new Response(JSON.stringify(face(x)).slice(0, -1) + ',"o":' + (u || 'null') + '}', { headers: { 'Content-Type': 'application/json' } }); }
     if (a.rev && +url.searchParams.get('rev') === a.rev) return J(Object.assign({ same: 1 }, face(a)));
     let t = ''; for (let i = 0; i < a.k; i++) t += (await S.get('r' + i)) || '';
     return new Response(JSON.stringify(face(a)).slice(0, -1) + ',"o":' + (t || 'null') + '}', { headers: { 'Content-Type': 'application/json' } });

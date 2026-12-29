@@ -58,6 +58,8 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "cloudDrop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openNotes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sparePut", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "spareGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
     ]
 
@@ -312,6 +314,40 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         // Continue with Apple, only in a build signed for it (LiftApple in its Info.plist), as Health and iCloud are: without it Apple's box says the app cannot
         let apple = (Bundle.main.object(forInfoDictionaryKey: "LiftApple") as? Bool) ?? false
         call.resolve(["health": health, "group": group, "cloud": cloudOn, "apple": apple, "version": version])
+    }
+
+    // ── THE SPARE. The page keeps everything in its own storage, which iPhone may clear when it is short of room. So a copy is kept here as well, in a file of the app's own that it never clears: today's, and the last of each of the two days before. It stays on this phone: not in iCloud and not in a backup, since the cycle and body weight are in it.
+    private let spareLine = DispatchQueue(label: "solva.spare")
+    private func spareFile(_ i: Int) -> URL? {
+        guard let up = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
+        let dir = up.appendingPathComponent("SolvaSpare", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("\(i).json")
+    }
+    /// less: this one has fewer workouts in it than the last, so the last is put by even on the same day
+    @objc func sparePut(_ call: CAPPluginCall) {
+        guard let json = call.getString("json"), json.utf8.count > 2 else { call.resolve(["ok": false]); return }
+        let less = call.getBool("less") ?? false
+        spareLine.async { [weak self] in
+            guard let self = self, var a = self.spareFile(0), let b = self.spareFile(1), let c = self.spareFile(2) else { call.resolve(["ok": false]); return }
+            let fm = FileManager.default
+            if let d = (try? fm.attributesOfItem(atPath: a.path))?[.modificationDate] as? Date, less || !Calendar.current.isDateInToday(d) {
+                try? fm.removeItem(at: c); try? fm.moveItem(at: b, to: c); try? fm.copyItem(at: a, to: b)
+            }
+            do {
+                try Data(json.utf8).write(to: a, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                var v = URLResourceValues(); v.isExcludedFromBackup = true
+                try? a.setResourceValues(v)
+                call.resolve(["ok": true])
+            } catch { call.resolve(["ok": false]) }
+        }
+    }
+    @objc func spareGet(_ call: CAPPluginCall) {
+        let i = max(0, min(2, call.getInt("i") ?? 0))
+        spareLine.async { [weak self] in
+            guard let f = self?.spareFile(i), let d = try? Data(contentsOf: f), let t = String(data: d, encoding: .utf8) else { call.resolve(["ok": false]); return }
+            call.resolve(["ok": true, "json": t])
+        }
     }
 
     // ── SIGNING IN: Apple's box or Google's page, one at a time (SolvaSignIn.swift). The page is given what they signed and takes it to the server.

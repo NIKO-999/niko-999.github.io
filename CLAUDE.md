@@ -57,6 +57,14 @@ Single-file apps that share a design system:
   adds; two phones are put together, never one thrown away (`acMerge`), and what iCloud is
   never given (`ICL_NO`) is never given to this either. The card does not say so, on request.
   In a build only with the `signin` box ticked. The website has none of it.
+  NOTHING LOGGED IS EVER LOST, AND NOBODY IS TOLD THERE IS ANYTHING TO KNOW, on request ("The users
+  shouldn't know, but ... we're just making sure that we're not losing anything"). Three things, tested by
+  `tests/spare.js`, `tests/account.js` and `tests/worker.js`: the app keeps a copy of everything in a file of its own
+  (`sp*`, `sparePut` and `spareGet` on the plugin, three days of it, never in a backup or sent), since an iPhone short
+  of room may clear what a page has stored; every save writes down how many workouts there are (`lift.acct.n.v1`), so
+  fewer as it opens is a loss and never a deletion, and they are put back without a word; and the server keeps five
+  older versions of an account, one a day and one before any save that takes three workouts or more away (`?old=`).
+  Anything new that puts back or swaps the whole of `S` has to go through `lfSave`, and must not run while Undo is up.
   Turn on in the notifications card brings up Apple's own Allow box, on request, which an
   iPhone shows once and never again: refused some other day, a card opens its Settings (`lfNtOff`).
   Settings is a card of icons in the middle of the screen (`lfSetFill`, `.is-mid`),

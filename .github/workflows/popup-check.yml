@@ -5,14 +5,10 @@ on:
   workflow_dispatch:
   push:
     branches-ignore: [main]
-    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', '.github/workflows/popup-check.yml', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/SolvaSignIn.swift']
+    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', '.github/workflows/popup-check.yml', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/**']
 
 permissions:
   contents: read
-
-concurrency:
-  group: popup-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   check:
