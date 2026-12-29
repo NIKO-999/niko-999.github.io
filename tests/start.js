@@ -56,6 +56,10 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     await p.waitForFunction(() => +getComputedStyle(document.querySelector('#lfObHk')).opacity > .98, null, { timeout: 12000 });
     const h = await p.evaluate(() => { const q = [...document.querySelectorAll('.ob-hp > div')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, r: r.right, b: r.bottom, o: +getComputedStyle(e).opacity }; }); return { q, gap: q[1].x - q[0].r, w: innerWidth, t: document.querySelector('[data-p="hea"] h1').innerText.replace(/\s+/g, ' '), lit: document.querySelector('.ob-au').getContext ? 1 : 0 }; });
     ok('Health and Solva stand side by side with the link at their feet, and then it says so', h.t === 'Link Apple Health' && h.q.every((e) => e.o > .98) && h.gap > 4 && h.gap < 24 && h.q[2].x > h.q[0].x && h.q[2].r < h.q[1].r && h.q[2].b > h.q[0].b && h.q[0].x >= 0 && h.q[1].r <= h.w, h);
+    /* Don't Allow in Apple's sheet: an answer, so the start goes on, and nothing says it is on. Then back to it and Allow */
+    await p.evaluate(() => { window.Capacitor.Plugins.LiftWidgets.healthAuth = () => Promise.resolve({ ok: false, why: 'off' }); }); await p.click('#lfObHk'); await at('way'); const no = await rec();
+    ok('Don’t Allow goes on with the start, with Health off and nothing said', !(no && no.hk) && await p.locator('.lf-toast').count() === 0, no && no.hk);
+    await w(400); await p.click('.ob-bk'); await at('hea'); await p.waitForFunction(() => +getComputedStyle(document.querySelector('#lfObHk')).opacity > .98, null, { timeout: 12000 }); await p.evaluate(() => { window.Capacitor.Plugins.LiftWidgets.healthAuth = () => Promise.resolve({ ok: true }); });
     await p.click('#lfObHk'); await at('way'); ok('and one press links it', (await rec()).hk === true); await p.click('.ob-no'); await p.waitForSelector('#lfOb', { state: 'detached' });
   });
   await run('own, on a phone in the US', { loc: 'en-US', w: 375, h: 667, ends: /^Create split/ }, async ({ p, w, ask, rec }) => {

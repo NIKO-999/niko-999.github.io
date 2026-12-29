@@ -574,7 +574,11 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     @objc func healthAuth(_ call: CAPPluginCall) {
         #if canImport(HealthKit)
         guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { call.resolve(["ok": false]); return }
-        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, _ in call.resolve(["ok": ok]) }
+        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, _ in
+            // `ok` is only that Apple asked, whatever was answered: Don't Allow came back as yes, and the app said Health was on while nothing was ever saved. Whether a workout may be written is asked for by itself. (Reading is never told, by Apple's rule.)
+            let may = self.hs.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
+            call.resolve(["ok": ok && may, "why": ok && !may ? "off" : ""])
+        }
         #else
         call.resolve(["ok": false])
         #endif

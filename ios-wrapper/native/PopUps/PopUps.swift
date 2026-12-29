@@ -26,7 +26,7 @@ final class PopUps: XCTestCase {
     /// past every question, the way somebody in a hurry goes, to Home and the card
     func start() {
         press("Skip", 45)
-        for _ in 0..<4 { sleep(1); press("Skip") }
+        for _ in 0..<7 where !web("Later").exists { sleep(1); if !web("Later").exists { press("Skip") } }
         sleep(1); press("Later")
         // a press can be lost on a slow machine, and then this is still the start: the picture says so, and one more goes where it was meant to
         if !web("Turn on").waitForExistence(timeout: 20) { shot("late-card"); print("SECOND PRESS NEEDED before the card. Skip is", web("Skip").exists, "Later is", web("Later").exists); for t in ["Skip", "Later"] where web(t).exists { press(t); sleep(1) } }
@@ -52,6 +52,46 @@ final class PopUps: XCTestCase {
         shot("3-apple-late")
         XCTAssertFalse(says("could not sign you in", 1), "Apple turned the app away")
         XCTAssertTrue(up, "nothing of Apple's came up")
+    }
+
+    // ── Apple's Health sheet. It is another app's page shown inside this one, so it is looked for in both
+    func health(_ how: String, _ t: String) -> XCUIElement? {
+        for a in [app, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")] where a == app || a.state.rawValue > 1 {
+            let e = a.descendants(matching: .any).matching(NSPredicate(format: "label " + how + " %@", t)).firstMatch
+            if e.exists { return e }
+        }
+        return nil
+    }
+    func healthSheet() -> XCUIElement? {
+        press("Skip", 45)
+        for _ in 0..<7 where !web("Link it").exists { sleep(1); if !web("Link it").exists { press("Skip") } }
+        sleep(4); shot("h0-page"); press("Link it")
+        for i in 0..<30 { if let e = health("==", "Turn On All") { sleep(1); return e }; if i == 12 && web("Link it").isHittable { print("SECOND PRESS NEEDED for Link it"); web("Link it").tap() }; sleep(1) }
+        shot("h1-nothing"); print("HEALTH TREE:", app.debugDescription.prefix(5000)); XCTFail("Apple's Health sheet never came up"); return nil
+    }
+    /// what the switch in Settings says once the start is over
+    func healthSwitch() -> XCUIElement {
+        sleep(1); press("Later"); if web("Not now").waitForExistence(timeout: 25) { sleep(1); press("Not now") }
+        sleep(1); press("You"); sleep(1); press("Settings"); sleep(2)
+        return web("Save workouts to Apple Health")
+    }
+    func test4Health() {
+        guard let all = healthSheet() else { return }
+        shot("h1-sheet"); print("HEALTH SHEET:", app.staticTexts.allElementsBoundByIndex.prefix(40).map { $0.label }.filter { !$0.isEmpty })
+        all.tap(); sleep(1); shot("h2-all-on")
+        guard let yes = health("==", "Allow") else { XCTFail("no Allow on the Health sheet"); return }
+        yes.tap()
+        XCTAssertTrue(says("How do you want", 25), "allowed, and the start did not go on"); shot("h3-goes-on")
+        let q = healthSwitch(); shot("h4-switch"); print("HEALTH SWITCH after Allow:", q.exists ? "\(q.value ?? "nothing")" : "not there")
+        XCTAssertEqual("\(q.value ?? "")", "1", "allowed, and Save to Health is not on")
+    }
+    func test5HealthNo() {
+        guard healthSheet() != nil, let no = health("BEGINSWITH", "Don") else { XCTFail("no Don't Allow on the Health sheet"); return }
+        no.tap()
+        XCTAssertTrue(says("How do you want", 25), "turned down, and the start did not go on")
+        let q = healthSwitch(); print("HEALTH SWITCH after Don't Allow:", q.exists ? "\(q.value ?? "nothing")" : "not there")
+        XCTAssertEqual("\(q.value ?? "")", "0", "turned down, and it says it is on"); q.tap(); sleep(1); shot("h5-turned-down")
+        XCTAssertTrue(says("Privacy & Security", 6), "turned down before, and it does not say where to undo it")
     }
 
     func test2Allow() {
