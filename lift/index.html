@@ -13084,7 +13084,7 @@ function lfCyRecapSoon() {
   if (window.__lfNoCyAsk && !window.__lfRecap || !lfCyOn()) return;
   var st = lfCyStats(); if (!st.last || st.tdn - st.last.sn > 3) return;
   var r = lfCyRecapOf(); if (!r || S.cy.rc >= r.c.a) return;
-  if (act || stack.length || lfStkOn || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) return;
+  if (act || stack.length || lfStkOn || frWinOn() || document.querySelector('.lf-cv, #lfForce, .lf-ul, .lf-gol, .lf-gq')) return;
   S.cy.rc = r.c.a; lfSave();
   lfMidCard({ id: 'lfCyRecap', cy: 1, t: 'Your last cycle', p: lfCyShort(r.c.k) + ' \u2013 ' + lfCyShort(lfCyDk(r.c.a + r.c.len - 1)), big: [r.c.len, 'days', r.line], rows: r.rows, go: 'See it all', no: 'Close',
     on: function () { lfGo('cal'); lfCyGo(); lfCyOpen('c:' + r.c.a); } });
@@ -16831,9 +16831,9 @@ function frPullOne(f) {
 }
 function frPullAll(done) {
   /* everybody on the list, and your own record for the reactions on it */
-  var left = FRS.list.length + 1, week = ymd(monday(today())), bad = 0;
+  var left = FRS.list.length + 1, week = ymd(monday(today())), t0 = Date.now(), bad = 0;
   /* everybody answered, there or not there any more, in the week it was asked: only then can last week be settled */
-  function one() { if (--left === 0) { if (!bad && FRS.list.length) frGotW = week; frSave(); if (done) done(); } }
+  function one() { if (--left === 0) { if (!bad && FRS.list.length) { frGotW = week; frGotT = t0; } frSave(); if (done) done(); } }
   /* EIGHT AT A TIME: with a long list, asking for every friend at once is a burst the server and the phone both feel. */
   var queue = [], active = 0;
   function drain() { while (active < 8 && queue.length) { active++; fetchOne(queue.shift()); } }
@@ -16933,7 +16933,7 @@ function frWkOf(st, me, mon) {
 }
 /* WHO WON LAST WEEK, on request ("a winner every week"). SETTLED ONCE and kept for the week (`frWin`), so the crown never changes hands after somebody has been told it is theirs until Sunday: a goal lowered on Tuesday, a friend added on Wednesday or a workout put in late moved it. Settled only when every friend's record has answered since the week turned (`frGotW`): on what was stored it crowned whoever was in front the last time you looked.
    The order is the board's own: a goal hit first, then days, and closest to their own when nobody hit theirs. Two level on that go by the sets they did that week, which every phone is sent the same of, so two friends are never both told they won; level on that too and nobody has the crown. Goals are the ones of the time (`frStood`, kept as the board is drawn). Nobody who was not on your list that week can win it, so turning Friends on never tells you who won before you came. Worked out from what their phones already send. */
-var frGotW = '', frWinT = 0, frWinB = 0, frWinTo = 0, frWin = {}, frStood = {};
+var frGotW = '', frGotT = 0, frWinT = 0, frWinB = 0, frWinTo = 0, frWin = {}, frStood = {};
 try { frWin = JSON.parse(localStorage.getItem('lift.frwin.v1') || '{}') || {}; } catch (e) {}
 try { frStood = JSON.parse(localStorage.getItem('lift.frstood.v1') || '{}') || {}; } catch (e) {}
 function frWinKeep() { try { localStorage.setItem('lift.frwin.v1', JSON.stringify(frWin)); } catch (e) {} }
@@ -16960,10 +16960,11 @@ function frUnsent(st, mon) {
   var e = addDays(parseYmd(st.last), 29 - i), w = frWkOf(st, 0, mon); if (e > sun || e < addDays(sun, -1)) return 0;
   return (w.charAt(6) === '1' ? 0 : 1) + (e < sun && w.charAt(5) !== '1' ? 1 : 0);
 }
-/* so until six on Monday the crown waits, but only where such a day could change whose it is */
+/* so until six on Monday the crown waits, but only where such a day could change whose it is. After six it goes by records asked for since six, or a phone last looked at in the morning settled it on the morning's */
+function frSix(mon) { var t = addDays(mon, 7); t.setHours(18); return t.getTime(); }
 function frLastSure(rows, mon, st) {
-  var k = frLast(rows, mon, st), to = addDays(mon, 7); to.setHours(18);
-  return Date.now() < to.getTime() && rows.some(function (f) { var u = f.me || f.gone || !f.s ? 0 : frUnsent(f.s, mon); return u && frKey(f) !== k && frLast(rows, mon, st, frKey(f), u) !== k; }) ? null : k;
+  var k = frLast(rows, mon, st), to = frSix(mon);
+  return Date.now() >= to ? (frGotT >= to ? k : null) : rows.some(function (f) { var u = f.me || f.gone || !f.s ? 0 : frUnsent(f.s, mon); return u && frKey(f) !== k && frLast(rows, mon, st, frKey(f), u) !== k; }) ? null : k;
 }
 function frWinner(rows) {
   var now = monday(today()), was = addDays(now, -7), w = ymd(was);
@@ -19139,9 +19140,9 @@ function lfRenderFr() {
   if (!FRS.list.length) root.appendChild(el('<div class="lf-card lf-empty" id="frNone"><b>Nobody yet</b>Tap the plus to add a friend. Your own code is in there too, ready to share.</div>'));
   /* Arriving at the tab fetches; drawing it only draws. A paint that
      fetched would repaint inside its own fetch, which is a loop. */
-  var askW = ymd(monday(today()));
+  var askW = ymd(monday(today())) + (Date.now() >= frSix(addDays(monday(today()), -7)) ? '+' : '');
   if (frArrive || frAskW !== askW) {
-    /* and once more when the week turns with the tab left open, whatever it was that drew it */
+    /* and once more when the week turns with the tab left open, and again at six that Monday, whatever it was that drew it */
     frArrive = 0; frAskW = askW; frPush(me.s);
     /* the pull repaints only if it brought something new, and not until the
        rings have finished sweeping in: a redraw mid-sweep restarts every

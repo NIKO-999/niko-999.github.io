@@ -190,7 +190,7 @@ Single-file apps that share a design system:
   sent), and the first look at a new week shows it won (`frWinPlay`). IT IS SETTLED ONCE AND NEVER
   MOVES (`lift.frwin.v1`), and only once every friend's record has answered: worked out afresh each
   time, a goal changed on a Thursday took the crown off somebody. Until six on Monday it also waits for
-  a friend whose Sunday may not have come in, where that could change who it is (`frLastSure`). It goes
+  a friend whose Sunday may not have come in, where that could change who it is (`frLastSure`), and then goes by records asked for after six. It goes
   by the goal, then days, then the sets of that week, WHICH EVERY PHONE IS SENT THE SAME OF: by what this
   phone last saw, two friends were each told they had won. Level is nobody. The goals are the ones of
   that week (`lift.frstood.v1`), and only somebody on the board then can win it, so a new phone is told
