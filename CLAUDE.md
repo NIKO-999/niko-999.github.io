@@ -178,7 +178,7 @@ Single-file apps that share a design system:
   of the names, each with a light in their colour and their days on the right, as in a screenshot
   of the app the owner sent ("More like this"). NOTHING IS ON THE RINGS OR IN THE MIDDLE ("I don't
   like how it has the profile circles on the ring", "I don't want anything to be said in the
-  ring"). Under it a row a person: name, medals, "2 of 4 this week" or Training now, and a bar as
+  ring"). Under it a row a person: a small dot in their colour left of the name and Training now in it too, both on request (somebody with nothing done this week has no bar to show it), name, medals, "2 of 4 this week" or Training now, and a bar as
   full as their own goal (`.fr-bar`). The week as seven dashes is gone ("I don't like the streaks
   that we got, like the dashes") and is not to come back. Tiles that fill up, places written out
   and "1 more passes Maya" were drawn and turned down. TRAINING NOW GLOWS (`.fr-on`), on request:
