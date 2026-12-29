@@ -64,6 +64,7 @@ Single-file apps that share a design system:
   of room may clear what a page has stored; every save writes down how many workouts there are (`lift.acct.n.v1`), so
   fewer as it opens is a loss and never a deletion, and they are put back without a word; and the server keeps five
   older versions of an account, one a day and one before any save that takes three workouts or more away (`?old=`).
+  WHAT IS NOT ON A PHONE HAS NOT BEEN DELETED: only what somebody removed by hand on it (`lift.acct.del.v1`, `acDels`) ever leaves an account. A phone that lost its record, put an old backup back or signed out in between took workouts out of the account before that rule.
   Anything new that puts back or swaps the whole of `S` has to go through `lfSave`, and must not run while Undo is up.
   Turn on in the notifications card brings up Apple's own Allow box, on request, which an
   iPhone shows once and never again: refused some other day, a card opens its Settings (`lfNtOff`).
