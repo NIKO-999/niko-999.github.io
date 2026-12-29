@@ -293,7 +293,7 @@ Single-file apps that share a design system:
   THE MUSCLES ARE ONE LINE ON HOME, on request (`lfLegCard`): Weekly set targets and the sets so far. A press opens the list under it, bars growing in one after the other, with the cardio and Edit targets at its foot. A test sets `__lfLegs` to find it open.
   EACH AREA USES THE LIGHT ITS OWN WAY, on request ("different variations of the same language ... to match the area"), after one oval had ended up behind
   everything. Home's week stands up, a thin line a day as tall as what you moved (`#lfWkS`, `--h`); a set done lights its row, the last one brightest, and nothing else
-  on that page is lit but the rest; a set count is words ("3 sets", "1 of 3", `.lf-ex-dots`); a setting that is on is dark glass lit from inside; Progress is every lift
+  on that page is lit but the rest; a set count is words ("3 sets", "1 of 3", `.lf-ex-dots`); an icon that is on is black with a GLOWING EDGE, on request, picked off seven (the light running round its rim, never a filled block; the cycle's too, mild fainter than strong); Progress is every lift
   as one line with light under it (`lfPvAll`, real figures, never drawn under four weeks); a tab is lit from the floor. THE CALENDAR WAS LEFT ALONE, on request: its
   month as one patch of heat was drawn and turned down. Before putting the oval on something new, ask what that area is about.
   NO STRIP UNDER THINGS, on request ("I don't like how we have that like strip under like everything ... that little bloom effect, but behind it"). What is picked,
