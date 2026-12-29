@@ -3863,6 +3863,8 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* CONTINUE WITH APPLE AND GOOGLE, on the first page and on the card behind Account. On the first page Skip is straight under Google, on request, and the two small ways out are under that */
 .ob-go.is-si { gap: 9px; } .is-si > svg { width: 18px; height: 18px; flex: none; } .ob-go.is-si:disabled { opacity: .55; } .ob-si .ob-go + .ob-go, .ac-b .ob-go + .ob-go { margin-top: 10px; }
 .ob-f.is-si { display: flex; flex-wrap: wrap; justify-content: center; } .ob-f.is-si > h1, .ob-f.is-si > .ob-si { flex: 0 0 100%; } .ob-wel .ob-f.is-si > h1 { margin-bottom: 36px; }
+/* nowhere to go while Apple's own page is on its way */
+.ob-bk:disabled, .ob-no:disabled, #lfObHn:disabled { opacity: .3; transition: opacity .2s; }
 .ob-f.is-si > #lfObWas, .ob-f.is-si > .ob-lk { order: 2; width: auto; height: 46px; margin: 0; padding: 0 10px; background: none; color: rgba(255, 255, 255, .56); font-size: 13px; font-weight: 450; letter-spacing: 0; line-height: 46px; }
 .ob-f.is-si > #lfObGo { order: 1; height: 48px; margin-top: 4px; background: none; color: var(--ink); font-size: 16px; }
 .ac-p { margin: 0 2px 18px; font-size: 15px; line-height: 1.4; color: var(--dim); } .ac-b { margin: 0 0 14px; } .ac-h { display: flex; align-items: center; gap: 14px; margin: 2px 2px 16px; } .ac-h svg { width: 26px; height: 26px; flex: none; color: var(--ink); } .ac-h b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.02em; } .ac-h span { display: block; margin-top: 3px; font-size: 13px; color: var(--dim); }
@@ -5984,6 +5986,8 @@ function lfOb() {
   picks('aim', { build: ['', 'gold', .45, 1.5], keep: ['violet', 'teal', 1.5, .46] }, function (v) { S.gx = v; lfObGx = 1; });
   /* ── moving through it ── */
   function steps() { return ['wel', 'sex', 'yrs', 'aim', 'days'].concat(LF_WGT && LF_WGT.healthAuth && lfCaps.health && !S.hk ? ['hea'] : [], ['way']); }
+  /* Apple's page cannot be called back once it is asked for, so while it is on its way there is nowhere else to go, or it came up over the next question. Apple gives up by itself in ten seconds, and the page lets go in twelve whatever happens */
+  var hkT = 0; function hkOn(on) { clearTimeout(hkT); hkT = on ? setTimeout(function () { hkOn(false); }, 12000) : 0; [$('.ob-bk', hd), $('.ob-no', hd), $('#lfObHn', o)].forEach(function (x) { x.disabled = !!on; }); $('#lfObHk', o).textContent = on ? 'Opening Apple Health' : 'Link it'; }
   function go(d, ms) { var l = steps(), i = l.indexOf(at); if (i < 0) i = at === 'hea' ? l.length - 2 : l.length - 1; else i += d; turn(l[clamp(i, 0, l.length - 1)], ms, d); }
   function turn(n, ms, d) { var me = run; setTimeout(function () { if (me !== run || dead) return; if (calm || at === 'wel' || n === 'wel') { show(n, d < 0); return; } P[at].classList.add('is-by'); P[at].inert = true; sweep(d || 1); setTimeout(function () { if (me === run && !dead) show(n, d < 0); }, 250); }, ms || 0); }
   function show(n, back) {
@@ -6056,7 +6060,7 @@ function lfOb() {
     buzz(8); var b = this, page = function () { b.disabled = false; if (at === 'wel') turn('was', 0, 1); }; if (!iclCan()) { page(); return; } b.disabled = true;
     LF_WGT.cloudGet({}).then(function (r) { iclM = r && r.ok ? iclRead(r.meta) : null; if (!iclM) { page(); return; } iclHeld = true; iclBack(b, { close: function () {} }); }, page);
   });
-  $('#lfObHk', o).addEventListener('click', function () { var b = this; b.disabled = true; lfHkAsk(function () { return at === 'hea'; }).then(function (r) { b.disabled = false; if (at !== 'hea' && !(r && r.ok)) return; if (r && r.why === 'off') { /* Don't Allow is an answer, and the start goes on */ if (at === 'hea') turn('way', 0, 1); return; } if (!r || !r.ok) { /* Apple gave up on its own pop-up, twice: nobody was asked anything, so it can be pressed again */ lfToast(r && r.why === 'slow' ? 'Apple Health did not answer. Try again' : 'Health is not available here'); return; } S.hk = true; lfSave(); buzz([40, 26, 60]); if (at === 'hea') turn('way', 0, 1); }, function () { b.disabled = false; if (at === 'hea') lfToast('Health is not available here'); }); });
+  $('#lfObHk', o).addEventListener('click', function () { var b = this; b.disabled = true; hkOn(true); lfHkAsk(function () { var on = at === 'hea' && !!hkT; if (on) hkOn(true); return on; }).then(function (r) { b.disabled = false; hkOn(false); if (at !== 'hea' && !(r && r.ok)) return; if (r && r.why === 'off') { /* Don't Allow is an answer, and the start goes on */ if (at === 'hea') turn('way', 0, 1); return; } if (!r || !r.ok) { /* Apple gave up on its own pop-up, twice: nobody was asked anything, so it can be pressed again */ lfToast(r && r.why === 'slow' ? 'Apple Health did not answer. Try again' : 'Health is not available here'); return; } S.hk = true; lfSave(); buzz([40, 26, 60]); if (at === 'hea') turn('way', 0, 1); }, function () { b.disabled = false; hkOn(false); if (at === 'hea') lfToast('Health is not available here'); }); });
   $('#lfObHn', o).addEventListener('click', function () { buzz(8); turn('way', 0, 1); });
   $$('[data-w]', o).forEach(function (b) { b.addEventListener('click', function () {
     var k = b.dataset.w, y = $('.ob-y', P.way), a, me = run; if (at !== 'way' || y.classList.contains('is-set')) return; lfThump();
@@ -10342,7 +10346,7 @@ function lfMonthSum(k) {
   k = k || lfMonthKey();
   if (!k || (S.moSum && S.moSum >= k)) return true;
   var m = lfMonthOf(k); if (!lfMonthHas(m)) return true;
-  if (stack.length || $('.lf-cv, .lf-ul') || sessSheet || lfWkHold || lfStkOn) return false;
+  if (stack.length || $('.lf-cv, .lf-ul') || sessSheet || lfWkHold || lfStkOn || frWinOn()) return false;
   S.moSum = k; lfSave(); lfMonthSheet(m);
   return true;
 }
@@ -10603,7 +10607,7 @@ function lfWeekSum(k) {
   var m = parseYmd(k), e = addDays(m, 6), st = windowStats(m, e);
   if (!st.wo) return true;
   /* it waits for the goal moment too: a report sheet must never come up over the fireworks */
-  if (stack.length || $('.lf-cv, .lf-ul') || $('.lf-gol') || sessSheet || lfWkHold || lfStkOn) return false;
+  if (stack.length || $('.lf-cv, .lf-ul') || $('.lf-gol') || sessSheet || lfWkHold || lfStkOn || frWinOn()) return false;
   S.wkSum = k; lfSave(); lfWeekSheet(m);
   return true;
 }
@@ -15217,7 +15221,7 @@ function lfSetFill(bd) {
   more('lfBkT', 'cloud', 'Backup', 'Backup', !iclCan() ? 'By hand' : iclS.off ? 'Off' : iclHeld ? 'Choose' : 'iCloud', 'Backup', lfBackupFill);
   if (LF_WGT && LF_WGT.healthAuth && lfCaps.health) g.appendChild(lfSetTile('lfHealth', 'heart', 'Save to Health', 'Save workouts to Apple Health', S.hk ? 'On' : 'Off', !!S.hk, function () {
     if (S.hk) { S.hk = false; redo('lfHealth'); return; }
-    var tile = $('#lfHealth'), on = function () { return document.contains(tile); };
+    var on = function () { return !!$('#lfHealth'); };
     lfHkAsk(on).then(function (r) {
       if (!on() && !(r && r.ok)) return;
       if (r && r.why === 'slow') { lfToast('Apple Health did not answer. Try again'); return; } /* turned down before, and Apple does not ask twice: say where it is */ if (!r || !r.ok) { lfToast('Turn on Workouts for Solva in your iPhone\u2019s Settings: Privacy & Security, then Health', null, '', 6000); return; }
@@ -16928,36 +16932,52 @@ function frWkOf(st, me, mon) {
   return o.join('');
 }
 /* WHO WON LAST WEEK, on request ("a winner every week"). SETTLED ONCE and kept for the week (`frWin`), so the crown never changes hands after somebody has been told it is theirs until Sunday: a goal lowered on Tuesday, a friend added on Wednesday or a workout put in late moved it. Settled only when every friend's record has answered since the week turned (`frGotW`): on what was stored it crowned whoever was in front the last time you looked.
-   The order is the board's own: a goal hit first, then days, and closest to their own when nobody hit theirs. Two level on that go by where they stood the last time this phone looked at that week (`frStood`, kept as the board is drawn, with the goals of the time), which is what everybody watched; still level, or never looked at, and nobody has the crown. Nobody who was not on your list that week can win it, so turning Friends on never tells you who won before you came. Worked out from what their phones already send. */
+   The order is the board's own: a goal hit first, then days, and closest to their own when nobody hit theirs. Two level on that go by the sets they did that week, which every phone is sent the same of, so two friends are never both told they won; level on that too and nobody has the crown. Goals are the ones of the time (`frStood`, kept as the board is drawn). Nobody who was not on your list that week can win it, so turning Friends on never tells you who won before you came. Worked out from what their phones already send. */
 var frGotW = '', frWinT = 0, frWinB = 0, frWinTo = 0, frWin = {}, frStood = {};
 try { frWin = JSON.parse(localStorage.getItem('lift.frwin.v1') || '{}') || {}; } catch (e) {}
 try { frStood = JSON.parse(localStorage.getItem('lift.frstood.v1') || '{}') || {}; } catch (e) {}
 function frWinKeep() { try { localStorage.setItem('lift.frwin.v1', JSON.stringify(frWin)); } catch (e) {} }
-function frLast(rows, mon, st) {
+function frLast(rows, mon, st, who, more) {
   var had = S.fx && S.fx.wk && S.fx.wk[ymd(mon)], p = st && st.w === ymd(mon) ? st.p : null;
   /* a phone that had Friends before this was kept has only that it was looked at that week, once */
   if (!p && !had) return '';
   var l = rows.filter(function (f) { return !f.gone && f.s && (!p || p[frKey(f)]); }).map(function (f) {
-    var q = p && p[frKey(f)], n = frWkOf(f.s, f.me, mon).replace(/[^1]/g, '').length, g = Math.max(1, f.me ? lfGoalAt(mon) : q ? q[1] : +f.s.goal || 0);
-    return { k: frKey(f), n: n, d: Math.min(1, n / g), met: n >= g, r: q ? q[0] : 0 };
+    var q = p && p[frKey(f)], n = frWkOf(f.s, f.me, mon).replace(/[^1]/g, '').length + (who === frKey(f) ? more : 0), g = Math.max(1, f.me ? lfGoalAt(mon) : +q || +f.s.goal || 0);
+    return { k: frKey(f), n: n, d: Math.min(1, n / g), met: n >= g, st: who === frKey(f) ? 1e6 : frWkSets(f.s, mon) };
   });
-  var cmp = function (a, b) { return (b.met - a.met) || (a.met && b.met ? 0 : b.d - a.d) || b.n - a.n || a.r - b.r; };
+  var cmp = function (a, b) { return (b.met - a.met) || (a.met && b.met ? 0 : b.d - a.d) || b.n - a.n || b.st - a.st; };
   l.sort(cmp);
   return l.length > 1 && l[0].n > 0 && cmp(l[0], l[1]) < 0 ? l[0].k : '';
+}
+/* sets done in the week of a Monday, off the eight weeks everybody's record carries */
+function frWkSets(st, mon) {
+  var tr = st.tr, i = tr && Array.isArray(tr.w8) && /^\d{4}-\d\d-\d\d$/.test(tr.m || '') ? 7 - Math.round((parseYmd(tr.m) - mon) / 6048e5) : -1, w = i >= 0 && i < 8 ? tr.w8[i] : 0;
+  return w ? +w[1] || 0 : 0;
+}
+/* THE LAST DAY THEIR PHONE HAS TOLD ANYBODY ABOUT, off when they last trained: their own day, wherever they are. While that is still the weekend, a Saturday or Sunday they have not told us of may be on its way (no signal, or it is still Sunday there): how many days that could be */
+function frUnsent(st, mon) {
+  var d = st.d || '', i = d.lastIndexOf('1'), sun = addDays(mon, 6); if (d.length !== 30 || i < 0 || !/^\d{4}-\d\d-\d\d$/.test(st.last || '')) return 0;
+  var e = addDays(parseYmd(st.last), 29 - i), w = frWkOf(st, 0, mon); if (e > sun || e < addDays(sun, -1)) return 0;
+  return (w.charAt(6) === '1' ? 0 : 1) + (e < sun && w.charAt(5) !== '1' ? 1 : 0);
+}
+/* so until six on Monday the crown waits, but only where such a day could change whose it is */
+function frLastSure(rows, mon, st) {
+  var k = frLast(rows, mon, st), to = addDays(mon, 7); to.setHours(18);
+  return Date.now() < to.getTime() && rows.some(function (f) { var u = f.me || f.gone || !f.s ? 0 : frUnsent(f.s, mon); return u && frKey(f) !== k && frLast(rows, mon, st, frKey(f), u) !== k; }) ? null : k;
 }
 function frWinner(rows) {
   var now = monday(today()), was = addDays(now, -7), w = ymd(was);
   if (frWin.w !== w) {
-    if (frGotW !== ymd(now)) return null;
-    frWin = { w: w, k: frLast(rows, was, frStood.w === w ? frStood : frStood.o) }; if (!frWin.k) frWin.s = 1; frWinKeep();
+    var k = frGotW === ymd(now) ? frLastSure(rows, was, frStood.w === w ? frStood : frStood.o) : null; if (k === null) return null;
+    frWin = { w: w, k: k }; if (!k) frWin.s = 1; frWinKeep();
   }
   var f = frWin.k && rows.filter(function (x) { return !x.gone && frKey(x) === frWin.k; })[0];
   return f ? { k: frWin.k, f: f, s: frWin.s } : null;
 }
-/* where everybody stands, each time the board is drawn: how many are in front of them, so two who are level have one place, and what they were aiming at. The week before is kept beside it until its winner is settled */
+/* who is on the board and what each is aiming at, each time it is drawn. The week before is kept beside it until its winner is settled */
 function frStoodKeep(ls) {
   var w = ymd(monday(today())), p = {}; if (ls.length < 2) return;
-  ls.forEach(function (x) { if (!x.f.gone && x.f.s) p[frKey(x.f)] = [ls.filter(function (y) { return frCmp(y, x) < 0; }).length, x.w.g]; });
+  ls.forEach(function (x) { if (!x.f.gone && x.f.s) p[frKey(x.f)] = x.w.g; });
   if (frStood.w === w && JSON.stringify(frStood.p) === JSON.stringify(p)) return;
   frStood = { w: w, p: p, o: frStood.w && frStood.w !== w ? { w: frStood.w, p: frStood.p } : frStood.o }; try { localStorage.setItem('lift.frstood.v1', JSON.stringify(frStood)); } catch (e) {}
 }
@@ -18781,10 +18801,11 @@ function frSetsMet(st) {
 }
 function frStand(f) { var w = frWeekOf(f.s), k = f.gone ? -1 : Math.min(1, w.n / w.g); return { f: f, w: w, k: k, met: k >= 1, n: w.n, sf: frSetsMet(f.s), st: +(f.s && f.s.streak) || 0 }; }
 function frCmp(a, b) { return (b.met - a.met) || (a.met && b.met ? (b.n - a.n) || (b.sf - a.sf) || (b.st - a.st) : 0) || b.k - a.k || b.n - a.n; }
-/* THE FINISH OF A WEEK, the first time the tab is looked at in the next one: the winner's ring closes on its own, their crown comes up beside their name, and the new week's rings follow. Once a week, and ONLY WHERE IT CAN BE SEEN: it waits for Solva's opening, the week in review and any page that is up, which on a Monday is most of them. The tab is drawn again as records come in, so it carries on from where it was (`--wt`). */
+/* THE FINISH OF A WEEK, the first time the tab is looked at in the next one: the winner's ring closes on its own, their crown comes up beside their name, and the new week's rings follow. Once a week, and ONLY WHERE IT CAN BE SEEN: it waits for Solva's opening, the week in review, any page that is up and the top of the tab; and the month and the week in review wait for it (`frWinOn`), or the month came up over it on the first. The tab is drawn again as records come in, so it carries on from where it was (`--wt`). */
+function frWinOn() { return !!frWinT && Date.now() - frWinT < 5200; }
 function frWinTry() {
   clearTimeout(frWinTo); if (view !== 'fr' || !frWin.k || frWin.s) return;
-  if (document.hidden || stack.length || sessSheet || lfStkOn || $('.lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, #lfOb, #lfHello')) { frWinTo = setTimeout(frWinTry, 900); return; }
+  if (document.hidden || lfPgY > 90 || stack.length || sessSheet || lfStkOn || $('.lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, #lfOb, #lfHello')) { frWinTo = setTimeout(frWinTry, 900); return; }
   frWin.s = 1; frWinKeep(); frWinT = Date.now(); frWinB = 1; lfRender();
 }
 function frWinPlay(c, last, r0, sw) {
@@ -19064,7 +19085,7 @@ function frCodeRow(onOff) {
   nameRow.addEventListener('click', openMore);
   return wrap;
 }
-var frArrive = 0, frRgIn = 1, frRgMem = {}, frRgSeen = {}, frWoSeen = {}, frSyncSaid = '';
+var frArrive = 0, frAskW = '', frRgIn = 1, frRgMem = {}, frRgSeen = {}, frWoSeen = {}, frSyncSaid = '';
 try { frWoSeen = JSON.parse(localStorage.getItem('lift.frwo.v1') || '{}') || {}; } catch (e) {}
 try { frRgSeen = JSON.parse(localStorage.getItem('lift.rg.v1') || '{}') || {}; } catch (e) {}
 /* WHO WAS IN FRONT OF WHOM when you last looked, so an overtake since then plays */
@@ -19118,8 +19139,10 @@ function lfRenderFr() {
   if (!FRS.list.length) root.appendChild(el('<div class="lf-card lf-empty" id="frNone"><b>Nobody yet</b>Tap the plus to add a friend. Your own code is in there too, ready to share.</div>'));
   /* Arriving at the tab fetches; drawing it only draws. A paint that
      fetched would repaint inside its own fetch, which is a loop. */
-  if (frArrive) {
-    frArrive = 0; frPush(me.s);
+  var askW = ymd(monday(today()));
+  if (frArrive || frAskW !== askW) {
+    /* and once more when the week turns with the tab left open, whatever it was that drew it */
+    frArrive = 0; frAskW = askW; frPush(me.s);
     /* the pull repaints only if it brought something new, and not until the
        rings have finished sweeping in: a redraw mid-sweep restarts every
        arc's easing, which is what read as a glitch going tab to tab */
@@ -24832,7 +24855,7 @@ function lfDayTurn() {
   var t = ymd(today()); if (!lfDayOn || t === lfDayOn) return;
   var f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) return;
   stack.slice().forEach(function (x) { if (x.key === 'cylog' || x.key === 'cyend') x.close(true); });
-  lfCyMemo = null; if (view === 'fr') frArrive = 1; lfRender();
+  lfCyMemo = null; lfRender();
 }
 setInterval(lfDayTurn, 20000);
 /* the graphics chip is readied while nothing is happening, so the first page of ash does not wait for it */

@@ -189,10 +189,13 @@ Single-file apps that share a design system:
   ALL WEEK (`frLast`, worked out of the thirty days each phone already sends, so nothing new is
   sent), and the first look at a new week shows it won (`frWinPlay`). IT IS SETTLED ONCE AND NEVER
   MOVES (`lift.frwin.v1`), and only once every friend's record has answered: worked out afresh each
-  time, a goal changed on a Thursday took the crown off somebody. It goes by the goal, then days, then
-  where each stood when this phone last looked (`lift.frstood.v1`, the goals of that week with it);
-  level is nobody. Only somebody who was on the board that week can win it, so a new phone is told
-  nothing. The finish waits until nothing is over the page (`frWinTry`). Being told on the phone
+  time, a goal changed on a Thursday took the crown off somebody. Until six on Monday it also waits for
+  a friend whose Sunday may not have come in, where that could change who it is (`frLastSure`). It goes
+  by the goal, then days, then the sets of that week, WHICH EVERY PHONE IS SENT THE SAME OF: by what this
+  phone last saw, two friends were each told they had won. Level is nobody. The goals are the ones of
+  that week (`lift.frstood.v1`), and only somebody on the board then can win it, so a new phone is told
+  nothing. The finish waits for the top of the tab with nothing over it (`frWinTry`), and the week and
+  month in review wait for the finish (`frWinOn`). Being told on the phone
   that somebody passed you was asked for too and is NOT built: it needs a push key from the
   owner's Apple account, and nothing here can send to an iPhone yet.
   The last ninety days, a square a day
