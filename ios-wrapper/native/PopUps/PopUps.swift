@@ -5,7 +5,7 @@ import XCTest
 final class PopUps: XCTestCase {
     let app = XCUIApplication(), phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     /// the word writes itself first, and the buttons are there before they can be seen
-    override func setUp() { continueAfterFailure = false; app.launch(); _ = web("Continue with Apple").waitForExistence(timeout: 60); sleep(8) }
+    override func setUp() { continueAfterFailure = false; app.resetAuthorizationStatus(for: .health); app.launch(); _ = web("Continue with Apple").waitForExistence(timeout: 60); sleep(8) }
 
     func shot(_ n: String) {
         let d = ProcessInfo.processInfo.environment["SHOTS"] ?? "/tmp/popups"
@@ -69,6 +69,13 @@ final class PopUps: XCTestCase {
         for i in 0..<30 { if let e = health("==", "Turn On All") { sleep(1); return e }; if i == 12 && web("Link it").isHittable { print("SECOND PRESS NEEDED for Link it"); web("Link it").tap() }; sleep(1) }
         shot("h1-nothing"); print("HEALTH TREE:", app.debugDescription.prefix(5000)); XCTFail("Apple's Health sheet never came up"); return nil
     }
+    /// the sheet closes on an answer. A slow Mac can lose the press, so it is pressed again while the sheet is still there, and it is said that it was
+    func answered(_ t: String, _ n: String) {
+        for i in 0..<5 {
+            for _ in 0..<8 { if health("==", "Health Access") == nil { shot(n); return }; sleep(1) }
+            print("PRESSED AGAIN", t, i); shot(n + "-still"); if let e = health(t == "Don" ? "BEGINSWITH" : "==", t), e.isHittable { e.tap() }
+        }
+    }
     /// what the switch in Settings says once the start is over
     func healthSwitch() -> XCUIElement {
         sleep(1); press("Later"); if web("Not now").waitForExistence(timeout: 25) { sleep(1); press("Not now") }
@@ -80,15 +87,19 @@ final class PopUps: XCTestCase {
         shot("h1-sheet"); print("HEALTH SHEET:", app.staticTexts.allElementsBoundByIndex.prefix(40).map { $0.label }.filter { !$0.isEmpty })
         all.tap(); sleep(1); shot("h2-all-on")
         guard let yes = health("==", "Allow") else { XCTFail("no Allow on the Health sheet"); return }
-        yes.tap()
-        XCTAssertTrue(says("How do you want", 25), "allowed, and the start did not go on"); shot("h3-goes-on")
+        yes.tap(); answered("Allow", "h2b-after-allow")
+        let on = says("How do you want", 25); shot("h3-goes-on")
+        if !on { print("AFTER ALLOW:", app.debugDescription.prefix(6000)) }
+        XCTAssertTrue(on, "allowed, and the start did not go on")
         let q = healthSwitch(); shot("h4-switch"); print("HEALTH SWITCH after Allow:", q.exists ? "\(q.value ?? "nothing")" : "not there")
         XCTAssertEqual("\(q.value ?? "")", "1", "allowed, and Save to Health is not on")
     }
     func test5HealthNo() {
         guard healthSheet() != nil, let no = health("BEGINSWITH", "Don") else { XCTFail("no Don't Allow on the Health sheet"); return }
-        no.tap()
-        XCTAssertTrue(says("How do you want", 25), "turned down, and the start did not go on")
+        no.tap(); answered("Don", "h2c-after-no")
+        let on = says("How do you want", 25); shot("h3-goes-on-no")
+        if !on { print("AFTER DON'T ALLOW:", app.debugDescription.prefix(6000)) }
+        XCTAssertTrue(on, "turned down, and the start did not go on")
         let q = healthSwitch(); print("HEALTH SWITCH after Don't Allow:", q.exists ? "\(q.value ?? "nothing")" : "not there")
         XCTAssertEqual("\(q.value ?? "")", "0", "turned down, and it says it is on"); q.tap(); sleep(1); shot("h5-turned-down")
         XCTAssertTrue(says("Privacy & Security", 6), "turned down before, and it does not say where to undo it")
