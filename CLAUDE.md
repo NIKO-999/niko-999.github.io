@@ -1006,7 +1006,7 @@ Single-file apps that share a design system:
   logged, and is about food only: a mock-up with Solva's period days on it was sent back. A streak mark, the day one is
   reached, is still the message chosen off three (`fuDbd`): it springs out of the streak, seven days tick one by one,
   today lands last and the count goes up with it, then it goes back in. It dims nothing and
-  a tap sends it away. Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The friends' card
+  a tap sends it away. It is that card, small, on request ("Make this match our theme the streak part"): near black, a light in the corner, a lit flame, a faint point a day until its lit tick comes, all in the app's colour, where it was a grey box of solid discs. Each tick is a tap you feel (`tap` on the FuelWidgets plugin). The friends' card
   stays only on a friend's page, one plain colour a rarity (`FU_MYTHC`): the rainbow and the
   foil shine were taken out on request.
   A cheat day is a mark on a date and changes no figure: the slice at the

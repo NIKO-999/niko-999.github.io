@@ -346,17 +346,22 @@ body:has(> .fu-sheet) .fu-dock .is-orb *, body:has(> .fu-orbs) .fu-dock .is-orb 
 body .fr-cd[data-myth="3"], body .fr-cd[data-myth="4"], body .fu-cel[data-myth="3"] .fu-celc, body .fu-cel[data-myth="4"] .fu-celc { animation: fu-mythbreath 2.6s ease-in-out infinite; }
 @keyframes fu-mythbreath { 50% { box-shadow: 0 0 0 1.5px var(--rc), 0 0 56px color-mix(in srgb, var(--rc) 45%, transparent); } }
 /* A STREAK IS A MESSAGE, NOT A CARD, on request, and day by day was chosen off three that could be played: it springs out of the streak beside Today, the last seven days tick off one after another, today lands last and the count goes up with it, then it goes back into the streak. It covers nothing that has to be pressed for long and dims nothing, so the app is never held up: a tap sends it away, and so does leaving Today. */
-.fu-dbd { position: absolute; z-index: 30; left: 16px; right: 16px; max-width: 398px; margin: 0 auto; padding: 20px 18px 20px; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 18px 46px rgba(0, 0, 0, .26), 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); cursor: pointer; opacity: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.fu-dbd { background: color-mix(in srgb, var(--card) 88%, #fff); }
-.fu-dbdt { position: absolute; top: -7px; width: 18px; height: 18px; margin-left: -9px; border-radius: 5px; background: inherit; transform: rotate(45deg); } .fu-dbdt[hidden] { display: none; }
-.fu-dbdh { position: relative; display: flex; align-items: center; gap: 12px; }
-.fu-dbdo { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--pc); } .fu-dbdo svg { display: block; width: 26px; fill: #fff; overflow: visible; transform-origin: 50% 90%; }
-.fu-dbdh b { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; } .fu-dbdh small { font: inherit; letter-spacing: inherit; } .fu-dbdh em { display: inline-block; font-style: normal; font-variant-numeric: tabular-nums; } .fu-dbdh span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.3; color: var(--dim); text-wrap: balance; }
-.fu-dbdw { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 18px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--dim); }
-.fu-dbdw i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: var(--mark-off); } .fu-dbdw u { position: absolute; inset: 0; border-radius: 50%; background: var(--pc); }
-.fu-dbdw svg { position: relative; width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .fu-dbdw path { stroke-dasharray: 22; }
+/* IT IS THE STREAK'S OWN CARD, SMALL, on request ("Make this match our theme the streak part"): near black with a hairline
+   round it, the app's colour as a light in its corner, a flame lit from inside, and a tick with a light behind it for each
+   day, where it was a grey box with solid discs in a colour of its own */
+.fu-dbd { position: absolute; z-index: 30; left: 16px; right: 16px; max-width: 398px; margin: 0 auto; padding: 22px 20px 18px; border-radius: 30px; background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--rim), 0 22px 60px rgba(0, 0, 0, .6); isolation: isolate; cursor: pointer; opacity: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fu-dbd .fu-lt i { top: 122%; left: calc(100% + 172px); opacity: .62; }
+.fu-dbdt { position: absolute; top: -8px; width: 18px; height: 18px; margin-left: -9px; border-radius: 5px 0 0 0; background: var(--sheet); box-shadow: inset 1px 1px 0 var(--rim); clip-path: polygon(0 0, 100% 0, 0 100%); transform: rotate(45deg); } .fu-dbdt[hidden] { display: none; }
+.fu-dbdh { position: relative; display: flex; align-items: center; gap: 14px; }
+.fu-dbdo { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 17px; color: #fff; background: radial-gradient(78% 74% at 50% 104%, color-mix(in srgb, var(--log) 92%, #fff), color-mix(in srgb, var(--log) 44%, transparent) 52%, transparent), var(--card2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 26px color-mix(in srgb, var(--log) 34%, transparent); } .fu-dbdo svg { display: block; width: 23px; height: 23px; overflow: visible; transform-origin: 50% 90%; }
+.fu-dbdh b { display: block; font-size: 20px; font-weight: 650; line-height: 1.15; letter-spacing: -.034em; } .fu-dbdh small { font: inherit; letter-spacing: inherit; } .fu-dbdh em { display: inline-block; font-style: normal; font-variant-numeric: tabular-nums; } .fu-dbdh span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.35; color: var(--dim); text-wrap: balance; }
+.fu-dbdw { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 18px -6px 0; text-align: center; font-size: 13px; font-weight: 500; line-height: 1.2; color: rgba(255, 255, 255, .72); } .fu-dbdw > :last-child { color: var(--ink); font-weight: 700; }
+.fu-dbdw i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 2px auto 0; } .fu-dbdw s { position: absolute; inset: 0; background: radial-gradient(circle, rgba(245, 245, 247, .5) 0 1px, transparent 2px); } .fu-dbdw u ~ s { opacity: 0; }
+.fu-dbdw u { position: absolute; inset: -4px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 78%, transparent), color-mix(in srgb, var(--log) 30%, transparent) 48%, transparent); }
+.fu-dbdw svg { position: relative; width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .fu-dbdw path { stroke-dasharray: 22; }
 .fu-dbd > p { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-.fu-dbds { position: absolute; border-radius: 50%; background: var(--pc); pointer-events: none; }
+/* what flies off today as it lands is a pinch of the streak's sand */
+.fu-dbds { position: absolute; border-radius: 50%; background: #ece8e5; pointer-events: none; } .fu-dbds:nth-of-type(3n) { background: var(--log); }
 /* A CARD HELD UP TO LOOK AT, off a friend's page: one card in the middle of a dimmed screen, the number
    rising out of its own light */
 .fu-cel { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .3s ease; }
@@ -2964,18 +2969,14 @@ function fuBuzz(done) {
   var P = fuNat('FuelWidgets');
   try { if (P && typeof P.tap === 'function') { var r = P.tap({ k: done ? 'done' : 'tick' }); if (r && r.catch) r.catch(function () {}); } else if (navigator.vibrate) navigator.vibrate(done ? 28 : 8); } catch (e) {}
 }
-/* one colour for each mark's hundred, each deep enough to hold a white tick */
-var FU_POPC = [[15, '#747b8c'], [30, '#12915a'], [45, '#2b7fd6'], [60, '#6f5cf0'], [75, '#b57600'], [100, '#8b5cf6'], [200, '#0d9468'], [300, '#e2551b'], [400, '#4f5bef']];
-var FU_FLAME = '<svg viewBox="0 0 100 108" aria-hidden="true"><path d="M50 4c6 22 34 32 34 66a34 34 0 0 1-68 0c0-14 7-24 14-31 0 13 6 20 13 20 0-22-6-35 7-55z"/></svg>';
 function fuDbdGone() { var o = $('.fu-dbd'); if (o) { clearTimeout(o._t); clearTimeout(o._l); o.remove(); } $$('.fu-dbds').forEach(function (x) { x.remove(); }); }
 /* st is the streak you are on, m the mark it has reached */
 function fuDbd(st, m, line) {
   var ON = Math.min(7, st), F0 = 7 - ON, one = function (n) { return n === 1 ? ' day in a row' : ' days in a row'; };
-  var tag = $('#fuStk'), last = fuLogged(tk()) ? today() : addDays(today(), -1), still = fuReduced(), c = FU_POPC[0][1], T = [], TICK = 520, STEP = 115, LAND = ON > 1 ? 190 : 0, HOME = TICK + (ON - 1) * STEP + LAND + 70;
-  FU_POPC.forEach(function (q) { if (m >= q[0]) c = q[1]; });
-  for (var i = 6; i >= 0; i--) T.push(DAYN[addDays(last, -i).getDay()].slice(0, 3));
-  var o = el('<div class="fu-dbd" id="fuDbd"><i class="fu-dbdt" aria-hidden="true"></i><p role="status"></p><div class="fu-dbdh" aria-hidden="true"><div class="fu-dbdo">' + FU_FLAME + '</div><div><b><em></em><small></small></b><span></span></div></div><div class="fu-dbdw" aria-hidden="true">' + T.map(function (d, n) { return '<div><i>' + (n < F0 ? '' : '<u></u><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg>') + '</i>' + d + '</div>'; }).join('') + '</div></div>');
-  o.style.setProperty('--pc', c);
+  var tag = $('#fuStk'), last = fuLogged(tk()) ? today() : addDays(today(), -1), still = fuReduced(), T = [], TICK = 520, STEP = 115, LAND = ON > 1 ? 190 : 0, HOME = TICK + (ON - 1) * STEP + LAND + 70;
+  for (var i = 6; i >= 0; i--) T.push(DAYN[addDays(last, -i).getDay()][0]);
+  var o = el('<div class="fu-dbd" id="fuDbd"><i class="fu-dbdt" aria-hidden="true"></i><p role="status"></p><div class="fu-dbdh" aria-hidden="true"><div class="fu-dbdo">' + IC.flame + '</div><div><b><em></em><small></small></b><span></span></div></div><div class="fu-dbdw" aria-hidden="true">' + T.map(function (d, n) { return '<div>' + d + '<i>' + (n < F0 ? '' : '<u></u><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></svg>') + '<s></s></i></div>'; }).join('') + '</div></div>');
+  fuLamp(o);
   var em = $('em', o), orb = $('.fu-dbdo', o), unit = $('b small', o), from = still || st < 2 ? st : st - 1; line = line || fuStreakLine(m);
   $('p', o).textContent = st + one(st) + '. ' + line; $('.fu-dbdh span', o).textContent = line; em.textContent = from; unit.textContent = one(from);
   document.body.appendChild(o);
@@ -3002,6 +3003,8 @@ function fuDbd(st, m, line) {
     if (n < F0) return;
     var end = n === 6, d = D + TICK + (n - F0) * STEP + (end ? LAND : 0);
     fuSprGo($('u', q), function (k) { return { transform: 'scale(' + Math.max(0, k) + ')' }; }, 560, .45, 20, d);
+    /* a faint point, as Today's week has, until its tick comes */
+    $('s', q).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: d, fill: 'both' });
     $('path', q).animate([{ strokeDashoffset: 22 }, { strokeDashoffset: 0 }], { duration: 230, delay: d + 70, fill: 'both', easing: 'ease-out' });
     var g = fuSprGo(q, function (k) { return { transform: 'scale(' + (1 + (end ? .42 : .14) * (1 - k)) + ')' }; }, 560, .4, 18, d + 40); if (g && g.effect.updateTiming) g.effect.updateTiming({ fill: 'forwards' });
     if (!end) setTimeout(function () { if (o.isConnected && !going) fuBuzz(false); }, d + 40);
@@ -3014,9 +3017,9 @@ function fuDbd(st, m, line) {
     fuSprGo(orb, function (k) { return { transform: 'scale(' + (1.26 - .26 * k) + ')' }; }, 680, .35, 18);
     orb.firstChild.animate([{ transform: 'none' }, { transform: 'scale(.95, 1.07) rotate(-2deg)' }, { transform: 'scale(1.04, .96) rotate(1.5deg)' }, { transform: 'scale(.97, 1.04) rotate(-1deg)' }, { transform: 'none' }], { duration: 1500, delay: 500, iterations: 3, easing: 'ease-in-out' });
     var b = $$('.fu-dbdw i', o)[6].getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + scrollY + b.height / 2;
-    for (var j = 0; j < 12; j++) (function (j) {
-      var z = 5 + (j * 5 % 4) * 2, a = j / 12 * 6.283 + (j % 3) * .14, R = 52 * (.72 + .28 * ((j * 7 % 5) / 4)), px = Math.min(Math.cos(a) * R, innerWidth - bx - z), py = Math.sin(a) * R, s = document.createElement('i');
-      s.className = 'fu-dbds'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = '--pc:' + c + ';z-index:31;left:' + (bx - z / 2) + 'px;top:' + (by - z / 2) + 'px;width:' + z + 'px;height:' + z + 'px'; document.body.appendChild(s);
+    for (var j = 0; j < 22; j++) (function (j) {
+      var z = 1.8 + (j * 5 % 4) * .7, a = j / 22 * 6.283 + (j % 3) * .14, R = 52 * (.72 + .28 * ((j * 7 % 5) / 4)), px = Math.min(Math.cos(a) * R, innerWidth - bx - z), py = Math.sin(a) * R, s = document.createElement('i');
+      s.className = 'fu-dbds'; s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'z-index:31;left:' + (bx - z / 2) + 'px;top:' + (by - z / 2) + 'px;width:' + z + 'px;height:' + z + 'px'; document.body.appendChild(s);
       s.animate([{ transform: 'scale(.4)' }, { transform: 'translate(' + px * .86 + 'px,' + py * .86 + 'px) scale(1)', offset: .45 }, { transform: 'translate(' + px + 'px,' + (py + 16) + 'px) scale(0)' }], { duration: 760 + (j % 4) * 70, easing: 'cubic-bezier(.12, .75, .35, 1)', fill: 'both' });
       setTimeout(function () { s.remove(); }, 1000);
     })(j);
