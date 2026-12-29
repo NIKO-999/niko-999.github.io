@@ -96,7 +96,10 @@ jobs:
         if: ${{ inputs.capabilities && inputs.signin }}
         env:
           P8: ${{ secrets.APPSTORE_KEY_P8 }}
-        run: node ios-wrapper/native/signin-cap.mjs
+        run: |
+          # the server only believes a sign-in Apple made for this very app, so the two have to have the same ID
+          grep -q "AC_APPLE = '${BUNDLE_ID}'" worker/index.js || { echo "The server does not expect this app's ID, so nobody could sign in"; exit 1; }
+          node ios-wrapper/native/signin-cap.mjs
 
       - name: Portrait only, no encryption questions
         working-directory: ios-wrapper/ios/App/App
