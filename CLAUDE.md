@@ -513,7 +513,7 @@ Single-file apps that share a design system:
   FatSecret at `/v1/fsbar/<barcode>`, the worker holding FS_ID /
   FS_SECRET / FS_REGION, inert without them; asked
   only on a press and only after a one-time consent), and a target
-  from Mifflin-St Jeor plus what Lift says you trained. Standalone PWA
+  from Mifflin-St Jeor, with what Lift says you trained shown beside it. Standalone PWA
   modelled on `lift/`, key `fuel2.v1`. Lift posts a day-by-day count
   (workouts, minutes, sets, latest bodyweight — never an exercise or
   a weight lifted) to the worker's `/v1/fuel/<code>` under a pairing
@@ -586,7 +586,7 @@ Single-file apps that share a design system:
   off. A drink is read off its own servings (`fuIsL`) and measured in ml. A
   fix that changes only the name or the weight keeps the food's own figures
   and servings, and History logs the fixed food. Left is worked out from
-  the rounded Goal, Training and Eaten it sits under; a weight is kept to
+  the rounded Goal and Eaten it sits under; a weight is kept to
   the gram, so pounds read back as typed.
   Say what you ate (App Store only): a microphone in the add page's search
   box. `hear` on the FuelWidgets plugin is Apple's speech reader held to the
@@ -956,9 +956,12 @@ Single-file apps that share a design system:
   EVERY PAGE WAS GONE OVER, on request ("anything that looks out of ordinary or doesn't look clean, fix it ... every page
   like switches cleanly"), and these hold for the next one. ONE PAGE FADES OFF THE NEXT (`fuSwap`, `.is-gone`): the new one is
   whole at once under it, where each step went by way of black. A food's arrow goes back to the list with what was typed in it,
-  and logging goes on out (`done`). THE HEAVY WORK WAITS FOR WHAT IT IS ON: the sand is cut once its card or You is up (`wait`
+  and logging goes on out (`done`). A page and a card do the same (Copy
+  meal), and Back tapped twice goes back once (`fuTapAt` knows which page a button is on). A height or an age that cannot be is put back, never
+  saved: it had wiped the whole target. THE HEAVY WORK WAITS FOR WHAT IT IS ON: the sand is cut once its card or You is up (`wait`
   on `fuSandRun`), and the big food list is read 5 ms at a time, after the add page has risen. What scrolls under a page's
-  heading fades (`is-under`), a title is one line at 320, Calendar and Progress leave no sliver to scroll, a tick is the lit
+  heading fades (`is-under`), a title is one line at 320, Calendar and Progress leave no sliver to scroll
+  on a phone 830 tall or more (a shorter one scrolls, or its last captions end in the bar's dark), a tick is the lit
   one (red where it takes away), and a row's amount is never what is cut to make room (`fuLead`). 1.4 of a serving is
   1.4 servings; a 750 ml bottle is 0.75 L (`fuWx`), a day's total still to a tenth.
   THE SAND HAS NO BOX, on report ("where the sand comes up u can see its in a box"): a number's grains fly in from well outside
@@ -1046,9 +1049,15 @@ Single-file apps that share a design system:
   left in a wide thin ring on the page itself, no card, and the macros as three
   figures under it with no bars (`fuMacFigs`). The ring is one thin line of light on a canvas
   (`fuRingDraw`), white at its head with a bloom there. THE RING IS A PRESS, on request: it opens a card in the middle
-  (`fuCalSheet`, figures from `fuCalFigs`) with Eaten, Food goal, Training and
-  the cheat day, an icon each; the figures go to the diary, the goals and Solva,
-  and the slice lights. PAST THE GOAL IT SAYS WHAT WAS EATEN, on request ("the actual
+  (`fuCalSheet`, figures from `fuCalFigs`) WRITTEN AS THE SUM IT IS, on report
+  ("my goal and eaten don't make sense"): the goal, eaten taken off, and under a line what is left,
+  or Over; four icons side by side with eaten first never said how they came to the ring. Each row
+  keeps its icon and goes to the goals, the diary or Solva; training and the cheat day stand clear
+  under the sum, since they change no figure, and the slice lights.
+  TRAINING IS SHOWN AND NEVER COUNTED, on request ("The training should just be there for visual
+  purposes"): what a session burned was added to that day's goal and to its carbs, and `fuTarget` gives
+  the same goal every day now. `fuBurn` is a figure to look at: the card, the diary's line, Progress and
+  a question asked out loud. PAST THE GOAL IT SAYS WHAT WAS EATEN, on request ("the actual
   calories consumed"), where it said how far over; up to it, what is left. The widgets
   say the same. An arrow under the ring that dropped the same four down
   the page was built first and replaced by it. The week is seven letters with a point of light each, the
