@@ -486,6 +486,9 @@ Single-file apps that share a design system:
   tapped comes to the front as a card, on request. A photo tried under a share card is drawn
   on the page and sent nowhere. The Earth below was the site before: its files are still
   here, `tools/instagram` and the ads use some of them, and nothing links to it.
+  THE NEXT ONE IS IN `tools/site-next` AND IS NOT LIVE, on request ("Don't update it straight away"). Whatever it shows of the
+  app is the app's own drawing, on request ("looks exactly like how it looks on the app"): stand each part beside the real screen
+  before calling it done, and change it when that screen changes.
   THE SITE BEFORE WAS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
   through, where the phone comes apart and goes back together, turns into a shooting star,
   and the app's parts come out of it one by one; it ends on the icon in a ring of light with
