@@ -67,7 +67,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
   ok('Escape puts one away at a time', e1 === 1 && await a.p.locator('.lf-sheet').count() === 0, e1);
 
   /* Try it goes there */
-  const WHERE = { split: 'Create split', plans: 'Training plans', work: 'home', sets: 'home', ss: 'home', swap: 'home', cardio: 'Log cardio', prog: 'Progress', hist: 'Previous workouts', cal: 'cal', pals: 'fr', share: 'home' }, went = {};
+  const WHERE = { split: 'Create split', plans: 'Training plans', work: 'home', sets: 'home', ss: 'home', swap: 'home', cardio: 'Cardio', prog: 'Progress', hist: 'Previous workouts', cal: 'cal', pals: 'fr', share: 'home' }, went = {};
   for (const k of KEYS) { await to(k); await a.p.locator('.tu-seg button').last().click(); await a.p.click('#lfTuNext'); await a.p.waitForTimeout(650);
     went[k] = await a.p.evaluate(() => { const s = document.querySelector('.lf-sheet.is-up'); return s ? s.getAttribute('aria-label') : document.querySelector('.lf-bar [aria-current="page"]').dataset.v; });
     const x = a.p.locator('.lf-sheet.is-up .lf-x'); if (await x.count()) { await x.last().click(); await a.p.waitForTimeout(450); } }

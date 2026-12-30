@@ -2050,6 +2050,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .tu-say::before { content: ''; position: absolute; z-index: -1; inset: -400px; background: #000; opacity: .4; } .tu-say::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--ink); }
 .tu-say { position: absolute; left: 50%; top: calc(50% - 22px); z-index: 10; isolation: isolate; display: flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 650; white-space: nowrap; transform: translateX(-50%); animation: tu-say .4s cubic-bezier(.26, 1.16, .44, 1) both; } @keyframes tu-say { from { opacity: 0; transform: translate(-50%, -14px) scale(.94); } } .tu-say.is-top { top: 13px; left: auto; right: 10px; transform: none; animation-name: tu-sayr; } @keyframes tu-sayr { from { opacity: 0; transform: translateY(-14px) scale(.94); } } .tu-say.is-top::before { display: none; } .tu-say svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .tu-ic { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 2px; } .tu-ic > span { text-align: center; font-size: 11.5px; font-weight: 600; } .tu-ic i { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 6px; border-radius: 16px; background: var(--card2); transition: background .2s, color .2s; } .tu-ic .is-on i { background: var(--log); color: var(--on-log); } .tu-ic .lf-ic { width: 24px; height: 24px; }
+.tu-hl .tu-cq { position: relative; display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; margin: 0 auto; border-radius: 50%; background: none; color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 0 0 14px color-mix(in srgb, var(--log) 30%, transparent); } .tu-cq .lf-ic { width: 18px; height: 18px; }
+.tu-cr { position: relative; display: grid; place-items: center; width: 150px; height: 150px; margin: 26px auto 16px; border-radius: 50%; box-shadow: 0 0 34px color-mix(in srgb, var(--log) 24%, transparent), inset 0 0 34px color-mix(in srgb, var(--log) 24%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); } .tu-cr b { position: relative; } .tu-cr b { font-size: 34px; font-weight: 600; letter-spacing: -.04em; } .tu-crw { display: block; min-height: 18px; text-align: center; color: var(--dim); } .tu-crf { opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .3s; margin-top: 2px; } .tu-crf.is-on { opacity: 1; transform: none; } .tu-crf .lf-btn { width: 100%; }
 .tu-m { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 12px; } .tu-m span { display: grid; place-items: center; height: 38px; border-radius: 13px; background: var(--card2); font-size: 14px; font-weight: 650; transition: background .2s, color .2s; } .tu-m .is-on { background: var(--log); color: var(--on-log); }
 .tu-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px 0; text-align: center; font-size: 14px; font-weight: 650; } .tu-cal u { text-decoration: none; font-size: 11px; font-weight: 600; color: var(--dim); } .tu-cal span { position: relative; height: 35px; line-height: 26px; border-radius: 11px; } .tu-cal span::before { content: ''; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 3px; margin-left: -8px; border-radius: 9px; background: var(--log); } .tu-cal .is-r::before { background: var(--quiet); } .tu-cal .is-n { color: var(--quiet); font-weight: 500; } .tu-cal .is-n::before { display: none; }
 .tu-fd svg { width: 16px; height: 16px; color: var(--dim); transform: rotate(90deg); transition: transform .3s; } .tu-fd.is-open svg { transform: rotate(270deg); } .tu-x { max-height: 0; overflow: hidden; transition: max-height .4s ease; } .tu-x.is-open { max-height: 110px; }
@@ -3552,7 +3554,31 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfHome .lf-cdq { top: -7px; padding: 0 10px; font-weight: 500; }
 #lfHome .lf-today > .lf-lab b { color: var(--ink); font-weight: 600; } /* on the light, where the page's grey could not be read */ #lfHome .lf-today > .lf-lab span { color: rgba(255, 255, 255, .84); font-weight: 400; margin-left: 8px; }
 #lfHome .lf-gorow { gap: 10px; margin-top: 26px; } #lfHome .lf-gorow > .lf-go { margin: 0; }
-#lfHome .lf-gorow > .lf-cdq { position: static; flex: none; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+#lfHome .lf-gorow > .lf-cdq { position: relative; top: auto; right: auto; flex: none; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+/* CARDIO IS A HOLLOW RING, on request ("make it like a hollow ring. And it's like pulsating"): the button beside Start, and the page it opens. The ring is Solva Food's own, on request, to the figure (one thin line of light on a pale track, white at its head with a bloom there: `cdDraw` is `fuRingDraw`), and it fills with how long you have been going, on request ("I don't want that ring to be full"): a whole one is an hour, as on a clock, and past that it goes round again over the first. A thinner one keeps leaving it. By transform and opacity alone, so it costs nothing however long somebody walks for */
+#lfHome .lf-gorow > .lf-cdq { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 0 0 18px color-mix(in srgb, var(--log) 26%, transparent), inset 0 0 12px color-mix(in srgb, var(--log) 18%, transparent); }
+.cd-ln { --v: .72; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; } .cd-ln::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(color-mix(in srgb, var(--log) 10%, transparent), var(--log) calc(var(--v) * 60%), color-mix(in srgb, var(--log) 18%, #fff) calc(var(--v) * 100%), transparent calc(var(--v) * 100%)); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--w, 2.2px) - .5px), #000 calc(100% - var(--w, 2.2px)), #000 calc(100% - .5px), transparent); mask: radial-gradient(closest-side, transparent calc(100% - var(--w, 2.2px) - .5px), #000 calc(100% - var(--w, 2.2px)), #000 calc(100% - .5px), transparent); } .cd-ln::after { content: ''; position: absolute; left: calc(50% - 2.5px); top: calc(50% - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 9px 3px var(--log); transform: rotate(calc(var(--v) * 360deg)) translateY(calc(var(--r, 24px) * -1)); }
+#lfHome .lf-gorow > .lf-cdq .lf-ic { width: 21px; height: 21px; } #lfHome .lf-gorow > .lf-cdq { isolation: isolate; }
+#lfHome .lf-gorow > .lf-cdq::after { content: ''; position: absolute; width: 50px; height: 50px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--log); animation: cdr-out 3.2s cubic-bezier(.2, .6, .3, 1) infinite; pointer-events: none; }
+@keyframes cdr-out { 0% { transform: scale(1); opacity: .62; } 78%, 100% { transform: scale(1.42); opacity: 0; } }
+@keyframes cdr-beat { 50% { transform: scale(1.028); } } @keyframes cdr-glow { 50% { opacity: .85; } }
+.cdr { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 206px); padding: 20px 0 0; }
+.cdr-b { position: relative; display: grid; place-items: center; width: min(252px, 64.6vw, 38vh); aspect-ratio: 1; border-radius: 50%; color: var(--ink); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cdr-b:focus-visible { outline: 2px solid var(--focus); outline-offset: 14px; } .cdr-b i { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.cdr-h { animation: cdr-beat 3.2s ease-in-out infinite; transition: scale .25s; } .cdr-b:active .cdr-h { scale: .97; }
+.cdr-b .cdr-c { position: absolute; left: -11.9%; top: -11.9%; width: 123.8%; height: 123.8%; pointer-events: none; }
+.cdr-b .cdr-g { inset: 2.4%; box-shadow: 0 0 44px color-mix(in srgb, var(--log) 34%, transparent), inset 0 0 40px color-mix(in srgb, var(--log) 20%, transparent); opacity: .3; animation: cdr-glow 3.2s ease-in-out infinite; }
+.cdr-b .cdr-p { inset: 2.4%; box-shadow: inset 0 0 0 1px var(--log); animation: cdr-out 3.2s cubic-bezier(.2, .6, .3, 1) infinite; } .cdr-b .cdr-p + .cdr-p { animation-delay: -1.6s; }
+.cdr-n { position: relative; font-size: min(58px, 14.9vw); font-weight: 650; line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; transition: opacity .35s, transform .5s cubic-bezier(.2, .7, .2, 1); } .cdr-n.is-long { font-size: min(46px, 11.6vw); } .cdr[data-st="off"] .cdr-n { opacity: 0; transform: scale(.82); }
+.cdr-w { height: 22px; margin: 46px 0 0; font-size: 15px; line-height: 22px; color: var(--dim); transition: opacity .3s; }
+.cdr:not([data-st="ask"]) .cdr-f { pointer-events: none; } .cdr-f { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 102px; margin-top: 10px; } .cdr-f > * { opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity .3s, transform .45s cubic-bezier(.2, .7, .2, 1), visibility 0s .3s; } .cdr[data-st="ask"] .cdr-f > * { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; } .cdr[data-st="ask"] .cdr-f > * + * { transition-delay: .06s, .06s, 0s; }
+.cdr-f .lf-btn { width: 100%; max-width: 340px; min-height: 50px; } .cdr-f .cdr-k { min-height: 44px; padding: 0 22px; font-size: 14.5px; font-weight: 500; color: var(--dim); } .cdr[data-st="ask"] .cdr-w { opacity: 0; }
+/* done: the ring opens out and what you did is left in it, in sand */
+.cdr-b .cdr-s { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; pointer-events: none; } .cdr-m { position: absolute; left: 0; right: 0; bottom: 25%; text-align: center; font-size: 14px; font-weight: 500; color: var(--dim); opacity: 0; transition: opacity .5s .5s; }
+.cdr[data-st="done"] .cdr-n { opacity: 0; transform: scale(1.14); } .cdr[data-st="done"] .cdr-s, .cdr[data-st="done"] .cdr-m { opacity: 1; } .cdr[data-st="done"] .cdr-w { opacity: 0; } .cdr[data-st="done"] .cdr-p { animation-duration: 1.5s; } .cdr[data-st="done"] .cdr-g { opacity: 1; animation: none; }
+.lf-sheet.is-cdr .lf-sh-bd { overflow: visible; padding-bottom: calc(var(--safe-b) + 14px); }
+@media (max-height: 640px) { .cdr { justify-content: flex-start; min-height: 0; padding-top: 8px; } .cdr-b { width: min(208px, 36vh); } .cdr-w { margin-top: 30px; } .cdr-f { margin-top: 4px; } .cdr-n { font-size: 48px; } .cdr-n.is-long { font-size: 38px; } }
+@media (prefers-reduced-motion: reduce) { .cdr-h, .cdr-b .cdr-g, .cdr-b .cdr-p, #lfHome .lf-gorow > .lf-cdq::after { animation: none; } .cdr-b .cdr-p, #lfHome .lf-gorow > .lf-cdq::after { display: none; } .cdr-b .cdr-g { opacity: .8; } }
 /* the week, a dot a day; today stands on a soft tile */
 .lf-wks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 #lfMain .lf-wks { padding: 4px; }
@@ -5161,15 +5187,14 @@ function lfCleanAc(a) {
   var m = Math.round(+a.m);
   return m > 0 ? { k: a.k, m: Math.min(600, m) } : null;
 }
-/* CARDIO ON ITS OWN IS A WORKOUT TOO: a run on a day with nothing planned is logged from the same sheet as a class, as a kind and minutes, and counts for the week, the streak and every cardio badge. It is stored as cardio (w.cd) with no sets, so everything that already counts cardio counts it. */
+/* CARDIO ON ITS OWN IS A WORKOUT TOO: a run on a day with nothing planned is a kind and minutes, timed on its own page (`lfCardio`), and counts for the week, the streak and every cardio badge. It is stored as cardio (w.cd) with no sets, so everything that already counts cardio counts it. */
 function lfNoSets(w) { return !w.x.length && !!(w.ac || w.cd); }
 function lfOnlyMin(w) { return (w.ac ? w.ac.m : 0) + (w.cd ? w.cd.m : 0); }
 /* the drawing for each, where it is not the kind's own name, and a shorter word where the full one breaks in two */
 var LF_ACI = { walk: 'tread', stairs: 'stair', ellip: 'ell', outwalk: 'tree', assault: 'fan', skierg: 'ski', hotpil: 'hotmat', pilates: 'mat', reformer: 'reform', hotyoga: 'hoty', spin: 'bike', boxing: 'box', 'class': 'other' };
 var LF_ACS = { walk: 'Treadmill', outwalk: 'Walk', assault: 'Air bike', hotpil: 'Hot Pilates', pilates: 'Mat Pilates', reformer: 'Reformer' };
-function lfActSheet(cdo) {
-  cdo = cdo === true;
-  var LST = cdo ? CARDIO : ACTS, cur = { k: cdo ? (CARDIO_N[S.ck] ? S.ck : 'run') : S.ak && ACTS_N[S.ak] ? S.ak : 'hotpil', m: 0 };
+function lfActSheet() {
+  var LST = ACTS, cur = { k: S.ak && ACTS_N[S.ak] ? S.ak : 'hotpil', m: 0 };
   var b = el('<div><div class="st-g is-4" id="lfAcK" role="group" aria-label="What was it"></div><div id="lfAcOw" hidden><label class="lf-flab" for="lfAcN">Name</label><input class="lf-field" id="lfAcN" maxlength="40" autocomplete="off" placeholder="Class name" /></div>'
     + '<span class="lf-flab">How long</span><div class="lf-pills lf-ac-m" id="lfAcM"></div><div class="lf-ac-own" id="lfAcOwn" hidden><input class="lf-field lf-num" id="lfAcMin" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Minutes" aria-label="Minutes" /><span>min</span></div></div>');
   var go = el('<button type="button" class="lf-btn is-ink is-full" id="lfAcGo">Log it</button>');
@@ -5183,18 +5208,90 @@ function lfActSheet(cdo) {
     go.disabled = !(cur.m > 0);
   }
   $('#lfAcMin', b).addEventListener('input', function () { var v = Math.round(+this.value); cur.m = v > 0 && v <= 600 ? v : 0; go.disabled = !(cur.m > 0); });
-  var sh = lfSheet({ title: cdo ? 'Log cardio' : 'Log a class', body: b, foot: [go] });
+  var sh = lfSheet({ title: 'Log a class', body: b, foot: [go] });
   go.addEventListener('click', function () {
     if (!(cur.m > 0)) return;
-    var nm = cdo ? CARDIO_N[cur.k] : cur.k === 'class' ? ($('#lfAcN', b).value.trim() || 'Class') : ACTS_N[cur.k], now = Date.now();
-    var w = { id: lfId(), d: ymd(today()), s: now - cur.m * 60000, e: now, n: nm.slice(0, 40), rt: null, x: [], cd: cdo ? { k: cur.k, m: cur.m } : null };
-    if (cdo) S.ck = cur.k; else { w.ac = { k: cur.k, m: cur.m }; S.ak = cur.k; }
+    var nm = cur.k === 'class' ? ($('#lfAcN', b).value.trim() || 'Class') : ACTS_N[cur.k], now = Date.now();
+    var w = { id: lfId(), d: ymd(today()), s: now - cur.m * 60000, e: now, n: nm.slice(0, 40), rt: null, x: [], cd: null };
+    w.ac = { k: cur.k, m: cur.m }; S.ak = cur.k;
     S.wo.push(w); lfSave(); sh.close(true); lfRender(); buzz(12);
     lfToast(nm + ' logged', function () { S.wo = S.wo.filter(function (q) { return q.id !== w.id; }); lfSave(); lfRender(); });
   });
   paint();
   return sh;
 }
+/* ═══════════ CARDIO, AS YOU DO IT ═══════════
+   On request ("you can just log anything, where ... this way it's like you actually have to do it"): pick what you are about to do, and the page is one hollow ring. Tapped it starts and the time is in it; tapped again it offers Finish, and what is logged is the time that went by. The minutes used to be typed.
+   THE START IS WRITTEN DOWN AND THE TIME IS WORKED OUT FROM IT, so a locked phone or a closed app loses nothing: it comes back up on the ring where it was, as a workout does, and the bar at the foot of the app brings it back when it has been put away. It lands in the record exactly as cardio always has, so the week, the streak and every badge count it. A class is still typed in: nobody holds a phone through one. */
+var CDLK = 'lift.cdlive.v1', cdLive = null, cdPg = null, cdAt = 0;
+function cdRead() { var o = null; try { o = JSON.parse(localStorage.getItem(CDLK)); } catch (e) {} return o && CARDIO_N[o.k] && +o.s > 0 && /^\d{4}-\d\d-\d\d$/.test(o.d) ? { k: o.k, s: Math.min(+o.s, Date.now()), d: o.d } : null; }
+function cdSet(o) { cdLive = o; try { if (o) localStorage.setItem(CDLK, JSON.stringify(o)); else localStorage.removeItem(CDLK); } catch (e) {} }
+/* every door to cardio: the ring if one is going, or what are you about to do */
+function lfCardio() {
+  if (act) { lfToast('Finish your workout first'); return null; } if (cdLive) return cdPage();
+  var b = el('<div class="st-g is-4" id="lfCdK" role="group" aria-label="What are you doing"></div>'), sh;
+  CARDIO.forEach(function (a) { var p = lfIiPick(LF_ACI[a[0]] || a[0], LF_ACS[a[0]] || a[1], a[1]); p.dataset.k = a[0]; p.addEventListener('click', function () { if (cdPg) return; sh.close(true); cdPage(a[0]); }); b.appendChild(p); });
+  sh = lfSheet({ title: 'Cardio', body: b }); return sh;
+}
+/* SOLVA FOOD'S RING, its own `fuRingDraw` said again, so a change to one is made in both: a pale track, the line in the
+   app's colour going white at its head, a white point there with a bloom round it, and a soft glow under the part that
+   is done. The glow is a band cut by one sweep, never a blur on an arc, which comes out as spokes on an iPhone. Here
+   the point is there from the first second (`on`), and past an hour the lap before is left lit under it (`lap`) */
+function cdDraw(cv, f, lap, on) {
+  var D = Math.min(3, window.devicePixelRatio || 1), W = cv.offsetWidth || 312, g = cv.getContext('2d'), c = W / 2, q = W / 312, R = 120 * q, hx = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), col = /^#[0-9a-f]{6}$/i.test(hx) ? lfRgb(hx) : [255, 106, 51], A0 = -Math.PI / 2, WH = [255, 255, 255];
+  var mix = function (a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }, css = function (v, o) { return 'rgba(' + v.map(Math.round).join() + ',' + o + ')'; }, i, k, x, y, p;
+  if (cv.width !== Math.round(W * D)) cv.width = cv.height = Math.round(W * D); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, W);
+  var e = Math.min(1, f) * Math.PI * 2, k1 = Math.max(.001, Math.min(1, f)), ring = function (w, s, z) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.arc(c, c, R, A0, A0 + z); g.stroke(); };
+  if (e > .02) {
+    p = g.createRadialGradient(c, c, R - 28 * q, c, c, R + 28 * q); for (i = 0; i <= 20; i++) { x = Math.abs(i / 20 - .5) * 2; p.addColorStop(i / 20, css(col, (.62 * Math.exp(-x * x * 9) * (1 - x * x * x)).toFixed(3))); } ring(56 * q, p, 7);
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,.25)';
+    if (g.createConicGradient) { p = g.createConicGradient(A0, c, c); [[0, 0], [.35 * k1, .12], [k1, .85], [Math.min(.995, k1 + .035), .3], [Math.min(1, k1 + .07), 0], [1, 0]].forEach(function (s) { p.addColorStop(s[0], 'rgba(0,0,0,' + s[1] + ')'); }); g.fillStyle = p; }
+    g.fillRect(0, 0, W, W); g.globalCompositeOperation = 'source-over';
+  }
+  if (lap) ring(2.2 * q, css(col, .5), 7); else ring(1, 'rgba(245,245,247,.16)', 7);
+  if (e > .02) {
+    p = css(col, 1); if (g.createConicGradient) { p = g.createConicGradient(A0 - .03, c, c); [[0, col, lap ? .5 : .1], [.6, col, 1], [1, mix(col, WH, .82), 1]].forEach(function (s) { p.addColorStop(Math.min(1, s[0] * k1 + .005), css(s[1], s[2])); }); }
+    ring(2.6 * q, p, e);
+  }
+  if (on) {
+    x = c + R * Math.cos(A0 + e); y = c + R * Math.sin(A0 + e); k = 27 * q; p = g.createRadialGradient(x, y, 0, x, y, k); [[0, mix(col, WH, .5), .95], [.18, col, .62], [.5, col, .2], [1, col, 0]].forEach(function (s) { p.addColorStop(s[0], css(s[1], s[2])); });
+    g.fillStyle = p; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.1 * q, 0, 7); g.fill();
+  }
+}
+function cdPage(k) {
+  if (cdPg) return cdPg; k = cdLive ? cdLive.k : k; if (!CARDIO_N[k]) return null;
+  var b = el('<div class="cdr" data-st="off"><button type="button" class="cdr-b" id="lfCdR"><span class="cdr-h" style="position:absolute;inset:0"><i class="cdr-p"></i><i class="cdr-p"></i><i class="cdr-g"></i><canvas class="cdr-c" aria-hidden="true"></canvas></span><b class="cdr-n" id="lfCdN" role="timer" aria-live="off">0:00</b><canvas class="cdr-s" aria-hidden="true"></canvas><span class="cdr-m"></span></button>'
+    + '<p class="cdr-w" aria-hidden="true"></p><div class="cdr-f"><button type="button" class="lf-btn is-ink" id="lfCdFin">Finish</button><button type="button" class="cdr-k" id="lfCdKeep">Keep going</button></div></div>');
+  var ring = $('.cdr-b', b), num = $('.cdr-n', b), line = $('.cdr-c', b), iv = 0, up = 1, done = 0, was = '';
+  function st(v) { b.dataset.st = v; $('.cdr-w', b).textContent = v === 'off' ? 'Tap to start' : v === 'on' ? 'Tap to finish' : ''; ring.setAttribute('aria-label', v === 'off' ? 'Start' : v === 'ask' ? 'Keep going' : 'Finish'); $$('.cdr-f button', b).forEach(function (q) { q.tabIndex = v === 'ask' ? 0 : -1; }); }
+  function paint() { if (!cdLive || done) return; var t = fmtClock(Math.max(0, Date.now() - cdLive.s)); if (t !== was) { was = t; num.textContent = t; num.classList.toggle('is-long', t.length > 5); fill(); } }
+  /* an hour is the whole way round. Drawn once a second and never as a loop: it is on for as long as somebody walks */
+  function fill() { var h = cdLive ? Math.max(0, Date.now() - cdLive.s) / 3600000 : 0, v = (h % 1) * up; if (h >= 1) b.dataset.lap = Math.floor(h); cdDraw(line, v, h >= 1, !!cdLive); b.dataset.at = v.toFixed(4); }
+  function run(back) {
+    /* coming back to it, it winds up to where it is, as Solva Food's does */
+    if (back && !lfReduced() && !window.__lfCalm) { var t0 = 0; up = 0; requestAnimationFrame(function go(T) { if (!t0) t0 = T; var p = Math.min(1, (T - t0) / 700); up = 1 - Math.pow(1 - p, 3); if (cdLive && !done) fill(); if (p < 1 && b.isConnected) requestAnimationFrame(go); }); }
+    paint(); clearInterval(iv); iv = setInterval(paint, 250); }
+  ring.addEventListener('click', function () {
+    /* the second half of a double tap to start is not a tap to finish */
+    if (done || performance.now() - cdAt < 900) return;
+    if (!cdLive) { if (act) return; cdAt = performance.now(); cdSet({ k: k, s: Date.now(), d: ymd(today()) }); S.ck = k; lfSave(); st('on'); run(); lfThump(); return; }
+    st(b.dataset.st === 'ask' ? 'on' : 'ask'); buzz(24);
+  });
+  $('#lfCdKeep', b).addEventListener('click', function () { st('on'); });
+  $('#lfCdFin', b).addEventListener('click', function () {
+    if (done || !cdLive) return; var o = cdLive, now = Date.now(), sec = (now - o.s) / 1000, m = Math.min(600, Math.round(sec / 60)); done = 1; clearInterval(iv); cdSet(null);
+    if (sec < 60) { pg.close(); lfRender(); lfToast('Under a minute, so it was not logged'); return; }
+    var w = { id: lfId(), d: o.d, s: o.s, e: now, n: CARDIO_N[o.k], rt: null, x: [], cd: { k: o.k, m: m } }; S.wo.push(w); lfSave(); lfThump();
+    /* what you did, in sand, and then Home. A tap goes on, and it goes on by itself whatever the drawing does */
+    st('done'); $('.cdr-m', b).textContent = m === 1 ? 'minute' : 'minutes'; ring.setAttribute('aria-label', m + (m === 1 ? ' minute' : ' minutes')); var cv = $('.cdr-s', b), t0 = 0, left = 0;
+    lfSandLoop(cv, function (T, dt, W, H) { if (T === null) return null; if (!t0) t0 = T; var tx = String(m), q = lfReduced() ? 1 : Math.min(1, (T - t0) / 1.25); return { P: lfSand.fig(tx, Math.min(108, W * .62 / Math.max(1, tx.length) / .6)), A: null, p: q, x: W / 2, y: H * .46, S: 60, G: 0, ang: Math.sin(T * .8) * .3 }; });
+    function out() { if (left) return; left = 1; pg.close(); lfRender(); lfToast(w.n + ' logged', function () { S.wo = S.wo.filter(function (q) { return q.id !== w.id; }); lfSave(); lfRender(); }); }
+    setTimeout(out, lfReduced() ? 1400 : 2900); setTimeout(function () { b.addEventListener('click', out); }, 700);
+  });
+  var pg = cdPg = lfSheet({ title: CARDIO_N[k], body: b, page: 1, cls: 'is-cdr', onClose: function () { clearInterval(iv); cdPg = null; lfRender(); } });
+  st(cdLive ? 'on' : 'off'); fill(); if (cdLive) run(1); var lv = $('#lfLive'); if (lv && !lv.hidden) lfFadeTo(lv, false); document.body.classList.remove('lf-has-live'); return pg;
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden && cdLive && !cdPg && !act) cdPage(); });
 function lfCleanCd(c) {
   if (!c || !CARDIO_N[c.k]) return null;
   var m = Math.round(+c.m);
@@ -5367,7 +5464,7 @@ function lfSaveAct() {
 
 var S = lfLoad(); lfSeen = JSON.stringify(S);
 lfProgSync();
-var act = lfLoadAct();
+var act = lfLoadAct(); cdLive = cdRead();
 /* the workout in progress may be holding a machine whose record has just been joined to another */
 if (act) (function () {
   var to = {};
@@ -6968,10 +7065,11 @@ function lfStkHi() {
   c.addEventListener('click', function (e) { e.stopPropagation(); skip(); }); lfStkOn = 1; de.classList.add('is-stkhi'); window.scrollTo(0, 0); document.body.appendChild(c); return true;
 }
 /* cardio is a round button beside Start, and stays a line of its own on a day with no Start */
+var LF_CDI = '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.500" r="1.800"/><path d="M8.500 21l3-5.500M15.500 21l-1.500-4.500-3-2.500 1.500-5 3 2.500 3 .5M12.500 9L9 10l-1.500 3"/></svg>';
 function lfCdRow(c) {
   var go = $('#lfGo', c), cq = $('#lfCdq', c); if (!go || !cq) return;
   var row = go.parentNode.classList.contains('lf-gorow') ? go.parentNode : null; if (!row) { row = el('<div class="lf-gorow"></div>'); go.parentNode.insertBefore(row, go); row.appendChild(go); }
-  cq.textContent = ''; cq.setAttribute('aria-label', 'Log cardio'); cq.innerHTML = '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.500" r="1.800"/><path d="M8.500 21l3-5.500M15.500 21l-1.500-4.500-3-2.500 1.500-5 3 2.500 3 .5M12.500 9L9 10l-1.500 3"/></svg>'; row.appendChild(cq);
+  cq.textContent = ''; cq.setAttribute('aria-label', cdLive ? CARDIO_N[cdLive.k] + ', going now' : 'Cardio'); cq.innerHTML = '<i class="cd-ln"' + (cdLive ? ' style="--v:' + Math.max(.02, (Date.now() - cdLive.s) / 3600000 % 1).toFixed(3) + '"' : '') + '></i>' + LF_CDI; row.appendChild(cq);
 }
 /* THE WEEK, a line of light a day, as tall as what you moved against your best day of the last four weeks. Pressing it opens your goal and streak, as the ring did */
 function lfWkStrip() {
@@ -7096,8 +7194,8 @@ function lfTodayCard() {
   /* the date and the week stand at the top whatever the day is */
   var gl = S.goal > 0 ? S.goal : 0, td = today(); $('.lf-lab', c).innerHTML = '<b></b><span></span>'; $('.lf-lab b', c).textContent = td.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''); if (gl) $('.lf-lab span', c).innerHTML = Math.min(wkDays(monday(td)), gl) + ' of ' + gl + '<u> this week</u>';
   if (!act && !trained) {
-    var cq = el('<button type="button" class="lf-cdq" id="lfCdq">Log cardio</button>');
-    cq.addEventListener('click', function () { lfActSheet(true); });
+    var cq = el('<button type="button" class="lf-cdq" id="lfCdq">Cardio</button>');
+    cq.addEventListener('click', function () { lfCardio(); });
     c.appendChild(cq);
   }
   /* A REST DAY IS THE DAY'S PLAN, not a gap in it: the card says so and
@@ -7682,6 +7780,8 @@ function lfCount() {
   c.addEventListener('click', function (e) { e.stopPropagation(); out(); }); document.body.appendChild(c); var de = document.documentElement; de.classList.add('is-cdin'); setTimeout(function () { de.classList.remove('is-cdin'); }, 520); requestAnimationFrame(frame); return true;
 }
 function lfStart(rt) {
+  /* still on the walk to the gym: that is finished first, on its own ring */
+  if (cdLive && !act) { cdPage(); lfToast('Finish your cardio first'); return; }
   rt = lfKept(rt);
   /* ONE WORKOUT A DAY: a press on another session after you have trained
      must not stack a second one over it. Delete today's first. */
@@ -11023,7 +11123,7 @@ function lfRoutinePicker() {
   });
   if (S.tdy && S.tdy.d === ymd(today())) item(S.tdy.rt.n, S.tdy.rt.sp, cur && cur.id === 'tdy', function () { S.pick = { d: ymd(today()), id: 'tdy' }; lfSetRest(false); s.close(true); lfRender(); });
   item('Workout for the day', 'Describe it or paste it. Your program stays where it is', false, function () { s.close(true); lfPasteSheet(); });
-  item('Log cardio', 'A run, a ride, the stairs. Counts as a workout', false, function () { s.close(true); lfActSheet(true); });
+  item('Cardio', 'A run, a ride, a walk. Timed as you go', false, function () { s.close(true); lfCardio(); });
   item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfStart(null); });
   item('New routine', 'A named list of exercises you repeat', false, function () { s.close(true); lfRoutineForm(null); });
@@ -11119,7 +11219,7 @@ function lfSecondPicker(last) {
     item(r.n, (r.fixed ? DOW_LONG[r.dow] + ' · ' : '') + (r.sp || lfExN(r.ex.length)), !!last && last.rt === r.id, function () { s.close(true); lfAgainOk = 1; lfStart(r); });
   });
   item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfAgainOk = 1; lfStart(null); });
-  item('Log cardio', 'A run, a ride, the stairs. Counts as a workout', false, function () { s.close(true); lfActSheet(true); });
+  item('Cardio', 'A run, a ride, a walk. Timed as you go', false, function () { s.close(true); lfCardio(); });
   item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
 }
 
@@ -14622,6 +14722,7 @@ function lfCanResume(w) {
 }
 /* the finished workout taken back off the record and put back on the bench: every logged set ticked, the plan's targets where it had one, the same start, so the clock and the record read as one session. Finishing it again saves it in its place. */
 function lfResume(w) {
+  if (cdLive && !act) { cdPage(); lfToast('Finish your cardio first'); return; }
   if (!lfCanResume(w)) { lfToast(act ? 'Finish the workout you are in first' : 'It has been more than 30 minutes'); return; }
   var rt = w.rt ? rtById(w.rt) : null, cp = function (q) { return JSON.parse(JSON.stringify(q)); };
   S.wo.splice(S.wo.indexOf(w), 1); lfSave();
@@ -14977,7 +15078,7 @@ function tuBar(v) { return '<div class="tu-bar">' + $$('.lf-bar [data-v]').map(f
 function tuPg(h, v) { return '<div class="tu-pg' + (v === undefined ? ' is-c' : '') + '">' + h + (v ? tuBar(v) : '') + '</div>'; }
 var TU_WO = 'Strength &amp; Conditioning';
 function tuFr() { return tuPg('<div class="tu-r"><h2 class="lf-h1">Friends</h2><u class="tu-sq" data-b="plus" style="margin-bottom:9px">' + tuSvg('<circle cx="10" cy="8" r="3.500"/><path d="M3.500 19.500c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M18.500 8v6M15.500 11h6"/>') + '</u></div>' + tuL('Sam', '2 of 4 this week'), 'fr'); }
-function tuHome(w) { w = typeof w === 'string' ? w : TU_WO; return tuPg('<div class="tu-r"><h2 class="lf-h1" style="margin-bottom:2px">Today</h2><small style="color:var(--dim)">2 of 4 this week</small></div><div class="tu-hw">' + 'MTWTFSS'.split('').map(function (q, i) { return '<span' + (i < 2 ? ' class="is-on"' : i === 2 ? ' class="is-now"' : '') + '>' + q + '<i></i></span>'; }).join('') + '</div><div class="tu-hd"><b>' + w + '</b><button type="button" class="lf-go" tabindex="-1"><span>Start workout</span></button><div class="tu-hl"><small data-q="cardio">Log cardio</small></div></div>', 'home'); }
+function tuHome(w) { w = typeof w === 'string' ? w : TU_WO; return tuPg('<div class="tu-r"><h2 class="lf-h1" style="margin-bottom:2px">Today</h2><small style="color:var(--dim)">2 of 4 this week</small></div><div class="tu-hw">' + 'MTWTFSS'.split('').map(function (q, i) { return '<span' + (i < 2 ? ' class="is-on"' : i === 2 ? ' class="is-now"' : '') + '>' + q + '<i></i></span>'; }).join('') + '</div><div class="tu-hd"><b>' + w + '</b><button type="button" class="lf-go" tabindex="-1"><span>Start workout</span></button><div class="tu-hl"><small data-q="cardio" class="tu-cq"><i class="cd-ln" style="--v:.72;--r:19px"></i>' + LF_CDI + '</small></div></div>', 'home'); }
 function tuQuick() { return tuPg('<h2 class="lf-h1">Quick actions</h2><div class="lf-q2">' + Object.keys(TU_Q).map(function (k) { return '<div class="lf-q2b" data-q="' + k + '">' + tuSvg(TU_Q[k]) + '<b>' + k + '</b></div>'; }).join('') + '</div>', 'lib'); }
 function tuSh(t, h, c) { return '<div class="tu-sh ' + (c || '') + '"><b>' + t + '</b>' + h + '</div>'; }
 /* a sheet already open over a page: the page is the real one it comes up over, dimmed */
@@ -15031,9 +15132,10 @@ function tuAll() {
       step('Swap it', 'Tap the sliders, then Swap, and pick another one.', { h: function () { return squat(0, 0); }, r: function (A) { A.press('.lf-more', 600, function () { A.add(tuMenu('Hack squat')); }); A.press('[data-i="sw"]', 2100, function () { A.drop('.tr-menu'); A.add(tuSh('Swap Hack squat', tuL('Leg press', 'Quads, glutes') + tuL('Goblet squat', 'Quads, core'))); }); A.press('[data-l="Leg press"]', 3700, function () { A.drop('.tu-sh'); A.fade('.lf-ex-n', 'Leg press'); }); } }),
       step('Move it', 'Hold an exercise, then drag it up or down.', { h: function () { return tuPg(['Hack squat', 'Leg press', 'Calf raises'].map(function (n) { return trCard(n, n, '', 0); }).join('')); }, r: function (A) { var c = A.all('.lf-ex'), h = c[1].offsetTop - c[0].offsetTop; A.T(500, function () { A.aim('.lf-ex:nth-child(2) .lf-ex-n'); }); A.T(1200, function () { A.f.classList.add('is-tap'); c[1].classList.add('is-air'); }); A.T(1900, function () { c[1].style.transform = 'translateY(' + -h + 'px) scale(1.03)'; c[0].style.transform = 'translateY(' + h + 'px)'; A.by(0, -h); }); A.T(2700, function () { A.f.classList.remove('is-tap'); A.T(250, function () { A.f.style.opacity = 0; }); c[1].classList.remove('is-air'); c[1].style.transform = 'translateY(' + -h + 'px)'; }); } }),
       step('Take it out', 'Tap the sliders, then Remove.', { h: function () { return tuPg(trCard('a', 'Hack squat', set(1, 80, 10), 0) + trCard('b', 'Leg press', set(1, 200, 12), 0), 0); }, r: function (A) { A.press('.lf-more', 600, function () { A.add(tuMenu('Hack squat')); }); A.press('[data-i="rm"]', 2100, function () { A.drop('.tr-menu'); A.T(260, function () { A.shut(A.q('.lf-ex')); }); }); } })] },
-    { k: 'cardio', ic: LF_II.run, n: 'Cardio', t: 'Log cardio', go: function () { lfGo('home'); lfActSheet(true); }, s: [
-      step('Open it', 'Tap Log cardio on Home. Trained today? Use Second session.', { h: tuHome, r: function (A) { A.press('[data-q="cardio"]', 800, function () { A.add(tuSh('Log cardio', tuKinds() + tuMins())); }); } }),
-      step('What and how long', 'Pick what you did and the minutes, then tap Log it.', { h: function () { return tuOn(tuHome(), 'Log cardio', tuKinds() + tuMins() + tuBtn('Log it', 'go')); }, r: function (A) { A.press('[data-k="run"] i', 600, function () { A.q('[data-k="run"]').classList.add('is-on'); }); A.press('.tu-m span:nth-child(2)', 1900, function () { A.q('.tu-m span:nth-child(2)').classList.add('is-on'); }); A.press('[data-b="go"]', 3200, function () { A.add(tuSay('Run logged')); }); } })] },
+    { k: 'cardio', ic: LF_II.run, n: 'Cardio', t: 'Time your cardio', go: function () { lfGo('home'); lfCardio(); }, s: [
+      step('Pick one', 'Tap the ring by Start and pick one. Trained today? Use Second session.', { h: tuHome, r: function (A) { A.press('[data-q="cardio"]', 800, function () { A.add(tuSh('Cardio', tuKinds())); }); A.press('[data-k="run"] i', 2300, function () { A.q('[data-k="run"]').classList.add('is-on'); }); } }),
+      step('Tap the ring', 'Tap it as you start. It fills as you go, and a full ring is an hour.', { h: function () { return tuCdRing(''); }, r: function (A) { A.press('.tu-cr', 900, function () { A.q('.tu-cr b').textContent = '0:00'; A.q('.tu-cr .cd-ln').style.opacity = 1; A.q('.tu-crw').textContent = 'Tap to finish'; }); ['0:01', '0:02'].forEach(function (t, i) { A.T(1900 + i * 1000, function () { A.q('.tu-cr b').textContent = t; }); }); } }),
+      step('Finish', 'Tap it again, then Finish. The time you did is logged.', { h: function () { return tuCdRing('31:20', .522); }, r: function (A) { A.press('.tu-cr', 700, function () { A.q('.tu-crf').classList.add('is-on'); A.q('.tu-crw').textContent = ''; }); A.press('[data-b="go"]', 2200, function () { A.add(tuSay('Run logged')); }); } })] },
     { k: 'prog', ic: TU_Q.Progress, n: 'Progress', t: 'See your progress', go: function () { lfGo('lib'); lfProgressSheet(); }, s: [
       step('Open Progress', 'Tap the four squares at the bottom, then Progress.', tuFrom('Progress', tuSh('Progress', '<div class="tu-sum"><div><b>16</b>going up</div><div><b>4</b>stuck</div><div><b>1</b>holding</div></div>'))),
       step('What is going up', 'Tap Going up or Stuck to see which lifts.', { h: function () { return tuOn(tuQuick(), 'Progress', '<div class="tu-sum"><div><b>16</b>going up</div><div><b>4</b>stuck</div><div><b>1</b>holding</div></div><div style="height:9px"></div>' + tuFd('Going up', 16, 'up') + '<div class="tu-x"></div>' + tuFd('Stuck', 4, 'st')); }, r: function (A) { A.press('[data-b="up"]', 700, function () { A.q('[data-b="up"]').classList.add('is-open'); A.q('.tu-x').innerHTML = [['Hack squat', 'Up from 145 \u00d7 10', '+8%'], ['Bench press', 'Up from 95 \u00d7 8', '+6%']].map(function (r) { return tuL(r[0], r[1], '<em class="is-up">' + r[2] + '</em>'); }).join(''); A.q('.tu-x').classList.add('is-open'); }); } }),
@@ -15103,7 +15205,7 @@ function tuCyAll(step) {
 }
 function tuSet(A, v) { var n = A.q('[data-k="cramps"]'); if (!n) return; n.classList.toggle('is-on', !!v); $('em', n).textContent = v; }
 function tuKinds() { return '<div class="tu-ic">' + ['tread', 'stair', 'run', 'bike', 'row', 'ell', 'swim', 'tree'].map(function (k, i) { return '<span data-k="' + k + '"><i>' + lfIi(k) + '</i>' + ['Treadmill', 'Stairs', 'Run', 'Bike', 'Rower', 'Elliptical', 'Swim', 'Walk'][i] + '</span>'; }).join('') + '</div>'; }
-function tuMins() { return '<div class="tu-m">' + ['20', '30', '45', '60', 'Other'].map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>'; }
+function tuCdRing(t, v) { return tuPg('<h2 class="lf-h1" style="margin:0">Run</h2><div class="tu-cr"><i class="cd-ln" style="--v:' + (v || 0) + ';--r:74px;--w:2.4px;opacity:' + (v ? 1 : 0) + '"></i><b class="lf-num">' + t + '</b></div><small class="tu-crw">' + (t ? 'Tap to finish' : 'Tap to start') + '</small><div class="tu-crf">' + tuBtn('Finish', 'go') + '</div>', 0); }
 function tuHist() { return tuL(TU_WO, 'Mon 26 Oct \u00b7 15 sets', '<em>13.4k</em>', 'w1') + tuL('Chest &amp; back', 'Sat 24 Oct \u00b7 12 sets', '<em>6.5k</em>') + tuL('Pull', 'Thu 22 Oct \u00b7 12 sets', '<em>6.3k</em>'); }
 function tuCal() { var h = 'MTWTFSS'.split('').map(function (d) { return '<u>' + d + '</u>'; }).join('') + '<span class="is-n"></span><span class="is-n"></span><span class="is-n"></span>'; for (var d = 1; d <= 25; d++) h += '<span data-d="' + d + '"' + (d % 7 === 4 ? ' class="is-r"' : d > 21 ? ' class="is-n"' : '') + '>' + d + '</span>'; return '<div class="tu-cal">' + h + '</div>'; }
 function tuRing(m) {
@@ -24882,13 +24984,15 @@ function lfRender() {
   if (typeof lfRowRefresh === 'function') lfRowRefresh();
   lfCyRemSync(); lfNtSync(); clearTimeout(lfCyRemT); lfCyRemT = setTimeout(lfCyRecapSoon, 1100);
   var live = $('#lfLive');
-  var showLive = !!act && !sessSheet; lfFadeTo(live, showLive);
+  var showLive = act ? !sessSheet : !!cdLive && !cdPg; lfFadeTo(live, showLive);
   document.body.classList.toggle('lf-has-live', showLive);
   if (act) { live.innerHTML = '<span class="lf-rec" aria-hidden="true"></span><span></span><em></em>'; $('span:nth-child(2)', live).textContent = act.n || 'Workout'; live.setAttribute('aria-label', 'Resume ' + (act.n || 'workout')); lfTick(); }
+  else if (cdLive) { live.innerHTML = '<span class="lf-rec" aria-hidden="true"></span><span></span><em></em>'; $('span:nth-child(2)', live).textContent = CARDIO_N[cdLive.k]; live.setAttribute('aria-label', 'Back to your ' + CARDIO_N[cdLive.k].toLowerCase()); cdBar(); }
 }
 $$('.lf-bar button').forEach(function (b) { b.addEventListener('click', function () { lfGo(b.dataset.v); }); });
-$('#lfLive').addEventListener('click', lfOpenSession);
-setInterval(function () { if (act && !sessSheet) lfTick(); }, 1000);
+function cdBar() { var e = $('#lfLive em'); if (e && cdLive) e.textContent = fmtClock(Math.max(0, Date.now() - cdLive.s)); }
+$('#lfLive').addEventListener('click', function () { if (act) lfOpenSession(); else if (cdLive) cdPage(); });
+setInterval(function () { if (act && !sessSheet) lfTick(); else if (cdLive && !cdPg) cdBar(); }, 1000);
 
 /* BADGES ARRIVING ON A RECORD THAT ALREADY HAS HISTORY are not a dozen
    announcements: whatever was won before is counted as seen, quietly. */
@@ -24932,7 +25036,7 @@ lfHello(function (seen) { if (!lfStkHi()) setTimeout(lfNtAsk, seen ? 1500 : 900)
 /* An open counts for the board, a beat after the first paint. */
 if (FRS.on) setTimeout(frPush, 1500);
 /* A workout left open when the app was closed comes back up where it was. */
-if (act) lfOpenSession();
+if (act) lfOpenSession(); else if (cdLive) cdPage();
 document.addEventListener('visibilitychange', function () {
   if (document.hidden || !act) return;
   if (!sessSheet) { lfOpenSession(); return; }

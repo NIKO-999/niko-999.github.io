@@ -89,6 +89,14 @@ Single-file apps that share a design system:
   stronger one. A finished exercise goes to the bottom in the same movement that
   brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
+  CARDIO IS A RING YOU TAP, AND IT IS TIMED, on request ("this way it's like you actually have to do it"): the ring
+  by Start on Home, pick what it is, tap the ring to start, tap it again and Finish (`lfCardio`, `cdPage`, `.cdr`,
+  `lift.cdlive.v1`). No minutes are typed for it any more. The ring is SOLVA FOOD'S OWN, on request, the new one of 28 December (a thin line of light, white at its head: `cdDraw` is its `fuRingDraw`; the thick one before it was pointed out as "the old one"), and
+  IT IS NEVER FULL TO START WITH, on request: it fills with how long you have been going, an hour the whole way round as
+  on a clock, and past that it goes round again over the first. It is drawn once a second; the pulse round it is
+  transform and opacity. Under a minute is not logged. The time comes off the moment it was started, so it is right with
+  the phone locked or the app closed. A workout and cardio are never both running. Cardio put inside a workout, and one
+  on a day gone by, are still typed (`lfCardioPick`), as is a class (`lfActSheet`).
   TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
   middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
   An icon on You opens twelve icons, and for a woman a row of three more on the cycle, on request (find your way

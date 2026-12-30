@@ -1,4 +1,4 @@
-/* The screens that are icons: Quick actions, You, the exercise menu, Log cardio, Log a class and the
+/* The screens that are icons: Quick actions, You, the exercise menu, Cardio, Log a class and the
    cycle log. And holding an exercise to move it, driven with a real touch, because a mouse never scrolls. */
 const { chromium, chrome, BASE } = require('./lib.js');
 let pass = 0, fail = 0;
@@ -42,12 +42,8 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
   ok('and each still says how it stands', /^\d+ of \d+$/.test(await a.p.textContent('#lfBadges em')) && await a.p.textContent('#lfHealthRow em') === 'Connect' && /^Badges, \d+ of/.test(await a.p.getAttribute('#lfBadges', 'aria-label')));
   for (const [id, t] of [['#lfBadges', 'Badges'], ['#lfRowCycle', 'Cycle tracking'], ['#lfTheme', 'Appearance'], ['#lfSet', 'Settings']]) { await a.tap(id); ok(`${t} opens from its icon`, await a.top() === t, await a.top()); await a.tap('.lf-sheet.is-up .lf-x'); }
 
-  await a.nav('home'); await a.tap('#lfCdq'); const cd = await a.grid('#lfAcK');
-  ok('Log cardio is twelve icons, and how long is one row', cd.n === 12 && cd.ic && !cd.small && (await a.p.$$eval('#lfAcM button', (l) => l.map((e) => e.textContent))).join() === '20,30,45,60,Other' && await a.p.evaluate(() => new Set([...document.querySelectorAll('#lfAcM button')].map((e) => e.offsetTop)).size) === 1, cd);
-  ok('there is no box for minutes until Other is pressed, and nothing to log yet', await a.p.locator('#lfAcOwn').isHidden() && await a.p.locator('#lfAcGo').isDisabled());
-  await a.tap('#lfAcK [data-k="swim"]'); await a.tap('#lfAcM [data-m="own"]'); await a.p.fill('#lfAcMin', '75'); await a.tap('#lfAcGo');
-  const sw = (await a.rec()).wo.slice(-1)[0]; ok('seventy-five minutes of swimming is logged as that', sw.n === 'Swim' && sw.cd.k === 'swim' && sw.cd.m === 75, sw);
-  await a.p.evaluate(() => { const u = document.querySelector('.lf-toast button'); if (u) u.click(); }); await a.p.waitForTimeout(400);
+  await a.nav('home'); await a.tap('#lfCdq'); const cd = await a.grid('#lfCdK');
+  ok('Cardio is twelve icons and nothing else: no minutes to type and nothing to log', cd.n === 12 && cd.ic && !cd.small && await a.p.locator('.lf-sheet.is-up input, .lf-sheet.is-up .lf-btn').count() === 0, cd); await a.tap('.lf-sheet.is-up .lf-x');
   await a.nav('lib'); await a.tap('#lfActOpen'); const cl = await a.grid('#lfAcK'); ok('Log a class is twelve more, each with its full name for a screen reader', cl.n === 12 && cl.ic && await a.p.getAttribute('#lfAcK [data-k="reformer"]', 'aria-label') === 'Reformer Pilates', cl); await a.tap('.lf-sheet.is-up .lf-x');
 
   await a.nav('home'); await a.tap('#lfCyPlus'); await a.tap('.lf-cy-fl [data-f="3"]'); await a.tap('.lf-cy-sx [data-x="cramps"]'); await a.tap('.lf-cy-sx [data-x="tired"]'); await a.tap('.lf-cy-sx [data-x="tired"]');
@@ -77,7 +73,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
   ok('and a tap still opens it', await a.p.evaluate((i) => !document.querySelectorAll('#lfExList .lf-ex')[i].classList.contains('is-fold'), 2)); await a.c.close();
 
   const s = await open({ app: 1, w: 320, h: 568 }); const at320 = [];
-  await s.nav('you'); at320.push(await s.grid('#lfMenu')); await s.nav('home'); await s.tap('#lfCdq'); at320.push(await s.grid('#lfAcK')); await s.tap('.lf-sheet.is-up .lf-x'); await s.tap('#lfGo'); await s.tap('.lf-ex .lf-more', true); at320.push(await s.grid('#lfExMenu'));
+  await s.nav('you'); at320.push(await s.grid('#lfMenu')); await s.nav('home'); await s.tap('#lfCdq'); at320.push(await s.grid('#lfCdK')); await s.tap('.lf-sheet.is-up .lf-x'); await s.tap('#lfGo'); await s.tap('.lf-ex .lf-more', true); at320.push(await s.grid('#lfExMenu'));
   ok('on the smallest iPhone every icon is on the screen and 44 high', at320.every((g) => g.n && !g.small && !g.out), at320.map((g) => [g.n, g.small, g.out])); await s.c.close();
   ok('no page errors', !errors.length, errors.slice(0, 3));
   await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

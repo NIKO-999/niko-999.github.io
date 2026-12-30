@@ -815,16 +815,35 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     };
     const { c, page } = await mk('dark');
     const door = await page.evaluate(() => { const b = document.querySelector('#lfCdq'); if (!b) return null; const r = b.getBoundingClientRect(), t = document.querySelector('#lfPick').getBoundingClientRect(); return { h: r.height, x: r.right, w: innerWidth, hit: document.elementFromPoint(t.left + 20, t.top + t.height / 2).id }; });
-    ok('Home offers Log cardio on the Today line, 44 high, without covering the workout name', !!door && door.h >= 44 && door.x <= door.w && door.hit === 'lfPick', door);
+    ok('Home offers Cardio on the Today line, 44 high, without covering the workout name', !!door && door.h >= 44 && door.x <= door.w && door.hit === 'lfPick', door);
     if (door) {
       await page.click('#lfCdq'); await page.waitForTimeout(500);
-      await page.click('#lfAcK [data-k="run"]'); await page.click('#lfAcM .lf-pill[data-m="30"]'); await page.click('#lfAcGo'); await page.waitForTimeout(800);
+      await page.click('#lfCdK [data-k="run"]'); await page.waitForTimeout(600);
+      /* IT HAS TO BE DONE, on request: one hollow ring, tapped to start and tapped again for Finish. The clock here stands still, so half an hour is taken off the start it wrote down */
+      const cdS = () => page.evaluate(() => { const c = document.querySelector('.cdr'), l = localStorage.getItem('lift.cdlive.v1'), b = document.querySelector('#lfLive'); return { st: c && c.dataset.st, n: c && c.querySelector('.cdr-n').textContent, at: c && +c.dataset.at, lap: c && c.dataset.lap || '', live: l && JSON.parse(l), bar: b && !b.hidden && b.textContent, wo: JSON.parse(localStorage.getItem('lift.v1')).wo.length, t: (document.querySelector('.lf-toast span') || {}).textContent }; });
+      const c0 = await cdS(), look = await page.evaluate(() => { const e = document.querySelector('#lfCdR'), r = e.getBoundingClientRect(), a = document.querySelector('.cdr').getAnimations({ subtree: true }).map((x) => x.effect.getKeyframes().flatMap((k) => Object.keys(k))).flat().filter((k) => !/^(offset|easing|composite|computedOffset|transform|opacity)$/.test(k)); return { w: r.width, h: r.height, mid: Math.abs(r.left + r.width / 2 - innerWidth / 2), moves: document.querySelector('.cdr').getAnimations({ subtree: true }).length, at: document.querySelector('.cdr').dataset.at, arc: (() => { const c = document.querySelector('.cdr-c'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i + 3] > 150) n++; return n; })(), odd: a, seen: getComputedStyle(document.querySelector('.cdr-n')).opacity, fin: getComputedStyle(document.querySelector('#lfCdFin')).visibility }; });
+      ok('picked, it is one round ring in the middle with nothing in it, pulsing by transform and opacity alone, empty, and nothing has started', c0.st === 'off' && !c0.live && look.w === look.h && look.w > 200 && look.mid < 1.5 && look.moves >= 4 && look.at === '0.0000' && look.arc === 0 && !look.odd.length && look.seen === '0' && look.fin === 'hidden', [c0, look]);
+      await page.click('#lfCdR'); await page.click('#lfCdR'); await page.waitForTimeout(500); const c1 = await cdS();
+      ok('a tap starts it, and the second half of a double tap does not ask to finish', c1.st === 'on' && c1.live && c1.live.k === 'run' && c1.live.d === '2026-12-17' && c1.n === '0:00', c1);
+      await page.waitForTimeout(700); await page.click('#lfCdR'); await page.waitForTimeout(400); await page.click('#lfCdFin'); await page.waitForTimeout(600); const c2 = await cdS();
+      ok('finished inside a minute it says so and logs nothing', !c2.st && !c2.live && c2.wo === 0 && /Under a minute/.test(c2.t || ''), c2);
+      await page.click('#lfCdq'); await page.waitForTimeout(500); await page.click('#lfCdK [data-k="run"]'); await page.waitForTimeout(600); await page.click('#lfCdR'); await page.waitForTimeout(300);
+      await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('lift.cdlive.v1')); o.s -= 30 * 60000 + 9000; localStorage.setItem('lift.cdlive.v1', JSON.stringify(o)); }); await page.reload(); await page.waitForTimeout(1500); const c3 = await cdS();
+      ok('the app closed and opened again comes back up on the ring with the time still right, and the ring half full for half an hour', c3.st === 'on' && c3.n === '30:09' && !c3.bar && Math.abs(c3.at - .5025) < .001 && !c3.lap, c3);
+      await page.click('.lf-sheet.is-cdr .lf-x'); await page.waitForTimeout(600); const c4 = await cdS(); await page.click('#lfPick'); await page.waitForTimeout(500); if (await page.locator('.lf-li').count()) await page.click('.lf-sheet.is-up .lf-x'); await page.waitForTimeout(400);
+      await page.click('#lfGo'); await page.waitForTimeout(700); const c5 = await cdS(), ses = await page.locator('.lf-session').count();
+      ok('put away it waits in the bar, still going', !c4.st && /^Run30:09$/.test(c4.bar || '') && !!c4.live, c4);
+      ok('Start Workout comes back to it first, and starts no workout over it', c5.st === 'on' && ses === 0 && /Finish your cardio first/.test(c5.t || ''), [c5, ses]);
+      await page.waitForTimeout(500); await page.click('#lfCdR'); await page.waitForTimeout(450); const c6 = await cdS(); await page.click('#lfCdKeep'); await page.waitForTimeout(750); const c7 = await cdS();
+      ok('tapped again it offers Finish, and Keep going takes that back', c6.st === 'ask' && await page.evaluate(() => getComputedStyle(document.querySelector('#lfCdFin')).visibility) === 'hidden' && c7.st === 'on' && c7.wo === 0, [c6, c7]);
+      await page.click('#lfCdR'); await page.waitForTimeout(450); await page.click('#lfCdFin'); await page.waitForTimeout(300); const c8 = await cdS(); await page.waitForTimeout(3400); const c9 = await cdS();
+      ok('Finish logs it once, shows the minutes, and goes back to Home by itself', c8.st === 'done' && c8.wo === 1 && !c8.live && !c9.st && c9.wo === 1 && !c9.bar && /Run logged/.test(c9.t || ''), [c8, c9]);
     }
     const w = await page.evaluate(() => JSON.parse(localStorage.getItem('lift.v1')).wo);
     ok('cardio on its own is saved as a workout of cardio, with no sets and no class', w.length === 1 && w[0].n === 'Run' && !!w[0].cd && w[0].cd.k === 'run' && w[0].cd.m === 30 && !w[0].ac && w[0].x.length === 0, w);
     const h1 = await page.evaluate(() => ({ wk: (document.querySelector('#lfHome').innerText.match(/(\d+) of (\d+) this week/) || []).slice(1).join(' / '), t: document.querySelector('#lfPick').textContent, sub: document.querySelector('.lf-today .lf-sub').textContent, chips: document.querySelector('.lf-chips') && document.querySelector('.lf-chips').textContent, done: !!document.querySelector('#lfDone'), door: !!document.querySelector('#lfCdq'), re: !!document.querySelector('#lfHmResume'), cd: document.querySelector('.lf-cd-wk .lf-num').textContent }));
     ok('it counts toward the week, marks the day done, and reads in minutes', h1.wk === '1 / 3' && h1.t === 'Run' && /Cardio/.test(h1.sub) && /30 min/.test(h1.chips || '') && !/sets/.test(h1.chips || '') && h1.done && h1.cd === '30 min this week', h1);
-    ok('and there is no Resume for it, nor a second Log cardio beside Completed', !h1.door && !h1.re, h1);
+    ok('and there is no Resume for it, nor a second Cardio beside Completed', !h1.door && !h1.re, h1);
     await page.reload(); await page.waitForTimeout(1500);
     ok('it survives a reload', (await page.evaluate(() => (JSON.parse(localStorage.getItem('lift.v1')).wo[0] || {}).cd || {})).m === 30);
     if (await page.locator('#lfPick').count()) await page.click('#lfPick');
@@ -835,7 +854,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const again = page.locator('#lfAgain');
     if (await again.count()) await again.click();
     await page.waitForTimeout(500);
-    ok('Second session offers cardio as well', await page.locator('.lf-li', { hasText: 'Log cardio' }).count() === 1);
+    ok('Second session offers cardio as well', await page.locator('.lf-li', { hasText: 'Timed as you go' }).count() === 1);
     await c.close();
 
   }
