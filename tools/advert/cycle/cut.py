@@ -40,7 +40,7 @@ def end(o,t):
         if e>0: w=place(lay,540,cy+px/2+y-100+13*(1-e)**2,lay[0].size[0]/2); bl=9*(1-e)**1.5; w=np.stack([soft(w[...,c],bl) for c in range(4)],2)*e; o=o*(1-w[...,3:])+w[...,:3]*.97
     return o
 if __name__=='__main__':
-    for f in range(F0,min(F1,int(T*FPS)),ST):
+    for f in range(F0,min(F1,round(T*FPS)),ST):
         p=f'{OUT}/{f:04d}.jpg'
         if os.path.exists(p): continue
         t=f/FPS; a=shot(f)
