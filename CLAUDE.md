@@ -94,7 +94,7 @@ Single-file apps that share a design system:
   `lift.cdlive.v1`). No minutes are typed for it any more. The ring is SOLVA FOOD'S OWN, on request, the new one of 28 December (a thin line of light, white at its head: `cdDraw` is its `fuRingDraw`; the thick one before it was pointed out as "the old one"), and
   IT IS NEVER FULL TO START WITH, on request: it fills with how long you have been going, an hour the whole way round as
   on a clock, and past that it goes round again over the first. It is drawn once a second; the pulse round it is
-  transform and opacity. Under a minute is not logged. The time comes off the moment it was started, so it is right with
+  transform and opacity. Under a minute is not logged. DISCARD, on request, is beside Keep going under Finish (`#lfCdDrop`) and asks on the red light. The time comes off the moment it was started, so it is right with
   the phone locked or the app closed. A workout and cardio are never both running. Cardio put inside a workout, and one
   on a day gone by, are still typed (`lfCardioPick`), as is a class (`lfActSheet`). Finished, the minutes stay up with
   Share and Done under them.
