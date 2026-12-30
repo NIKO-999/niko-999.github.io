@@ -591,7 +591,7 @@ Single-file apps that share a design system:
   Download today are ONLY ON THE LAST ONE, never on the way through.
   The App Store photos are ten in ember (`tools/appstore/make.sh`, its README has the choices),
   redone on 30 December 2026 off a film of another app's being fixed: one real thing comes out of
-  each, a 3D plate on the first is drawn in light on the last, and the last is a real review, word
+  each, the coach's number in the app's sand on the first and the icon coming out of it on the last (never a weight plate, on request), and the last is a real review, word
   for word, never a made up one. No badges, on request. They show the new look, so they go up
   with the update that has it. The 3D Watch is `tools/watch/watch.py`, silver on request.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by

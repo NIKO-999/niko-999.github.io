@@ -7,11 +7,11 @@ Ten, redone on 30 December 2026: "Fix our screenshots for Solva", with a film of
 | There | Here |
 |---|---|
 | Two background colours, turn about | Black lit from the foot, then black with a light behind the thing. Never all orange, on request |
-| One real thing in a hand | A 20 KG plate with Solva on it (`plate.py`), running off the first photo onto the second |
+| One real thing in a hand | What the coach says to lift, in the app's own sand (`sand.py`), blowing off the first photo onto the second. **Never a weight plate:** one with Solva on it was made and turned down ("Not a weight plate") |
 | Headlines that look printed | Two lines: the first white, the word that matters as wide as the photo, in the app colour |
 | Things come out of the phone | The set ticked, the days of a split, the cycle and its symptoms, the lifts, the rings |
 | End on a real review | "Best gym tracking app!", five stars, off the Australian App Store. **Real, word for word. Never write one** |
-| The first thing drawn again at the end | The same plate as one line of light |
+| The first thing drawn again at the end | The same sand, with the app's icon coming clean out of it |
 
 - **The order** is the five best features first (`docs/BEST-FEATURES.md`): training twice, splits, the cycle, progress, friends. Then the Watch, the streak, sharing and the review.
 - **Everything off the app is the app's own screen**, over an invented record (`screens.js`), cut out and made larger, never drawn again (`cut` in `store.js`).
