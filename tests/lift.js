@@ -1113,7 +1113,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfBadges .lf-coin[data-b="wo10"]'); await page.waitForTimeout(60);
     ok('it opens at once, its picture holding the stage while the live award is built', await page.locator('.lf-cv .lf-cv-ph, .lf-cv canvas.is-on').count() >= 1);
     await page.waitForTimeout(1500);
-    ok('a coin opens on its own screen, to spin', await page.locator('.lf-cv').count() === 1 && /10 workouts/.test(await page.textContent('.lf-cv')) && /Earned Mon 26 Oct/.test(await page.textContent('.lf-cv'))
+    ok('a coin opens on its own screen, to spin', await page.locator('.lf-cv').count() === 1 && /10 workouts/.test(await page.textContent('.lf-cv')) && await page.textContent('.lf-cv-d') === 'Earned 26 October 2026' && !/Earned/.test(await page.textContent('.lf-cv p'))
       && await page.locator('.lf-cv-stage canvas, .lf-cv-stage.is-flat').count() >= 1);
     /* EVERY BADGE KEEPS TURNING: long after the opening spin has settled the picture is still moving */
     if (await page.locator('.lf-cv-stage canvas').count()) {
