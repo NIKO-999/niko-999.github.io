@@ -3573,7 +3573,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .cdr-n { position: relative; font-size: min(58px, 14.9vw); font-weight: 650; line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; transition: opacity .35s, transform .5s cubic-bezier(.2, .7, .2, 1); } .cdr-n.is-long { font-size: min(46px, 11.6vw); } .cdr[data-st="off"] .cdr-n { opacity: 0; transform: scale(.82); }
 .cdr-w { height: 22px; margin: 46px 0 0; font-size: 15px; line-height: 22px; color: var(--dim); transition: opacity .3s; }
 .cdr:not([data-st="ask"]):not([data-end]) .cdr-f { pointer-events: none; } .cdr-f { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 102px; margin-top: 10px; } .cdr-f > * { opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity .3s, transform .45s cubic-bezier(.2, .7, .2, 1), visibility 0s .3s; } .cdr[data-st="ask"] .cdr-f > *, .cdr[data-end] .cdr-f > * { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; } .cdr[data-st="ask"] .cdr-f > * + *, .cdr[data-end] .cdr-f > * + * { transition-delay: .06s, .06s, 0s; }
-.cdr-f .lf-btn { width: 100%; max-width: 340px; min-height: 50px; } .cdr-f .cdr-k { min-height: 44px; padding: 0 22px; font-size: 14.5px; font-weight: 500; color: var(--dim); } .cdr-f .cdr-2 { display: flex; justify-content: center; gap: 6px; } .cdr-f .cdr-k.is-bad { color: var(--bad); } .cdr[data-st="ask"] .cdr-w { opacity: 0; }
+.cdr-f .lf-btn { width: 100%; max-width: 340px; min-height: 50px; } .cdr-f .cdr-k { min-height: 44px; padding: 0 22px; font-size: 14.5px; font-weight: 500; color: var(--dim); } .cdr-f .cdr-k.is-bad { color: var(--bad); } .cdr[data-st="ask"] .cdr-w { opacity: 0; }
 /* done: the ring opens out and what you did is left in it, in sand */
 .cdr-b .cdr-s { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; pointer-events: none; } .cdr-m { position: absolute; left: 0; right: 0; bottom: 25%; text-align: center; font-size: 14px; font-weight: 500; color: var(--dim); opacity: 0; transition: opacity .5s .5s; }
 .cdr[data-st="done"] .cdr-n { opacity: 0; transform: scale(1.14); } .cdr[data-st="done"] .cdr-s, .cdr[data-st="done"] .cdr-m { opacity: 1; } .cdr[data-st="done"] .cdr-w { opacity: 0; } .cdr[data-st="done"] .cdr-p { animation-duration: 1.5s; } .cdr[data-st="done"] .cdr-g { opacity: 1; animation: none; }
@@ -5262,7 +5262,7 @@ function cdDraw(cv, f, lap, on, o) {
 function cdPage(k) {
   if (cdPg) return cdPg; k = cdLive ? cdLive.k : k; if (!CARDIO_N[k]) return null;
   var b = el('<div class="cdr" data-st="off"><button type="button" class="cdr-b" id="lfCdR"><span class="cdr-h" style="position:absolute;inset:0"><i class="cdr-p"></i><i class="cdr-p"></i><i class="cdr-g"></i><canvas class="cdr-c" aria-hidden="true"></canvas></span><b class="cdr-n" id="lfCdN" role="timer" aria-live="off">0:00</b><canvas class="cdr-s" aria-hidden="true"></canvas><span class="cdr-m"></span></button>'
-    + '<p class="cdr-w" aria-hidden="true"></p><div class="cdr-f"><button type="button" class="lf-btn is-ink" id="lfCdFin">Finish</button><div class="cdr-2"><button type="button" class="cdr-k" id="lfCdKeep">Keep going</button><button type="button" class="cdr-k is-bad" id="lfCdDrop">Discard</button></div></div></div>');
+    + '<p class="cdr-w" aria-hidden="true"></p><div class="cdr-f"><button type="button" class="lf-btn is-ink" id="lfCdFin">Finish</button><button type="button" class="cdr-k is-bad" id="lfCdDrop">Discard</button></div></div>');
   var ring = $('.cdr-b', b), num = $('.cdr-n', b), line = $('.cdr-c', b), iv = 0, up = 1, done = 0, was = '';
   function st(v) { b.dataset.st = v; $('.cdr-w', b).textContent = v === 'off' ? 'Tap to start' : v === 'on' ? 'Tap to finish' : ''; ring.setAttribute('aria-label', v === 'off' ? 'Start' : v === 'ask' ? 'Keep going' : 'Finish'); $$('.cdr-f button', b).forEach(function (q) { q.tabIndex = v === 'ask' ? 0 : -1; }); }
   function paint() { if (!cdLive || done) return; var t = fmtClock(Math.max(0, Date.now() - cdLive.s)); if (t !== was) { was = t; num.textContent = t; num.classList.toggle('is-long', t.length > 5); fill(); } }
@@ -5278,10 +5278,9 @@ function cdPage(k) {
     if (!cdLive) { if (act) return; cdAt = performance.now(); cdSet({ k: k, s: Date.now(), d: ymd(today()) }); S.ck = k; lfSave(); st('on'); run(); lfThump(); return; }
     st(b.dataset.st === 'ask' ? 'on' : 'ask'); buzz(24);
   });
-  $('#lfCdKeep', b).addEventListener('click', function () { st('on'); });
-  /* DISCARD, on request, beside Keep going and never the first thing under the ring: it asks under the red light, as a workout's does, and nothing is logged. The time runs on until it is answered */
+  /* DISCARD, on request, under Finish, where Keep going stood until it was asked to go: the ring tapped again is what carries on. It asks under the red light, as a workout's does, and nothing is logged. The time runs on until it is answered */
   $('#lfCdDrop', b).addEventListener('click', function () {
-    if (done || !cdLive) return; lfAsk('Discard your cardio?', 'The time so far goes, and there is no way back.', 'Discard', function () { if (done || !cdLive) return; done = 1; clearInterval(iv); cdSet(null); pg.close(); lfRender(); }, 'Keep going', function () { if (!done) st('on'); });
+    if (done || !cdLive) return; lfAsk('Discard your cardio?', 'The time so far goes, and there is no way back.', 'Discard', function () { if (done || !cdLive) return; done = 1; clearInterval(iv); cdSet(null); pg.close(); lfRender(); }, 'Keep it', function () { if (!done) st('on'); });
   });
   $('#lfCdFin', b).addEventListener('click', function () {
     if (done || !cdLive) return; var o = cdLive, now = Date.now(), sec = (now - o.s) / 1000, m = Math.min(600, Math.round(sec / 60)); done = 1; clearInterval(iv); cdSet(null);
