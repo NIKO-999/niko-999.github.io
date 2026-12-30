@@ -19,7 +19,6 @@ npx cap add ios
 npx @capacitor/assets generate --ios --iconBackgroundColor '#000000' --splashBackgroundColor '#000000' >/dev/null || true
 npx cap sync ios
 gem list xcodeproj -i >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
-# a high number: under the one in min.json, Solva shows nothing but its Update screen
 BUNDLE_ID=$ID TEAM_ID=0000000000 BUILD_NUMBER=99999 MARKETING_VERSION=$V ruby native/add-widgets.rb
 P=ios/App/App/Info.plist
 # OLD_START=1: the way both apps started up before, to hold the new way against (the old tools only)
@@ -32,10 +31,11 @@ Y="$HOME/Library/Developer/CoreSimulator/Devices/$D/data/Library/Preferences"; m
 xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b >/dev/null
 cd ios/App; DD="$(mktemp -d)"
 if [ -n "$TRY_SCENE" ]; then cp "$TRY_SCENE" App/SceneDelegate.swift; fi
-build() { xcodebuild build -workspace App.xcworkspace -scheme App -configuration Release -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | sort -u | head -40; tail -40 "$DD/build.log"; exit 1; }; }
+# the version goes in here, as the TestFlight build does it: without it the app says 1.0, and Solva shows nothing but its Update screen
+build() { xcodebuild build -workspace App.xcworkspace -scheme App -configuration Release -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= MARKETING_VERSION=$V CURRENT_PROJECT_VERSION=99999 > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | sort -u | head -40; tail -40 "$DD/build.log"; exit 1; }; }
 build
 echo "--- what Xcode would rather we changed"; grep -E "warning:" "$DD/build.log" | grep -v "/Pods/\|node_modules" | sed 's/.*warning:/warning:/' | sort | uniq -c | sort -rn | head -20 || true
-A=$(ls -d "$DD"/Build/Products/Release-iphonesimulator/App.app); /usr/libexec/PlistBuddy -c "Print :DTSDKName" -c "Print :MinimumOSVersion" -c "Print :UIApplicationSceneManifest" "$A/Info.plist" || true
+A=$(ls -d "$DD"/Build/Products/Release-iphonesimulator/App.app); /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :DTSDKName" -c "Print :MinimumOSVersion" -c "Print :UIApplicationSceneManifest" "$A/Info.plist" || true
 xcrun simctl install "$D" "$A"
 if [ -n "$TRY_RUN" ]; then . "$TRY_RUN"; exit 0; fi
 BAD=0
