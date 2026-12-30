@@ -36,27 +36,22 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/shots" && for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; echo "IMG ${f%.png}"; base64 -b 1000 -i "${f%.png}.jpg"; echo "END"; done
 
-  # FOR NOW: one build, five ways of starting up, each opened seven times. Built with Xcode 27 the page sometimes never learns where the clock and the home bar are
+  # FOR NOW: built with Xcode 27 the page sometimes never learns where the clock and the home bar are, or shows nothing at all. How often, and does telling it again put it right? Forty openings each, by the icon and by a link in turn
   try:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Five ways of starting up
+      - name: Many openings
         run: |
           cat > "$RUNNER_TEMP/Try.swift" <<'S'
           import UIKit
           import WebKit
           import Capacitor
 
-          class LateBridge: CAPBridgeViewController {
-              var begun = false
-              override func viewDidLoad() {}
-              override func viewIsAppearing(_ animated: Bool) { super.viewIsAppearing(animated); if !begun { begun = true; loadWebView() } }
-          }
           class LaterBridge: CAPBridgeViewController {
               var begun = false
               override func viewDidLoad() {}
@@ -64,58 +59,61 @@ jobs:
           }
           class SceneDelegate: UIResponder, UIWindowSceneDelegate {
               var window: UIWindow?
-              let way = ProcessInfo.processInfo.environment["WAY"] ?? "board-plist"
+              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+              lazy var way: String = ((try? String(contentsOf: docs.appendingPathComponent("way.txt"), encoding: .utf8)) ?? "plist").trimmingCharacters(in: .whitespacesAndNewlines)
+              var up = false
+              var bridge: UIViewController? { window?.rootViewController }
               func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
-                  if way != "board-plist", let ws = scene as? UIWindowScene {
-                      let vc: UIViewController
-                      switch way {
-                      case "late": vc = LateBridge()
-                      case "later": vc = LaterBridge()
-                      case "code": vc = CAPBridgeViewController()
-                      default: vc = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()!
-                      }
-                      let w = UIWindow(windowScene: ws); w.rootViewController = vc; window = w; w.makeKeyAndVisible()
+                  if way == "later" || way == "code", let ws = scene as? UIWindowScene {
+                      let w = UIWindow(windowScene: ws); w.rootViewController = way == "later" ? LaterBridge() : CAPBridgeViewController(); window = w; w.makeKeyAndVisible()
                   }
-                  DispatchQueue.main.asyncAfter(deadline: .now() + 6) { self.tell() }
+                  for c in options.urlContexts { _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: c.url, options: [.openInPlace: c.options.openInPlace]) }
               }
               func sceneDidBecomeActive(_ scene: UIScene) {
-                  guard way == "nudge" else { return }
-                  for t in [0.5, 2.0] { DispatchQueue.main.asyncAfter(deadline: .now() + t) {
-                      guard let vc = self.window?.rootViewController else { return }
-                      vc.additionalSafeAreaInsets.top = 1; vc.view.layoutIfNeeded()
-                      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { vc.additionalSafeAreaInsets = .zero }
-                  } }
+                  guard !up else { return }; up = true
+                  if way == "tiny" { for t in [0.5, 1.5, 3.0] { after(t) { self.again() } } }
+                  after(5) { self.tell("first") }
+                  after(8) { if self.way != "tiny" { self.again() } }
+                  after(9) { self.tell("then") }
               }
-              func tell() {
-                  let web = window?.rootViewController?.view as? WKWebView
-                  let native = "native \(web?.safeAreaInsets.top ?? -1) \(web?.safeAreaInsets.bottom ?? -1) window \(window?.safeAreaInsets.top ?? -1)"
-                  web?.evaluateJavaScript("(function(){var d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)';document.body.appendChild(d);var c=getComputedStyle(d),r='page '+c.paddingTop+' '+c.paddingBottom+' '+document.visibilityState+' '+innerHeight+' '+document.body.children.length+' '+location.pathname;d.remove();return r})()") { x, e in
-                      let f = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("tell.txt")
+              func after(_ t: Double, _ f: @escaping () -> Void) { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: f) }
+              // a hundredth of a point: nobody can see it, and it is a new figure, so it has to be sent to the page again
+              func again() { guard let v = bridge else { return }; v.additionalSafeAreaInsets.top = v.additionalSafeAreaInsets.top == 0 ? 0.01 : 0 }
+              func tell(_ when: String) {
+                  let web = bridge?.view as? WKWebView
+                  let native = "native \(web?.safeAreaInsets.top ?? -1) \(web?.safeAreaInsets.bottom ?? -1)"
+                  web?.evaluateJavaScript("(function(){var d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)';document.body.appendChild(d);var c=getComputedStyle(d),r='page '+c.paddingTop+' '+c.paddingBottom+' '+document.visibilityState+' '+innerHeight+' '+location.pathname;d.remove();return r})()") { x, e in
+                      let f = self.docs.appendingPathComponent("tell.txt")
                       let was = (try? String(contentsOf: f, encoding: .utf8)) ?? ""
                       let page = (x as? String) ?? (e?.localizedDescription ?? "nothing")
-                      try? (was + "\(self.way) \(native) \(page)\n").write(to: f, atomically: true, encoding: .utf8)
+                      try? (was + "\(when) \(native) \(page)\n").write(to: f, atomically: true, encoding: .utf8)
                   }
               }
           }
           S
           cat > "$RUNNER_TEMP/run.sh" <<'S'
+          lines() { { cat "$C" 2>/dev/null || true; } | wc -l | tr -d ' '; }
+          pic() { xcrun simctl io "$D" screenshot "$DD/x.png" >/dev/null 2>&1; sips -Z 400 -s format bmp "$DD/x.png" --out "$DD/s.bmp" >/dev/null; python3 "$LIT" "$DD/s.bmp" || true; }
           go() {
-            C="$(xcrun simctl get_app_container "$D" $ID data)/Documents/tell.txt"; kept=0
-            for n in 1 2 3 4 5 6 7; do
-              xcrun simctl terminate "$D" $ID 2>/dev/null || true; sleep 1; was=$({ cat "$C" 2>/dev/null || true; } | wc -l)
-              SIMCTL_CHILD_WAY=$1 xcrun simctl launch "$D" $ID >/dev/null
-              for i in $(seq 1 30); do [ "$({ cat "$C" 2>/dev/null || true; } | wc -l)" -gt "$was" ] && break; sleep 1; done
-              sleep 1; xcrun simctl io "$D" screenshot "$DD/x.png" >/dev/null 2>&1; sips -Z 400 -s format bmp "$DD/x.png" --out "$DD/s.bmp" >/dev/null
-              T=$(tail -1 "$C" 2>/dev/null || true); L=$(python3 "$LIT" "$DD/s.bmp" || true); echo "TRY $1 $n $L | $T"
-              case "$T $L" in *"page 0px"*|*"lit 0") if [ $kept -lt 2 ]; then cp "$DD/x.png" "$OUT/$1-$n.png"; kept=$((kept+1)); fi;; esac
+            C="$(xcrun simctl get_app_container "$D" $ID data)/Documents/tell.txt"; echo "$1" > "$(dirname "$C")/way.txt"
+            for n in $(seq 1 $2); do
+              xcrun simctl terminate "$D" $ID 2>/dev/null || true; sleep 1; was=$(lines)
+              if [ $((n % 2)) = 0 ]; then by=link; xcrun simctl openurl "$D" "$LINK://hello"; else by=icon; xcrun simctl launch "$D" $ID >/dev/null; fi
+              for i in $(seq 1 25); do [ "$(lines)" -gt "$was" ] && break; sleep 1; done
+              T=$(tail -1 "$C" 2>/dev/null || true); L=$(pic); bad=""
+              case "$T $L" in *"page 0px"*|*"lit 0"*) bad=1; [ $kept -lt 9 ] && { cp "$DD/x.png" "$OUT/$1-$n-first.png"; kept=$((kept+1)); };; esac
+              echo "TRY $1 $n $by $L | $T"
+              if [ -n "$bad" ]; then
+                for i in $(seq 1 25); do [ "$(lines)" -gt $((was+1)) ] && break; sleep 1; done; sleep 1
+                L=$(pic); cp "$DD/x.png" "$OUT/$1-$n-then.png"; echo "TRY $1 $n $by THEN $L | $(tail -1 "$C")"
+              fi
             done
-            xcrun simctl io "$D" screenshot "$OUT/$1-last.png" >/dev/null 2>&1 || true
           }
-          xcrun simctl launch "$D" $ID >/dev/null; sleep 25
-          go board-plist
+          kept=0; xcrun simctl launch "$D" $ID >/dev/null; sleep 25
+          go plist 44; go tiny 44
           /usr/libexec/PlistBuddy -c "Delete :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneStoryboardFile" App/Info.plist
           build; xcrun simctl install "$D" "$A"
-          go board; go code; go late; go later; go nudge
+          go later 24; go code 24
           S
           TRY_SCENE="$RUNNER_TEMP/Try.swift" TRY_RUN="$RUNNER_TEMP/run.sh" bash ios-wrapper/native/opens-check.sh food "$RUNNER_TEMP/shots"
       - name: The pictures, in the log
