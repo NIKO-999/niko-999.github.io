@@ -1,6 +1,6 @@
 """IN TUNE, SOLVA'S CYCLE FILM: one unbroken shot. Sand lies scattered on black glass. A low note sounds and the glass shivers under it: the sand walks into one figure, then another, the way it does on any plate
    that is played to, and when the note comes into tune it is one ring: the app's own, day 26 of 28. The ring lifts and is the eight things you can log, going round. Cramps comes forward and lands on its own button, the coach
-   answers, and the weight that was going to be 62.5 shivers and is 60. Then the days go round, and on day 12 it is 65, which winds up and is the icon.
+   answers, and the weight that was going to be 62.5 shivers and is 60. Then the days go round, and on day 12 it is 65. That falls back on to the glass, the note comes again, and the last figure the sand walks into is the icon.
    python tune.py W H SPP out first last step"""
 import sys,time,os,json,gzip; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.dirname(HERE),HERE]; from grains import *; import plate
 from scipy.interpolate import Akima1DInterpolator as Aki
@@ -15,7 +15,7 @@ CLIP,CLAST=7.6,833; WAKE=8.0; UP=10.9; ROUND=12.5; FRONT=15.2; LAND=16.9; P1,P2=
 # ---- the phone, lying on its back
 def mt(name,col,me,ro,spec=.5):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*lin(col),1); b.inputs['Metallic'].default_value=me or 0; b.inputs['Roughness'].default_value=ro if ro is not None else .5; b.inputs['Specular IOR Level'].default_value=spec; return m
-scr=None
+scr=None; BODY=[]
 for k,m in enumerate(json.load(gzip.open(HERE+'/../food/phone.json.gz'))):
     if m['tr'] and m['which']!='screen': continue
     V=np.array(m['p'],np.float32).reshape(-1,3); F=np.array(m['i']).reshape(-1,3)
@@ -24,7 +24,7 @@ for k,m in enumerate(json.load(gzip.open(HERE+'/../food/phone.json.gz'))):
     me=bpy.data.meshes.new('p%d'%k); me.from_pydata(V.tolist(),[],F.tolist()); me.update(); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.normals_split_custom_set_from_vertices(np.array(m['n'],np.float32).reshape(-1,3).tolist())
     o=bpy.data.objects.new('p%d'%k,me); bpy.context.collection.objects.link(o)
     if m['which']=='screen': scr=o; GZ=float(V[:,2].max())
-    else: me.materials.append(mt('m%d'%k,m['col'] or '#000000',m.get('me'),max(.06,m.get('ro') or .2)))
+    else: BODY.append(mt('m%d'%k,m['col'] or '#000000',m.get('me'),max(.06,m.get('ro') or .2))); me.materials.append(BODY[-1])
 PX=lambda x,y:np.array([x/402-.5,(.5-y/870)*2.163]); RC=PX(201,269); RR=104/402                                    # the ring on the glass, where the app has it
 sm_=bpy.data.materials.new('screen'); sm_.use_nodes=True; nt=sm_.node_tree; B=nt.nodes['Principled BSDF']; B.inputs['Base Color'].default_value=(.002,.002,.002,1); B.inputs['Roughness'].default_value=.09; B.inputs['Specular IOR Level'].default_value=.38
 N_=lambda ty,**k:(lambda n:([setattr(n,a,v) for a,v in k.items()],n)[1])(nt.nodes.new(ty)); L_=nt.links.new
@@ -47,7 +47,7 @@ def screen(i,gain,ang,edge,soft,floor,woke,ft=-9,mid=(0,0)):
 # ---- the sand: the same grains from the plate to the icon
 r=np.random.default_rng(12); g4=np.random.default_rng(44); Q_=float(os.environ.get('NQ',1)); NR,NX=int(32000*Q_),int(34000*Q_); N=NR+NX; ring=np.arange(N)<NR
 # the plate. It is played from the start of the film, a sixtieth of a second at a time, so every machine that draws a part of it has the same sand
-c_=lambda n:np.cos(n*plate.A); FG=plate.fields([plate.J(6,15.5)*c_(6)-.62*plate.J(0,11.8),plate.J(8,21)*c_(8)+.55*plate.J(0,17)]); RF=(np.clip((np.hypot(plate.X,plate.Y)-RR)/.035,-1.4,1.4)).astype(np.float32); _gy,_gx=np.gradient(RF,plate.G,plate.G); FG.append((RF,_gx.astype(np.float32),_gy.astype(np.float32)))
+c_=lambda n:np.cos(n*plate.A); FG=plate.fields([plate.J(6,15.5)*c_(6)-.62*plate.J(0,11.8),plate.J(8,21)*c_(8)+.55*plate.J(0,17)]); RF=(np.clip((np.hypot(plate.X,plate.Y)-RR)/.035,-1.4,1.4)).astype(np.float32); _q=np.hypot(plate.X,plate.Y)+1e-4; FG.append((RF,(28*plate.X/_q).astype(np.float32),(28*plate.Y/_q).astype(np.float32)))      # everywhere off the ring it knows the way to it, however far
 TUNED=7.3; NF_=int(TUNED*30)+4
 def loud(t): return .10*ss(.1,.6,t)+.30*ss(.6,1.4,t)+.50*ss(1.5,2.5,t)*(1-.45*ss(2.8,3.3,t))+.45*ss(3.4,3.8,t)*(1-.6*ss(4.9,5.3,t))*1.0+.55*ss(5.45,5.8,t)*(1-ss(6.3,7.2,t))-.62*ss(5.9,7.2,t)
 def play():
@@ -70,7 +70,7 @@ def plated(t):
     p=shiver(min(t,TUNED)); u=float(sm((t-7.15)/.95)); return p*(1-u)+RING*u
 PER=DAY<5; OV=(DAY>=13)&(DAY<=15); kd4=g4.random(NR)[:,None]
 RCOL=np.where(PER[:,None],np.array([1,.30,.085])*(.55+.75*kd4),np.where(OV[:,None],np.array([1,.80,.62])*(.7+.5*kd4),np.array([.62,.55,.47])*(.30+.55*kd4))); RLIT=np.where(PER,.30,np.where(OV,.34,.02))
-Z=.5; IC=np.array([0,.35,1.9])
+Z=.5; IC=np.array([0,float(RC[1]),GZ+.016])
 def icon():
     im=np.asarray(PI.open(HERE+'/../../../ios-wrapper/assets/icons/AppIcon-Ember.png').convert('RGB').resize((600,600),PI.LANCZOS)).astype(np.float32)/255; n=600; yy,xx=np.mgrid[0:n,0:n]; u=(xx+.5)/n-.5; v=.5-(yy+.5)/n; q=np.maximum(np.abs(np.stack([u,v]))-.275,0); tile=np.hypot(*q)<.225; mark=im.min(2)>.55; dt=edt(tile)/n; dm=edt(mark)/n
     hg=-.035*np.clip(1-dt/.05,0,1)**2+.030*np.sqrt(np.clip(dm/.035,0,1)); L=np.where(im<=.04045,im/12.92,((im+.055)/1.055)**2.4); isM=np.zeros(N,bool); isM[r.permutation(N)[:int(N*.30)]]=True; Q=np.zeros((N,3)); C=np.zeros((N,3))
@@ -92,20 +92,20 @@ nz4=g4.normal(size=(NR,3))*.022; UPV=np.array([0,math.sin(math.radians(52)),math
 # ---- the eight things you can log, going round: the app's own drawings, solid
 SY=['cramps','headache','bloating','tired','mood','cravings','back','energy']; AT={'cramps':(67.5,480.2),'headache':(156.5,480.2),'bloating':(245.5,480.2),'tired':(334.5,480.2),'mood':(67.5,595.6),'cravings':(156.5,595.6),'back':(245.5,595.6),'energy':(334.5,595.6)}
 wt=np.array([1.5]+[1.]*7); cnt=np.floor(wt/wt.sum()*NR).astype(int); cnt[-1]+=NR-cnt.sum(); SEAT=np.array([0,3,6,1,4,7,2,5])                     # where each stands in the round: cramps first, the rest shared out
-XS=.128; IL=np.zeros((NR,3)); IK=np.zeros(NR,int); FLAT=np.zeros((NR,3)); _o=np.argsort(fr(th+.5+.5/8)); _c=np.concatenate([[0],np.cumsum(cnt)])
+XS=.128; IL=np.zeros((NR,3)); IK=np.zeros(NR,int); FLAT=np.zeros((NR,3)); 
 def seat(k): return 2*np.pi*SEAT[k]/8
-# the ring is shared out by angle, so that each part of it stands up into the drawing that is over it
-_s=np.argsort(SEAT); _pos=0
+# the ring is shared out by angle, so that each part of it goes straight up into the drawing that will be over it as they form: round the ring one way is round the eight the other way
+def turn(t): return -2.35*(1-float(sm((t-UP)/(FRONT-UP))))+.10*float(ss(FRONT,LAND,t))
+_th=fr(.5-(np.array([seat(k) for k in range(8)])+turn(12.05))/(2*np.pi)); _s=np.argsort(_th); _w=cnt[_s]/NR; _m=np.cumsum(_w)-_w/2; _o=np.argsort(fr(th-float(np.angle(np.exp(2j*np.pi*(_th[_s]-_m)).mean())/(2*np.pi)))); _pos=0
 for q in _s: j=_o[_pos:_pos+cnt[q]]; _pos+=cnt[q]; IK[j]=q; IL[j]=solid(LAY+'s-%s.png'%SY[q],XS*(1 if q not in (0,6,7) else .92),.017,len(j)); w=PX(*AT[SY[q]]); FLAT[j]=np.column_stack([w[0]+IL[j,0]*.0600/XS,w[1]+IL[j,1]*.0600/XS,np.full(len(j),GZ+.002)])
 CR=IK==0
-def turn(t): return -2.35*(1-float(sm((t-UP)/(FRONT-UP))))+.10*float(ss(FRONT,LAND,t))
 CC=np.array([0,.335]); RX,RZ=.345,.30
 def seated(k,t):
     """the middle of one of them, how far round to the front it is, and how big"""
     a=seat(k)+turn(t); f=.5+.5*math.cos(a); c=np.array([CC[0]+RX*math.sin(a),CC[1]-RZ*math.cos(a),GZ+.150]); z=1.
     if k==0: u=float(sm((t-FRONT+.55)/.95)); c=c*(1-u)+np.array([0,.02,GZ+.36])*u; z=1+.62*u
     return c,f,z,a
-SETT=[LAND-.95]+[FRONT+.10+.07*SEAT[k] for k in range(1,8)]
+jit1=g4.normal(size=(NR,3)); SETT=[LAND-.95]+[FRONT+.10+.07*SEAT[k] for k in range(1,8)]
 def lying(k,t): return float(sm((t-SETT[k])/(.95 if k==0 else 1.15)))
 def carousel(t):
     P=np.zeros((NR,3))
@@ -113,7 +113,7 @@ def carousel(t):
         c,f,z,a=seated(k,t); j=IK==k; u=lying(k,t); w=PX(*AT[SY[k]]); q=math.radians(52+38*u); up_=np.array([0,math.sin(q),math.cos(q)]); no_=np.array([0,-math.cos(q),math.sin(q)]); y=(.42*math.sin(a)+.10*math.sin(t*1.1+k))*(1-u); z=z*(1-u)+.0600/XS*u; c=c*(1-u)+np.array([w[0],w[1],GZ+.004])*u+np.array([0,0,.07])*math.sin(math.pi*u)*(k>0)
         x=(IL[j,0]*math.cos(y)+IL[j,2]*math.sin(y))*z; n=(-IL[j,0]*math.sin(y)+IL[j,2]*math.cos(y))*z*(1-.8*u); P[j]=c+np.outer(x,[1,0,0])+np.outer(IL[j,1]*z,up_)+np.outer(n,no_)
     return P
-s1=UP+.05+.75*g4.random(NR); l1=np.minimum(ROUND,s1+.80+.15*g4.random(NR)); m1=np.column_stack([RING[:,0]*1.15,RC[1]*.8+(RING[:,1]-RC[1])*.9,GZ+.26+.13*g4.random(NR)])
+s1=UP+.05+.75*g4.random(NR); l1=np.minimum(ROUND,s1+.80+.15*g4.random(NR)); m1=np.column_stack([RING[:,0]*1.22+.05*jit1[:,0],CC[1]+(RING[:,1]-RC[1])*1.1+.04*jit1[:,1],GZ+.10+.10*g4.random(NR)])
 l2=np.array([SETT[k]+(.95 if k==0 else 1.15) for k in range(8)])[IK]
 # ---- the weight, standing on its own lift: 62.5 as it was planned, 60 as it is held, and 65 two weeks on
 HN=.200; TN=.034; NN_=np.array([0,.815,GZ+.108]); GR,BL=NR-int(CR.sum()),int(CR.sum())
@@ -143,7 +143,7 @@ def sand_at(t):
     one=np.ones(NR); z0=np.zeros(NR)
     if t<UP: return plated(t),one,1,z0
     if t<LAND+.45:
-        P,e=leg(RING,carousel(t),t,s1,l1-s1,m1,.5,(0,RC[1]),nz4); SPV[0]=e; return P,1-ss(-.12,.20,t-l2),2,e
+        P,e=leg(RING,carousel(t),t,s1,l1-s1,m1,0,(0,RC[1]),nz4*.8); SPV[0]=e; return P,1-ss(-.12,.20,t-l2),2,e
     if t<OFF: return FLAT,z0,3,z0
     if t<FALL:
         v=ss(-.02,.25,t-s3); T=np.where(CR[:,None],sign(t),stand(A62,t,NUM1)); P,e=leg(FLAT,T,t,s3,l3-s3,m3,.35,(0,.1),nz4); SPV[0]=e
@@ -152,17 +152,39 @@ def sand_at(t):
     if t<UP2: P,e=leg(stand(B60+np.array([MID,0,0]),t,NUM1),RING,t,s5,l5-s5,m5,.6,(0,.45),nz4*.8); SPV[0]=e; return P,one,5,e
     P,e=leg(RING,stand(C65,t,NUM2,-.26,.15),t,s6,l6-s6,m6,-.6,(0,.45),nz4*.8); SPV[0]=e; return P,one,6,e
 S0=np.zeros((N,3)); S0[:NR]=sand_at(LIFT)[0]
-sa=r.integers(5,size=N); A=np.array([(-1.7,-1.3,1.0),(1.65,-1.0,1.3),(1.75,1.5,1.15),(-1.7,1.85,1.5),(-.3,-1.95,1.9)]); BB=np.array([(.35,-.65,2.25),(.55,.75,2.35),(-.45,1.05,1.7),(-.75,.2,2.3),(-.65,-.05,2.55)]); S0[~ring]=A[sa][~ring]+r.normal(size=((~ring).sum(),3))*np.array([.055,.055,.06])
-MM=BB[sa]+r.normal(size=(N,3))*.022; MM[:NR]=S0[:NR]*np.array([1.5,1.2,1.])+np.array([-.28,.06,.85])+r.normal(size=(NR,3))*.05
-ed=np.hypot(QI[:,0]-IC[0],QI[:,1]-IC[1])/Z; land=np.where(isM,BIG-.12-.55*r.random(N)**1.5-.35*np.abs(QI[:,0]-IC[0])/Z*2,BIG-.75-1.2*r.random(N)-.2*(.7-ed)); go=np.where(ring,LIFT+.05+.75*(S0[:,0]/.55+.5)+.60*r.random(N)**1.3,np.maximum(land-r.uniform(2.2,2.8,N),LIFT+1.3+sa*.16+.7*r.random(N)**1.4)); go=np.minimum(go,land-1.8); dur=land-go
-loose=r.random(N)<.022; t_=r.uniform(0,6.28,N); rho=np.abs(r.normal(size=N))*.045+.008; ph=r.uniform(0,6.28,(N,3)); spin=r.normal(size=(N,3))*2.2; rot=r.uniform(0,6.28,(N,3)); ld=r.normal(size=(N,3))*np.array([.10,.09,.12])+np.array([.05,.07,.06])
+# ---- and the end: it falls back on to the glass, with as much again out of the dark, and is played to once more. What it walks into last is the icon
+T0,G0=34.90,36.20; FE=plate.fields([plate.J(12,24)*c_(12)-.45*plate.J(0,14.9),plate.J(10,22)*c_(10)-.7*plate.J(0,18)]); NE_=int((G0+1.4-T0)*30)+3
+def loud2(t): return .95*ss(T0-.05,T0+.15,t)*(1-.35*ss(T0+.55,T0+.72,t))+.35*ss(T0+.68,T0+.80,t)*(1-.5*ss(G0+.1,G0+.5,t))-.62*ss(G0+.45,G0+1.15,t)
+def play2():
+    g=np.random.default_rng(9); q=plate.R0*np.sqrt(g.random(N)); a=g.uniform(0,6.2832,N); p=np.stack([q*np.cos(a),q*np.sin(a)],1); P=np.zeros((NE_,N,2),np.float32); A=np.zeros((NE_,N),np.float32); P[0]=p
+    for f in range(1,NE_):
+        for h in range(2):
+            t=T0+(f-1+h/2)/30; k=float(np.clip(loud2(t),0,1)); m=float(ss(T0+.62,T0+.80,t)); F=FE[0] if m<=0 else FE[1] if m>=1 else tuple(x*(1-m)+y*m for x,y in zip(*FE)); p,a=plate.step(p,F,g,max(k*1.35,.02))
+        P[f]=p; A[f]=np.clip(a,0,1.3)*k
+    return P,A
+PE,AE=play2()
+def shiver2(t):
+    x=np.clip((t-T0)*30,0,NE_-1.001); i=int(x); k=x-i; p=PE[i]*(1-k)+PE[i+1]*k; a=AE[i]*(1-k)+AE[i+1]*k; return np.column_stack([RC[0]+p[:,0],RC[1]+p[:,1],GZ+.0010+pl0_[:N]*(1-np.clip(a,0,1))+hop_*a*np.abs(np.sin(hf_*t+hp_))])
+pl0_=.0040*g4.random(N); hop_=g4.random(N)**4*.050+.0016; hf_=g4.uniform(9,21,N); hp_=g4.uniform(0,6.28,N)
+def match(A,B):
+    """who goes where, with nobody crossing: both cut into columns, and each column taken from the foot up"""
+    n=int(math.sqrt(len(A))); m=np.empty(len(A),int); a,b=np.argsort(A[:,0]),np.argsort(B[:,0])
+    for u,v in zip(np.array_split(a,n),np.array_split(b,n)): m[u[np.argsort(A[u,1])]]=v[np.argsort(B[v,1])]
+    return m
+_m=match(PE[int((G0+.35-T0)*30)],QI); QI=QI[_m]; CI=CI[_m]; isM=isM[_m]
+go=G0+.42*g4.random(N)+.25*np.hypot(QI[:,0]-IC[0],QI[:,1]-IC[1])/Z; dur=g4.uniform(.62,.82,N); D0_=shiver2(T0)
+s7=LIFT+.02+.55*g4.random(NR); l7=np.minimum(T0+.08,s7+.62+.14*g4.random(NR)); m7=np.column_stack([S0[:NR,0]*1.1+.05*jit[:,0],S0[:NR,1]*.75+.12+.05*jit[:,1],GZ+.30+.12*g4.random(NR)]); t7=LIFT+.55+(T0-LIFT-.50)*g4.random(NX)
+loose=r.random(N)<.030; kd=r.random(N)[:,None]; spin=r.normal(size=(N,3))*2.2; rot=r.uniform(0,6.28,(N,3)); ld=r.normal(size=(N,3))*np.array([.10,.09,.05])+np.array([.03,.04,.10])
 szR=r.uniform(.0009,.0021,N)*np.where(r.random(N)<.06,1.45,1); szI=r.uniform(.0019,.0037,N)
 kd=r.random(N)[:,None]; OWN=np.where(kd<.72,np.array([.95,.86,.71])*r.uniform(.40,1.10,(N,1)),np.where(kd<.92,np.array([1,.38,.13])*r.uniform(.5,1.1,(N,1)),np.array([.34,.16,.08])*r.uniform(.4,1.,(N,1))))
 def where(t):
     e=np.zeros(N)
     if t<=LIFT: P=S0.copy(); P[:NR],v,S,k=sand_at(t); vis=np.zeros(N); vis[:NR]=v; e[:NR]=k; return P,e,vis,np.where(ring,S,0)
-    u=np.clip((t-go)/dur,0,1); e=sm(u)*.55+.45*(u*u*(3-2*u)); k=e[:,None]; p=(1-k)**2*S0+2*k*(1-k)*MM+k*k*QI; env=np.sin(np.pi*k)**1.2; a=t_[:,None]+5.2*k; p=p+env*rho[:,None]*np.concatenate([np.cos(a),np.sin(a),.8*np.sin(a*1.3+1)],1)+env*.030*np.sin(ph+np.array([1.1,1.4,.9])*t*1.3+p[:,[1,2,0]]*7)
-    tt=max(0,t-(BIG-1.0)); tt=tt**1.4*1.1 if tt<1.6 else 1.6**1.4*1.1+(tt-1.6)*1.55*(1-.055*(tt-1.6)); p[loose]+=ld[loose]*tt*e[loose][:,None]; return p,e,np.where(ring,1,np.clip(e/.13,0,1)**1.5),np.full(N,9)
+    q=shiver2(t) if t>=T0 else D0_.copy(); vis=np.ones(N)
+    if t<T0+.1:
+        p,_=leg(S0[:NR],D0_[:NR],t,s7,l7-s7,m7); k=t<l7; q[:NR][k]=p[k]; h=np.clip(t7-t,0,None); q[NR:,2]=np.maximum(q[NR:,2],GZ+3.3*h*h); vis[NR:]=h<.60
+    u=np.clip((t-go)/dur,0,1); e=sm(u)*.5+.5*(u*u*(3-2*u)); k=e[:,None]; p=q*(1-k)+QI*k; p[:,2]+=np.sin(np.pi*e)*(.010+hop_*.5)
+    x=max(0,t-BIG); p[loose]+=ld[loose]*(x*1.5*(1-.09*x))*e[loose][:,None]; return p,e,vis,np.full(N,9)
 def linear(id_):
     act=id_.animation_data.action
     for f in (act.fcurves if hasattr(act,'fcurves') else act.layers[0].strips[0].channelbags[0].fcurves):
@@ -196,6 +218,7 @@ def card(p):
 TAG=[card(LAY+'t-%s.png'%q) for q in SY]
 # today, a bead of light on the ring
 bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,radius=1); BEAD=bpy.context.object; bpy.ops.object.shade_smooth(); bm_=bpy.data.materials.new('bead'); bm_.use_nodes=True; bb=bm_.node_tree.nodes['Principled BSDF']; bb.inputs['Base Color'].default_value=(1,.8,.65,1); bb.inputs['Emission Color'].default_value=(1,.80,.64,1); BEAD.data.materials.append(bm_)
+BC=[(tuple(m_.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value)[:3],m_.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value) for m_ in BODY]
 s.render.use_motion_blur=True; s.render.motion_blur_shutter=.5
 # ---- camera and lamps
 c=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(cam); s.camera=cam; c.sensor_width=36; c.sensor_fit='HORIZONTAL'; c.lens=46; c.dof.use_dof=True; c.clip_start=.002; cam.rotation_mode='QUATERNION'
@@ -236,8 +259,8 @@ def view(t):
     q=min(t,LIFT+1.0); A=np.array(CA(q))+np.array([0,0,GZ]); d=math.exp(float(CD(q))); el,az=np.radians(CE(q)); P=A+d*np.array([math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)]); F=A.copy()
     if 12<t<LAND+.3: c,_,_,_=seated(0,t); k=float(ss(12.4,13.2,t))*(1-float(ss(LAND-.6,LAND+.2,t))); F=F*(1-k)+(c if t>14.6 else np.array([0,CC[1]-RZ*.9,GZ+.15]))*k
     if NUM1-.6<t<FALL+.6 or t>NUM2-.6: k=float(ss(NUM1-.6,NUM1+.2,t))*(1-float(ss(FALL-.9,FALL-.2,t))) if t<FALL+.7 else float(ss(NUM2-.6,NUM2+.1,t)); F=F*(1-.62*k)+(NN_+NOV*TN/2)*.62*k
-    if t>LIFT: k=float(sm((t-LIFT-.10)/3.5)); P=P*(1-k)+np.array([0,.35,3.32])*k; A=A*(1-k)+IC*k; F=F*(1-k)+IC*k
-    if t>BIG-.35: b=float(sm((t-BIG+.35)/3.4)); P=np.array([0,.35-.15*b,3.32+3.51*b]); A=IC-np.array([0,.15*b,0]); F=IC.copy()
+    if t>LIFT: k=float(sm((t-LIFT-.05)/2.3)); P=P*(1-k)+(IC+np.array([0,0,1.42]))*k; A=A*(1-k)+IC*k; F=F*(1-k)+IC*k
+    if t>BIG-.35: b=float(sm((t-BIG+.35)/3.4)); P=IC+np.array([0,-.15*b,1.42+3.51*b]); A=IC-np.array([0,.15*b,0]); F=IC.copy()
     return P,A,F,d
 def rotq(P,A): z=Vector(P-A).normalized(); x=Vector((0,1,1)).cross(z).normalized(); y=z.cross(x); return Matrix((x,y,z)).transposed().to_quaternion()
 def today_(t): u=np.clip((t-GO)/(GONE-GO),0,1); return 25+14*float(u*u*(3-2*u)) if t>=FALL else 25.
@@ -250,7 +273,7 @@ def pose(t,f):
     BEAD.hide_render=bk<=.01; BEAD.scale=(.0118*bk,)*3; bb.inputs['Emission Strength'].default_value=2.6*bk; b0=bead(t); dot.location=(b0[0],b0[1],GZ+.075); aim(dot,(b0[0],b0[1]+1e-4,0)); dot.data.energy=.10*bk
     p,e,vis,sn=where(t); sp=e.copy(); sp[:NR]=SPV[0] if UP<=t<=LIFT else e[:NR]; a_,_,_,sa_=where(t-dt); b_,_,_,sb_=where(t+dt); bad=(sa_!=sb_)|(sa_==0); a_=np.where(bad[:,None],p,a_); b_=np.where(bad[:,None],p,b_); dc=np.linalg.norm(p-P,axis=1)
     if t<=LIFT: sz=szR*vis*(1+.45*np.sin(np.pi*np.clip(e,0,1)))*(1+.22*float(ss(UP,UP+.6,t)))
-    else: k=np.where(ring,np.clip(e/.55,0,1),1); sz=(szR*1.40*(1-k)+szI*k)*vis*np.where(ring&(e<.05),1,np.clip((dc-.28)/.50,0,1))
+    else: k=np.clip(e/.55,0,1); sz=(szR*1.30*(1-k)+szI*k)*vis*np.where(ring&(e<.05),1,np.clip((dc-.28)/.50,0,1))
     if t>BIG+.42: sz=szI*np.where(loose,1.15,0)
     # ---- the colour of it: its own on the plate, the app's on the ring, and ember on what was picked
     C=OWN.copy(); heat=np.zeros(N)
@@ -266,33 +289,35 @@ def pose(t,f):
         cw=(float(ss(FRONT-1.0,FRONT+.1,t)) if t<LAND+1 else float(t>=OFF)*(1-float(ss(HIT+.3,SET+.5,t))) if t<FALL else 0)*CR; cw=np.maximum(cw,.55*np.clip(sp[:NR]-1,0,1)*(1-float(ss(SET-.3,SET+.7,t)))*(HIT-.5<t<FALL)*~SIX); C[:NR]=C[:NR]*(1-cw[:,None])+np.array([1,.33,.10])*(.6+.7*kd[:NR])*cw[:,None]; h=h+cw*.30
         puls=(.18*math.exp(-max(0,t-SET+.1)*2.6)*float(ss(SET-.2,SET-.02,t)) if t<FALL else .20*math.exp(-max(0,t-NUM2)*2.4)*float(ss(NUM2-.12,NUM2+.04,t))); heat[:NR]=h+puls+.06*np.sin(np.pi*np.clip(e[:NR],0,1))*(t>=UP)
     else:
-        kc=(np.clip((e-.55)/.45,0,1)**2.2)[:,None]; hot=float(ss(BIG-.9,BIG,t)); C=OWN*(1-kc)+CI*kc; heat=np.where(isM,.10,.55)*hot*(e>.999)+np.where(ring,.012+.20*np.sin(np.pi*np.clip(e*1.6,0,1)),.07+.30*np.clip(1-e*5,0,1))*(1-hot)
-    SAND.hide_render=bool(LAND+.6<t<OFF-.05); sand(a_,b_,sz,col=np.column_stack([C,np.ones(N)]),heat=heat,rot=rot+spin*(np.where(ring|(t<=LIFT),np.clip(t-LIFT,0,None)+(sp*1.3 if t<LIFT else 1.3*(1-np.clip((t-LIFT)*2,0,1))),t))[:,None]+(np.sin(hf*t+hp)[:,None]*np.concatenate([PA[min(int(max(t,0)*30),NF_-1)]])[:,None]*1.5 if False else 0))
-    q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.clip((np.linalg.norm(q-P,axis=1)-.05)/.08,0,1)*float(ss(1.5,3.2,t)),heat=np.full(NM,.03))
+        kc=(np.clip((e-.55)/.45,0,1)**2.2)[:,None]; hot=float(ss(BIG-.9,BIG,t)); C=OWN*(1-kc)+CI*kc; heat=np.where(isM,.10,.55)*hot*(e>.999)+(.012+.05*(AE[min(NE_-1,max(0,int((t-T0)*30)))] if t>=T0 else 0)*(1-e))*(1-hot)
+    SAND.hide_render=bool(LAND+.6<t<OFF-.05); sand(a_,b_,sz,col=np.column_stack([C,np.ones(N)]),heat=heat,rot=rot+spin*(sp*1.3 if t<LIFT else e*1.3)[:,None])
+    q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.clip((np.linalg.norm(q-P,axis=1)-.34)/.30,0,1)*float(ss(1.5,3.2,t)),heat=np.full(NM,.03))
     # ---- their names
     for k,(o,mk,em) in enumerate(TAG):
-        ce,ff,z,a=seated(k,t); al=float(ss(ROUND-.35,ROUND+.25,t))*float(ss(.42,.86,ff) if k else ss(.35,.8,ff))*(1-float(ss(FRONT-.10,FRONT+.35,t) if k else ss(LAND-.95,LAND-.45,t))); o.hide_render=al<=.004
+        ce,ff,z,a=seated(k,t); al=float(ss(ROUND-.35,ROUND+.25,t))*float(ss(.62,.93,ff) if k else ss(.55,.88,ff))*(1-float(ss(FRONT-.10,FRONT+.35,t) if k else ss(LAND-.95,LAND-.45,t))); o.hide_render=al<=.004
         if o.hide_render: continue
         o.location=ce-UPV*(XS*.5*z+.052*z**.5)+NOV*.01; o.rotation_quaternion=Matrix((Vector((1,0,0)),Vector(UPV),Vector(NOV))).transposed().to_quaternion(); o.scale=(z**.5,)*3; mk.inputs[1].default_value=al; em.inputs['Strength'].default_value=.86
     # ---- what is on the glass
     i=int(np.clip(math.floor((t-CLIP)*30+1e-6),0,CLAST)); oo=lambda a,b,c,d:float(ss(a,b,t))*(1-float(ss(c,d,t))); woke=9; mid=(0,0); ft=-9; a,e_,so,fo,ga=90,3.,.4,.10,1.45
-    if t<15.55: lit=oo(WAKE,WAKE+.9,UP+.1,UP+1.1)+.05*oo(UP+.4,UP+1.2,FRONT-.7,FRONT+.1); mid=tuple(RC); woke=float(np.interp(t,[WAKE-.1,WAKE+.5,WAKE+1.5,WAKE+2.6],[.10,.36,.80,2.6])); ft=.115
+    if t<15.55: lit=oo(WAKE,WAKE+.9,UP+.1,UP+1.1); mid=tuple(RC); woke=float(np.interp(t,[WAKE-.1,WAKE+.5,WAKE+1.5,WAKE+2.6],[.10,.36,.80,2.6])); ft=.115
     elif t<20.85: lit=oo(15.75,16.7,OFF-.05,OFF+.5); a,e_,so,fo=90,.135,.10,.05; ft=-1.05
     elif t<26.55: lit=oo(20.95,21.8,FALL-.05,FALL+.5); a,e_,so,fo=90,.80,.06,.03; ft=-.10
     elif t<30.85: lit=oo(26.7,27.5,UP2-.05,UP2+.4); a,e_,so,fo=90,.95,.42,.06; ft=.115
-    else: lit=oo(30.9,31.8,LIFT+.3,LIFT+1.5); a,e_,so,fo=90,.80,.06,.03; ft=-.10
+    else: lit=oo(30.9,31.8,LIFT+.05,LIFT+.85); a,e_,so,fo=90,.80,.06,.03; ft=-.10
     screen(i,ga*lit,a,e_,so,fo,woke,ft,mid)
     u=9.; rm=0
     for at0,ctr,am in ((P1,PX(*AT['cramps']),.9),(P2,PX(*AT['cramps']),1.3),(TICK,PX(367,344),1.0)):
         if at0<=t<at0+1.6: u=t-at0; rm=am; dist.inputs[1].default_value=(*ctr,0)
     VAL['rr'].default_value=.02+.42*(1-math.exp(-u*1.9)); VAL['rw'].default_value=.0035+.017*u; VAL['rk'].default_value=.40*rm*math.exp(-u*4.2)*float(ss(-.01,.04,u))
     # ---- lamps: raking over the plate, then on the glass, on the weight, on the icon
-    pl=float(ss(-.1,1.0,t))*(1-float(ss(7.4,8.9,t))); sw=float(ss(0,4,t)); graze.location=(-1.15+.35*sw,1.15,.16+.34*sw); aim(graze,(RC[0]+.05,RC[1]-.02,0)); graze.data.energy=pl*(26+10*sw); warm.location=(1.2-.3*sw,.95,.14+.30*sw); aim(warm,(RC[0],RC[1],0)); warm.data.energy=pl*(14+8*sw)
-    on=float(ss(7.6,8.9,t)); up_=(float(ss(UP,UP+1,t))*(1-float(ss(LAND-.4,LAND+.3,t)))+float(ss(OFF+.2,NUM1-.3,t))*(1-float(ss(FALL+.2,BACK,t)))+float(ss(UP2+.2,NUM2-.2,t)))*(1-float(ss(LIFT+.3,LIFT+1.6,t))); rg=on*(1-up_)*(1-float(ss(LIFT+.3,LIFT+1.6,t)))
+    pe=float(ss(LIFT+.2,T0,t)); pl=float(ss(-.1,1.0,t))*(1-float(ss(7.4,8.9,t)))+pe*(1-float(ss(G0+.6,BIG-.1,t))); sw=float(ss(0,4,t)); graze.location=(-1.15+.35*sw,1.15,.16+.34*sw); aim(graze,(RC[0]+.05,RC[1]-.02,0)); graze.data.energy=pl*(26+10*sw); warm.location=(1.2-.3*sw,.95,.14+.30*sw); aim(warm,(RC[0],RC[1],0)); warm.data.energy=pl*(14+8*sw)
+    on=float(ss(7.6,8.9,t)); up_=(float(ss(UP,UP+1,t))*(1-float(ss(LAND-.4,LAND+.3,t)))+float(ss(OFF+.2,NUM1-.3,t))*(1-float(ss(FALL+.2,BACK,t)))+float(ss(UP2+.2,NUM2-.2,t)))*(1-float(ss(LIFT+.2,LIFT+1.2,t))); rg=on*(1-up_)*(1-float(ss(LIFT+.3,LIFT+1.6,t)))
     side.location=(-.95,1.55,.85); aim(side,(0,.42,.04)); side.data.energy=26*rg*(1-.7*float(ss(16.2,17,t))*(1-float(ss(20.2,21,t))))+58*up_; low.location=(.55,-.95,.95); aim(low,(0,.36,.10)); low.data.energy=30*up_+1.2*rg
     gl=bool(t<33); strip.visible_glossy=emb.visible_glossy=gl; k1=float(ss(8.4,10,t)); strip.location=(-1.5,.6,.9); aim(strip,(-.3,0,-.05)); strip.data.energy=60*k1*(1-float(ss(LIFT,LIFT+.6,t))); emb.location=(2.2,.5,-1.6); aim(emb,(.2,0,0)); emb.data.energy=100*k1*(1-float(ss(LIFT,LIFT+.6,t)))
-    fill.data.energy=0; w=float(ss(LIFT+.3,LIFT+2.0,t)); fin=float(ss(BIG-2.2,BIG+.2,t))
-    if w>0: strip.location=(-1.9+.5*fin,1.7,2.9); aim(strip,(0,.3,1.6)); strip.data.energy=max(strip.data.energy,w*(150-93*fin)); emb.location=(1.5-.3*fin,-1.1,1.0+.9*fin); aim(emb,(0,.3,1.7)); emb.data.energy=w*(62+63*fin); fill.location=(.9,1.3,3.6); aim(fill,tuple(IC)); fill.data.energy=w*(24-9*fin)
+    fill.data.energy=0; w=float(ss(G0-.2,BIG-.5,t)); fin=float(ss(BIG-1.4,BIG+.2,t)); dk=1-float(ss(LIFT+.1,LIFT+1.0,t)); up3=IC-np.array([0,.35,1.9])
+    for m_,c0 in zip(BODY,BC): q_=m_.node_tree.nodes['Principled BSDF']; q_.inputs['Base Color'].default_value=(*[v*dk for v in c0[0]],1); q_.inputs['Specular IOR Level'].default_value=c0[1]*dk
+    B.inputs['Specular IOR Level'].default_value=.38*max(dk,.75*pe*(1-float(ss(BIG-.6,BIG,t))))
+    if w>0: strip.location=np.array([-1.9+.5*fin,1.7,2.9])+up3; aim(strip,tuple(np.array([0,.3,1.6])+up3)); strip.data.energy=max(strip.data.energy,w*(150-93*fin)); emb.location=np.array([1.5-.3*fin,-1.1,2.0])+up3; aim(emb,tuple(np.array([0,.3,1.7])+up3)); emb.data.energy=w*(62+63*fin); fill.location=np.array([.9,1.3,3.6])+up3; aim(fill,tuple(IC)); fill.data.energy=w*(24-9*fin)
     s.frame_set(1)
 if __name__=='__main__':
     for f in ([int(q) for q in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else range(FROM,UPTO,ST)):

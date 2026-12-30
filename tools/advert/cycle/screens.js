@@ -2,7 +2,7 @@
    Every piece is its own browser and they run side by side.   node screens.js OUT [any]      DPR=4   ONLY=ring,log,lift,days,next */
 const fs = require('fs'), path = require('path'), R = path.resolve(__dirname, '../../..') + '/', { openApp } = require(R + 'tools/ads/app.js'), OUT = process.argv[2], DPR = +process.env.DPR || 4, ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; fs.mkdirSync(OUT, { recursive: true });
 /* the film's own seconds, the same as in tune.py */
-const CLIP = 7.6, FPS = 30, T = { ring: [7.6, 11.6], log: [15.6, 20.9], mild: 17.3, strong: 18.1, lift: [20.9, 26.6], turn: [22.95, 23.55], tick: 24.95, days: [26.6, 30.9], go: 27.6, gone: 30.1, next: [30.9, 35.4] };
+const CLIP = 7.6, FPS = 30, T = { ring: [7.6, 15.6], log: [15.6, 20.9], mild: 17.3, strong: 18.1, lift: [20.9, 26.6], turn: [22.95, 23.55], tick: 24.95, days: [26.6, 30.9], go: 27.6, gone: 30.1, next: [30.9, 35.4] };
 const NAME = 'Strength & Conditioning', D0 = [2026, 9, 28, 18, 40], iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), plus = n => { const d = new Date(...D0); d.setDate(d.getDate() + n); return d; };
 /* 28 days round. Today is day 26, so the last one began 25 days ago, and the next in three days */
 const EX = [['hipthrust', 'Hip thrusts', 60, 10], ['rdl', 'Romanian deadlift', 50, 10], ['legpress', 'Leg press', 110, 10], ['latpd', 'Lat pulldowns', 42.5, 10], ['seatcurl', 'Seated leg curls', 35, 10], ['cablecrunch', 'Cable crunches', 30, 10]];

@@ -91,6 +91,7 @@ jobs:
           if [ -d scr ]; then export SCR=$PWD/scr; fi
           J() { jq -r .$1 $D/render.json; }; N=$(J jobs); P=$(J procs); export LOOSE=$(J loose)
           for i in $(seq 0 $((P-1))); do python -W ignore $D/$(J script) $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*i )) $(J last) $((N*P)) 2>&1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW & done; wait
+          test $(ls f | wc -l) = $(( ( $(J last) - $(J first) - ${{ matrix.k }} + N - 1 ) / N ))
       - name: The film look and the ending
         run: |
           for i in 0 1 2 3; do python -W ignore $D/cut.py f out $(jq .w $D/render.json) $i $(jq .last $D/render.json) 4 & done; wait; echo "drawn $(ls f | wc -l), finished $(ls out | wc -l)"; test $(ls f | wc -l) -gt 0 && test $(ls f | wc -l) = $(ls out | wc -l)
