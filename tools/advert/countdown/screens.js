@@ -13,9 +13,10 @@ const [O, W, NF = 90] = process.argv.slice(2), DPR = +process.env.DPR || 4, TRY 
     await run(140); await name();
     if (w === 'home') await film(+NF);
     if (w === 'set') { await p.evaluate(() => document.querySelector('#lfGo').click()); await run(200); await p.waitForTimeout(300); await run(20); await name(); await film(+NF, i => i === 24 && p.evaluate(() => document.querySelector('[aria-label="Log set 1"]').click())); }
-    if (w === 'run') { await p.evaluate(() => document.querySelector('#lfCdq').click()); await run(30); await p.evaluate(() => document.querySelector('#lfCdK [data-k="run"]').click()); await run(60); await p.evaluate(() => document.querySelector('#lfCdR').click()); await run(30);
-      /* half an hour in two and a half seconds: the clock is let run ahead, the page is the app's own */
-      await film(+NF, async i => { const u = Math.min(1, Math.max(0, (i - 8) / 62)), a = u * u * u * (u * (u * 6 - 15) + 10); await p.evaluate(m => { const q = window.__was || 0; window.__was = m; const D0 = Date; if (m > q) { const now = D0.now; window.__add = (window.__add || 0) + (m - q); if (!window.__patched) { window.__patched = 1; Date.now = () => now.call(D0) + window.__add; } } }, a * (32 * 60 + 14) * 1000); await run(8, 32); }); }
+    if (w === 'run') { await p.evaluate(() => { const si = window.setInterval; window.setInterval = (f, ms, ...a) => { if (ms === 250) window.__paint = f; return si(f, ms, ...a); }; });
+      await p.evaluate(() => document.querySelector('#lfCdq').click()); await run(30); await p.evaluate(() => document.querySelector('#lfCdK [data-k="run"]').click()); await run(60); await p.evaluate(() => document.querySelector('#lfCdR').click()); await run(30);
+      /* half an hour in two seconds: only the time is let run ahead, and the page drawn again for it. Running the whole clock eight times as fast made the light at the top flicker */
+      await film(+NF, i => { const u = Math.min(1, Math.max(0, (i - 8) / 62)), a = u * u * u * (u * (u * 6 - 15) + 10); return p.evaluate(m => { if (!window.__now) { window.__now = Date.now.bind(Date); Date.now = () => window.__now() + (window.__add || 0); } window.__add = m; window.__paint(); }, a * (32 * 60 + 14) * 1000); }); }
     console.log('ok', w, n);
   } catch (e) { console.log('MISS', w, e.message.split('\n')[0]); await p.screenshot({ path: out + '/miss.png' }).catch(() => 0); }
   await p.end(); })); process.exit(); })();
