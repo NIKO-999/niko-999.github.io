@@ -39,7 +39,7 @@ Type protein, carbs and fat and the calories work themselves out. Scan a barcode
 - Water, a bottle at a time
 - Widgets for calories left, macros and water, on the Home Screen and Lock Screen
 - A daily target from your weight, height, age and activity
-- Connect Solva and your training days add to your target
+- Connect Solva and see your training beside your food
 - Charts for calories, macros, weight, protein and water
 - kcal or kJ, metric or imperial
 
