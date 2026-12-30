@@ -165,7 +165,7 @@ def pose(t,f):
     dig=0.; show=0.
     for k,(clip,a,z) in enumerate(LOOKS):
         if a-.1<=t<=z+.75:
-            u=t-a; show=float(ss(0,.60,u))*(1-float(ss(z-.42,z+.35,t))); i=int(np.clip(round((t-a-(.45 if clip!='run' else .30))*30),0,77)); ang,e0,e1,so_=((75,-1.2,2.0,.75),(-80,-1.15,.95,.45),(100,-1.3,1.2,.5))[k]; screen(clip,i,(1.40,1.55,1.50)[k]*show,ang,e0+(e1-e0)*float(ss(.05,1.35,u)),so_)
+            u=t-a; show=float(ss(0,.60,u))*(1-float(ss(z-.42,z+.35,t))); i=int(np.clip(math.floor((t-a-(.45 if clip!='run' else .30))*30+1e-6),0,77)); ang,e0,e1,so_=((75,-1.2,2.0,.75),(-80,-1.15,.95,.45),(100,-1.3,1.2,.5))[k]; screen(clip,i,(1.40,1.55,1.50)[k]*show,ang,e0+(e1-e0)*float(ss(.05,1.35,u)),so_)
     if show==0: st.inputs[1].default_value=0
     for o in PH: o.hide_render=show<=0 and not any(a-.05<=t<=z+1.0 for _,a,z in LOOKS)
     # lamps: the ones on a number, the ones on the phone, the icon's

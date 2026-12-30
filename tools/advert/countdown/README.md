@@ -19,4 +19,4 @@ One shot, never cut, and the same sand all the way through. Sand so close you ca
 - `scr/` is the real app filmed by `screens.js` over a made-up record, `lay/` the digits and the words by `layers.js`.
 - Small first: `FRAMES=95,152,460 NQ=.6 python count.py 270 480 4 OUT 0 1 1`.
 
-What cost a retake: crumbs round a number, lit in the app's colour, read as sparks. The sand is pale and only its edge is orange. A lamp has to be seen by the phone's metal or it has no edge, and must not be seen close up, or there is a square in the glass.
+What cost a retake: which filmed frame is on the glass is counted with `floor`: a screen that came on half a frame in showed every other one twice with `round`, which reads as a stutter. crumbs round a number, lit in the app's colour, read as sparks. The sand is pale and only its edge is orange. A lamp has to be seen by the phone's metal or it has no edge, and must not be seen close up, or there is a square in the glass.
