@@ -64,7 +64,7 @@ jobs:
 
   draw:
     needs: [plan, screens]
-    if: always() && needs.plan.result == 'success' && (needs.screens.result == 'success' || needs.screens.result == 'skipped')
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.screens.result == 'success' || needs.screens.result == 'skipped') }}
     env:
       D: ${{ needs.plan.outputs.d }}
     runs-on: ubuntu-latest
@@ -101,7 +101,7 @@ jobs:
 
   join:
     needs: [plan, draw]
-    if: always() && needs.draw.result == 'success'
+    if: ${{ !cancelled() && needs.draw.result == 'success' }}
     env:
       D: ${{ needs.plan.outputs.d }}
     runs-on: ubuntu-latest
