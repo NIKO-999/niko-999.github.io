@@ -2,6 +2,8 @@
 
 Asked for on 30 December 2026: "make another 20-minute advert of the new look, but it's out now" (made in twenty minutes, not twenty minutes long). Held to `docs/COMING-SOON-GOLD-STANDARD.md`. 27.6 seconds, 1080 x 1920, 30 a second. **It says out now, so it is only posted once the new look is on the App Store.**
 
+**Not the one in use:** shown it, the owner said "I like the first the coming soon", so the first film (`tools/advert`) was given this ending instead. Kept in case it is wanted.
+
 One shot, never cut, and the same sand all the way through. Sand so close you cannot tell what it is, and it is a 3, as in the app's own count-in. It blows past you and the phone is behind it. What was lit on the glass lifts off and is the 2, then the 1. Then it is quiet, and the sand is the icon.
 
 | From | What |

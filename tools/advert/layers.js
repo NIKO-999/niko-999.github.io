@@ -5,4 +5,4 @@ const { chromium } = require('playwright'), fs = require('fs'), R = require('pat
   const go = async (n, st, t) => { await p.setContent('<style>' + css + '</style><span id="x" style="' + st + '">' + t + '</span>'); await p.evaluate(() => document.fonts.load('650 100px Inter').then(() => document.fonts.ready)); await p.waitForTimeout(120); await p.locator('#x').screenshot({ path: 'lay/' + n + '.png', omitBackground: true }); };
   await go('name', 'font-size:200px;font-weight:650;letter-spacing:-.05em', 'Solva');
   await go('w1', 'font-size:66px;font-weight:680;letter-spacing:-.045em', 'The new look.');
-  await go('w2', 'font-size:66px;font-weight:680;letter-spacing:-.045em;color:' + (process.argv[2] || '#ff7a45'), 'Coming soon.'); await b.close(); })();
+  await go('w2', 'font-size:66px;font-weight:680;letter-spacing:-.045em;color:' + (process.argv[2] || '#ff7a45'), process.argv[3] || 'Coming soon.'); await b.close(); })();
