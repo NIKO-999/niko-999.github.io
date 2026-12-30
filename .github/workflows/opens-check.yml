@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches-ignore: [main]
-    paths: ['ios-wrapper/native/Scene/**', 'ios-wrapper/native/scene.rb', 'ios-wrapper/native/opens-check.sh', '.github/workflows/opens-check.yml', 'ios-wrapper/package.json', 'fuel2-ios/package.json', '*/native/add-widgets.rb']
+    paths: ['ios-wrapper/native/Scene/**', 'ios-wrapper/native/scene.rb', 'ios-wrapper/native/opens-check.sh', 'ios-wrapper/native/newest-iphone.py', '.github/workflows/opens-check.yml', 'ios-wrapper/package.json', 'fuel2-ios/package.json', '*/native/add-widgets.rb']
 
 permissions:
   contents: read

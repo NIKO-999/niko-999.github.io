@@ -2,7 +2,7 @@
 # Does the app open? The very project the TestFlight build makes (widgets, Watch app, icons and all), with a made-up ID, put on a simulated iPhone: opened from cold, opened by a link from cold, and come back to. No signing, no upload.
 # bash ios-wrapper/native/opens-check.sh solva|food <out folder>. Needs a Mac with Xcode. An app that starts the way iOS no longer allows builds, uploads and then closes the moment it is opened, so this is the only thing that says so before a phone does.
 set -eo pipefail
-WHO="$1"; OUT="$2"; mkdir -p "$OUT"; cd "$(dirname "$0")/../.."
+WHO="$1"; OUT="$2"; mkdir -p "$OUT"; cd "$(dirname "$0")/../.."; NEWEST="$PWD/ios-wrapper/native/newest-iphone.py"
 case $WHO in
   solva) DIR=ios-wrapper; OLD=com.yourname.lift; PLUG=./capacitor-widget-bridge; YML=ios-widgets.yml; LINK=solvaworkout;;
   food) DIR=fuel2-ios; OLD=com.yourname.fuel2; PLUG=./capacitor-fuel-widgets; YML=fuel2-testflight.yml; LINK=fuel2;;
@@ -19,7 +19,7 @@ gem list xcodeproj -i >/dev/null 2>&1 || sudo gem install xcodeproj --no-documen
 BUNDLE_ID=$ID TEAM_ID=0000000000 BUILD_NUMBER=1 MARKETING_VERSION=$V ruby native/add-widgets.rb
 P=ios/App/App/Info.plist
 /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Dark" -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string $LINK" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $LINK" "$P"
-D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[(k,x['udid'],x['name']) for k in sorted((k for k in d if 'iOS-' in k),key=lambda k:[int(n) for n in k.split('iOS-')[-1].split('-')]) for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name']];assert l,'no iPhone here';print(l[-1][1]);print('on',l[-1][2],l[-1][0],file=sys.stderr)")
+D=$(xcrun simctl list devices available -j | python3 "$NEWEST"); [ -n "$D" ]
 xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b >/dev/null
 cd ios/App; DD="$(mktemp -d)"
 xcodebuild build -workspace App.xcworkspace -scheme App -configuration Release -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | sort -u | head -40; tail -40 "$DD/build.log"; exit 1; }
