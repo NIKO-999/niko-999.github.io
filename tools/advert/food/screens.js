@@ -2,7 +2,7 @@
    Shared out: each of N browsers does the whole of it and keeps every Nth picture.   ROOT=<where the live app is> node screens.js OUT [N] */
 const { openFood } = require('./app.js'), fs = require('fs'), [OUT, N = 4] = process.argv.slice(2), DPR = +process.env.DPR || 4, ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null; fs.mkdirSync(OUT, { recursive: true });
 /* the film's own seconds, the same as in food.py: the ring as far as it has got today, the ball, the dinner, and the ring again with the dinner in it */
-const T0 = 2.3, T1 = 34.1, FPS = 30, RUN1 = [2.75, 6.1], ASK = 7.35, W = [['chicken', 9.90], ['and', 10.16], ['rice', 10.32], ['with', 10.60], ['broccoli', 10.78]], DONE = 11.75, LOG = 14.5, RUN2 = [15.9, 18.4], PROG = 19.85, ASK2 = 24.05, W2 = ['how', 'much', 'protein', 'did', 'I', 'average', 'this', 'month'].map((w, i) => [w, 25.25 + i * .235]), DONE2 = 27.5, STK = 30.25, SAID = 'chicken and rice with broccoli', GOAL = 1970, L0 = 988, L1 = 341;
+const T0 = 2.3, T1 = 34.7, FPS = 30, RUN1 = [2.75, 6.1], ASK = 7.35, W = [['chicken', 9.90], ['and', 10.16], ['rice', 10.32], ['with', 10.60], ['broccoli', 10.78]], DONE = 11.75, LOG = 14.5, RUN2 = [15.9, 18.4], PROG = 19.85, ASK2 = 24.05, W2 = ['how', 'much', 'protein', 'did', 'I', 'average', 'this', 'month'].map((w, i) => [w, 25.25 + i * .235]), DONE2 = 27.7, STK = 30.85, SAID = 'chicken and rice with broccoli', GOAL = 1970, L0 = 988, L1 = 341;
 const S3 = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); }, go = (R, t) => .35 * Math.min(1, Math.max(0, (t - R[0]) / (R[1] - R[0]))) + .65 * S3(R[0], R[1], t);
 const left = t => t < LOG ? L0 : L0 + (L1 - L0) * go(RUN2, t), full = t => t < LOG ? (GOAL - L0) / GOAL * go(RUN1, t) : (GOAL - left(t)) / GOAL;
 (async () => { await Promise.all([...Array(+N).keys()].map(async me => {
@@ -27,7 +27,7 @@ const left = t => t < LOG ? L0 : L0 + (L1 - L0) * go(RUN2, t), full = t => t < L
       if (at(STK)) await p.evaluate(() => { orbApi && orbApi.close(true); document.querySelector('[data-v="today"]').click(); [...document.querySelectorAll('button')].find(b => /streak/i.test(b.getAttribute('aria-label') || '') && b.offsetWidth).click(); });
       if (at(LOG)) await p.evaluate(() => document.querySelector('#fuSayGo').click());
       /* the list goes down slowly and starts softly: at the app's own speed it is gone from the film in two frames */
-      const u = t - LOG, x = Math.min(1, Math.max(0, u / .6)); await p.run(1, u < -.5 / FPS ? 1000 / 30 : u < .8 ? 1 + 9 * x * x * (3 - 2 * x) : Math.min(1000 / 30, 10 + (u - .8) * 45));
+      const u = t - LOG, x = Math.min(1, Math.max(0, u / .6)); await p.run(1, t > DONE2 - .5 / FPS && t < DONE2 + 1.05 ? 1000 / 30 * (.22 + .5 * S3(DONE2, DONE2 + 1.05, t)) : u < -.5 / FPS ? 1000 / 30 : u < .8 ? 1 + 9 * x * x * (3 - 2 * x) : Math.min(1000 / 30, 10 + (u - .8) * 45));
       /* the ring and the figure in it move as one, as they do in the app, only as slowly as the sand */
       if (t < ASK || (t > LOG - .5 / FPS && t < PROG - .5 / FPS)) await p.evaluate(k => { const c = document.querySelector('#fuSum canvas'), b = document.querySelector('#fuSum .fu-mid b'); fuRingDraw(c, k[0]); b.textContent = fuE(k[2]); }, [full(t), 0, Math.round(left(t))]);
       /* the bars drawn on the glass go low once the sand stands up out of it */

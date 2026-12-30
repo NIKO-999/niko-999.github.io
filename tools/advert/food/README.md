@@ -12,8 +12,8 @@ Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring
 | 15.5 s | More sand pours in, the ring runs on, and the figure comes down with it to 341 |
 | 19.3 s | The ring falls apart and lands as a bar for every day of the month, stood up off the glass: 1,848 kcal a day |
 | 23.6 s | The bars go up into the ball again, and it is asked something: how much protein did I average this month. 170 g |
-| 29.9 s | The answer lifts off the glass and is a solid 28, turning: days tracked in a row |
-| 33.5 s | The 28 winds up, and at 37.9 s it is the icon |
+| 30.5 s | The answer lifts off the glass and is a solid 28, turning: days tracked in a row |
+| 34.1 s | The 28 winds up, and at 38.5 s it is the icon |
 | 40 s | Solva Food slides out, and "Coming soon." under it and nothing else |
 
 The three from 19.3 s are the owner's, picked off a picture of the app's own screens ("I wanna show more features of the app but I like it so far"). The calendar was the fourth: each bar became that same day on it, a ring of sand round its number. It was drawn and taken out, on request ("Remove the calander part").
@@ -25,4 +25,4 @@ Two more things in it are the owner's own words, said of the rough cut: "I want 
 - `icon.png` is the app's own Ember icon from the live branch.
 - To draw it: `tools/advert/draw.json` says `food`, pushed to a working branch.
 
-Things that cost a retake: grains that had landed went the icon's colour long before there was an icon (`C` in `pose`), so the sand is its own colour until it lifts; bars that stand up face the camera and the lamps were all behind them (`up_`); the app lets go of a page so fast that on film the list was gone in two frames, so `screens.js` runs that moment slowly; a long lamp is seen lying in the glass (`visible_glossy` off until the camera is high); pale sand under an ember lamp is pink, so its lamps are near white; words the frame would cut in half are kept behind the shadow (`foot`).
+Things that cost a retake: grains that had landed went the icon's colour long before there was an icon (`C` in `pose`), so the sand is its own colour until it lifts, the very frame it lifts on included, or the 28 flashes red; bars that stand up face the camera and the lamps were all behind them (`up_`); the app lets go of a page so fast that on film the list was gone in two frames, so `screens.js` runs that moment slowly; a long lamp is seen lying in the glass (`visible_glossy` off until the camera is high); pale sand under an ember lamp is pink, so its lamps are near white; words the frame would cut in half are kept behind the shadow (`foot`).
