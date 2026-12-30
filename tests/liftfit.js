@@ -631,6 +631,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await page.goto(`${BASE}/lift/`); await page.waitForTimeout(1500);
     const was = (await page.textContent('#lfPick')).trim();
     await page.click('#lfPick'); await page.waitForTimeout(600);
+    const tdL = await page.$$eval('.lf-sheet.is-open .lf-li b, .lf-sheet .lf-li b', (e) => e.map((x) => x.textContent));
+    ok('the Today list ends on a class: no empty workout and no new routine under it', tdL[0] === 'Rest day' && tdL.slice(-3).join() === 'Workout for the day,Cardio,Log a class' && tdL.length > 4, tdL);
     await page.locator('.lf-li', { hasText: 'Workout for the day' }).click(); await page.waitForTimeout(600);
     await page.click('.ai-seg [data-t="paste"]');
     await page.fill('#lfPaT', 'Arms & shoulders\nLateral raise 4x12\nCable curl 3x10-12\nRope pushdown 3x12');
