@@ -1,6 +1,6 @@
 # The cinematic advert: "The new look. Coming soon."
 
-Asked for on 29 December 2026 off two short films by another maker: "Cinematic feel", "Slow and clean", "The cinematic music", "It feels premium. Be creative with it and make our own thing." Of the rough cut: "I love it just want it sharp". **There is no friend called Maya in it, on request.**
+Asked for on 29 December 2026 off two short films by another maker: "Cinematic feel", "Slow and clean", "The cinematic music", "It feels premium. Be creative with it and make our own thing." Of the rough cut: "I love it just want it sharp". **There is no friend called Maya in it, on request.** Of the finished film: "That should be the golden standard for coming soon videos", so what any other one has to keep is in `docs/COMING-SOON-GOLD-STANDARD.md`.
 
     tools/advert/make.sh <folder>        the finished film is solva-new-look.mp4, 1080 x 1920, 30 a second, 26.8 seconds
 
@@ -17,6 +17,7 @@ Asked for on 29 December 2026 off two short films by another maker: "Cinematic f
 - **The sand** is real shapes in Blender: hundreds with glass in them for the opening, 63,000 for the icon. The camera, the lights and every move are in `shots.py`.
 - **The music** is made from nothing by `music.py`, so it is ours. One low note, four hits about five and a half seconds apart (2.45, 8.2, 13.7 and 19.2 s), and a breath of quiet before the last. If a shot moves in `cut.py`, change the times at the top of `music.py` to match.
 - **The film look** (glow, soft whites, grain) is `grade.py`.
+- **"Out now."** is this film with one line changed, on request (30 December 2026), picked over a new one made for it (`countdown/`): "I like the first the coming soon". `node layers.js '#ff7a45' 'Out now.'`, then only the frames from 690 on are drawn again by `cut.py`. It is posted once the new look is on the App Store.
 
 Things that cost a retake:
 

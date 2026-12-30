@@ -89,6 +89,20 @@ Single-file apps that share a design system:
   stronger one. A finished exercise goes to the bottom in the same movement that
   brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
+  CARDIO IS A RING YOU TAP, AND IT IS TIMED, on request ("this way it's like you actually have to do it"): the ring
+  by Start on Home, pick what it is, tap the ring to start, tap it again and Finish (`lfCardio`, `cdPage`, `.cdr`,
+  `lift.cdlive.v1`). No minutes are typed for it any more. The ring is SOLVA FOOD'S OWN, on request, the new one of 28 December (a thin line of light, white at its head: `cdDraw` is its `fuRingDraw`; the thick one before it was pointed out as "the old one"), and
+  IT IS NEVER FULL TO START WITH, on request: it fills with how long you have been going, an hour the whole way round as
+  on a clock, and past that it goes round again over the first. It is drawn once a second; the pulse round it is
+  transform and opacity. Under a minute is not logged. DISCARD, on request, is under Finish (`#lfCdDrop`) and asks on the red light. Keep going was there and was taken out on request: tapping the ring again carries on. The time comes off the moment it was started, so it is right with
+  the phone locked or the app closed. A workout and cardio are never both running. Cardio put inside a workout, and one
+  on a day gone by, are still typed (`lfCardioPick`), as is a class (`lfActSheet`). Finished, the minutes stay up with
+  Share and Done under them.
+  CARDIO'S SHARE CARDS ARE ITS OWN, on request ("its its own thing separate looking from the workout ones"): `cdShare`,
+  `cdShDraw`, `LF_CS`. A workout is a glass sheet with a list; cardio is ROUND, made of its own ring, no box and no list:
+  Ring, Halo (a big open one to stand inside), Small, Week (a pane a day) and Page, the page it finished on as a photo
+  with the time in sand. Solva left, what you did right. Dark and Light on all but the photo. The workout's cards,
+  stickers and photos are not offered for it. A class, or cardio inside a workout, still shares as a workout.
   TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
   middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
   An icon on You opens twelve icons, and for a woman a row of three more on the cycle, on request (find your way
@@ -353,6 +367,10 @@ Single-file apps that share a design system:
   frameworks you use ... applied to videos as well"): READ `docs/WEBSITES-GOLD-STANDARD.md`
   FIRST. `tools/scroll` is the engine, the rendered track and the page filmer. The track is
   a mock-up: the live site is not replaced unless the owner says so.
+  ANY COMING SOON VIDEO is held to the cinematic one, on request ("That should be the golden
+  standard for coming soon videos"): READ `docs/COMING-SOON-GOLD-STANDARD.md` FIRST.
+  `tools/advert` makes it. Slow, black, a few glimpses of the real app, one thing becoming the
+  next until it is the icon, and "Coming soon." in plain type only at the very end.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
   and judge it beside them with `tools/badge-compare.js`.

@@ -1,0 +1,120 @@
+name: A Solva advert, drawn on many machines
+
+# About twenty minutes: the frames are shared out over twenty machines, finished where they are drawn, joined, and left on a DRAFT release. Only somebody who can push here can see a draft, so the film is not out before it is posted.
+# tools/advert/draw.json says which film, by its folder. Change it and push to draw that one: its own render.json says how.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/advert/draw.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: advert
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  R: ${{ github.repository }}
+  LIBS: libxi6 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libxrender1 libxxf86vm1
+  WHEELS: bpy==5.1.2 numpy==2.5.5 scipy==1.18.1 pillow==13.0.0
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+      rel: ${{ steps.p.outputs.rel }}
+      d: ${{ steps.p.outputs.d }}
+      app: ${{ steps.p.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          D=tools/advert/$(jq -r .film tools/advert/draw.json); echo "d=$D" >> "$GITHUB_OUTPUT"; echo "app=$(jq -r '.app//""' $D/render.json)" >> "$GITHUB_OUTPUT"
+          echo "jobs=$(seq 0 $(( $(jq .jobs $D/render.json) - 1 )) | jq -cs .)" >> "$GITHUB_OUTPUT"
+          echo "rel=$(gh api -X POST "repos/$R/releases" -f tag_name="advert-$GITHUB_RUN_ID" -f name="advert $(jq -r .name $D/render.json) $GITHUB_RUN_NUMBER" -F draft=true --jq .id)" >> "$GITHUB_OUTPUT"
+
+  # a film whose render.json names a version of the app has it filmed here, from that version, so its pictures are never kept in the repository
+  screens:
+    needs: plan
+    if: needs.plan.outputs.app != ''
+    env:
+      D: ${{ needs.plan.outputs.d }}
+      APP: ${{ needs.plan.outputs.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The real app, used once through, a frame at a time
+        run: |
+          mkdir -p $RUNNER_TEMP/app $RUNNER_TEMP/n && git fetch -q --depth 1 origin $APP && git archive FETCH_HEAD fuel2 arc/fonts fuel2-ios/screenshots.js | tar -C $RUNNER_TEMP/app -xf -
+          (cd $RUNNER_TEMP/n && npm init -y > /dev/null && npm i --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null)
+          NODE_PATH=$RUNNER_TEMP/n/node_modules ROOT=$RUNNER_TEMP/app timeout 900 node $D/screens.js scr 4; ls scr | wc -l; test $(ls scr | wc -l) -gt 100
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scr
+          path: scr
+          retention-days: 1
+          compression-level: 0
+
+  draw:
+    needs: [plan, screens]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.screens.result == 'success' || needs.screens.result == 'skipped') }}
+    env:
+      D: ${{ needs.plan.outputs.d }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        k: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: What it needs
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq $LIBS > /dev/null) & pip install -q $WHEELS; wait
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.app != ''
+        with:
+          name: scr
+          path: scr
+      - name: Its share of the frames
+        run: |
+          if [ -d scr ]; then export SCR=$PWD/scr; fi
+          J() { jq -r .$1 $D/render.json; }; N=$(J jobs); P=$(J procs); export LOOSE=$(J loose)
+          for i in $(seq 0 $((P-1))); do python -W ignore $D/$(J script) $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*i )) $(J last) $((N*P)) 2>&1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW & done; wait
+      - name: The film look and the ending
+        run: |
+          for i in 0 1 2 3; do python -W ignore $D/cut.py f out $(jq .w $D/render.json) $i $(jq .last $D/render.json) 4 & done; wait; echo "drawn $(ls f | wc -l), finished $(ls out | wc -l)"; test $(ls f | wc -l) -gt 0 && test $(ls f | wc -l) = $(ls out | wc -l)
+      - name: Put them with the others
+        run: |
+          tar -C out -cf s.tar .; ls -l s.tar
+          for i in 1 2 3 4; do curl -sf -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/x-tar" --data-binary @s.tar "https://uploads.github.com/repos/$R/releases/${{ needs.plan.outputs.rel }}/assets?name=frames-${{ matrix.k }}.tar" -o /dev/null && exit 0; sleep 10; done; exit 1
+
+  join:
+    needs: [plan, draw]
+    if: ${{ !cancelled() && needs.draw.result == 'success' }}
+    env:
+      D: ${{ needs.plan.outputs.d }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) & pip install -q numpy==2.5.5 scipy==1.18.1; wait
+      - name: Every frame, the music, one film
+        run: |
+          python $D/music.py m.wav & mkdir out
+          gh api "repos/$R/releases/${{ needs.plan.outputs.rel }}/assets?per_page=100" --jq '.[]|[.id,.name]|@tsv' | grep frames- | while read id n; do gh api -H "Accept: application/octet-stream" "repos/$R/releases/assets/$id" | tar -C out -xf -; done; wait; echo "frames $(ls out | wc -l)"
+          ffmpeg -v error -y -framerate 30 -start_number $(jq .first $D/render.json) -i out/%04d.jpg -i m.wav -vf "scale=in_range=pc:out_color_matrix=bt709:out_range=tv" -c:v libx264 -preset medium -crf 14 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart -shortest race.mp4; ls -l race.mp4
+          curl -sf -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: video/mp4" --data-binary @race.mp4 "https://uploads.github.com/repos/$R/releases/${{ needs.plan.outputs.rel }}/assets?name=race.mp4" -o /dev/null

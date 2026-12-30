@@ -2174,7 +2174,7 @@ const freeze = (at) => `(() => {
     ok('a trained day offers a second session, by name', await o.page.locator('#lfAgain').count() === 1 && await o.page.locator('#lfGo').count() === 0);
     await o.page.click('#lfAgain'); await settle(o.page);
     /* cardio and a class can be a second session too, and come after the empty one */
-    ok('it offers the routines to pick from, then an empty one, cardio and a class', (await top(o.page).locator('.lf-li b').allTextContents()).slice(-3).join() === 'Empty workout,Log cardio,Log a class' && await top(o.page).locator('.lf-li').count() >= 5, await top(o.page).locator('.lf-li b').allTextContents());
+    ok('it offers the routines to pick from, then an empty one, cardio and a class', (await top(o.page).locator('.lf-li b').allTextContents()).slice(-3).join() === 'Empty workout,Cardio,Log a class' && await top(o.page).locator('.lf-li').count() >= 5, await top(o.page).locator('.lf-li b').allTextContents());
     const pickN = await top(o.page).locator('.lf-li').first().locator('b').textContent();
     await top(o.page).locator('.lf-li').first().click(); await settle(o.page);
     ok('and the second session comes with that routine\'s exercises', await o.page.locator('.lf-session').count() === 1 && await o.page.locator('.lf-session .lf-ex').count() > 0 && pickN.length > 0);
