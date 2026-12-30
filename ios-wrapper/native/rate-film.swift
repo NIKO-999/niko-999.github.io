@@ -11,8 +11,9 @@ extension PopUps {
         sleep(3); shot("f-" + n + "-0-pressed")
         // a press can be lost on a slow machine: the icon still being there says so
         if web("Rate Solva").exists { print("SECOND PRESS NEEDED for Rate Solva"); web("Rate Solva").tap() }
-        if !web("Nice").waitForExistence(timeout: 60) { shot("f-" + n + "-0-nothing"); print("FILM TREE", app.debugDescription.prefix(6000)); XCTFail("the medal never came"); return }
-        sleep(6); shot("f-" + n + "-1-medal"); press(how)
+        // the medal is a while in coming, and its two buttons are not in what a test is given of the page, so they are pressed where they stand
+        sleep(14); shot("f-" + n + "-1-medal"); print("THE BUTTONS CAN BE SEEN BY A TEST:", web("Nice").exists)
+        app.coordinate(withNormalizedOffset: CGVector(dx: how == "Nice" ? 0.637 : 0.402, dy: 0.897)).tap()
         var up = false; for _ in 0..<20 where !up { usleep(400_000); up = stars }
         sleep(2); shot("f-" + n + "-2-box"); print("FILM", n, "to", Date().timeIntervalSince1970); print("RATE BOX", n, up); XCTAssertTrue(up, "Apple's star box never came up after " + how)
     }
