@@ -4,7 +4,7 @@ Asked for on 30 December 2026 off a list of ideas: "Do 1 make it cinematic and s
 
 One shot, never cut. A grain of orange sand on black glass is You. A stream of blue goes past it; it chases, round and round, and gets by; the camera rises and it was the Friends ring on the phone all along, and the app says "You passed Ruby. You are 1st now", which is its own card. The rings wind up off the glass and are the icon.
 
-**To draw it: change `render.json` and push.** `.github/workflows/advert.yml` shares the frames over twenty machines, joins them with the music and leaves the film on a draft release, which only somebody who can push here can see.
+**To draw it: put `race` in `tools/advert/draw.json` and push.** `.github/workflows/advert.yml` shares the frames over twenty machines, joins them with the music and leaves the film on a draft release, which only somebody who can push here can see.
 
 - `race.py` is the shot. `YOU` and `RUB` say where each of them is round the ring at each second, and everything else follows from those two lines. `KP` and `KA` are the camera, beside whoever is You.
 - `ring/` is the real Friends page playing the overtake, filmed by `screens.js`, with a made-up record. Nobody is called Maya.

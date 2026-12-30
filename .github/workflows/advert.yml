@@ -1,11 +1,11 @@
-name: Solva's race advert, drawn on many machines
+name: A Solva advert, drawn on many machines
 
 # About twenty minutes: the frames are shared out over twenty machines, finished where they are drawn, joined, and left on a DRAFT release. Only somebody who can push here can see a draft, so the film is not out before it is posted.
-# Change tools/advert/race/render.json to draw it again.
+# tools/advert/draw.json says which film, by its folder. Change it and push to draw that one: its own render.json says how.
 on:
   push:
     branches-ignore: [main]
-    paths: ['tools/advert/race/render.json']
+    paths: ['tools/advert/draw.json']
 
 permissions:
   contents: write
@@ -17,7 +17,6 @@ concurrency:
 env:
   GH_TOKEN: ${{ github.token }}
   R: ${{ github.repository }}
-  D: tools/advert/race
   LIBS: libxi6 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1 libxrender1 libxxf86vm1
   WHEELS: bpy==5.1.2 numpy==2.5.5 scipy==1.18.1 pillow==13.0.0
 
@@ -27,15 +26,19 @@ jobs:
     outputs:
       jobs: ${{ steps.p.outputs.jobs }}
       rel: ${{ steps.p.outputs.rel }}
+      d: ${{ steps.p.outputs.d }}
     steps:
       - uses: actions/checkout@v4
       - id: p
         run: |
+          D=tools/advert/$(jq -r .film tools/advert/draw.json); echo "d=$D" >> "$GITHUB_OUTPUT"
           echo "jobs=$(seq 0 $(( $(jq .jobs $D/render.json) - 1 )) | jq -cs .)" >> "$GITHUB_OUTPUT"
           echo "rel=$(gh api -X POST "repos/$R/releases" -f tag_name="advert-$GITHUB_RUN_ID" -f name="advert $(jq -r .name $D/render.json) $GITHUB_RUN_NUMBER" -F draft=true --jq .id)" >> "$GITHUB_OUTPUT"
 
   draw:
     needs: plan
+    env:
+      D: ${{ needs.plan.outputs.d }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -53,10 +56,10 @@ jobs:
       - name: Its share of the frames
         run: |
           J() { jq -r .$1 $D/render.json; }; N=$(J jobs); P=$(J procs); export LOOSE=$(J loose)
-          for i in $(seq 0 $((P-1))); do python -W ignore $D/race.py $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*i )) $(J last) $((N*P)) 2>&1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW & done; wait
+          for i in $(seq 0 $((P-1))); do python -W ignore $D/$(J script) $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*i )) $(J last) $((N*P)) 2>&1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW & done; wait
       - name: The film look and the ending
         run: |
-          for i in 0 1 2 3; do python -W ignore $D/cut.py f out $(jq .w $D/render.json) $i 864 4 & done; wait; echo "drawn $(ls f | wc -l), finished $(ls out | wc -l)"; test $(ls f | wc -l) = $(ls out | wc -l)
+          for i in 0 1 2 3; do python -W ignore $D/cut.py f out $(jq .w $D/render.json) $i $(jq .last $D/render.json) 4 & done; wait; echo "drawn $(ls f | wc -l), finished $(ls out | wc -l)"; test $(ls f | wc -l) = $(ls out | wc -l)
       - name: Put them with the others
         run: |
           tar -C out -cf s.tar .; ls -l s.tar
@@ -64,6 +67,8 @@ jobs:
 
   join:
     needs: [plan, draw]
+    env:
+      D: ${{ needs.plan.outputs.d }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
