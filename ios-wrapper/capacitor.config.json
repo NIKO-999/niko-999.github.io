@@ -2,6 +2,9 @@
   "appId": "com.yourname.lift",
   "appName": "Solva",
   "webDir": "www",
+  "server": {
+    "appStartPath": "lift/index.html"
+  },
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#000000",

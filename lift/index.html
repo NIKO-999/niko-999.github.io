@@ -1131,7 +1131,7 @@ body.is-end .lf-bar::before { opacity: 0; }
 @keyframes lf-ul-q { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: .9; transform: none; } }
 .lf-ul.is-land .lf-ul-q { animation: lf-ul-qout .4s ease-out forwards; }
 @keyframes lf-ul-qout { 0% { opacity: .9; transform: none; } 100% { opacity: 0; transform: scale(2.1); } }
-.lf-ul-tx { position: relative; z-index: 3; width: min(360px, 100%); margin: 0 auto; padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 34px); text-align: center; visibility: hidden; } .lf-ul.is-land .lf-ul-tx { visibility: visible; }
+.lf-ul-tx { position: relative; z-index: 3; width: min(360px, 100%); margin: 0 auto; padding: 0 24px calc(var(--safe-b) + 34px); text-align: center; visibility: hidden; } .lf-ul.is-land .lf-ul-tx { visibility: visible; }
 .lf-ul-tx > * { opacity: 0; transform: translateY(14px); } .lf-ul.is-land .lf-ul-tx > * { animation: lf-ul-up .5s cubic-bezier(.2, .8, .3, 1) var(--dl, .5s) both; }
 .lf-ul-tx .lf-ul-k { font-size: 13px; font-weight: 600; color: var(--c); display: inline-flex; align-items: center; gap: 6px; --dl: .5s; }
 .lf-ul-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
