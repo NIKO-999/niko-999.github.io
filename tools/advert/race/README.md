@@ -11,4 +11,4 @@ One shot, never cut. A grain of orange sand on black glass is You. A stream of b
 - `music.py` is a hundred beats to the minute from 2.4 s, so the pass (12.0), the phone (14.4) and the rings lifting (16.8) all land on a beat. The icon lands at 21.2.
 - The app is always drawn at full size. The loose sand before it and after the icon is drawn at 80%.
 
-Things that cost a retake: sand thrown up at the head of a stream reads as a flame, so what is thrown up is behind it; a grain going from the back of a stream to the front is drawn right across the ring by the motion blur, so it is hidden for that frame; and a turn said the other way round between two frames spins the camera through itself.
+Things that cost a retake: which filmed frame is on the glass is counted with `floor` and never `round`, or every other one is shown twice; sand thrown up at the head of a stream reads as a flame, so what is thrown up is behind it; a grain going from the back of a stream to the front is drawn right across the ring by the motion blur, so it is hidden for that frame; and a turn said the other way round between two frames spins the camera through itself.
