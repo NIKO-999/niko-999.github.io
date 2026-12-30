@@ -14,8 +14,9 @@ const ring = t => { const u = Math.min(1, Math.max(0, (t - RUN[0]) / (RUN[1] - R
       const v = t > 4.5 && t < 5.95 ? .45 + .4 * Math.abs(Math.sin(t * 7.1)) + .12 * Math.sin(t * 17) : 0; if (t < DONE) await p.evaluate(v => __lv(v), v);
       if (at(DONE)) await p.evaluate(s => { __done({ text: s }); }, SAID);
       if (at(LOG)) await p.evaluate(() => document.querySelector('#fuSayGo').click());
-      await p.run(1);
-      if (t > LOG) await p.evaluate(k => { const c = document.querySelector('#fuSum canvas'); fuRingDraw(c, k[0] * .8269); c.style.opacity = k[1]; }, [ring(t), 1 - (x => x * x * (3 - 2 * x))(Math.min(1, Math.max(0, (t - 15.5) / .95)))]);
+      /* the list goes down slowly and starts softly: at the app's own speed it is gone from the film in two frames */
+      const u = t - LOG, x = Math.min(1, Math.max(0, u / .6)); await p.run(1, u < -.5 / FPS ? 1000 / 30 : u < .8 ? 1 + 9 * x * x * (3 - 2 * x) : Math.min(1000 / 30, 10 + (u - .8) * 45));
+      if (t > LOG - .5 / FPS) await p.evaluate(k => { const c = document.querySelector('#fuSum canvas'); fuRingDraw(c, k[0] * .8269); c.style.opacity = k[1]; }, [ring(t), 1 - (x => x * x * (3 - 2 * x))(Math.min(1, Math.max(0, (t - 15.5) / .95)))]);
       if (f % N !== me || (ONLY && !ONLY.includes(f))) continue; await p.screenshot({ path: `${OUT}/${String(f).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 93 }); }
     if (!me) console.log('ok', f, await p.evaluate(() => document.querySelector('#fuSum').innerText.replace(/\n/g, ' ') + ' | ' + fuCalFigs(tk()).map(x => x.n + ' ' + x.v).join(', ')));
   } catch (e) { console.log('MISS', me, e.message.split('\n')[0]); } await p.end(); })); process.exit(); })();

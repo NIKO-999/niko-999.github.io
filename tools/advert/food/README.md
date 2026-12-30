@@ -17,4 +17,4 @@ Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring
 - `icon.png` is the app's own Ember icon from the live branch.
 - To draw it: `tools/advert/draw.json` says `food`, pushed to a working branch.
 
-Things that cost a retake: a long lamp is seen lying in the glass (`visible_glossy` off until the camera is high); pale sand under an ember lamp is pink, so its lamps are near white; words the frame would cut in half are kept behind the shadow (`foot`).
+Things that cost a retake: the app lets go of a page so fast that on film the list was gone in two frames, so `screens.js` runs that moment slowly; a long lamp is seen lying in the glass (`visible_glossy` off until the camera is high); pale sand under an ember lamp is pink, so its lamps are near white; words the frame would cut in half are kept behind the shadow (`foot`).

@@ -164,9 +164,9 @@ def pose(t,f):
     q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.clip((np.linalg.norm(q-P,axis=1)-.010)/.02,0,1)*np.where(np.arange(len(MS))<NM,float(ss(1.6,3.2,t)),1-float(ss(3.7,5.0,t))),heat=np.full(len(MS),.03))
     # ---- what is on the glass
     lit=float(ss(LAND,LAND+.30,t))*(1-float(ss(16.0,17.3,t))); woke=float(np.interp(t,[LAND,LAND+.35,LAND+1.3,LAND+2.2],[.04,.26,.72,1.9])); i=int(np.clip(math.floor((t-CLIP)*30+1e-6),0,425))
-    if t<LOG+.05: a,e_,so,fo,ga=78,-.95+1.65*float(ss(6.6,8.0,t)) if t>6.55 else 1.4,.60,.10,1.45
+    if t<LOG: a,e_,so,fo,ga=78,-.95+1.65*float(ss(6.6,8.0,t)) if t>6.55 else 1.4,.60,.10,1.45
     if t<6.55: a,e_,so,fo,ga=78,2.4,.6,.10,1.55
-    elif t>=LOG+.05: a,e_,so,fo,ga=90,.60+.40*float(ss(13.4,14.9,t)),.42,.06,1.45
+    elif t>=LOG: k=float(ss(LOG,LOG+.7,t)); a,e_,so,fo,ga=78+12*k,.70-.10*k+.40*float(ss(13.4,14.9,t)),.60-.18*k,.10-.04*k,1.45      # the shadow comes round, it never jumps
     screen(i,ga*lit,a,e_,so,fo,woke,-1.3+1.33*float(ss(9.45,10.1,t))*(1-float(ss(13.1,14.5,t))) if t>LOG else -9)
     u=max(0,t-LAND); VAL['rr'].default_value=.02+.62*(1-math.exp(-u*1.9)); VAL['rw'].default_value=.0035+.017*u; VAL['rk'].default_value=.55*math.exp(-u*4.2)*float(ss(LAND-.02,LAND+.03,t))
     # ---- lamps: on the first grain, on the phone, on the ring, on the icon
@@ -176,7 +176,7 @@ def pose(t,f):
     hit_.location=(0,0,GZ+.055); aim(hit_,(0,0,0)); hit_.data.energy=1.5*math.exp(-max(0,t-LAND)*5.5)*float(ss(LAND-.03,LAND+.02,t))
     k1=float(ss(4.0,5.1,t)); w1=float(ss(1.5,3.0,t))*(1-float(ss(4.8,5.6,t))); glos=bool(4.0<=t<10.1); strip.visible_glossy=emb.visible_glossy=glos
     strip.location=(-2.9+1.5*k1,1.5-1.0*k1,.9); aim(strip,(-.3,0,-.05)); strip.data.energy=k1*(1-.45*float(ss(5.2,7.0,t)))*(1-float(ss(9.2,10.0,t)))*95; emb.location=(2.2,1.1-.7*k1,-1.6); aim(emb,(.2,0,0)); emb.data.energy=k1*(1-.45*float(ss(5.2,7.4,t)))*(1-float(ss(9.2,10.0,t)))*190
-    d1=float(ss(9.7,10.5,t))*(1-float(ss(LIFT+.4,LIFT+2.0,t))); side.location=(-.95,1.55,.85); aim(side,(0,.42 if t>8 else 0,0 if t>8 else .2)); side.data.energy=d1*(46+34*pu)+w1*22; low.location=(1.0,-.15,.38) if t>8 else (1.1,.5,.5); aim(low,(0,.33 if t>8 else 0,0 if t>8 else .2)); low.data.energy=d1*2.2+w1*16
+    d1=float(ss(9.7,10.5,t))*(1-float(ss(LIFT+.4,LIFT+2.0,t))); side.location=(-.95,1.55,.85); aim(side,(0,.42 if t>8 else 0,0 if t>8 else .2)); side.data.energy=d1*(56+34*pu)+w1*22; low.location=(1.0,-.15,.38) if t>8 else (1.1,.5,.5); aim(low,(0,.33 if t>8 else 0,0 if t>8 else .2)); low.data.energy=d1*2.2+w1*16
     fill.data.energy=0; w=float(ss(LIFT+.3,LIFT+2.0,t)); fin=float(ss(BIG-2.2,BIG+.2,t))
     if w>0: strip.location=(-1.9+.5*fin,1.7,2.9); aim(strip,(0,.3,1.6)); strip.data.energy=w*(150-93*fin); emb.location=(1.5-.3*fin,-1.1,1.0+.9*fin); aim(emb,(0,.3,1.7)); emb.data.energy=w*(62+63*fin); fill.location=(.9,1.3,3.6); aim(fill,tuple(IC)); fill.data.energy=w*(24-9*fin)
     s.frame_set(1)
