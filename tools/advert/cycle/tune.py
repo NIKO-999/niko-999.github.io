@@ -210,7 +210,7 @@ def cloud(name,P,C,seed):
     return o,put
 SAND,sand=cloud('sand',S0,OWN,1)
 # what hangs in the air
-g=np.random.default_rng(8); NM=int(700*Q_); MP=np.stack([g.uniform(-1.6,1.6,NM),g.uniform(-1.7,2.1,NM),g.uniform(.10,3.4,NM)],1); MV=np.array([.018,.012,.008])+g.normal(size=(NM,3))*.010; MS=g.uniform(.0009,.0032,NM); w=g.random(NM)[:,None]; AIR,air=cloud('air',MP,np.where(w<.55,np.array([.88,.80,.72]),np.array([1,.36,.12]))*g.uniform(.4,1,(NM,1)),3)
+g=np.random.default_rng(8); NM=int(700*Q_); MP=np.stack([g.uniform(-1.6,1.6,NM),g.uniform(-1.7,2.1,NM),g.uniform(.10,3.4,NM)],1); MV=np.array([.018,.012,.008])+g.normal(size=(NM,3))*.010; MS=g.uniform(.0009,.0032,NM); w=g.random(NM)[:,None]; OVER=(np.abs(MP[:,0])<.75)&(np.abs(MP[:,1])<1.25)&(MP[:,2]<1.5); AIR,air=cloud('air',MP,np.where(w<.55,np.array([.88,.80,.72]),np.array([1,.36,.12]))*g.uniform(.4,1,(NM,1)),3)
 # what each of them is called, under it, in the app's own letters
 def card(p):
     im=bpy.data.images.load(p); a,b=im.size; h=.0520; w=h*a/b; me=bpy.data.meshes.new('t'); me.from_pydata([(-w/2,-h/2,0),(w/2,-h/2,0),(w/2,h/2,0),(-w/2,h/2,0)],[],[(0,1,2,3)]); uv=me.uv_layers.new(); [setattr(uv.data[i],'uv',q) for i,q in enumerate(((0,0),(1,0),(1,1),(0,1)))]; o=bpy.data.objects.new('t',me); bpy.context.collection.objects.link(o)
@@ -291,7 +291,7 @@ def pose(t,f):
     else:
         kc=(np.clip((e-.55)/.45,0,1)**2.2)[:,None]; hot=float(ss(BIG-.9,BIG,t)); C=OWN*(1-kc)+CI*kc; heat=np.where(isM,.10,.55)*hot*(e>.999)+(.012+.05*(AE[min(NE_-1,max(0,int((t-T0)*30)))] if t>=T0 else 0)*(1-e))*(1-hot)
     SAND.hide_render=bool(LAND+.6<t<OFF-.05); sand(a_,b_,sz,col=np.column_stack([C,np.ones(N)]),heat=heat,rot=rot+spin*(sp*1.3 if t<LIFT else e*1.3)[:,None])
-    q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.clip((np.linalg.norm(q-P,axis=1)-.34)/.30,0,1)*float(ss(1.5,3.2,t)),heat=np.full(NM,.03))
+    q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.where(OVER,1-float(ss(7.6,8.4,t))*(1-float(ss(33.8,34.6,t))),1)*np.clip((np.linalg.norm(q-P,axis=1)-.34)/.30,0,1)*float(ss(1.5,3.2,t)),heat=np.full(NM,.03))
     # ---- their names
     for k,(o,mk,em) in enumerate(TAG):
         ce,ff,z,a=seated(k,t); al=float(ss(ROUND-.35,ROUND+.25,t))*float(ss(.62,.93,ff) if k else ss(.55,.88,ff))*(1-float(ss(FRONT-.10,FRONT+.35,t) if k else ss(LAND-.95,LAND-.45,t))); o.hide_render=al<=.004

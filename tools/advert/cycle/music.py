@@ -37,13 +37,13 @@ for m,a,b,l,up in ((50,6.9,11,.17,.9),(57,7.0,11,.15,1.0),(62,7.1,11,.12,1.0),(6
                 (50,NUM2-.05,33.6,.20,.35),(57,NUM2-.05,33.6,.17,.4),(62,NUM2,33.6,.14,.5),(66,NUM2+.05,33.6,.12,.6),(74,NUM2+.3,33.6,.06,.8),
                 (45,33.5,37.2,.20,.9),(57,33.5,37.2,.17,.9),(62,33.6,37.2,.14,1.1),(64,34.4,37.2,.12,1.2),(69,35.3,37.2,.105,1.1),(73,36.1,37.2,.085,.9),(76,36.6,37.2,.07,.5)): air+=pad(m,a,b,l,m+int(a*7),up,.6,6)
 op=420+1500*ss(6.7,8.2,t)*(1-.35*ss(10.8,12.4,t))+500*np.exp(-((t-13.8)/1.6)**2)-500*ss(15,16,t)*(1-ss(17.9,18.6,t))+900*np.exp(-np.clip(t-SET,0,None)/1.5)*(t>=SET)+700*ss(27.6,30,t)*(1-ss(30.2,31,t))+1700*np.exp(-np.clip(t-NUM2,0,None)/1.4)*(t>=NUM2)+5600*ss(LIFT,TOP,t)**1.6
-air=np.stack([sweep(air[0],np.clip(op,250,9000)),sweep(air[1],np.clip(op,250,9000))])*(1.35+2.0*ss(LIFT,TOP,t)**1.4)*hole; add(air,1.95,1.35)
+air=np.stack([sweep(air[0],np.clip(op,250,9000)),sweep(air[1],np.clip(op,250,9000))])*(1.85+1.7*ss(LIFT,TOP,t)**1.4)*hole; add(air,1.95,1.35)
 # ---- the hits: soft ones all the way, and the icon
-for at,l,f0,d,w in ((TUNED+.05,.80,92,1.7,.95),(LAND,.55,86,2.1,.7),(P1,.34,80,3.2,.45),(P2,.46,84,2.8,.5),(NUM1,.52,86,2.2,.6),(SET,.95,98,1.7,.95),(TICK,.32,80,3.4,.4),(BACK+.05,.44,84,2.3,.6),(NUM2,1.0,102,1.6,.95),(BIG,1.80,132,.95,1.0)): b=boom(at,l,f0,36.7,d,1.0); mixd+=b*.92; far+=b*w
+for at,l,f0,d,w in ((TUNED+.05,.80,92,1.7,.95),(LAND,.55,86,2.1,.7),(P1,.34,80,3.2,.45),(P2,.46,84,2.8,.5),(NUM1,.52,86,2.2,.6),(SET,.95,98,1.7,.95),(TICK,.32,80,3.4,.4),(BACK+.05,.44,84,2.3,.6),(NUM2,1.0,102,1.6,.95),(BIG,1.55,132,.95,1.0)): b=boom(at,l,f0,36.7,d,1.0); mixd+=b*.92; far+=b*w
 mixd+=np.sin(2*np.pi*36.7*t)*(t>=BIG)*np.exp(-np.clip(t-BIG,0,None)*.75)*.42
 for at,l in ((34.95,.42),(35.65,.46),(36.3,.42),(36.9,.44)): b=boom(at,l,72,41,6,.5); mixd+=b*.8; far+=b*.35
 for at,l in ((P1,.17),(P2,.24),(TICK,.22)): q=np.clip(t-at,0,None); add(st((np.sin(2*np.pi*1180*q)*np.exp(-q*140)*.5+np.sin(2*np.pi*395*q)*np.exp(-q*62))*(t>=at)*l,.5),1,.6)
-for m,l,d in ((38,.42,0),(45,.30,0),(50,.27,.02),(54,.20,.05),(57,.20,.09),(64,.125,.16),(69,.085,.3),(74,.05,.55)): x=pad(m,BIG-.03+d,BIG+3.4,l,m+31,.30+d*2.2,3.4,7,.0045); add(x,2.9,2.7)
+for m,l,d in ((38,.42,0),(45,.30,0),(50,.27,.02),(54,.20,.05),(57,.20,.09),(64,.125,.16),(69,.085,.3),(74,.05,.55)): x=pad(m,BIG-.03+d,BIG+3.4,l,m+31,.30+d*2.2,3.4,7,.0045); add(x,2.5,2.6)
 # ---- sand: walking on the plate, and going from one thing to the next
 mv=sum(a*np.exp(-((t-c)/w)**2) for c,w,a in ((11.7,.55,1.),(21.05,.55,1.),(23.2,.35,.55),(26.6,.50,1.),(31.2,.52,1.))); up=ss(LIFT-.2,TOP-.1,t)**1.3*(1-ss(BIG-.45,BIG-.15,t))
 pr=np.exp(-((t-34.45)/.42)**2); l1=np.clip(loud,0,1)*(1-ss(7.0,8.0,t)); l3=np.clip(loud2,0,1)*(1-ss(37.1,37.45,t)); den=40+5200*l1+4300*mv+7200*pr+6800*l3; lv=.024+.052*l1+.036*mv+.075*pr+.080*l3; add(sand(den,lv,2100,9800,.5+.3*np.sin(t*.9))+sand(den*.6,lv*1.1,900,4200,.5-.3*np.sin(t*.9)),.88,.55)
@@ -52,9 +52,9 @@ def pluck(at,m,l,dec=7.):
     i=int(at*SR); n=np.arange(min(N-i,int(1.8*SR)))/SR; f=note(m); y=(np.sin(2*np.pi*f*n)+.28*np.sin(2*np.pi*f*2.003*n)*np.exp(-n*5))*np.exp(-n*dec)*(1-np.exp(-n*260))*l; o=np.zeros(N); o[i:i+len(n)]=y; return o
 lit=np.zeros((2,N))
 EIGHT=(74,78,81,85,83,81,78,76)                                                    # one for each of them, round and round, like a music box
-for i in range(14): a=UP+.55+i*.300; lit+=st(pluck(a,EIGHT[i%8]-(0 if i<8 else 12)*0,.030*(1 if i<8 else .8)*(1-.25*(i/14)),4.5),.5+.38*np.sin(i*2*np.pi/8))
+for i in range(14): a=UP+.55+i*.300; lit+=st(pluck(a,EIGHT[i%8],.040*(1 if i<8 else .8)*(1-.25*(i/14)),4.5),.5+.38*np.sin(i*2*np.pi/8))
 D=np.linspace(0,1,2001); eD=D*D*(3-2*D)
-for i in range(1,15): a=GO+(GONE-GO)*float(np.interp((i-.5)/14,eD,D)); lit+=st(pluck(a,(62,64,66,69,71,74,76,78,81,83,86,88,90,93)[i-1],.026,7.5),.5+.36*np.sin(2*np.pi*(i+25)/28))      # and one for each day
+for i in range(1,15): a=GO+(GONE-GO)*float(np.interp((i-.5)/14,eD,D)); lit+=st(pluck(a,(62,64,66,69,71,74,76,78,81,83,86,88,90,93)[i-1],.034,7.5),.5+.36*np.sin(2*np.pi*(i+25)/28))      # and one for each day
 add(lit,1,2.6)
 up2=ss(LIFT,BIG-.45,t)*(1-ss(BIG-.42,BIG-.12,t)); f=250*np.exp(np.log(5400/250)*ss(LIFT,BIG-.3,t)**1.2); add(np.stack([flt(sweep(noise(N),f),'high',160),flt(sweep(noise(N),f*.8),'high',160)])*.095*up2**2.0,1,.35)
 # ---- glass
