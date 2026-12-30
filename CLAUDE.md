@@ -90,12 +90,13 @@ Single-file apps that share a design system:
   brings the next one up: a second movement later logged the wrong set. The Watch and the lock screen follow the current one.
   How long is one row: 20, 30, 45, 60 and Other.
   CARDIO IS A RING YOU TAP, AND IT IS TIMED, on request ("this way it's like you actually have to do it"): the ring
-  by Start on Home, pick what it is, tap the ring to start, tap it again and Finish (`lfCardio`, `cdPage`, `.cdr`,
+  by Start on Home, pick what it is, tap the ring to start, TAP IT AGAIN TO PAUSE, on request ("it pauses and comes up with the icon and if you press it continues":
+  a play icon in the middle, the time small under it, Finish and Discard below), and one more tap carries on (`lfCardio`, `cdPage`, `.cdr`,
   `lift.cdlive.v1`). No minutes are typed for it any more. The ring is SOLVA FOOD'S OWN, on request, the new one of 28 December (a thin line of light, white at its head: `cdDraw` is its `fuRingDraw`; the thick one before it was pointed out as "the old one"), and
   IT IS NEVER FULL TO START WITH, on request: it fills with how long you have been going, an hour the whole way round as
   on a clock, and past that it goes round again over the first. It is drawn once a second; the pulse round it is
-  transform and opacity. Under a minute is not logged. DISCARD, on request, is under Finish (`#lfCdDrop`) and asks on the red light. Keep going was there and was taken out on request: tapping the ring again carries on. The time comes off the moment it was started, so it is right with
-  the phone locked or the app closed. A workout and cardio are never both running. Cardio put inside a workout, and one
+  transform and opacity. Under a minute is not logged. DISCARD, on request, is under Finish (`#lfCdDrop`) and asks on the red light. Keep going was there and was taken out on request. The time comes off the moment it was started less the pauses (`cdMs`, which everything showing
+  or logging it asks), so it is right with the phone locked or the app closed, paused or not. A workout and cardio are never both running. Cardio put inside a workout, and one
   on a day gone by, are still typed (`lfCardioPick`), as is a class (`lfActSheet`). Finished, the minutes stay up with
   Share and Done under them.
   CARDIO'S SHARE CARDS ARE ITS OWN, on request ("its its own thing separate looking from the workout ones"): `cdShare`,

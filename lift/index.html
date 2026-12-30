@@ -3585,6 +3585,12 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .cdr-f .lf-btn { width: 100%; max-width: 340px; min-height: 50px; } .cdr-f .cdr-k { min-height: 44px; padding: 0 22px; font-size: 14.5px; font-weight: 500; color: var(--dim); } .cdr-f .cdr-k.is-bad { color: var(--bad); } .cdr[data-st="ask"] .cdr-w { opacity: 0; }
 /* done: the ring opens out and what you did is left in it, in sand */
 .cdr-b .cdr-s { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; pointer-events: none; } .cdr-m { position: absolute; left: 0; right: 0; bottom: 25%; text-align: center; font-size: 14px; font-weight: 500; color: var(--dim); opacity: 0; transition: opacity .5s .5s; }
+/* paused: the play icon comes up in the middle, the time goes small under it, nothing leaves the ring and its beat stands still */
+.cdr-o { position: absolute; inset: 0; transition: opacity .5s; } .cdr-b .cdr-c { transition: opacity .5s; }
+.cdr-pl { position: absolute; left: 0; right: 0; top: 27.5%; display: grid; place-items: center; opacity: 0; transform: scale(.7); transition: opacity .3s, transform .5s cubic-bezier(.2, .7, .2, 1); pointer-events: none; } .cdr-pl svg { width: 27%; aspect-ratio: 1; fill: var(--ink); filter: none; }
+.cdr[data-st="ask"] .cdr-pl, .tu-cr.is-ps .cdr-pl { opacity: 1; transform: none; } .tu-cr b { transition: transform .5s cubic-bezier(.2, .7, .2, 1); } .cdr[data-st="ask"] .cdr-n, .tu-cr.is-ps b { transform: translateY(.86em) scale(.5); } .cdr[data-st="ask"] .cdr-n.is-long { transform: translateY(1.06em) scale(.6); }
+.cdr[data-st="ask"] .cdr-o { opacity: 0; } .cdr[data-st="ask"] .cdr-c { opacity: .62; } .cdr[data-st="ask"] .cdr-h, .cdr[data-st="ask"] .cdr-g, .cdr[data-st="ask"] .cdr-p { animation-play-state: paused; }
+.lf-rec.is-ps { animation: none; opacity: .5; } #lfHome .lf-gorow > .lf-cdq.is-ps::after { animation: none; opacity: 0; }
 .cdr[data-st="done"] .cdr-n { opacity: 0; transform: scale(1.14); } .cdr[data-st="done"] .cdr-s, .cdr[data-st="done"] .cdr-m { opacity: 1; } .cdr[data-st="done"] .cdr-w { opacity: 0; } .cdr[data-st="done"] .cdr-p { animation-duration: 1.5s; } .cdr[data-st="done"] .cdr-g { opacity: 1; animation: none; }
 .lf-sheet.is-cdr .lf-sh-bd { overflow: visible; padding-bottom: calc(var(--safe-b) + 14px); }
 @media (max-height: 640px) { .cdr { justify-content: flex-start; min-height: 0; padding-top: 8px; } .cdr-b { width: min(208px, 36vh); } .cdr-w { margin-top: 30px; } .cdr-f { margin-top: 4px; } .cdr-n { font-size: 48px; } .cdr-n.is-long { font-size: 38px; } }
@@ -5239,10 +5245,13 @@ function lfActSheet() {
   return sh;
 }
 /* ═══════════ CARDIO, AS YOU DO IT ═══════════
-   On request ("you can just log anything, where ... this way it's like you actually have to do it"): pick what you are about to do, and the page is one hollow ring. Tapped it starts and the time is in it; tapped again it offers Finish, and what is logged is the time that went by. The minutes used to be typed.
+   On request ("you can just log anything, where ... this way it's like you actually have to do it"): pick what you are about to do, and the page is one hollow ring. Tapped it starts and the time is in it; tapped again it PAUSES, on request ("if u tap it should pause it, and ... comes up with the icon and if you press it continues"): the clock stops, a play icon comes up in the middle with the time under it, and Finish and Discard are below; one more tap goes on from where it was. What is logged is the time you were going, pauses left out. The minutes used to be typed.
    THE START IS WRITTEN DOWN AND THE TIME IS WORKED OUT FROM IT, so a locked phone or a closed app loses nothing: it comes back up on the ring where it was, as a workout does, and the bar at the foot of the app brings it back when it has been put away. It lands in the record exactly as cardio always has, so the week, the streak and every badge count it. A class is still typed in: nobody holds a phone through one. */
+var CD_PL = '<span class="cdr-pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 5.6v12.8a.9.9 0 0 0 1.4.75l9.6-6.4a.9.9 0 0 0 0-1.5L9.6 4.85a.9.9 0 0 0-1.4.75z"/></svg></span>';
 var CDLK = 'lift.cdlive.v1', cdLive = null, cdPg = null, cdAt = 0;
-function cdRead() { var o = null; try { o = JSON.parse(localStorage.getItem(CDLK)); } catch (e) {} return o && CARDIO_N[o.k] && +o.s > 0 && /^\d{4}-\d\d-\d\d$/.test(o.d) ? { k: o.k, s: Math.min(+o.s, Date.now()), d: o.d } : null; }
+function cdRead() { var o = null; try { o = JSON.parse(localStorage.getItem(CDLK)); } catch (e) {} return o && CARDIO_N[o.k] && +o.s > 0 && /^\d{4}-\d\d-\d\d$/.test(o.d) ? { k: o.k, s: Math.min(+o.s, Date.now()), d: o.d, p: +o.p >= +o.s ? Math.min(+o.p, Date.now()) : 0, z: Math.max(0, +o.z || 0) } : null; }
+/* how long you have been going: `p` is when it was paused and `z` everything the pauses before it came to. Every place that shows or logs the time asks this */
+function cdMs(o) { return Math.max(0, (o.p || Date.now()) - o.s - (o.z || 0)); }
 function cdSet(o) { cdLive = o; try { if (o) localStorage.setItem(CDLK, JSON.stringify(o)); else localStorage.removeItem(CDLK); } catch (e) {} }
 /* every door to cardio: the ring if one is going, or what are you about to do */
 function lfCardio() {
@@ -5278,31 +5287,31 @@ function cdDraw(cv, f, lap, on, o) {
 }
 function cdPage(k) {
   if (cdPg) return cdPg; k = cdLive ? cdLive.k : k; if (!CARDIO_N[k]) return null;
-  var b = el('<div class="cdr" data-st="off"><button type="button" class="cdr-b" id="lfCdR"><span class="cdr-h" style="position:absolute;inset:0"><i class="cdr-p"></i><i class="cdr-p"></i><i class="cdr-g"></i><canvas class="cdr-c" aria-hidden="true"></canvas></span><b class="cdr-n" id="lfCdN" role="timer" aria-live="off">0:00</b><canvas class="cdr-s" aria-hidden="true"></canvas><span class="cdr-m"></span></button>'
+  var b = el('<div class="cdr" data-st="off"><button type="button" class="cdr-b" id="lfCdR"><span class="cdr-h" style="position:absolute;inset:0"><span class="cdr-o"><i class="cdr-p"></i><i class="cdr-p"></i></span><i class="cdr-g"></i><canvas class="cdr-c" aria-hidden="true"></canvas></span><b class="cdr-n" id="lfCdN" role="timer" aria-live="off">0:00</b>' + CD_PL + '<canvas class="cdr-s" aria-hidden="true"></canvas><span class="cdr-m"></span></button>'
     + '<p class="cdr-w" aria-hidden="true"></p><div class="cdr-f"><button type="button" class="lf-btn is-ink" id="lfCdFin">Finish</button><button type="button" class="cdr-k is-bad" id="lfCdDrop">Discard</button></div></div>');
-  var ring = $('.cdr-b', b), num = $('.cdr-n', b), line = $('.cdr-c', b), iv = 0, up = 1, done = 0, was = '';
-  function st(v) { b.dataset.st = v; $('.cdr-w', b).textContent = v === 'off' ? 'Tap to start' : v === 'on' ? 'Tap to finish' : ''; ring.setAttribute('aria-label', v === 'off' ? 'Start' : v === 'ask' ? 'Keep going' : 'Finish'); $$('.cdr-f button', b).forEach(function (q) { q.tabIndex = v === 'ask' ? 0 : -1; }); }
-  function paint() { if (!cdLive || done) return; var t = fmtClock(Math.max(0, Date.now() - cdLive.s)); if (t !== was) { was = t; num.textContent = t; num.classList.toggle('is-long', t.length > 5); fill(); } }
+  var ring = $('.cdr-b', b), num = $('.cdr-n', b), line = $('.cdr-c', b), iv = 0, up = 1, done = 0, was = '', tap = 0;
+  function st(v) { b.dataset.st = v; $('.cdr-w', b).textContent = v === 'off' ? 'Tap to start' : v === 'on' ? 'Tap to pause' : ''; ring.setAttribute('aria-label', v === 'off' ? 'Start' : v === 'ask' ? 'Continue' : 'Pause'); $$('.cdr-f button', b).forEach(function (q) { q.tabIndex = v === 'ask' ? 0 : -1; }); }
+  function paint() { if (!cdLive || done) return; var t = fmtClock(cdMs(cdLive)); if (t !== was) { was = t; num.textContent = t; num.classList.toggle('is-long', t.length > 5); fill(); } }
   /* an hour is the whole way round. Drawn once a second and never as a loop: it is on for as long as somebody walks */
-  function fill() { var h = cdLive ? Math.max(0, Date.now() - cdLive.s) / 3600000 : 0, v = (h % 1) * up; if (h >= 1) b.dataset.lap = Math.floor(h); cdDraw(line, v, h >= 1, !!cdLive); b.dataset.at = v.toFixed(4); }
+  function fill() { var h = cdLive ? cdMs(cdLive) / 3600000 : 0, v = (h % 1) * up; if (h >= 1) b.dataset.lap = Math.floor(h); cdDraw(line, v, h >= 1, !!cdLive); b.dataset.at = v.toFixed(4); }
   function run(back) {
     /* coming back to it, it winds up to where it is, as Solva Food's does */
     if (back && !lfReduced() && !window.__lfCalm) { var t0 = 0; up = 0; requestAnimationFrame(function go(T) { if (!t0) t0 = T; var p = Math.min(1, (T - t0) / 700); up = 1 - Math.pow(1 - p, 3); if (cdLive && !done) fill(); if (p < 1 && b.isConnected) requestAnimationFrame(go); }); }
     paint(); clearInterval(iv); iv = setInterval(paint, 250); }
   ring.addEventListener('click', function () {
-    /* the second half of a double tap to start is not a tap to finish */
-    if (done || performance.now() - cdAt < 900) return;
+    /* the second half of a double tap is not a tap of its own, to start it or to pause it */
+    var t = performance.now(); if (done || t - cdAt < 900 || t - tap < 350) return; tap = t;
     if (!cdLive) { if (act) return; cdAt = performance.now(); cdSet({ k: k, s: Date.now(), d: ymd(today()) }); S.ck = k; lfSave(); st('on'); run(); lfThump(); return; }
-    st(b.dataset.st === 'ask' ? 'on' : 'ask'); buzz(24);
+    var o = cdLive, on = !o.p; cdSet(on ? { k: o.k, s: o.s, d: o.d, p: Date.now(), z: o.z || 0 } : { k: o.k, s: o.s, d: o.d, p: 0, z: (o.z || 0) + Date.now() - o.p }); st(on ? 'ask' : 'on'); paint(); buzz(24);
   });
-  /* DISCARD, on request, under Finish, where Keep going stood until it was asked to go: the ring tapped again is what carries on. It asks under the red light, as a workout's does, and nothing is logged. The time runs on until it is answered */
+  /* DISCARD, on request, under Finish, where Keep going stood until it was asked to go: the ring tapped again is what carries on. It asks under the red light, as a workout's does, and nothing is logged. It is only there while the ring is paused, and Keep it leaves it paused */
   $('#lfCdDrop', b).addEventListener('click', function () {
-    if (done || !cdLive) return; lfAsk('Discard your cardio?', 'The time so far goes, and there is no way back.', 'Discard', function () { if (done || !cdLive) return; done = 1; clearInterval(iv); cdSet(null); pg.close(); lfRender(); }, 'Keep it', function () { if (!done) st('on'); });
+    if (done || !cdLive) return; lfAsk('Discard your cardio?', 'The time so far goes, and there is no way back.', 'Discard', function () { if (done || !cdLive) return; done = 1; clearInterval(iv); cdSet(null); pg.close(); lfRender(); }, 'Keep it');
   });
   $('#lfCdFin', b).addEventListener('click', function () {
-    if (done || !cdLive) return; var o = cdLive, now = Date.now(), sec = (now - o.s) / 1000, m = Math.min(600, Math.round(sec / 60)); done = 1; clearInterval(iv); cdSet(null);
+    if (done || !cdLive) return; var o = cdLive, sec = cdMs(o) / 1000, m = Math.min(600, Math.round(sec / 60)); done = 1; clearInterval(iv); cdSet(null);
     if (sec < 60) { pg.close(); lfRender(); lfToast('Under a minute, so it was not logged'); return; }
-    var w = { id: lfId(), d: o.d, s: o.s, e: now, n: CARDIO_N[o.k], rt: null, x: [], cd: { k: o.k, m: m } }; S.wo.push(w); lfSave(); lfThump();
+    var w = { id: lfId(), d: o.d, s: o.s, e: Math.round(o.s + sec * 1000), n: CARDIO_N[o.k], rt: null, x: [], cd: { k: o.k, m: m } }; S.wo.push(w); lfSave(); lfThump();
     /* what you did, in sand, and then Home. A tap goes on, and it goes on by itself whatever the drawing does */
     st('done'); $('.cdr-m', b).textContent = m === 1 ? 'minute' : 'minutes'; ring.setAttribute('aria-label', m + (m === 1 ? ' minute' : ' minutes')); var cv = $('.cdr-s', b), t0 = 0, left = 0;
     lfSandLoop(cv, function (T, dt, W, H) { if (T === null) return null; if (!t0) t0 = T; var tx = String(m), q = lfReduced() ? 1 : Math.min(1, (T - t0) / 1.25); return { P: lfSand.fig(tx, Math.min(108, W * .62 / Math.max(1, tx.length) / .6)), A: null, p: q, x: W / 2, y: H * .46, S: 60, G: 0, ang: Math.sin(T * .8) * .3 }; });
@@ -5311,7 +5320,7 @@ function cdPage(k) {
     setTimeout(function () { if (left || !b.isConnected) return; var f = $('.cdr-f', b); f.textContent = ''; var sr = el('<button type="button" class="lf-btn is-ink" id="lfCdShr">Share</button>'), dn = el('<button type="button" class="cdr-k" id="lfCdDone">Done</button>'); f.appendChild(sr); f.appendChild(dn); sr.addEventListener('click', function () { cdShare(w); }); dn.addEventListener('click', out); void f.offsetWidth; b.dataset.end = 1; }, lfReduced() ? 300 : 1500);
   });
   var pg = cdPg = lfSheet({ title: CARDIO_N[k], body: b, page: 1, cls: 'is-cdr', onClose: function () { clearInterval(iv); cdPg = null; lfRender(); } });
-  st(cdLive ? 'on' : 'off'); fill(); if (cdLive) run(1); var lv = $('#lfLive'); if (lv && !lv.hidden) lfFadeTo(lv, false); document.body.classList.remove('lf-has-live'); return pg;
+  st(!cdLive ? 'off' : cdLive.p ? 'ask' : 'on'); fill(); if (cdLive) run(1); var lv = $('#lfLive'); if (lv && !lv.hidden) lfFadeTo(lv, false); document.body.classList.remove('lf-has-live'); return pg;
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden && cdLive && !cdPg && !act) cdPage(); });
 function lfCleanCd(c) {
@@ -7174,7 +7183,7 @@ var LF_CDI = '<svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><circle 
 function lfCdRow(c) {
   var go = $('#lfGo', c), cq = $('#lfCdq', c); if (!go || !cq) return;
   var row = go.parentNode.classList.contains('lf-gorow') ? go.parentNode : null; if (!row) { row = el('<div class="lf-gorow"></div>'); go.parentNode.insertBefore(row, go); row.appendChild(go); }
-  cq.textContent = ''; cq.setAttribute('aria-label', cdLive ? CARDIO_N[cdLive.k] + ', going now' : 'Cardio'); cq.innerHTML = '<i class="cd-ln"' + (cdLive ? ' style="--v:' + Math.max(.02, (Date.now() - cdLive.s) / 3600000 % 1).toFixed(3) + '"' : '') + '></i>' + LF_CDI; row.appendChild(cq);
+  cq.textContent = ''; cq.setAttribute('aria-label', cdLive ? CARDIO_N[cdLive.k] + (cdLive.p ? ', paused' : ', going now') : 'Cardio'); cq.classList.toggle('is-ps', !!(cdLive && cdLive.p)); cq.innerHTML = '<i class="cd-ln"' + (cdLive ? ' style="--v:' + Math.max(.02, cdMs(cdLive) / 3600000 % 1).toFixed(3) + '"' : '') + '></i>' + LF_CDI; row.appendChild(cq);
 }
 /* THE WEEK, a line of light a day, as tall as what you moved against your best day of the last four weeks. Pressing it opens your goal and streak, as the ring did */
 function lfWkStrip() {
@@ -15393,8 +15402,8 @@ function tuAll() {
       step('Take it out', 'Tap the sliders, then Remove.', { h: function () { return tuPg(trCard('a', 'Hack squat', set(1, 80, 10), 0) + trCard('b', 'Leg press', set(1, 200, 12), 0), 0); }, r: function (A) { A.press('.lf-more', 600, function () { A.add(tuMenu('Hack squat')); }); A.press('[data-i="rm"]', 2100, function () { A.drop('.tr-menu'); A.T(260, function () { A.shut(A.q('.lf-ex')); }); }); } })] },
     { k: 'cardio', ic: LF_II.run, n: 'Cardio', t: 'Time your cardio', go: function () { lfGo('home'); lfCardio(); }, s: [
       step('Pick one', 'Tap the ring by Start and pick one. Trained today? Use Second session.', { h: tuHome, r: function (A) { A.press('[data-q="cardio"]', 800, function () { A.add(tuSh('Cardio', tuKinds())); }); A.press('[data-k="run"] i', 2300, function () { A.q('[data-k="run"]').classList.add('is-on'); }); } }),
-      step('Tap the ring', 'Tap it as you start. It fills as you go, and a full ring is an hour.', { h: function () { return tuCdRing(''); }, r: function (A) { A.press('.tu-cr', 900, function () { A.q('.tu-cr b').textContent = '0:00'; A.q('.tu-cr .cd-ln').style.opacity = 1; A.q('.tu-crw').textContent = 'Tap to finish'; }); ['0:01', '0:02'].forEach(function (t, i) { A.T(1900 + i * 1000, function () { A.q('.tu-cr b').textContent = t; }); }); } }),
-      step('Finish', 'Tap it again, then Finish. The time you did is logged.', { h: function () { return tuCdRing('31:20', .522); }, r: function (A) { A.press('.tu-cr', 700, function () { A.q('.tu-crf').classList.add('is-on'); A.q('.tu-crw').textContent = ''; }); A.press('[data-b="go"]', 2200, function () { A.add(tuSay('Run logged')); }); } })] },
+      step('Tap the ring', 'Tap it as you start. It fills as you go, and a full ring is an hour.', { h: function () { return tuCdRing(''); }, r: function (A) { A.press('.tu-cr', 900, function () { A.q('.tu-cr b').textContent = '0:00'; A.q('.tu-cr .cd-ln').style.opacity = 1; A.q('.tu-crw').textContent = 'Tap to pause'; }); ['0:01', '0:02'].forEach(function (t, i) { A.T(1900 + i * 1000, function () { A.q('.tu-cr b').textContent = t; }); }); } }),
+      step('Pause or finish', 'Tap it again to pause, then Finish. The time you did is logged.', { h: function () { return tuCdRing('31:20', .522); }, r: function (A) { A.press('.tu-cr', 700, function () { A.q('.tu-cr').classList.add('is-ps'); A.q('.tu-crf').classList.add('is-on'); A.q('.tu-crw').textContent = ''; }); A.press('[data-b="go"]', 2200, function () { A.add(tuSay('Run logged')); }); } })] },
     { k: 'prog', ic: TU_Q.Progress, n: 'Progress', t: 'See your progress', go: function () { lfGo('lib'); lfProgressSheet(); }, s: [
       step('Open Progress', 'Tap the four squares at the bottom, then Progress.', tuFrom('Progress', tuSh('Progress', '<div class="tu-sum"><div><b>16</b>going up</div><div><b>4</b>stuck</div><div><b>1</b>holding</div></div>'))),
       step('What is going up', 'Tap Going up or Stuck to see which lifts.', { h: function () { return tuOn(tuQuick(), 'Progress', '<div class="tu-sum"><div><b>16</b>going up</div><div><b>4</b>stuck</div><div><b>1</b>holding</div></div><div style="height:9px"></div>' + tuFd('Going up', 16, 'up') + '<div class="tu-x"></div>' + tuFd('Stuck', 4, 'st')); }, r: function (A) { A.press('[data-b="up"]', 700, function () { A.q('[data-b="up"]').classList.add('is-open'); A.q('.tu-x').innerHTML = [['Hack squat', 'Up from 145 \u00d7 10', '+8%'], ['Bench press', 'Up from 95 \u00d7 8', '+6%']].map(function (r) { return tuL(r[0], r[1], '<em class="is-up">' + r[2] + '</em>'); }).join(''); A.q('.tu-x').classList.add('is-open'); }); } }),
@@ -15464,7 +15473,7 @@ function tuCyAll(step) {
 }
 function tuSet(A, v) { var n = A.q('[data-k="cramps"]'); if (!n) return; n.classList.toggle('is-on', !!v); $('em', n).textContent = v; }
 function tuKinds() { return '<div class="tu-ic">' + ['tread', 'stair', 'run', 'bike', 'row', 'ell', 'swim', 'tree'].map(function (k, i) { return '<span data-k="' + k + '"><i>' + lfIi(k) + '</i>' + ['Treadmill', 'Stairs', 'Run', 'Bike', 'Rower', 'Elliptical', 'Swim', 'Walk'][i] + '</span>'; }).join('') + '</div>'; }
-function tuCdRing(t, v) { return tuPg('<h2 class="lf-h1" style="margin:0">Run</h2><div class="tu-cr"><i class="cd-ln" style="--v:' + (v || 0) + ';--r:74px;--w:2.4px;opacity:' + (v ? 1 : 0) + '"></i><b class="lf-num">' + t + '</b></div><small class="tu-crw">' + (t ? 'Tap to finish' : 'Tap to start') + '</small><div class="tu-crf">' + tuBtn('Finish', 'go') + '</div>', 0); }
+function tuCdRing(t, v) { return tuPg('<h2 class="lf-h1" style="margin:0">Run</h2><div class="tu-cr"><i class="cd-ln" style="--v:' + (v || 0) + ';--r:74px;--w:2.4px;opacity:' + (v ? 1 : 0) + '"></i><b class="lf-num">' + t + '</b>' + CD_PL + '</div><small class="tu-crw">' + (t ? 'Tap to pause' : 'Tap to start') + '</small><div class="tu-crf">' + tuBtn('Finish', 'go') + '</div>', 0); }
 function tuHist() { return tuL(TU_WO, 'Mon 26 Oct \u00b7 15 sets', '<em>13.4k</em>', 'w1') + tuL('Chest &amp; back', 'Sat 24 Oct \u00b7 12 sets', '<em>6.5k</em>') + tuL('Pull', 'Thu 22 Oct \u00b7 12 sets', '<em>6.3k</em>'); }
 function tuCal() { var h = 'MTWTFSS'.split('').map(function (d) { return '<u>' + d + '</u>'; }).join('') + '<span class="is-n"></span><span class="is-n"></span><span class="is-n"></span>'; for (var d = 1; d <= 25; d++) h += '<span data-d="' + d + '"' + (d % 7 === 4 ? ' class="is-r"' : d > 21 ? ' class="is-n"' : '') + '>' + d + '</span>'; return '<div class="tu-cal">' + h + '</div>'; }
 function tuRing(m) {
@@ -25274,10 +25283,10 @@ function lfRender() {
   var showLive = act ? !sessSheet : !!cdLive && !cdPg; lfFadeTo(live, showLive);
   document.body.classList.toggle('lf-has-live', showLive);
   if (act) { live.innerHTML = '<span class="lf-rec" aria-hidden="true"></span><span></span><em></em>'; $('span:nth-child(2)', live).textContent = act.n || 'Workout'; live.setAttribute('aria-label', 'Resume ' + (act.n || 'workout')); lfTick(); }
-  else if (cdLive) { live.innerHTML = '<span class="lf-rec" aria-hidden="true"></span><span></span><em></em>'; $('span:nth-child(2)', live).textContent = CARDIO_N[cdLive.k]; live.setAttribute('aria-label', 'Back to your ' + CARDIO_N[cdLive.k].toLowerCase()); cdBar(); }
+  else if (cdLive) { live.innerHTML = '<span class="lf-rec" aria-hidden="true"></span><span></span><em></em>'; $('span:nth-child(2)', live).textContent = CARDIO_N[cdLive.k]; live.setAttribute('aria-label', 'Back to your ' + CARDIO_N[cdLive.k].toLowerCase() + (cdLive.p ? ', paused' : '')); if (cdLive.p) { $('.lf-rec', live).classList.add('is-ps'); $('span:nth-child(2)', live).textContent += ' paused'; } cdBar(); }
 }
 $$('.lf-bar button').forEach(function (b) { b.addEventListener('click', function () { lfGo(b.dataset.v); }); });
-function cdBar() { var e = $('#lfLive em'); if (e && cdLive) e.textContent = fmtClock(Math.max(0, Date.now() - cdLive.s)); }
+function cdBar() { var e = $('#lfLive em'); if (e && cdLive) e.textContent = fmtClock(cdMs(cdLive)); }
 $('#lfLive').addEventListener('click', function () { if (act) lfOpenSession(); else if (cdLive) cdPage(); });
 setInterval(function () { if (act && !sessSheet) lfTick(); else if (cdLive && !cdPg) cdBar(); }, 1000);
 
