@@ -8,7 +8,11 @@ extension PopUps {
     func medal(_ how: String, _ n: String) {
         press("You"); sleep(1); press("Settings"); sleep(2)
         print("FILM", n, "from", Date().timeIntervalSince1970); press("Rate Solva")
-        XCTAssertTrue(web("Nice").waitForExistence(timeout: 40), "the medal never came"); sleep(6); shot("f-" + n + "-1-medal"); press(how)
+        sleep(3); shot("f-" + n + "-0-pressed")
+        // a press can be lost on a slow machine: the icon still being there says so
+        if web("Rate Solva").exists { print("SECOND PRESS NEEDED for Rate Solva"); web("Rate Solva").tap() }
+        if !web("Nice").waitForExistence(timeout: 60) { shot("f-" + n + "-0-nothing"); print("FILM TREE", app.debugDescription.prefix(6000)); XCTFail("the medal never came"); return }
+        sleep(6); shot("f-" + n + "-1-medal"); press(how)
         var up = false; for _ in 0..<20 where !up { usleep(400_000); up = stars }
         sleep(2); shot("f-" + n + "-2-box"); print("FILM", n, "to", Date().timeIntervalSince1970); print("RATE BOX", n, up); XCTAssertTrue(up, "Apple's star box never came up after " + how)
     }

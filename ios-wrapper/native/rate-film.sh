@@ -28,7 +28,7 @@ xcrun simctl io "$D" recordVideo --codec h264 --force "$DD/all.mov" > "$DD/rec.l
 for _ in $(seq 60); do grep -q "Recording started" "$DD/rec.log" && break; sleep .5; done; T0=$(python3 -c "import time;print(time.time())")
 BAD=0; TEST_RUNNER_SHOTS="$OUT" xcodebuild test-without-building -workspace App.xcworkspace -scheme PopUps -destination "id=$D" -derivedDataPath "$DD" -only-testing:PopUps/PopUps/test7Film > "$DD/t.log" 2>&1 || BAD=1
 kill -INT $R; wait $R || true
-grep -E "error:|passed|failed|RATE BOX|SECOND PRESS|^FILM" "$DD/t.log" | sort -u | head -40 || true
+grep -E "error:|passed|failed|RATE BOX|SECOND PRESS|^FILM|label:" "$DD/t.log" | cut -c1-220 | awk '!s[$0]++' | head -120 || true
 ls -la "$DD/all.mov"
 for N in nice shelf; do
   A=$(sed -n "s/^FILM $N from \([0-9.]*\).*/\1/p" "$DD/t.log" | head -1); B=$(sed -n "s/^FILM $N to \([0-9.]*\).*/\1/p" "$DD/t.log" | head -1)

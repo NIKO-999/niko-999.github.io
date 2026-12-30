@@ -1,4 +1,5 @@
 /* ONLY IN THE COPY THE FILM IS MADE OF (rate-film.sh), never in the app people get. The Rate Solva icon plays the medal here, over Home and a made-up record of fifty workouts, and from there on it is the app's own doing: the button, the wait and Apple's box. */
+window.addEventListener('error', function (e) { document.title = 'ERR ' + e.message; var q = document.createElement('p'); q.textContent = 'FILM ERROR ' + e.message; q.style.cssText = 'position:fixed;left:0;top:60px;z-index:999999;background:#b00;color:#fff;margin:0'; document.body.appendChild(q); });
 window.__film = function () {
   var day = 864e5, n0 = Date.now();
   S.sex = 'm'; S.cyQ = 2; S.tour = true; S.prog = 'ppl'; S.goal = 4; S.wo = [];
