@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches-ignore: [main]
-    paths: ['ios-wrapper/native/Scene/**', 'ios-wrapper/native/scene.rb', 'ios-wrapper/native/opens-check.sh', 'ios-wrapper/native/newest-iphone.py', '.github/workflows/opens-check.yml', 'ios-wrapper/package.json', 'fuel2-ios/package.json', '*/native/add-widgets.rb']
+    paths: ['ios-wrapper/native/Scene/**', 'ios-wrapper/native/scene.rb', 'ios-wrapper/native/opens-*', 'ios-wrapper/native/newest-iphone.py', '.github/workflows/opens-check.yml', 'ios-wrapper/package.json', 'fuel2-ios/package.json', '*/native/add-widgets.rb']
 
 permissions:
   contents: read
@@ -16,12 +16,16 @@ concurrency:
 
 jobs:
   check:
+    # for now also what the page says it is doing, on the tools before and the way of starting before: a link opened Solva Food to a black screen
     strategy:
       fail-fast: false
       matrix:
-        app: [solva, food]
-    # the Mac the TestFlight builds are made on
-    runs-on: xcode-27
+        include:
+          - { app: food, os: xcode-27, tell: 1 }
+          - { app: food, os: macos-latest, tell: 1 }
+          - { app: food, os: macos-latest, tell: 1, old: 1 }
+          - { app: solva, os: xcode-27 }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +33,9 @@ jobs:
         with:
           node-version: 20
       - name: Open it, on a simulated iPhone
+        env:
+          TELL: ${{ matrix.tell }}
+          OLD_START: ${{ matrix.old }}
         run: bash ios-wrapper/native/opens-check.sh ${{ matrix.app }} "$RUNNER_TEMP/shots"
       # small copies in the log, for reading them where the artifact's own host cannot be reached
       - name: The pictures, in the log

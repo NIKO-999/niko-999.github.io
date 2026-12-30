@@ -521,7 +521,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const sh = await quiet('nor is a card opened after it', 9, {}, async (pg) => { await nice(pg); await pg.waitForTimeout(400); await pg.evaluate(() => { __rt("window.__sh = lfSheet({ title: 'x', body: el('<p>x</p>') })"); }); });
       await sh.pg.evaluate(() => window.__sh.close()); await sh.pg.waitForTimeout(3000); ok('and it comes once that is shut', (await sh.asked()).length === 1, await sh.asked()); await sh.c.close();
     });
-    for (const [w, k] of [['a new version, five months on', kept(150, '9.8')], ['a damaged note', '{"t":"x"'], ['a note that is not one', '7']]) jobs.push(async () => { const q = await open(9, { kept: k }); await medal(q.pg); await nice(q.pg); await q.pg.waitForTimeout(3000); const z = await q.asked(); ok(w + ' asks', z.length === 1, z); await q.c.close(); });
+    for (const [w, k] of [['a new version, five months on', kept(150, '9.8')], ['a damaged note', '{"t":"x"'], ['a note that is not one', '7']]) jobs.push(async () => { const q = await open(9, { kept: k }); await medal(q.pg); await nice(q.pg); /* four phones at once: as long as it needs, then a moment more, since it must ask only once */ for (let i = 0; i < 40 && !(await q.asked()).length; i++) await q.pg.waitForTimeout(300); await q.pg.waitForTimeout(1500); const z = await q.asked(); ok(w + ' asks', z.length === 1, z); await q.c.close(); });
     jobs.push(async () => {
       const no = await open(9, { pre: 'window.__rateNo = 1' }); await medal(no.pg); await nice(no.pg); await no.pg.waitForTimeout(3000); ok('a phone that could not ask is not counted as asked', (await no.asked()).length === 1 && await no.kept() === null, await no.kept()); await no.c.close();
     });
