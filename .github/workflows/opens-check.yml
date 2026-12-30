@@ -37,20 +37,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/shots" && for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; echo "IMG ${f%.png}"; base64 -b 1000 -i "${f%.png}.jpg"; echo "END"; done
 
-  # FOR NOW: built with Xcode 27 the page sometimes never learns where the clock and the home bar are, or shows nothing at all, and only while the phone is busy. So it is kept busy on purpose, and the ways of starting take turns: as it is now, opening the app's own page straight away in place of a small one that sends on to it, and that once the window is up. Then what puts a bad one right
+  # FOR NOW: built with Xcode 27 the page sometimes never learns where the clock and the home bar are, or shows nothing at all, and only on a phone that has just been switched on (none in 81 openings on one that was merely busy, none in 114 with the present tools). So the phone is wiped and switched on again before every three openings. The ways of starting take turns: as it is now, opening the app's own page straight away in place of a small one that sends on to it, and that once the window is up. Then what puts a bad one right
   try:
     strategy:
       fail-fast: false
       matrix:
         mac: [xcode-27, macos-latest]
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 80
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Many openings on a busy phone
+      - name: Openings on a phone just switched on
         run: |
           cat > "$RUNNER_TEMP/Try.swift" <<'S'
           import UIKit
@@ -82,9 +82,10 @@ jobs:
                   case "pull": if let w = window, let v = w.rootViewController { w.rootViewController = UIViewController(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { w.rootViewController = v } }
                   case "size": if let v = web { let b = v.frame; v.frame.size.height = b.height - 1; DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { v.frame = b } }
                   case "reload": web?.reload()
+                  case "anew": window?.rootViewController = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()
                   default: break
                   }
-                  DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.tell() }
+                  DispatchQueue.main.asyncAfter(deadline: .now() + (t.hasPrefix("anew") || t.hasPrefix("reload") ? 6 : 1.5)) { self.tell() }
               }
               func tell() {
                   let native = "native \(web?.safeAreaInsets.top ?? -1) \(web?.safeAreaInsets.bottom ?? -1)"
@@ -99,33 +100,35 @@ jobs:
           set +e
           sim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
           SC="xcrun simctl"
-          # ask the app to do something, wait for its answer, and look at the screen
+          pic() { rm -f "$DD/x.png"; sim 60 $SC io "$D" screenshot "$DD/x.png" >/dev/null 2>&1; sips -Z 400 -s format bmp "$DD/x.png" --out "$DD/s.bmp" >/dev/null 2>&1; L=$(python3 "$LIT" "$DD/s.bmp"); [ -f "$DD/x.png" ] || L="no picture"; }
+          # ask the app to do something, wait for its answer, and look at the screen. Only looking: the picture comes first, since asking the page anything can be what wakes it
           ask() {
-            rm -f "$H/tell.txt"; echo "$1" > "$H/do.tmp"; mv "$H/do.tmp" "$H/do.txt"
+            [ $1 = look ] && pic; rm -f "$H/tell.txt"; echo "$1" > "$H/do.tmp"; mv "$H/do.tmp" "$H/do.txt"
             for i in $(seq 1 25); do [ -f "$H/tell.txt" ] && break; sleep 1; done; T=$(cat "$H/tell.txt" 2>/dev/null || echo "no answer")
-            sleep 1; rm -f "$DD/x.png"; sim 60 $SC io "$D" screenshot "$DD/x.png" >/dev/null 2>&1; sips -Z 400 -s format bmp "$DD/x.png" --out "$DD/s.bmp" >/dev/null 2>&1; L=$(python3 "$LIT" "$DD/s.bmp"); [ -f "$DD/x.png" ] || L="no picture"
+            [ $1 = look ] || { sleep 1; pic; }
             case "$T $L" in *"page 0px"*|*"lit 0"*|*"no answer"*) return 1;; esac; return 0
           }
-          put() { xcrun simctl install "$D" "$A"; H="$(xcrun simctl get_app_container "$D" $ID data)/Documents"; }
           sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="TryBridge" customModule="App" customModuleProvider="target"/' App/Base.lproj/Main.storyboard; grep -q TryBridge App/Base.lproj/Main.storyboard || exit 1
-          build; put; sim 60 $SC launch "$D" $ID; sleep 25
-          kept=0; n=0; END=$((SECONDS + 2700)); W=(small direct later)
+          build; kept=0; n=0; END=$((SECONDS + 3900)); W=(small direct later); round=0
           while [ $SECONDS -lt $END ]; do
-            w=${W[$((n % 3))]}; n=$((n+1)); sim 30 $SC terminate "$D" $ID 2>/dev/null; sleep 1; rm -f "$H/do.txt" "$H/tell.txt"; echo $w > "$H/way.txt"
-            B=""; for k in 1 2 3 4 5; do yes >/dev/null & B="$B $!"; done
-            if [ $(((n / 3) % 2)) = 1 ]; then by=link; sim 45 $SC openurl "$D" "$LINK://hello" >/dev/null 2>&1; else by=icon; sim 45 $SC launch "$D" $ID >/dev/null 2>&1; fi; c=$?
-            sleep 6; kill $B 2>/dev/null; wait $B 2>/dev/null; sleep 5
-            if [ $c != 0 ]; then echo "TRY $w $n $by the phone did not answer ($c)"; sleep 10; if ! sim 45 $SC launch "$D" $ID >/dev/null 2>&1; then sim 90 $SC shutdown "$D"; sim 200 $SC bootstatus "$D" -b >/dev/null 2>&1; echo "TRY switched the phone off and on"; fi; continue; fi
-            if ask look; then echo "TRY $w $n $by ok | $L | $T"; continue; fi
-            echo "TRY $w $n $by BAD | $L | $T"; sleep 12
-            if ask look; then echo "TRY $w $n $by only slow | $L | $T"; continue; fi
-            echo "TRY $w $n $by STUCK | $L | $T"; [ $kept -lt 8 ] && cp "$DD/x.png" "$OUT/$w-$n-stuck.png"
-            for f in nudge size hide pull away reload; do
-              if [ $f = away ]; then sim 30 $SC launch "$D" com.apple.Preferences >/dev/null 2>&1; sleep 4; sim 30 $SC launch "$D" $ID >/dev/null 2>&1; sleep 2; fi
-              if ask $f; then echo "TRY $w $n $by $f PUTS IT RIGHT | $L | $T"; [ $kept -lt 8 ] && cp "$DD/x.png" "$OUT/$w-$n-$f.png"; break; else echo "TRY $w $n $by $f does nothing | $L | $T"; fi
+            sim 90 $SC shutdown "$D"; sim 120 $SC erase "$D"; mkdir -p "$Y"; /usr/libexec/PlistBuddy -c "Add :com.apple.CoreSimulator.CoreSimulatorBridge-->$LINK string $ID" "$Y/com.apple.launchservices.schemeapproval.plist" >/dev/null
+            sim 60 $SC boot "$D"; sim 400 $SC bootstatus "$D" -b >/dev/null 2>&1; sim 200 $SC install "$D" "$A"; H="$(sim 60 $SC get_app_container "$D" $ID data)/Documents"; mkdir -p "$H"; echo "TRY switched on"
+            for k in 0 1 2; do
+              w=${W[$(((round + k) % 3))]}; n=$((n+1)); sim 60 $SC terminate "$D" $ID 2>/dev/null; sleep 1; rm -f "$H/do.txt" "$H/tell.txt"; echo $w > "$H/way.txt"; t0=$SECONDS
+              if [ $k = 1 ]; then by=link; sim 150 $SC openurl "$D" "$LINK://hello" >/dev/null 2>&1; else by=icon; sim 150 $SC launch "$D" $ID >/dev/null 2>&1; fi; c=$?; by="$by$k took $((SECONDS-t0))s"; [ $c = 0 ] || by="$by ($c)"
+              sleep 14
+              if ask look; then echo "TRY $w $n $by ok | $L | $T"; continue; fi
+              echo "TRY $w $n $by BAD | $L | $T"; sleep 15
+              if ask look; then echo "TRY $w $n $by only slow | $L | $T"; continue; fi
+              echo "TRY $w $n $by STUCK | $L | $T"; [ $kept -lt 8 ] && cp "$DD/x.png" "$OUT/$w-$n-stuck.png"
+              for f in nudge size hide pull away reload anew; do
+                if [ $f = away ]; then sim 60 $SC launch "$D" com.apple.Preferences >/dev/null 2>&1; sleep 4; sim 60 $SC launch "$D" $ID >/dev/null 2>&1; sleep 2; fi
+                if ask $f; then echo "TRY $w $n $by $f PUTS IT RIGHT | $L | $T"; [ $kept -lt 8 ] && cp "$DD/x.png" "$OUT/$w-$n-$f.png"; break; else echo "TRY $w $n $by $f does nothing | $L | $T"; fi
+              done
+              kept=$((kept+1))
             done
-            kept=$((kept+1))
-          done
+            round=$((round+1))
+          done; true
           S
           TRY_SCENE="$RUNNER_TEMP/Try.swift" TRY_RUN="$RUNNER_TEMP/run.sh" bash ios-wrapper/native/opens-check.sh food "$RUNNER_TEMP/shots"
       - name: The pictures, in the log
