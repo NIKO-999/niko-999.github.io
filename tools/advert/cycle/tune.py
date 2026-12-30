@@ -11,7 +11,7 @@ SCR=os.environ.get('SCR',HERE+'/scr'); LAY=HERE+'/lay/'
 W,H,SPP,OUT,FROM,UPTO,ST=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],*map(int,sys.argv[5:8]); os.makedirs(OUT,exist_ok=True)
 s=reset(W,H,SPP); ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); sm=lambda u:(lambda u:u*u*u*(u*(u*6-15)+10))(np.clip(u,0,1)); fr=lambda v:v-np.floor(v)
 # ---- times, the film's own seconds. The app was filmed by the same ones (screens.js), from CLIP on
-CLIP,CLAST=7.6,833; WAKE=8.0; UP=10.9; ROUND=12.5; FRONT=15.2; LAND=16.9; P1,P2=17.3,18.1; OFF=20.2; NUM1=21.9; HIT=22.75; SET=23.95; TICK=24.95; FALL=25.95; BACK=27.2; GO,GONE=27.6,30.1; UP2=30.45; NUM2=32.0; LIFT=33.7; BIG=37.7
+CLIP,CLAST=7.6,872; WAKE=8.0; UP=10.9; ROUND=12.5; FRONT=15.2; LAND=16.9; P1,P2=17.3,18.1; OFF=20.8; NUM1=22.5; HIT=24.05; SET=25.25; TICK=26.25; FALL=27.25; BACK=28.5; GO,GONE=28.9,31.4; UP2=31.75; NUM2=33.3; LIFT=35.0; BIG=39.0
 # ---- the phone, lying on its back
 def mt(name,col,me,ro,spec=.5):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*lin(col),1); b.inputs['Metallic'].default_value=me or 0; b.inputs['Roughness'].default_value=ro if ro is not None else .5; b.inputs['Specular IOR Level'].default_value=spec; return m
@@ -128,10 +128,14 @@ A62=np.zeros((NR,3)); oth=np.flatnonzero(~CR); A62[oth]=near(wide('n62',GR),g4)[
 _t=wide('n60',NR*2); _t=_t[_t[:,0]>L60+X6b+.001]; _t=near(_t[g4.permutation(len(_t))[:len(rest)]] if len(_t)>=len(rest) else _t[g4.integers(len(_t),size=len(rest))],g4); xk=A62[:,0].copy(); xk[CR]=g4.uniform(L62+X6,-L62,BL); rk=np.argsort(np.argsort(xk[rest])); B60=A62.copy(); B60[rest]=_t[rk]+np.array([L62-L60,0,0]); MID=L60-L62
 ex=near(wide('n65',NR),g4); rk=np.empty(NR,int); rk[np.argsort(RING[:,0]+g4.normal(size=NR)*.02)]=np.arange(NR); C65=ex[rk]
 def stand(D,t,t0,a0=-.30,sp=.13): a=a0+sp*(t-t0); c_,s_=math.cos(a),math.sin(a); return NN_+np.outer(D[:,0]*c_+D[:,2]*s_,[1,0,0])+np.outer(D[:,1],UPV)+np.outer(-D[:,0]*s_+D[:,2]*c_,NOV)
-s3=np.where(CR,OFF+.05+.25*g4.random(NR),OFF+.05+.10*(IK%4)+.62*g4.random(NR)); l3=np.where(CR,OFF+1.25+.2*g4.random(NR),np.minimum(NUM1,s3+.88+.12*g4.random(NR))); _q=.30*np.sqrt(g4.random(NR)); _w=g4.uniform(0,6.28,NR); m3=np.column_stack([_q*np.cos(_w),.30+_q*np.sin(_w)*1.1,GZ+.30+.30*g4.random(NR)])
+# what the coach said comes up off the glass and is the weight; cramps comes up off its own button, whole
+def words(t,y0,y1,lo=85):
+    p=f'{SCR}/{int((t-CLIP)*30):04d}'; g=np.asarray(PI.open(p+('.webp' if os.path.exists(p+'.webp') else '.jpg')).convert('RGB')).astype(np.float32).max(2); h,w=g.shape; g[:int(h*y0/870)]=0; g[int(h*y1/870):]=0; j=np.flatnonzero(g>lo); j=j[g4.integers(len(j),size=NR)]; y,x=np.divmod(j,w); return np.column_stack([(x+g4.random(NR))/w-.5,(.5-(y+g4.random(NR))/h)*2.163,np.full(NR,GZ+.002)])
+SAID=np.where(CR[:,None],FLAT,words(OFF-.15,690,800)); nz3=nz4*np.where(CR,0,1.2)[:,None]
+s3=np.where(CR,OFF+.10,OFF+.02+.35*(SAID[:,0]+.5)+.45*g4.random(NR)); l3=np.where(CR,OFF+1.45,np.minimum(NUM1,s3+.88+.12*g4.random(NR))); _q=.30*np.sqrt(g4.random(NR)); _w=g4.uniform(0,6.28,NR); m3=np.where(CR[:,None],np.column_stack([FLAT[:,0]*.6,FLAT[:,1]*.5+.25,np.full(NR,GZ+.30)]),np.column_stack([SAID[:,0]*.7+_q*np.cos(_w)*.6,.12+_q*np.sin(_w),GZ+.30+.26*g4.random(NR)]))
 def sign(t):
-    """cramps again, small, over the lift, until it goes into the weight"""
-    a=-.15+.2*math.sin(t*.9); x=IL[:,0]*math.cos(a)+IL[:,2]*math.sin(a); n=-IL[:,0]*math.sin(a)+IL[:,2]*math.cos(a); u=float(sm((t-NUM1+.2)/1.0)); c=np.array([0,.50,GZ+.22])+np.array([0,.10,.02])*u; return c+np.outer(x*.80,[1,0,0])+np.outer(IL[:,1]*.80,UPV)+np.outer(n*.8,NOV)
+    """cramps again, small, beside the weight while there is one to read, and then into it"""
+    a=-.15+.2*math.sin(t*.9); x=IL[:,0]*math.cos(a)+IL[:,2]*math.sin(a); n=-IL[:,0]*math.sin(a)+IL[:,2]*math.cos(a); u=float(sm((t-HIT+.85)/.95)); c=np.array([.235,.535,GZ+.12])+np.array([-.215,.215,.03])*u; return c+np.outer(x*.80,[1,0,0])+np.outer(IL[:,1]*.80,UPV)+np.outer(n*.8,NOV)
 s4=np.where(CR,HIT-.45+.35*g4.random(NR),HIT+.02+.55*g4.random(NR)); l4=s4+np.where(CR,.70,.55)
 jit=g4.normal(size=(NR,3)); jf=g4.uniform(26,44,(NR,3)); jp=g4.uniform(0,6.28,(NR,3))
 def tremble(t): k=float(ss(HIT-.25,HIT+.05,t))*(1-float(ss(HIT+.35,SET,t))); return k*.0105*jit*np.sin(jf*t+jp)*np.where(SIX,.45,1)[:,None]
@@ -146,14 +150,14 @@ def sand_at(t):
         P,e=leg(RING,carousel(t),t,s1,l1-s1,m1,0,(0,RC[1]),nz4*.8); SPV[0]=e; return P,1-ss(-.12,.20,t-l2),2,e
     if t<OFF: return FLAT,z0,3,z0
     if t<FALL:
-        v=ss(-.02,.25,t-s3); T=np.where(CR[:,None],sign(t),stand(A62,t,NUM1)); P,e=leg(FLAT,T,t,s3,l3-s3,m3,.35,(0,.1),nz4); SPV[0]=e
+        v=ss(-.02,.25,t-s3); T=np.where(CR[:,None],sign(t),stand(A62,t,NUM1)); P,e=leg(SAID,T,t,s3,l3-s3,m3,0,(0,.1),nz3); SPV[0]=e
         if t>HIT-.45: B_=B60+np.array([MID*float(sm((t-HIT-.35)/1.5)),0,0]); B_=stand(B_,t,NUM1); Q,e2=leg(P,B_,t,s4,l4-s4,(P+B_)*.5+np.where(SIX,0,1)[:,None]*(jit*np.array([.035,.045,.045])+np.array([0,.02,.05])),0,(0,0),None); P=np.where((e2>0)[:,None],Q,P); SPV[0]=SPV[0]+e2; e=np.where(e2>0,e2,e)
         return P+tremble(t),v,4,e
     if t<UP2: P,e=leg(stand(B60+np.array([MID,0,0]),t,NUM1),RING,t,s5,l5-s5,m5,.6,(0,.45),nz4*.8); SPV[0]=e; return P,one,5,e
     P,e=leg(RING,stand(C65,t,NUM2,-.26,.15),t,s6,l6-s6,m6,-.6,(0,.45),nz4*.8); SPV[0]=e; return P,one,6,e
 S0=np.zeros((N,3)); S0[:NR]=sand_at(LIFT)[0]
 # ---- and the end: it falls back on to the glass, with as much again out of the dark, and is played to once more. What it walks into last is the icon
-T0,G0=34.90,36.20; FE=plate.fields([plate.J(12,24)*c_(12)-.45*plate.J(0,14.9),plate.J(10,22)*c_(10)-.7*plate.J(0,18)]); NE_=int((G0+1.4-T0)*30)+3
+T0,G0=36.20,37.50; FE=plate.fields([plate.J(12,24)*c_(12)-.45*plate.J(0,14.9),plate.J(10,22)*c_(10)-.7*plate.J(0,18)]); NE_=int((G0+1.4-T0)*30)+3
 def loud2(t): return .95*ss(T0-.05,T0+.15,t)*(1-.35*ss(T0+.55,T0+.72,t))+.35*ss(T0+.68,T0+.80,t)*(1-.5*ss(G0+.1,G0+.5,t))-.62*ss(G0+.45,G0+1.15,t)
 def play2():
     g=np.random.default_rng(9); q=plate.R0*np.sqrt(g.random(N)); a=g.uniform(0,6.2832,N); p=np.stack([q*np.cos(a),q*np.sin(a)],1); P=np.zeros((NE_,N,2),np.float32); A=np.zeros((NE_,N),np.float32); P[0]=p
@@ -210,7 +214,7 @@ def cloud(name,P,C,seed):
     return o,put
 SAND,sand=cloud('sand',S0,OWN,1)
 # what hangs in the air
-g=np.random.default_rng(8); NM=int(700*Q_); MP=np.stack([g.uniform(-1.6,1.6,NM),g.uniform(-1.7,2.1,NM),g.uniform(.10,3.4,NM)],1); MV=np.array([.018,.012,.008])+g.normal(size=(NM,3))*.010; MS=g.uniform(.0009,.0032,NM); w=g.random(NM)[:,None]; OVER=(np.abs(MP[:,0])<.75)&(np.abs(MP[:,1])<1.25)&(MP[:,2]<1.5); AIR,air=cloud('air',MP,np.where(w<.55,np.array([.88,.80,.72]),np.array([1,.36,.12]))*g.uniform(.4,1,(NM,1)),3)
+g=np.random.default_rng(8); NM=int(700*Q_); MP=np.stack([g.uniform(-1.6,1.6,NM),g.uniform(-1.7,2.1,NM),g.uniform(.10,3.4,NM)],1); MV=np.array([.018,.012,.008])+g.normal(size=(NM,3))*.010; MS=g.uniform(.0009,.0032,NM); w=g.random(NM)[:,None]; AIR,air=cloud('air',MP,np.where(w<.55,np.array([.88,.80,.72]),np.array([1,.36,.12]))*g.uniform(.4,1,(NM,1)),3)
 # what each of them is called, under it, in the app's own letters
 def card(p):
     im=bpy.data.images.load(p); a,b=im.size; h=.0520; w=h*a/b; me=bpy.data.meshes.new('t'); me.from_pydata([(-w/2,-h/2,0),(w/2,-h/2,0),(w/2,h/2,0),(-w/2,h/2,0)],[],[(0,1,2,3)]); uv=me.uv_layers.new(); [setattr(uv.data[i],'uv',q) for i,q in enumerate(((0,0),(1,0),(1,1),(0,1)))]; o=bpy.data.objects.new('t',me); bpy.context.collection.objects.link(o)
@@ -243,17 +247,17 @@ CK=[(-.6,( .060, .375, .003), .0800,15,-34),
     (16.6,( .000,-.120, .030),1.4400,62, -4),
     (17.6,(-.020,-.310, .000),1.3600,70, -2),
     (18.6,( .000,-.440, .000),1.3400,71,  2),
-    (20.0,( .000,-.470, .000),1.4000,70,  4),
-    (21.4,( .000, .450, .060),1.5200,56,  3),
-    (22.8,( .000, .500, .060),1.4400,53, -3),
-    (24.3,( .000, .480, .050),1.4200,55, -4),
-    (25.7,( .000, .460, .030),1.4400,59,  0),
-    (27.2,( .000, .380, .000),1.1600,69,  4),
-    (28.8,( .000, .385, .000),1.0600,73,  1),
-    (30.2,( .000, .390, .000),1.1000,70, -4),
-    (31.8,( .000, .490, .050),1.4600,55, -5),
-    (33.4,( .000, .520, .070),1.3900,52,  2),
-    (34.6,( .000, .530, .080),1.3900,53,  5),(35.6,(0,.53,.09),1.41,55,6)]
+    (20.6,( .000,-.470, .000),1.4000,70,  4),
+    (22.0,( .000, .450, .060),1.5200,56,  3),
+    (24.0,( .000, .500, .060),1.4400,53, -3),
+    (25.6,( .000, .480, .050),1.4200,55, -4),
+    (27.0,( .000, .460, .030),1.4400,59,  0),
+    (28.5,( .000, .380, .000),1.1600,69,  4),
+    (30.1,( .000, .385, .000),1.0600,73,  1),
+    (31.5,( .000, .390, .000),1.1000,70, -4),
+    (33.1,( .000, .490, .050),1.4600,55, -5),
+    (34.7,( .000, .520, .070),1.3900,52,  2),
+    (35.9,( .000, .530, .080),1.3900,53,  5),(36.9,(0,.53,.09),1.41,55,6)]
 KT=[k[0] for k in CK]; CA=Aki(KT,np.array([k[1] for k in CK]),method='makima'); CD=Aki(KT,np.log([k[2] for k in CK]),method='makima'); CE=Aki(KT,np.array([k[3:] for k in CK],float),method='makima')
 def view(t):
     q=min(t,LIFT+1.0); A=np.array(CA(q))+np.array([0,0,GZ]); d=math.exp(float(CD(q))); el,az=np.radians(CE(q)); P=A+d*np.array([math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)]); F=A.copy()
@@ -269,7 +273,7 @@ def pose(t,f):
     dt=1/30; was=None; bk=float(ss(8.35,9.0,t))*(1-float(ss(UP-.25,UP+.15,t))) if t<FALL else float(ss(BACK-.1,BACK+.35,t))*(1-float(ss(UP2-.2,UP2+.15,t)))
     for fr_,tt in ((0,t-dt),(2,t+dt)):
         P,A,_,_=view(tt); q=rotq(P,A); q=-q if was is not None and was.dot(q)<0 else q; was=q.copy(); cam.location=P; cam.rotation_quaternion=q; cam.keyframe_insert('location',frame=fr_); cam.keyframe_insert('rotation_quaternion',frame=fr_); BEAD.location=bead(tt); BEAD.keyframe_insert('location',frame=fr_)
-    linear(cam); linear(BEAD); P,A,F,d_=view(t); ax=(A-P)/np.linalg.norm(A-P); d=max(.02,float(np.dot(F-P,ax))); read_=ss(8.2,8.9,t)*(1-ss(10.9,11.6,t))+ss(16.4,17,t)*(1-ss(20.1,20.8,t))+.8*ss(21.6,22.3,t)*(1-ss(33.6,34.4,t)); c.dof.focus_distance=d; c.dof.aperture_fstop=c.lens/1000/min(.0125-.0068*float(read_),.030*d)
+    linear(cam); linear(BEAD); P,A,F,d_=view(t); ax=(A-P)/np.linalg.norm(A-P); d=max(.02,float(np.dot(F-P,ax))); read_=ss(8.2,8.9,t)*(1-ss(10.9,11.6,t))+ss(16.4,17,t)*(1-ss(20.7,21.4,t))+.8*ss(22.2,22.9,t)*(1-ss(34.9,35.7,t)); c.dof.focus_distance=d; c.dof.aperture_fstop=c.lens/1000/min(.0125-.0068*float(read_),.030*d)
     BEAD.hide_render=bk<=.01; BEAD.scale=(.0118*bk,)*3; bb.inputs['Emission Strength'].default_value=2.6*bk; b0=bead(t); dot.location=(b0[0],b0[1],GZ+.075); aim(dot,(b0[0],b0[1]+1e-4,0)); dot.data.energy=.10*bk
     p,e,vis,sn=where(t); sp=e.copy(); sp[:NR]=SPV[0] if UP<=t<=LIFT else e[:NR]; a_,_,_,sa_=where(t-dt); b_,_,_,sb_=where(t+dt); bad=(sa_!=sb_)|(sa_==0); a_=np.where(bad[:,None],p,a_); b_=np.where(bad[:,None],p,b_); dc=np.linalg.norm(p-P,axis=1)
     if t<=LIFT: sz=szR*vis*(1+.45*np.sin(np.pi*np.clip(e,0,1)))*(1+.22*float(ss(UP,UP+.6,t)))
@@ -291,7 +295,7 @@ def pose(t,f):
     else:
         kc=(np.clip((e-.55)/.45,0,1)**2.2)[:,None]; hot=float(ss(BIG-.9,BIG,t)); C=OWN*(1-kc)+CI*kc; heat=np.where(isM,.10,.55)*hot*(e>.999)+(.012+.05*(AE[min(NE_-1,max(0,int((t-T0)*30)))] if t>=T0 else 0)*(1-e))*(1-hot)
     SAND.hide_render=bool(LAND+.6<t<OFF-.05); sand(a_,b_,sz,col=np.column_stack([C,np.ones(N)]),heat=heat,rot=rot+spin*(sp*1.3 if t<LIFT else e*1.3)[:,None])
-    q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.where(OVER,1-float(ss(7.6,8.4,t))*(1-float(ss(33.8,34.6,t))),1)*np.clip((np.linalg.norm(q-P,axis=1)-.34)/.30,0,1)*float(ss(1.5,3.2,t)),heat=np.full(NM,.03))
+    q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*(1-float(ss(7.6,8.4,t))*(1-float(ss(35.1,35.9,t)))*(1-ss(.62,.85,np.abs(q[:,0])))*(1-ss(1.1,1.4,np.abs(q[:,1]))))*np.clip((np.linalg.norm(q-P,axis=1)-.34)/.30,0,1)*float(ss(1.5,3.2,t)),heat=np.full(NM,.03))
     # ---- their names
     for k,(o,mk,em) in enumerate(TAG):
         ce,ff,z,a=seated(k,t); al=float(ss(ROUND-.35,ROUND+.25,t))*float(ss(.62,.93,ff) if k else ss(.55,.88,ff))*(1-float(ss(FRONT-.10,FRONT+.35,t) if k else ss(LAND-.95,LAND-.45,t))); o.hide_render=al<=.004
@@ -300,10 +304,10 @@ def pose(t,f):
     # ---- what is on the glass
     i=int(np.clip(math.floor((t-CLIP)*30+1e-6),0,CLAST)); oo=lambda a,b,c,d:float(ss(a,b,t))*(1-float(ss(c,d,t))); woke=9; mid=(0,0); ft=-9; a,e_,so,fo,ga=90,3.,.4,.10,1.45
     if t<15.55: lit=oo(WAKE,WAKE+.9,UP+.1,UP+1.1); mid=tuple(RC); woke=float(np.interp(t,[WAKE-.1,WAKE+.5,WAKE+1.5,WAKE+2.6],[.10,.36,.80,2.6])); ft=.115
-    elif t<20.85: lit=oo(15.75,16.7,OFF-.05,OFF+.5); a,e_,so,fo=90,.135,.10,.05; ft=-1.05
-    elif t<26.55: lit=oo(20.95,21.8,FALL-.05,FALL+.5); a,e_,so,fo=90,.80,.06,.03; ft=-.10
-    elif t<30.85: lit=oo(26.7,27.5,UP2-.05,UP2+.4); a,e_,so,fo=90,.95,.42,.06; ft=.115
-    else: lit=oo(30.9,31.8,LIFT+.05,LIFT+.85); a,e_,so,fo=90,.80,.06,.03; ft=-.10
+    elif t<21.45: lit=oo(15.75,16.7,OFF-.05,OFF+.5); a,e_,so,fo=90,.135,.10,.05; ft=-1.05
+    elif t<27.85: lit=oo(21.55,22.4,FALL-.05,FALL+.5); a,e_,so,fo=90,.80,.06,.03; ft=-.10
+    elif t<32.15: lit=oo(28.0,28.8,UP2-.05,UP2+.4); a,e_,so,fo=90,.95,.42,.06; ft=.115
+    else: lit=oo(32.2,33.1,LIFT+.05,LIFT+.85); a,e_,so,fo=90,.80,.06,.03; ft=-.10
     screen(i,ga*lit,a,e_,so,fo,woke,ft,mid)
     u=9.; rm=0
     for at0,ctr,am in ((P1,PX(*AT['cramps']),.9),(P2,PX(*AT['cramps']),1.3),(TICK,PX(367,344),1.0)):
@@ -312,8 +316,8 @@ def pose(t,f):
     # ---- lamps: raking over the plate, then on the glass, on the weight, on the icon
     pe=float(ss(LIFT+.2,T0,t)); pl=float(ss(-.1,1.0,t))*(1-float(ss(7.4,8.9,t)))+pe*(1-float(ss(G0+.6,BIG-.1,t))); sw=float(ss(0,4,t)); graze.location=(-1.15+.35*sw,1.15,.16+.34*sw); aim(graze,(RC[0]+.05,RC[1]-.02,0)); graze.data.energy=pl*(26+10*sw); warm.location=(1.2-.3*sw,.95,.14+.30*sw); aim(warm,(RC[0],RC[1],0)); warm.data.energy=pl*(14+8*sw)
     on=float(ss(7.6,8.9,t)); up_=(float(ss(UP,UP+1,t))*(1-float(ss(LAND-.4,LAND+.3,t)))+float(ss(OFF+.2,NUM1-.3,t))*(1-float(ss(FALL+.2,BACK,t)))+float(ss(UP2+.2,NUM2-.2,t)))*(1-float(ss(LIFT+.2,LIFT+1.2,t))); rg=on*(1-up_)*(1-float(ss(LIFT+.3,LIFT+1.6,t)))
-    side.location=(-.95,1.55,.85); aim(side,(0,.42,.04)); side.data.energy=26*rg*(1-.7*float(ss(16.2,17,t))*(1-float(ss(20.2,21,t))))+58*up_; low.location=(.55,-.95,.95); aim(low,(0,.36,.10)); low.data.energy=30*up_+1.2*rg
-    gl=bool(t<33); strip.visible_glossy=emb.visible_glossy=gl; k1=float(ss(8.4,10,t)); strip.location=(-1.5,.6,.9); aim(strip,(-.3,0,-.05)); strip.data.energy=60*k1*(1-float(ss(LIFT,LIFT+.6,t))); emb.location=(2.2,.5,-1.6); aim(emb,(.2,0,0)); emb.data.energy=100*k1*(1-float(ss(LIFT,LIFT+.6,t)))
+    side.location=(-.95,1.55,.85); aim(side,(0,.42,.04)); side.data.energy=26*rg*(1-.7*float(ss(16.2,17,t))*(1-float(ss(20.8,21.6,t))))+58*up_; low.location=(.55,-.95,.95); aim(low,(0,.36,.10)); low.data.energy=30*up_+1.2*rg
+    gl=bool(t<34.3); strip.visible_glossy=emb.visible_glossy=gl; k1=float(ss(8.4,10,t)); strip.location=(-1.5,.6,.9); aim(strip,(-.3,0,-.05)); strip.data.energy=60*k1*(1-float(ss(LIFT,LIFT+.6,t))); emb.location=(2.2,.5,-1.6); aim(emb,(.2,0,0)); emb.data.energy=100*k1*(1-float(ss(LIFT,LIFT+.6,t)))
     fill.data.energy=0; w=float(ss(G0-.2,BIG-.5,t)); fin=float(ss(BIG-1.4,BIG+.2,t)); dk=1-float(ss(LIFT+.1,LIFT+1.0,t)); up3=IC-np.array([0,.35,1.9])
     for m_,c0 in zip(BODY,BC): q_=m_.node_tree.nodes['Principled BSDF']; q_.inputs['Base Color'].default_value=(*[v*dk for v in c0[0]],1); q_.inputs['Specular IOR Level'].default_value=c0[1]*dk
     B.inputs['Specular IOR Level'].default_value=.38*max(dk,.75*pe*(1-float(ss(BIG-.6,BIG,t))))

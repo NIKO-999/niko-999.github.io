@@ -1,1 +1,1 @@
-{"name": "cycle rough", "script": "tune.py", "app": "199f99e946d6bd155aea2969f24196781b9c52e3", "w": 540, "h": 960, "spp": 6, "loose": 100, "first": 0, "last": 1359, "jobs": 20, "procs": 2}
+{"name": "cycle rough", "script": "tune.py", "app": "199f99e946d6bd155aea2969f24196781b9c52e3", "w": 540, "h": 960, "spp": 6, "loose": 100, "first": 0, "last": 1398, "jobs": 20, "procs": 2}
