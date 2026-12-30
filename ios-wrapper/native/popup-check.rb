@@ -1,6 +1,7 @@
 # Adds the test that presses the buttons (native/PopUps) to the project `cap add ios` just made, and the permission Continue with Apple needs. Only for the simulated iPhone: run by popup-check.sh, and nothing in it goes into the app people get.
 require 'xcodeproj'
 require 'fileutils'
+require_relative 'scene'
 ios = File.expand_path('../ios/App', __dir__)
 FileUtils.rm_rf(File.join(ios, 'PopUps')); FileUtils.cp_r(File.join(__dir__, 'PopUps'), File.join(ios, 'PopUps'))
 File.write(File.join(ios, 'App', 'App.entitlements'), <<~PLIST)
@@ -10,6 +11,7 @@ File.write(File.join(ios, 'App', 'App.entitlements'), <<~PLIST)
 PLIST
 proj = Xcodeproj::Project.open(File.join(ios, 'App.xcodeproj'))
 app = proj.targets.find { |t| t.name == 'App' } or abort 'no App target'
+start_with_a_scene(proj, app, ios)
 t = proj.new_target(:ui_test_bundle, 'PopUps', :ios, '16.0', nil, :swift)
 t.add_file_references([proj.main_group.new_group('PopUps', 'PopUps').new_reference('PopUps.swift')])
 t.add_dependency(app)

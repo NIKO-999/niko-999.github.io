@@ -4,6 +4,7 @@
 # Run from ios-wrapper/ with: BUNDLE_ID=... TEAM_ID=... BUILD_NUMBER=... ruby native/add-widgets.rb
 require 'xcodeproj'
 require 'fileutils'
+require_relative 'scene'
 
 bundle = ENV.fetch('BUNDLE_ID')
 team   = ENV.fetch('TEAM_ID')
@@ -45,6 +46,7 @@ File.write(File.join(ios, 'App', 'App.entitlements'), app_entitlements)
 
 proj = Xcodeproj::Project.open(File.join(ios, 'App.xcodeproj'))
 app = proj.targets.find { |t| t.name == 'App' } or abort 'no App target'
+start_with_a_scene(proj, app, ios)
 
 ext = proj.new_target(:app_extension, name, :ios, '16.2', nil, :swift)
 grp = proj.main_group.new_group(name, name)

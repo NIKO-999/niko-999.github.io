@@ -5,18 +5,18 @@ on:
   workflow_dispatch:
   push:
     branches-ignore: [main]
-    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', '.github/workflows/popup-check.yml', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/**']
+    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', 'ios-wrapper/native/Scene/**', 'ios-wrapper/native/scene.rb', '.github/workflows/popup-check.yml', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/**']
 
 permissions:
   contents: read
 
 jobs:
   check:
-    # two Macs: a press lost on a slow one fails there alone, a real fault fails on both. An Intel one was too slow to start the test at all
+    # Apple's newest tools, and two before them: a press lost on a slow one fails there alone, a real fault fails on all of them. An Intel one was too slow to start the test at all
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15]
+        os: [xcode-27, macos-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
