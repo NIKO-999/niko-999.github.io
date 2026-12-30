@@ -36,6 +36,9 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
     const near = (a, b) => Math.abs(a - b) <= .6;
     ok('Weekly set targets opens from where it stood and stops where it ends: nothing under it jumps on the first frame or the last', near(legs.open[0], legs.open[1]) && near(legs.open[2], legs.open[3]) && legs.open[3] - legs.open[0] > 150, legs);
     ok('and closes the same way, all the way back', near(legs.shut[0], legs.shut[1]) && near(legs.shut[2], legs.shut[3]) && near(legs.shut[3], legs.open[0]) && legs.hid, legs);
+    /* open, away and back: shutting it does not start the bars again */
+    const bars = await p.evaluate(async () => { const b = () => document.querySelector('#lfLegO'), w = () => [...document.querySelectorAll('#lfLegD .lf-vr i b')].slice(0, 6).map((e) => Math.round(e.getBoundingClientRect().width)), t = (ms) => new Promise((r) => setTimeout(r, ms)); b().click(); await t(1300); document.querySelector('.lf-bar [data-v="lib"]').click(); await t(600); document.querySelector('.lf-bar [data-v="home"]').click(); await t(900); const a = w(); b().click(); await new Promise((r) => requestAnimationFrame(() => r())); const z = w(); await t(700); return [a, z]; });
+    ok('and shut after a tab away and back, its bars stay as they are while it goes', bars[0].some(Boolean) && bars[0].join() === bars[1].join(), bars);
     ok('its rows come up with the list, never one at a time over an empty space', legs.rows.every((n) => !n), legs.rows);
 
     /* 2. a tab being left is never hidden first, so nothing on it starts again */
@@ -73,7 +76,11 @@ const ok = (n, c, x) => { if (c) { pass++; console.log(`  \x1b[32m✓\x1b[0m ${n
     await p.waitForTimeout(500); await p.click('#lfSsDn'); await p.waitForTimeout(900);
     const pill = await p.evaluate(async () => { const v = document.querySelector('#lfLive'), x = () => { const r = v.getBoundingClientRect(); return Math.round(r.left + r.width / 2); }, was = x(); await first(() => v.click()); const o = [was, x()]; go(); return o; });
     ok('the workout\'s pill goes from the middle, where it is, and not from half its width to the right', Math.abs(pill[0] - 195) <= 1 && Math.abs(pill[1] - 195) <= 1, pill);
-    await p.waitForTimeout(600); ok('and nothing is left over a workout', await left(p) === 0, await left(p));
+    /* finishing one brings the next up with its name and its first set in sight: measured while it was still on its way, it went past the top and the wrong set was under the thumb */
+    await p.waitForTimeout(900);
+    const next = await p.evaluate(async () => { const L = () => document.querySelector('#lfExList'), op = () => [...L().querySelectorAll('.lf-ex:not(.is-fold)')].filter((c) => c.querySelector('.lf-set:not(.is-done)'))[0], id = op().dataset.ex; for (let k = 0; k < 8 && op() && op().dataset.ex === id; k++) { const r = op().querySelector('.lf-set:not(.is-done)'); r.querySelectorAll('input').forEach((i, j) => { i.value = j ? 8 : 60; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }); r.querySelector('.lf-chk').click(); await new Promise((q) => setTimeout(q, 700)); } await new Promise((q) => setTimeout(q, 1200)); const bd = L().closest('.lf-sh-bd').getBoundingClientRect().top, c = op(); return c && { id, now: c.dataset.ex, nm: Math.round(top_(c) - bd), row: Math.round(top_(c.querySelector('.lf-set:not(.is-done)')) - bd) }; });
+    ok('finishing an exercise brings the next one up with its name and its first set on the screen', next && next.now !== next.id && next.nm >= -2 && next.nm < 120 && next.row > 40, next);
+    ok('and nothing is left over a workout', await left(p) === 0, await left(p));
   })(), (async () => {
     /* 5. cards and what a press changes on them */
     const p = await open(); await p.click('.lf-bar [data-v="lib"]'); await p.waitForTimeout(700);

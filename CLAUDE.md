@@ -329,6 +329,13 @@ Single-file apps that share a design system:
   number, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
+  NOTHING SWITCHES IN ONE FRAME, on request ("I want everything to have smooth transitions from page to page or opening or closing something"),
+  asked of Weekly set targets first, held by `tests/smooth.js` at the first frame of each. A fold is `lfDrawer`, measured with its clip on, or what is under it
+  jumps by a margin at both ends. A part drawn again is `lfRedo(host, draw)`: what is the same glides, what differs fades, what grew opens downwards.
+  Every press in a tab or a card that changes it already goes through that (`lfSoft`), so nothing new has to ask; `data-own` on a button leaves it out.
+  A tick is left alone, and so is anything over 900 elements. A tab being left is never hidden first (`lfOutHeld`) or all on it starts again. What came in by
+  an animation goes by one: a transition cannot move an opacity an animation is holding, and the card went in a frame. `lfFadeTo` moves `scale`, never `transform`.
+  The suites have it off (`__lfCalm`), since for a moment there are two of everything; `__lfMove` puts it on.
   START COUNTS YOU IN (`lfCount`), on request: one tap, never a hold ("without holding"), 3, 2, 1 in sand with the light climbing, over the workout
   that is already open. A tap skips it; the Watch and Reduce Motion have none. Each number shakes the whole phone (`lfBig`, `count` and `go` in the
   plugin, Core Haptics held at full strength), asked for as "not a small buzz". It is for starting a workout and nothing else.
