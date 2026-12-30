@@ -50,8 +50,17 @@ put('ret',base(rnd(unary_union([_r,Polygon([(_p[0]+_t[0]*.56,_p[1]+_t[1]*.56),(_
 put('moon',base(rnd(Point(0,0).buffer(.94,48).difference(Point(.42,.24).buffer(.74,48)),.05)),.13)
 put('spark',base(rnd(star(4,.34,.12),.02)),.05);put('compass',base(rnd(star(4,1.0,.32),.04)),.13);put('burst',base(rnd(star(8,1.0,.52),.04)),.17)
 put('crown',rnd(Polygon([(-.8,0),(.8,0),(1.02,1.14),(.5,.64),(0,1.44),(-.5,.64),(-1.02,1.14)]),.06),.15)
-put('shield',base(rnd(unary_union([Polygon([(-.84,1.76),(0,1.92),(.84,1.76),(.8,.95),(.5,.4),(0,.02),(-.5,.4),(-.8,.95)])]).buffer(-.1).buffer(.1),.08)),.19)
-for i,L in enumerate((1.32,1.26,1.08,.82)):put('fe%d'%i,rnd(Polygon([(0,-.11),(L*.6,-.17),(L,.05),(L*.55,.16),(0,.11)]),.035),.07)
+# a wing, not a fan: an arm that rises to the wrist and out to the tip, and feathers hanging off it, each curved and longer the nearer the tip
+def bez(a,b,c,n=26):return [tuple((1-k/n)**2*a[d]+2*(1-k/n)*(k/n)*b[d]+(k/n)**2*c[d] for d in(0,1)) for k in range(n+1)]
+def blade(a,b,c,w):
+    q=bez(a,b,c);L=[];R=[]
+    for k,(x,y) in enumerate(q):
+        u=k/(len(q)-1);p0=q[max(0,k-1)];p1=q[min(len(q)-1,k+1)];l=math.hypot(p1[0]-p0[0],p1[1]-p0[1]);nx,ny=-(p1[1]-p0[1])/l,(p1[0]-p0[0])/l
+        h=w*(.62+.55*math.sin(math.pi*min(1,u*1.12))**.9)*(1 if u<.72 else math.sqrt(max(0,1-((u-.72)/.28)**2))*.85+.15*(1-u)/.28);L.append((x+nx*h,y+ny*h));R.append((x-nx*h,y-ny*h))
+    return rnd(Polygon(L+R[::-1]).buffer(0),.03)
+for i,(a,b,c,w) in enumerate([((.50,1.18),(.90,1.52),(1.40,1.80),.135),((.46,1.10),(.92,1.26),(1.42,1.36),.13),((.38,.98),(.82,1.02),(1.26,.96),.125),((.28,.82),(.66,.78),(1.02,.62),.115),((.18,.64),(.46,.55),(.74,.34),.105)]):put('fe%d'%i,blade(a,b,c,w),.062)
+put('arm',rnd(Polygon(LineString(bez((.05,.42),(.12,1.02),(.60,1.30))).buffer(.15).exterior.coords),.04),.07)
+_s=bez((.86,1.74),(.93,.62),(0,0),30);put('shield',base(rnd(Polygon([(0,1.92)]+[(.45,1.80)]+_s+[(-x,y) for x,y in _s[-2::-1]]+[(-.45,1.80)]),.07)),.19)
 col=lambda h:unary_union([box(-.19,.1,.19,h-.1),box(-.29,0,.29,.17),box(-.29,h-.17,.29,h)]);put('col',rnd(col(1.5),.04),.11);put('col2',rnd(col(1.8),.04),.11)
 put('sq',rnd(box(-.32,0,.32,.5),.12),.12)
 for n,h in(('st1',1.72),('st2',1.16),('st3',.62)):put(n,rnd(box(-.28,0,.28,h),.08),.12)

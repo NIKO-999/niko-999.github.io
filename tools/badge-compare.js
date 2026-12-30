@@ -15,7 +15,7 @@ const SRC = arg('src', path.join(__dirname, '..', 'lift', 'index.html'));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 800, height: 800 }, serviceWorkers: 'block' }); let bad = 0;
-  p.on('pageerror', (e) => { bad++; console.log('ERR', e.message); });
+  p.on('console', (m) => { if (/shader|GLSL|ERROR: /i.test(m.text())) { bad++; console.log(m.text().slice(0, 500)); } }); p.on('pageerror', (e) => { bad++; console.log('ERR', e.message); });
   await p.route(/workers\.dev/, (r) => r.abort());
   await p.route('**/lift/index.html', (r) => { const h = fs.readFileSync(SRC, 'utf8'), i = h.lastIndexOf('})();'); r.fulfill({ body: h.slice(0, i) + 'window.__e=function(s){return eval(s)};' + h.slice(i), contentType: 'text/html' }); });
   await p.goto('http://127.0.0.1:8977/lift/index.html'); await p.waitForTimeout(1000);

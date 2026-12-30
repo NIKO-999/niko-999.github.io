@@ -473,6 +473,9 @@ Single-file apps that share a design system:
   request ("I want it to look more like these"): soft light near white at the foot and nothing shining on it, clear glass that is
   blown and not cut from a sheet, a plain black stand with two thin lit edges, black all round. Stones, metal rings and a disc of
   colour behind were each made and taken off. Their pictures have a glow (`crBloom`), so on the shelf they stay pictures.
+  Set beside those pictures again: the light at the foot glows in its own colour and never goes grey, the lines on the glass follow its
+  own edge (`shell`; a lamp looked for in it came back as scratches), WHAT STANDS ON THE STAND IS SEEN AGAIN IN ITS TOP (`crMirror`), and
+  the back medal and the phoenix have real wings, an arm and five feathers, where a fan of them read as a leaf.
   One engine (`crKit`, `CR_IT`, `CR_DO`), a few plain draws each, the room worked out in its own shader; a new badge is a
   row in `CR_OF`. A month (`crMonth`) is its calendar, a square lit for every week on goal. Outlines come from
   `tools/crystal/outlines.py`. The solid 3D ones (festive, Mythic, Hidden, the figures, the rebuilt Legendaries) stay as they are, on request.
