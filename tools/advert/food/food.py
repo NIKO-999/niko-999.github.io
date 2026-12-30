@@ -7,7 +7,7 @@ from scipy.ndimage import distance_transform_edt as edt
 from mathutils import Matrix, Quaternion
 from PIL import Image as PI
 AD=HERE+'/'; SCR=os.environ.get('SCR',AD+'scr'); ICON=os.environ.get('ICON',AD+'icon.png')
-W,H,SPP,OUT,F0,F1,ST=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],*map(int,sys.argv[5:8]); os.makedirs(OUT,exist_ok=True)
+W,H,SPP,OUT,FROM,UPTO,ST=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],*map(int,sys.argv[5:8]); os.makedirs(OUT,exist_ok=True)
 s=reset(W,H,SPP); ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); sm=lambda u:(lambda u:u*u*u*(u*(u*6-15)+10))(np.clip(u,0,1)); fr=lambda v:v-np.floor(v)
 # ---- times, the film's own seconds. The app was filmed by the same ones (screens.js), from CLIP on
 LAND=2.6; CLIP,CLAST=2.3,542; RUN1=(2.75,6.1); SWEEP=6.95; ASKED=7.7; BALL=8.1; SAID=10.85; LOG=13.6; BACK=14.0; RUN2=(15.0,17.5); WHOLE=17.9; F1,FULL=982/1970,1629/1970; LIFT=18.4; BIG=23.2
@@ -205,7 +205,7 @@ def pose(t,f):
     if w>0: strip.location=(-1.9+.5*fin,1.7,2.9); aim(strip,(0,.3,1.6)); strip.data.energy=w*(150-93*fin); emb.location=(1.5-.3*fin,-1.1,1.0+.9*fin); aim(emb,(0,.3,1.7)); emb.data.energy=w*(62+63*fin); fill.location=(.9,1.3,3.6); aim(fill,tuple(IC)); fill.data.energy=w*(24-9*fin)
     s.frame_set(1)
 if __name__=='__main__':
-    for f in ([int(q) for q in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else range(F0,F1,ST)):
+    for f in ([int(q) for q in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else range(FROM,UPTO,ST)):
         p=f'{OUT}/{f:04d}.exr'
         if os.path.exists(p): continue
         t0=time.time(); pose(f/30,f); s.cycles.seed=f; s.render.filepath=p; bpy.ops.render.render(write_still=True); print('DONE',f,round(time.time()-t0,1),flush=True)
