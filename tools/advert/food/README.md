@@ -1,17 +1,17 @@
 # Solva Food, coming soon
 
-Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring, then becomes the flame icon, in the style of the film in `docs/COMING-SOON-GOLD-STANDARD.md`. 30 seconds, 1080 x 1920, one unbroken shot, its own music.
+Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring, then becomes the flame icon, in the style of the film in `docs/COMING-SOON-GOLD-STANDARD.md`. 31 seconds, 1080 x 1920, one unbroken shot, its own music.
 
 | From | What |
 |---|---|
 | 0 s | One grain falls in the dark, close, and a light goes through it |
 | 2.6 s | It lands, a thread of sand pours down after it, and it was the calorie ring: it runs half way round, 988 left |
 | 6.95 s | The ring lifts off the glass, turns, and is the app's ball of sand: "What did you eat?" |
-| 9 s | A dinner is said, and each word gathers out of the ball: chicken and rice with broccoli |
-| 11.35 s | The list, checked, and at 13.6 s logged |
-| 14.6 s | More sand pours in, the ring runs on, and the figure comes down with it to 341 |
-| 18.4 s | The ring winds up off the glass, and at 23.2 s it is the icon |
-| 25 s | Solva Food slides out, and "Coming soon." under it and nothing else |
+| 9.9 s | A dinner is said, and each word gathers out of the ball: chicken and rice with broccoli |
+| 12.25 s | The list, checked, and at 14.5 s logged |
+| 15.5 s | More sand pours in, the ring runs on, and the figure comes down with it to 341 |
+| 19.3 s | The ring winds up off the glass, and at 24.1 s it is the icon |
+| 26 s | Solva Food slides out, and "Coming soon." under it and nothing else |
 
 Two things in that are the owner's own words, said of the rough cut: "I want it to start with the sand falling into the kcals left then transition to asking what you ate" (it had opened on the ball), and "I just want coming soon" ("Say what you ate." stood above it).
 

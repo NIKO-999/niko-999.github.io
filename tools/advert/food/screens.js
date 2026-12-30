@@ -2,7 +2,7 @@
    Shared out: each of N browsers does the whole of it and keeps every Nth picture.   ROOT=<where the live app is> node screens.js OUT [N] */
 const { openFood } = require('./app.js'), fs = require('fs'), [OUT, N = 4] = process.argv.slice(2), DPR = +process.env.DPR || 4, ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null; fs.mkdirSync(OUT, { recursive: true });
 /* the film's own seconds, the same as in food.py: the ring as far as it has got today, the ball, the dinner, and the ring again with the dinner in it */
-const T0 = 2.3, T1 = 20.4, FPS = 30, RUN1 = [2.75, 6.1], ASK = 7.35, W = [['chicken', 9.00], ['and', 9.26], ['rice', 9.42], ['with', 9.70], ['broccoli', 9.88]], DONE = 10.85, LOG = 13.6, RUN2 = [15.0, 17.5], LIFT = 18.4, SAID = 'chicken and rice with broccoli', GOAL = 1970, L0 = 988, L1 = 341;
+const T0 = 2.3, T1 = 21.3, FPS = 30, RUN1 = [2.75, 6.1], ASK = 7.35, W = [['chicken', 9.90], ['and', 10.16], ['rice', 10.32], ['with', 10.60], ['broccoli', 10.78]], DONE = 11.75, LOG = 14.5, RUN2 = [15.9, 18.4], LIFT = 19.3, SAID = 'chicken and rice with broccoli', GOAL = 1970, L0 = 988, L1 = 341;
 const S3 = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); }, go = (R, t) => .35 * Math.min(1, Math.max(0, (t - R[0]) / (R[1] - R[0]))) + .65 * S3(R[0], R[1], t);
 const left = t => t < LOG ? L0 : L0 + (L1 - L0) * go(RUN2, t), full = t => t < LOG ? (GOAL - L0) / GOAL * go(RUN1, t) : (GOAL - left(t)) / GOAL;
 (async () => { await Promise.all([...Array(+N).keys()].map(async me => {
@@ -14,8 +14,10 @@ const left = t => t < LOG ? L0 : L0 + (L1 - L0) * go(RUN2, t), full = t => t < L
     let said = '', f = 0, end = Math.round((T1 - T0) * FPS), fin = 0;
     for (; f < end; f++) { const t = T0 + f / FPS, at = x => f === Math.round((x - T0) * FPS);
       if (at(ASK)) await p.evaluate(() => { fuOrbOpen('d', tk()); });
+      /* the question fades as the first word comes: in the app it is simply gone, which on film is a blink */
+      if (t > W[0][1] - .4 && t < W[0][1] + .1) await p.evaluate(o => { document.querySelector('#fuOrbT').style.opacity = o; }, t < W[0][1] - .5 / FPS ? 1 - S3(W[0][1] - .36, W[0][1] - .03, t) : 1);
       for (const [w, a] of W) if (at(a)) { said = said ? said + ' ' + w : w; await p.evaluate(x => __say(x), said); }
-      const v = t > 8.9 && t < 10.35 ? .45 + .4 * Math.abs(Math.sin(t * 7.1)) + .12 * Math.sin(t * 17) : 0; if (t > ASK && t < DONE) await p.evaluate(v => __lv(v), v);
+      const v = t > 9.8 && t < 11.25 ? .45 + .4 * Math.abs(Math.sin(t * 7.1)) + .12 * Math.sin(t * 17) : 0; if (t > ASK && t < DONE) await p.evaluate(v => __lv(v), v);
       if (at(DONE)) await p.evaluate(s => { __done({ text: s }); }, SAID);
       if (at(LOG)) await p.evaluate(() => document.querySelector('#fuSayGo').click());
       /* the list goes down slowly and starts softly: at the app's own speed it is gone from the film in two frames */

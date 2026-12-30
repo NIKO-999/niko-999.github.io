@@ -1,7 +1,7 @@
 """What the music is made with: soft voices, a big drum, sand, glass and two rooms."""
 import numpy as np, sys, wave
 from scipy.signal import butter, sosfilt, fftconvolve
-SR=48000; T=31.6; N=int(SR*T); t=np.arange(N)/SR; R=np.random.default_rng(11)
+SR=48000; T=32.4; N=int(SR*T); t=np.arange(N)/SR; R=np.random.default_rng(11)
 
 ss=lambda a,b,x:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
 def flt(x,k,f,o=2): return sosfilt(butter(o,np.array(f)/(SR/2),k,output='sos'),x)

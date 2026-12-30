@@ -1,6 +1,6 @@
 """THE FOOD FILM PUT TOGETHER: the shot, the end drawn on, the film look, and the frames.   python cut.py DIR OUT W first last step [frames a second]"""
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(HERE)); from grade import *
-FPS=30; T=30.4; BIG=23.2; EXP=1.12
+FPS=30; T=31.3; BIG=24.1; EXP=1.12
 DIR,OUT,W,F0,F1,ST=sys.argv[1],sys.argv[2],int(sys.argv[3]),*map(int,sys.argv[4:7]); H=W*16//9; os.makedirs(OUT,exist_ok=True); U=W/1080
 ss=lambda a,b,x:(lambda u:u*u*(3-2*u))(min(1,max(0,(x-a)/(b-a)))); sm=lambda u:(lambda u:u*u*u*(u*(u*6-15)+10))(min(1,max(0,u)))
 def size(a):
@@ -45,5 +45,5 @@ if __name__=='__main__':
         if os.path.exists(p): continue
         t=f/FPS; a=shot(f)
         if a is None: continue
-        g=grade(a,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.35,t+.12)*(1-ss(29.1,30.1,t)); g=finish(g,f,.005); Image.fromarray(g).save(p,quality=98,subsampling=0)
+        g=grade(a,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.35,t+.12)*(1-ss(30.0,31.0,t)); g=finish(g,f,.005); Image.fromarray(g).save(p,quality=98,subsampling=0)
     print('ok')
