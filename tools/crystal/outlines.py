@@ -41,7 +41,10 @@ P=[(16*math.sin(a)**3,13*math.cos(a)-5*math.cos(2*a)-2*math.cos(3*a)-math.cos(4*
 put('heart',base(rnd(AF.scale(Polygon(P).buffer(0),.058,.06,origin=(0,0)),.06)),.2)
 put('peak',rnd(Polygon([(-1.0,0),(-.12,1.78),(.2,1.28),(.42,1.5),(1.05,0)]),.06),.16);put('peak2',rnd(Polygon([(-.46,0),(0,.86),(.46,0)]),.05),.11)
 put('ray',rnd(Polygon([(-.13,0),(.13,0),(0,.42)]),.03),.045)
-put('lung',rnd(Polygon([(.15,1.2),(.3,1.5),(.5,1.52),(.76,1.16),(.93,.66),(.98,.16),(.86,0),(.58,.1),(.26,.3),(.14,.66)]).buffer(.05),.07),.15)
+def soft(P,k=4):
+    for _ in range(k):P=[q for a,b in zip(P,P[1:]+P[:1]) for q in((a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25),(a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75))]
+    return Polygon(P)
+put('lung',soft([(.12,1.0),(.16,1.5),(.42,1.74),(.7,1.42),(.92,.95),(1.06,.3),(.98,-.08),(.68,.04),(.4,.26),(.12,.36)]),.15)
 _a=[math.radians(130-i*5) for i in range(57)];_r=LineString([(.64*math.cos(q),.64*math.sin(q)) for q in _a]).buffer(.17,cap_style=1);_p=(.64*math.cos(_a[0]),.64*math.sin(_a[0]));_t=(-math.sin(_a[0]),math.cos(_a[0]));_n=(math.cos(_a[0]),math.sin(_a[0]))
 put('ret',base(rnd(unary_union([_r,Polygon([(_p[0]+_t[0]*.56,_p[1]+_t[1]*.56),(_p[0]+_n[0]*.42,_p[1]+_n[1]*.42),(_p[0]-_n[0]*.42,_p[1]-_n[1]*.42)])]),.04)),.085)
 put('moon',base(rnd(Point(0,0).buffer(.94,48).difference(Point(.42,.24).buffer(.74,48)),.05)),.13)
@@ -60,7 +63,7 @@ out=[];tot=0
 def enc(p,tol):
     p=p.simplify(tol);c=list(p.exterior.coords)[:-1]
     if not p.exterior.is_ccw:c=c[::-1]
-    return ' '.join('%d %d'%(round(x*200),round(y*200)) for x,y in c),len(c)
+    return ' '.join('%d %d'%(round(x*400),round(y*400)) for x,y in c),len(c)
 for n,(p,c) in O.items():
-    a,i=enc(p,.0055);b,j=enc(c,.008);out.append("%s: '%s|%s'"%(n,a,b));tot+=1;print(n,i,j,[round(v,2) for v in p.bounds])
+    a,i=enc(p,.0022);b,j=enc(c,.003);out.append("%s: '%s|%s'"%(n,a,b));tot+=1;print(n,i,j,[round(v,2) for v in p.bounds])
 s='{ '+',\n  '.join(out)+' }';open(OUT,'w').write(s);print(len(s))

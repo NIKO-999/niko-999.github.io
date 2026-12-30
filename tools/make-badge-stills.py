@@ -22,13 +22,15 @@ root = os.path.join(os.path.dirname(__file__), '..', 'lift')
 out = os.path.join(root, 'bd')
 os.makedirs(out, exist_ok=True)
 ids = []
+# the crystals are kept larger (SIZE=420 QUALITY=88, drawn with BIG=1): they are all fine edges
+SIZE = int(os.environ.get('SIZE', 300))
 lb = '-lb' if os.environ.get('UNIT') == 'lb' else ''
 for mode, suffix in (('earned', ''), ('locked', '-l')):
     for k, u, *_ in json.load(open(os.path.join(src, mode + '.json'))):
         if not u:
             continue
-        im = Image.open(io.BytesIO(base64.b64decode(u.split(',', 1)[1]))).convert('RGBA').resize((300, 300), Image.LANCZOS)
-        im.save(os.path.join(out, k + lb + suffix + '.webp'), 'WEBP', quality=82, method=6)
+        im = Image.open(io.BytesIO(base64.b64decode(u.split(',', 1)[1]))).convert('RGBA').resize((SIZE, SIZE), Image.LANCZOS)
+        im.save(os.path.join(out, k + lb + suffix + '.webp'), 'WEBP', quality=int(os.environ.get('QUALITY', 82)), method=6)
         if suffix == '':
             ids.append(k)
 if lb:
