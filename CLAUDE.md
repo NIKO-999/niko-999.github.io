@@ -482,6 +482,9 @@ Single-file apps that share a design system:
   One engine (`crKit`, `CR_IT`, `CR_DO`), a few plain draws each, the room worked out in its own shader; a new badge is a
   row in `CR_OF`. A month (`crMonth`) is its calendar, a square lit for every week on goal. Outlines come from
   `tools/crystal/outlines.py`. The solid 3D ones (festive, Mythic, Hidden, the figures, the rebuilt Legendaries) stay as they are, on request.
+  EACH SAYS WHAT IT IS FOR, on request ("alot of them just have like 4 n u dont know what they're for"), picked off five: a whole word on its stand (4 weeks,
+  2k reps) and a line under it on the shelf, in the colour of its rarity and glowing, on request, grey until it is won. `BD_SAY` and `bdSay` hold both; a new
+  badge needs a row there, two short lines at most. The three one of ones and anything still hidden have none.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one says One of one there). The gold plates
