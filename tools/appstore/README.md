@@ -1,12 +1,20 @@
 # The App Store photos
 
-Ten, in ember, the app's colour from 25 December 2026; `SKIN=gold` makes the gold set they began as. Same headlines, glowing line and pills as the violet ten that were live, "with all the new versions". `make.sh` makes them at 1320 x 2868 and 1179 x 2556.
+Ten, redone on 30 December 2026: "Fix our screenshots for Solva", with a film of another app's being fixed. `make.sh` makes them at 1320 x 2868 and 1179 x 2556. The ten before (ember, a phone and pills on every one) are in this file's history, at `4c5ac1bf`.
 
-- **What is in them, in the owner's order:** today, the coach, describe your split, plans, progress, the Watch, streak, cycle, friends, and stickers last. **No badges**, on request ("ones that actually matter"). Weekly targets, the cycle's figures and joining a friend gave up their places to the new ones.
-- **They match up**, on request: one Wednesday, a session called Strength & Conditioning (asked for in place of Legs A). The hack squat the coach asks for is the one on the Watch and at the top of progress, and the stickers are of that session. Change one and change the rest (`screens.js`, `watch-faces.html`, `stickers.js`, `PILLS`).
-- **The pills** say something off the screen again, larger, on the line between two photos, and are moved until they cover no words. They are flat, as on the violet set: thick glass was made and turned down ("make it how it looked previously").
-- **Every screen is the real app** over an invented record (`screens.js`), on the standard iPhone (`docs/IPHONE-GOLD-STANDARD.md`).
-- **Friends are in tan and browns** for this set only, on request. In the app everybody keeps the colour they chose.
-- **The Watch** is `tools/watch/watch.py`, a 46 mm case in Blender, **silver on request, not gold**. No logo. `watch-faces.html` is the design chosen for it that day; once the Watch app is built, its real screens go here instead.
-- **The stickers** are drawn by the app's own code (`stickers.js`), the eighteen of 25 December. AirDrop is left out: it is somebody else's name.
-- **Before they go up:** the App Store version has to have what they show. 1.21 has no ember look, plan posters, new stickers or new Watch screens.
+**What the film does, and ours with it**
+
+| There | Here |
+|---|---|
+| Two background colours, turn about | Black lit from the foot, then black with a light behind the thing. Never all orange, on request |
+| One real thing in a hand | A 20 KG plate with Solva on it (`plate.py`), running off the first photo onto the second |
+| Headlines that look printed | Two lines: the first white, the word that matters as wide as the photo, in the app colour |
+| Things come out of the phone | The set ticked, the days of a split, the cycle and its symptoms, the lifts, the rings |
+| End on a real review | "Best gym tracking app!", five stars, off the Australian App Store. **Real, word for word. Never write one** |
+| The first thing drawn again at the end | The same plate as one line of light |
+
+- **The order** is the five best features first (`docs/BEST-FEATURES.md`): training twice, splits, the cycle, progress, friends. Then the Watch, the streak, sharing and the review.
+- **Everything off the app is the app's own screen**, over an invented record (`screens.js`), cut out and made larger, never drawn again (`cut` in `store.js`).
+- **Kept from before, all on request:** one Wednesday and one session, Strength & Conditioning, all through; no badges; friends in tan and browns; a silver Watch; AirDrop left out. **Nobody is called Maya.**
+- **Training plans gave up their place** to the review: Apple takes ten.
+- **Before they go up:** the App Store version has to look like this. 1.23 is the old look, so they go with the next update.
