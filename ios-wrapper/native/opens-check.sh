@@ -20,6 +20,9 @@ BUNDLE_ID=$ID TEAM_ID=0000000000 BUILD_NUMBER=1 MARKETING_VERSION=$V ruby native
 P=ios/App/App/Info.plist
 /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Dark" -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string $LINK" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $LINK" "$P"
 D=$(xcrun simctl list devices available -j | python3 "$NEWEST"); [ -n "$D" ]
+# iPhone asks "Open in Solva?" the first time a link is used, and nobody is here to press it: the answer is written down before the phone is switched on
+xcrun simctl shutdown "$D" 2>/dev/null || true
+Y="$HOME/Library/Developer/CoreSimulator/Devices/$D/data/Library/Preferences"; mkdir -p "$Y"; /usr/libexec/PlistBuddy -c "Add :com.apple.CoreSimulator.CoreSimulatorBridge-->$LINK string $ID" "$Y/com.apple.launchservices.schemeapproval.plist" || true
 xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b >/dev/null
 cd ios/App; DD="$(mktemp -d)"
 xcodebuild build -workspace App.xcworkspace -scheme App -configuration Release -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | sort -u | head -40; tail -40 "$DD/build.log"; exit 1; }
@@ -27,14 +30,14 @@ echo "--- what Xcode would rather we changed"; grep -E "warning:" "$DD/build.log
 A=$(ls -d "$DD"/Build/Products/Release-iphonesimulator/App.app); /usr/libexec/PlistBuddy -c "Print :DTSDKName" -c "Print :MinimumOSVersion" -c "Print :UIApplicationSceneManifest" "$A/Info.plist"
 xcrun simctl install "$D" "$A"
 BAD=0
-# still running, and nothing written down as a crash
-up() { sleep "$2"; xcrun simctl io "$D" screenshot "$OUT/$WHO-$1.png" >/dev/null 2>&1; if xcrun simctl spawn "$D" launchctl list | grep -q "UIKitApplication:$ID"; then echo "✓ $1: open"; else echo "✗ $1: it closed"; BAD=1; fi; }
+# still running? The list is read whole first: a grep that stops early breaks the pipe, and that read as an app that had closed
+up() { sleep "$2"; xcrun simctl io "$D" screenshot "$OUT/$WHO-$1.png" >/dev/null 2>&1; L=$(xcrun simctl spawn "$D" launchctl list); case "$L" in *"UIKitApplication:$ID"*) echo "✓ $1: open";; *) echo "✗ $1: it closed"; BAD=1;; esac; }
 xcrun simctl launch "$D" $ID; up 1-cold 14
-xcrun simctl terminate "$D" $ID; sleep 2
-xcrun simctl openurl "$D" "$LINK://hello"; up 2-link-cold 14
 xcrun simctl launch "$D" com.apple.Preferences >/dev/null; sleep 4
-xcrun simctl launch "$D" $ID >/dev/null; up 3-come-back 5
+xcrun simctl launch "$D" $ID >/dev/null; up 2-come-back 5
+xcrun simctl terminate "$D" $ID; sleep 2
+xcrun simctl openurl "$D" "$LINK://hello"; up 3-link-cold 14
 xcrun simctl openurl "$D" "$LINK://again"; up 4-link-warm 5
-xcrun simctl spawn "$D" log show --last 4m --style compact --predicate 'process == "App" AND (eventMessage CONTAINS "scene" OR eventMessage CONTAINS "life cycle" OR eventMessage CONTAINS "lifecycle" OR messageType == fault)' 2>/dev/null | cut -c1-300 | head -30 || true
+xcrun simctl spawn "$D" log show --last 4m --style compact --predicate 'process == "App" AND (eventMessage CONTAINS "life cycle" OR messageType == fault)' 2>/dev/null | cut -c1-300 | head -30 || true
 ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep "^App" | head -3 | while read -r c; do echo "CRASH $c"; head -c 6000 ~/Library/Logs/DiagnosticReports/"$c"; done
 exit $BAD

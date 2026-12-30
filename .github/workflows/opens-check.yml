@@ -1,6 +1,6 @@
 name: Both apps open on an iPhone
 
-# Solva and Solva Food, made exactly as the TestFlight builds make them, opened on a simulated iPhone: from cold, by a link, and come back to. With Apple's newest tools and the ones before. No signing, no upload to Apple.
+# Solva and Solva Food, made exactly as the TestFlight builds make them, opened on a simulated iPhone: from cold, by a link, and come back to. No signing, no upload to Apple.
 on:
   workflow_dispatch:
   push:
@@ -20,8 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         app: [solva, food]
-        os: [xcode-27, macos-latest]
-    runs-on: ${{ matrix.os }}
+    # the Mac the TestFlight builds are made on
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
