@@ -6274,8 +6274,8 @@ var LF_GL = 'cubic-bezier(.32, .72, .1, 1)', lfRedoN = 0;
 function lfRedo(h, go, o) { lfRedoN++; if (h._sw) h._sw(); var f = lfSnap(h, o || {}); go(); if (f) f(); }
 /* what is there now, kept: what it gives back is called once the new is drawn. `o.deep` keeps a copy, for a press that shows and hides instead of drawing again */
 function lfSnap(h, o) {
-  var p = h.parentNode, w = h.offsetWidth, deep = !!o.deep; if (!p || !h.isConnected || !w || !h.animate || document.hidden || lfReduced()) return null;
-  var r0 = h.getBoundingClientRect(), was = deep ? [] : Array.prototype.slice.call(h.childNodes), g = h.cloneNode(deep), sl = h.scrollLeft;
+  var p = h.parentNode, w = h.offsetWidth, deep = !!o.deep; if (!p || !h.isConnected || !w || !h.animate || document.hidden || lfReduced() || window.__lfCalm && !window.__lfMove /* the suites count what is on a page, and for a moment there are two of it */) return null;
+  var r0 = h.getBoundingClientRect(), c0 = h.firstElementChild, was = deep ? [] : Array.prototype.slice.call(h.childNodes), g = h.cloneNode(deep), sl = h.scrollLeft; o.in = c0 && c0.getClientRects().length ? c0.getBoundingClientRect().top - r0.top : null;
   if (deep) {
     var fi = $$('input, textarea', h), cv = $$('canvas', h); $$('input, textarea', g).forEach(function (x, k) { x.value = fi[k].value; }); $$('[name]', g).forEach(function (x) { x.removeAttribute('name'); });
     /* only the pictures in sight, and not more of them than a phone can copy without being felt */
@@ -6295,7 +6295,7 @@ function lfTurnOver(h, g, r0, w, sl, o) {
   if (!o.flat && Math.abs(r1.height - r0.height) > 1) an.push(h.animate([{ height: r0.height + 'px', clipPath: 'inset(-30px -30px 0 -30px)' }, { height: r1.height + 'px', clipPath: 'inset(-30px -30px 0 -30px)' }], { duration: 400, easing: LF_GL }));
   g.inert = true; g.setAttribute('aria-hidden', 'true'); g.classList.add('lf-held'); g.style.cssText += ';position:absolute;margin:0;pointer-events:none;top:0;left:0;width:' + w + 'px;height:' + r0.height + 'px'; p.insertBefore(g, h.nextSibling);
   /* put where it was by measuring, and cut to what scrolls by hand: making its parent the one it is placed by would move anything else on the page placed by a box further out */
-  sr = g.getBoundingClientRect(); g.style.top = r0.top - sr.top + 'px'; g.style.left = r0.left - sr.left + 'px'; while (S && S !== document.body && getComputedStyle(S).overflowY === 'visible') S = S.parentElement;
+  sr = g.getBoundingClientRect(); /* laid over, its first line's own margin counts inside it and not outside */ var in1 = o.in === null || !g.firstElementChild ? 0 : g.firstElementChild.getBoundingClientRect().top - sr.top - o.in; g.style.top = r0.top - sr.top - in1 + 'px'; g.style.left = r0.left - sr.left + 'px'; while (S && S !== document.body && getComputedStyle(S).overflowY === 'visible') S = S.parentElement;
   if (S && S !== document.body) { sr = S.getBoundingClientRect(); g.style.clipPath = 'inset(' + Math.max(-30, sr.top - r0.top) + 'px -30px ' + Math.max(-30, r0.bottom - sr.bottom) + 'px -30px)'; } g.scrollLeft = sl; (o.sc || []).forEach(function (q) { q[0].scrollLeft = q[1]; q[0].scrollTop = q[2]; });
   /* a button that only lit up or went out answers for itself and at once: it is what is in it that has to be the same */
   function same(a, b) { return a.tagName === b.tagName && a.children.length === b.children.length && !(!o.deep && (a.tagName === 'CANVAS' || a.querySelector('canvas'))) && lfFlat(a, 1) === lfFlat(b, 1) && a.getAttribute('src') === b.getAttribute('src') && lfSaid(a) === lfSaid(b); }
@@ -6311,10 +6311,11 @@ function lfTurnOver(h, g, r0, w, sl, o) {
   (function look(a, b, D) {
     if (b && (b._dr || b._fd || b._sd || b._sw)) return; if (!seen(a) || !seen(b)) { if (seen(a)) J.push([a]); if (seen(b)) J.push([0, b]); return; }
     if (o.deep && a.tagName === 'CANVAS') { if (a._px) J.push([a]); return; }
-    var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), top = b === h, d = top ? 0 : A.top - B.top - D, eq = !top && same(a, b), leaf = !top && (a.tagName !== b.tagName || !eq && String(a.className) !== String(b.className) || !a.children.length || !b.children.length || /^(svg|p|h\d|button|label)$/i.test(a.tagName) && !b.querySelector('canvas'));
+    var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), top = b === h, d = top ? 0 : A.top - B.top - D, eq = !top && Math.abs(A.height - B.height) < 3 /* folded by its class alone it says the same and is not */ && same(a, b), leaf = !top && (a.tagName !== b.tagName || !eq && String(a.className) !== String(b.className) || !a.children.length || !b.children.length || /^(svg|p|h\d|button|label)$/i.test(a.tagName) && !b.querySelector('canvas'));
     d = Math.abs(d) > .8 ? d : 0; if (!top) J.push([leaf && !eq ? a : 0, leaf && !eq ? b : 0, b, d, !eq && B.height - A.height > 2 ? B.height - A.height : 0]);
     if (!eq && !leaf || eq && o.deep && a.querySelector('canvas')) pairs(a, b).forEach(function (q) { look(q[0], q[1], D + d); });
   })(g, h, 0);
+  if (!J.some(function (q) { return q[0] || q[1] || q[3] || q[4]; })) { g.remove(); return; }
   g.style.visibility = 'hidden';
   J.forEach(function (q) {
     if (q[0]) q[0].style.visibility = 'visible';
@@ -6327,8 +6328,9 @@ function lfTurnOver(h, g, r0, w, sl, o) {
 }
 /* EVERY PRESS THAT CHANGES WHAT IS IN FRONT OF YOU GOES THROUGH IT, asked for in one place and never control by control: what is there is kept as the press lands and gone through in the very next frame, before it is ever drawn. A press that opened a page, changed the tab or already moves what it changed is left alone, and so is anything too big to copy without being felt */
 function lfSoft(root, of, flat) {
-  root.addEventListener('click', function () {
-    var n = lfRedoN, k = stack.length, v = view, F = of().filter(function (h) { return h && h.offsetWidth && h.getElementsByTagName('*').length < 900; }).map(function (h) { if (h._sw) h._sw(); return lfSnap(h, { deep: 1, flat: flat }); }).filter(Boolean);
+  root.addEventListener('click', function (e) {
+    /* a fold that opens by its own shutter has nothing for this to do, and copying the page first is felt */
+    if (e.target.closest && e.target.closest('[data-own]')) return; var n = lfRedoN, k = stack.length, v = view, F = of().filter(function (h) { return h && h.offsetWidth && h.getElementsByTagName('*').length < 900; }).map(function (h) { if (h._sw) h._sw(); return lfSnap(h, { deep: 1, flat: flat }); }).filter(Boolean);
     if (F.length) requestAnimationFrame(function () { if (n === lfRedoN && k === stack.length && v === view && !lfTurning) F.forEach(function (f) { f(); }); });
   }, true);
 }
@@ -7597,7 +7599,7 @@ var lfVAll = false;
 function lfLegCard() {
   var nBefore = S.focus.length, aBefore = S.aux; lfAuxMig(); if (S.focus.length !== nBefore || aBefore) lfSave();
   var m = monday(today()), got = lfMuscleSets(m, addDays(m, 6));
-  var c = el('<div class="lf-card" id="lfLegs"><button type="button" class="lf-lgl" id="lfLegO" aria-controls="lfLegD"><b>Weekly set targets</b><span class="lf-num"></span>' + IC.chev + '</button><div class="lf-lgd" id="lfLegD"><div class="lf-vol"></div><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div></div>'), line = $('#lfLegO', c), draw = $('#lfLegD', c), open = function () { return lfVAll || !!window.__lfLegs; };
+  var c = el('<div class="lf-card" id="lfLegs"><button type="button" class="lf-lgl" id="lfLegO" data-own aria-controls="lfLegD"><b>Weekly set targets</b><span class="lf-num"></span>' + IC.chev + '</button><div class="lf-lgd" id="lfLegD"><div class="lf-vol"></div><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div></div>'), line = $('#lfLegO', c), draw = $('#lfLegD', c), open = function () { return lfVAll || !!window.__lfLegs; };
   draw.hidden = !open(); line.setAttribute('aria-expanded', open() ? 'true' : 'false');
   line.addEventListener('click', function () { lfVAll = !open(); line.setAttribute('aria-expanded', lfVAll ? 'true' : 'false'); draw.classList.add('is-in'); lfDrawer(draw, lfVAll); });
   /* THE TARGETS ARE YOURS: a row opens its own, Edit targets the list. */
