@@ -1,6 +1,6 @@
 """THE FOOD FILM PUT TOGETHER: the shot, the end drawn on, the film look, and the frames.   python cut.py DIR OUT W first last step [frames a second]"""
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(HERE)); from grade import *
-FPS=30; T=28.0; BIG=20.4; EXP=1.12
+FPS=30; T=30.4; BIG=23.2; EXP=1.12
 DIR,OUT,W,F0,F1,ST=sys.argv[1],sys.argv[2],int(sys.argv[3]),*map(int,sys.argv[4:7]); H=W*16//9; os.makedirs(OUT,exist_ok=True); U=W/1080
 ss=lambda a,b,x:(lambda u:u*u*(3-2*u))(min(1,max(0,(x-a)/(b-a)))); sm=lambda u:(lambda u:u*u*u*(u*(u*6-15)+10))(min(1,max(0,u)))
 def size(a):
@@ -9,7 +9,7 @@ def size(a):
 def shot(f):
     p=f'{DIR}/{f:04d}.exr'; return size(read(p))*EXP if os.path.exists(p) else None
 def layer(p): a=np.asarray(Image.open(p).convert('RGBA')).astype(np.float32)/255; a[...,:3]*=a[...,3:]; return [Image.fromarray(a[...,c]) for c in range(4)]
-IC=layer(HERE+'/icon.png'); NM,W1,W2=(layer(f'{HERE}/lay/{n}.png') for n in ('name','w1','w2'))
+IC=layer(HERE+'/icon.png'); NM,W2=(layer(f'{HERE}/lay/{n}.png') for n in ('name','w2'))
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); xx=(xx+.5)/U; yy=(yy+.5)/U               # everything below is said at 1080 wide
 def place(L,cx,cy,w):
     """a layer with its middle at cx,cy and w wide, to a fraction of a pixel"""
@@ -35,7 +35,7 @@ def end(o,t):
     if g>0:
         x1=cx+px/2+px*.224+nw/2; nx=x1-(1-g)*(nw+px*.42); n=place(NM,nx+px*.0,cy-px*.006,(NM[0].size[0]/2)*px/200); lim=np.clip((xx-(cx+px*.16))/(px*.42),0,1)*ss(0,.25,g); a=n[...,3]*lim; gn=(soft(a,9)*.30+soft(a,30)*.42)[...,None]*EM; o=1-(1-o)*(1-np.clip(gn*ss(.15,1,g),0,1)); o=o*(1-a[...,None])+n[...,:3]*lim[...,None]*.97
     sh=soft(mk,16)*.35*g; o=o*(1-mk[...,None])+k[...,:3]*mk[...,None]; flash=(mk*np.exp(-max(0,u)*4.2)*.55)[...,None]*np.array([1,.74,.52]); o=1-(1-o)*(1-flash)
-    for lay,at,y in ((W1,3.35,194),(W2,3.95,272)):
+    for lay,at,y in ((W2,3.45,204),):          # only this, on request: "I just want coming soon"
         e=ss(at,at+.95,u)
         if e>0: w=place(lay,540,cy+px/2+y-100+13*(1-e)**2,lay[0].size[0]/2); bl=9*(1-e)**1.5; w=np.stack([soft(w[...,c],bl) for c in range(4)],2)*e; o=o*(1-w[...,3:])+w[...,:3]*.97
     return o
@@ -45,5 +45,5 @@ if __name__=='__main__':
         if os.path.exists(p): continue
         t=f/FPS; a=shot(f)
         if a is None: continue
-        g=grade(a,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.35,t+.12)*(1-ss(26.75,27.75,t)); g=finish(g,f,.005); Image.fromarray(g).save(p,quality=98,subsampling=0)
+        g=grade(a,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.35,t+.12)*(1-ss(29.1,30.1,t)); g=finish(g,f,.005); Image.fromarray(g).save(p,quality=98,subsampling=0)
     print('ok')

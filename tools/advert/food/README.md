@@ -1,16 +1,19 @@
 # Solva Food, coming soon
 
-Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring, then becomes the flame icon, in the style of the film in `docs/COMING-SOON-GOLD-STANDARD.md`. 28 seconds, 1080 x 1920, one unbroken shot, its own music.
+Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring, then becomes the flame icon, in the style of the film in `docs/COMING-SOON-GOLD-STANDARD.md`. 30 seconds, 1080 x 1920, one unbroken shot, its own music.
 
 | From | What |
 |---|---|
-| 0 s | One grain falls in the dark, close, and a light goes through it. The camera comes back and there are hundreds behind it |
-| 3.6 s | It lands on black glass, a ripple goes out, and the app's ball of sand wakes where they land: "What did you eat?" |
-| 4.6 s | A dinner is said, and each word gathers out of the ball: chicken and rice with broccoli |
-| 7 s | The list, checked, and at 9.35 s logged |
-| 10.25 s | A thread of sand pours down out of the dark on to the top of the ring and runs round it to 341 left |
-| 15.4 s | The ring winds up off the glass, and at 20.4 s it is the icon |
-| 22 s | Solva Food slides out, "Say what you ate." (its website's own heading), and only then "Coming soon." |
+| 0 s | One grain falls in the dark, close, and a light goes through it |
+| 2.6 s | It lands, a thread of sand pours down after it, and it was the calorie ring: it runs half way round, 988 left |
+| 6.95 s | The ring lifts off the glass, turns, and is the app's ball of sand: "What did you eat?" |
+| 9 s | A dinner is said, and each word gathers out of the ball: chicken and rice with broccoli |
+| 11.35 s | The list, checked, and at 13.6 s logged |
+| 14.6 s | More sand pours in, the ring runs on, and the figure comes down with it to 341 |
+| 18.4 s | The ring winds up off the glass, and at 23.2 s it is the icon |
+| 25 s | Solva Food slides out, and "Coming soon." under it and nothing else |
+
+Two things in that are the owner's own words, said of the rough cut: "I want it to start with the sand falling into the kcals left then transition to asking what you ate" (it had opened on the ball), and "I just want coming soon" ("Say what you ate." stood above it).
 
 - **The screens are the real app**, the live one, used once through by `screens.js` over an invented day (`app.js` opens it). No picture of it is kept here: `render.json` names the version (`app`) and GitHub films it before it draws. To see them here: `ROOT=<a copy of main> node screens.js scr 4`, then `SCR=scr`.
 - **The scene** is `food.py`, the ending `cut.py`, the words `layers.js`, the sound `music.py` (made from nothing, so it is ours; it takes about 100 seconds). The times at the top of `food.py`, `screens.js` and `music.py` are the same ones.
