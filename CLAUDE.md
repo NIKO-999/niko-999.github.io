@@ -115,7 +115,7 @@ Single-file apps that share a design system:
   under it, the ring and the finger are laid over the screen and never part of a button, and the finger comes
   up beside what it presses and leaves. A new step says what happens and never how long it lasts.
   THE TODAY LIST ENDS ON LOG A CLASS, on request: Empty workout and New routine were under it and were taken off, and that
-  was the only way to make a routine. One made before still edits from Quick actions; Second session still has its empty one.
+  was the only way to make a routine. One made before still edits from Quick actions; Second session lost its empty one too, on request.
   Quick actions is your split with its seven days on a card, then two columns of one
   button, icon beside name (`.lf-qsp`, `.lf-q2`), chosen off three pictures after a grid
   of icons under headings was not liked. An odd one out is a full row, never a hole.

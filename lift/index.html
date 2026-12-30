@@ -11472,7 +11472,7 @@ function lfPasteSheet() {
   return sh;
 }
 
-/* THE SECOND SESSION OF A DAY comes with a routine, picked from the ones you have: the day's program first, then your own, then an empty one. It still does not count as another day toward the weekly goal. */
+/* THE SECOND SESSION OF A DAY comes with a routine, picked from the ones you have: the day's program first, then your own, then cardio and a class. An empty one was offered here too and was taken off on request, as it was from the Today list. It still does not count as another day toward the weekly goal. */
 function lfSecondPicker(last) {
   var b = el('<div class="lf-list"></div>'), s = lfSheet({ title: 'Second session', body: b });
   function item(t, sub, cur, fn) {
@@ -11485,7 +11485,6 @@ function lfSecondPicker(last) {
   allRt().forEach(function (r) {
     item(r.n, (r.fixed ? DOW_LONG[r.dow] + ' · ' : '') + (r.sp || lfExN(r.ex.length)), !!last && last.rt === r.id, function () { s.close(true); lfAgainOk = 1; lfStart(r); });
   });
-  item('Empty workout', 'Add exercises as you go', false, function () { s.close(true); lfAgainOk = 1; lfStart(null); });
   item('Cardio', 'A run, a ride, a walk. Timed as you go', false, function () { s.close(true); lfCardio(); });
   item('Log a class', 'Pilates, HIIT, yoga and more. Logged, not tracked', false, function () { s.close(true); lfActSheet(); });
 }

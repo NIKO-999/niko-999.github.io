@@ -2176,8 +2176,8 @@ const freeze = (at) => `(() => {
     o = await ctx({ unit: 'kg', goal: 5, wo: [W('b1', '2026-10-30', '07')] }, '2026-10-30T18:00:00');
     ok('a trained day offers a second session, by name', await o.page.locator('#lfAgain').count() === 1 && await o.page.locator('#lfGo').count() === 0);
     await o.page.click('#lfAgain'); await settle(o.page);
-    /* cardio and a class can be a second session too, and come after the empty one */
-    ok('it offers the routines to pick from, then an empty one, cardio and a class', (await top(o.page).locator('.lf-li b').allTextContents()).slice(-3).join() === 'Empty workout,Cardio,Log a class' && await top(o.page).locator('.lf-li').count() >= 5, await top(o.page).locator('.lf-li b').allTextContents());
+    /* cardio and a class can be a second session too, and come last. An empty one was taken off, on request */
+    ok('it offers the routines to pick from, then cardio and a class, and no empty one', (await top(o.page).locator('.lf-li b').allTextContents()).slice(-2).join() === 'Cardio,Log a class' && !/Empty workout/.test(await top(o.page).textContent()) && await top(o.page).locator('.lf-li').count() >= 4, await top(o.page).locator('.lf-li b').allTextContents());
     const pickN = await top(o.page).locator('.lf-li').first().locator('b').textContent();
     await top(o.page).locator('.lf-li').first().click(); await settle(o.page);
     ok('and the second session comes with that routine\'s exercises', await o.page.locator('.lf-session').count() === 1 && await o.page.locator('.lf-session .lf-ex').count() > 0 && pickN.length > 0);
@@ -2216,7 +2216,7 @@ const freeze = (at) => `(() => {
     /* IT ENDS ON ITS LAST CARD: it used to fade to an empty one and stay there */
     const lit = () => o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum canvas'), q = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < q.length; i += 40) if (q[i] > 150) k++; return k; });
     const nS = +await o.page.getAttribute('#lfMonthSum canvas', 'data-slides'); for (let i = 1; i < nS; i++) await o.page.evaluate(() => { const c = document.querySelector('.lf-mw-st'), r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.right - 20, clientY: r.top + 100 })); });
-    await o.page.waitForTimeout(2600); const mid = await lit(); await o.page.waitForTimeout(6500); const end = await lit();
+    /* long enough for the card before it to have gone, where one of the presses was not taken: read at 2.6 seconds, that one was measured in its place */ await o.page.waitForTimeout(6000); const mid = await lit(); await o.page.waitForTimeout(3500); const end = await lit();
     ok('the month stops on its last card and stays there, never an empty one', mid > 200 && end >= mid * .9, { mid, end });
     await o.c.close();
     o = await ctx({ unit: 'kg', goal: 1, wo: [W('t1', '2026-10-30', '07')] }, '2026-10-30T18:00:00');
