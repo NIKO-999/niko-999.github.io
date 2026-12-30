@@ -74,7 +74,8 @@ const kv = () => {
      half-happens is one of them being left behind — a write path with
      no caller is a write path anybody can still call. */
   let r;
-  for (const [m, p] of [['POST', '/v1/claim'], ['GET', '/v1/pod/1200361736'],
+  /* reading /v1/pod is a door that IS there: it was in this list and passed only on a machine that could not reach Apple's own list of shows */
+  for (const [m, p] of [['POST', '/v1/claim'],
                         ['PUT', '/v1/pod/1200361736'], ['DELETE', '/v1/pod/1200361736'],
                         ['POST', '/v1/img'], ['GET', '/v1/img/abc123'],
                         ['GET', '/v1/friends'], ['GET', '/']]) {

@@ -19085,6 +19085,8 @@ function lfConfetti(x, y, col) {
 var lfBn = null, lfBnQ = [], lfBnT = 0;
 function lfBnMin(bn) { return bn._now ? 2400 : 1700; }
 function lfBnShow(bn, swap) {
+  /* one still fading out as this arrives goes at once and this stands in its place: for that half a second the two lay on top of each other */
+  $$('.lf-wkdone.is-out').forEach(function (x) { x.remove(); swap = true; });
   lfBn = bn; bn._up = Date.now(); if (swap) bn.classList.add('is-swap');
   document.body.appendChild(bn);
   requestAnimationFrame(function () { requestAnimationFrame(function () { bn.classList.add('is-up'); }); });
