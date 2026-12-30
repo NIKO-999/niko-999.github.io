@@ -9497,7 +9497,7 @@ function lfUnlock(pk, done) {
     if (gone) return; gone = true;
     pk.fresh.forEach(function (o) { if (!o.b.sk) S.bseen[o.b.id] = 1; }); lfSave();
     document.removeEventListener('keydown', key, true);
-    v.classList.add('is-out'); setTimeout(function () { if (show) show.end(); v.remove(); if (!stack.length && !lfCvOpen) document.body.classList.remove('lf-lock'); if (then) then(); if (done) done(); lfRtMd = 1; lfRateSoon(); }, 260);
+    v.classList.add('is-out'); setTimeout(function () { if (show) show.end(); v.remove(); if (!stack.length && !lfCvOpen) document.body.classList.remove('lf-lock'); if (then) then(); if (done) done(); lfRateSoon(then ? 's' : 'n'); }, 260);
   }
   function key(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
   $('.lf-ul-ok', v).addEventListener('click', function () { close(); });
@@ -9696,7 +9696,7 @@ function lfSummary(w, prs, review) {
   var shr = el('<button type="button" class="lf-btn is-full" id="lfFinShare">Share to story</button>');
   shr.addEventListener('click', function () { lfShareSheet(w, prs); });
   if (review) b.appendChild(shr);
-  var s = lfSheet({ title: review ? w.n : '', body: b, foot: review ? null : [shr, done], full: !review, onClose: review ? null : function () { setTimeout(function () { /* the Christmas medals first, then whatever else is waiting */ if (!skNew.length || document.querySelector('.lf-cv, .lf-ul')) { lfBadgeNew(); return; } var mds = skNew.map(function (id) { return lfXmX(id, w.d); }); lfUnlock({ x: mds[mds.length - 1], fresh: mds }, function () { setTimeout(lfBadgeNew, 200); }); }, 380); setTimeout(lfLvCheck, 900); if (S.wo.length >= 5 || lfRtMd) lfRateSoon(); lfRtMd = 0; lfWkHold = 0; setTimeout(lfWeekDoneSoon, 900); if (today().getDay() === 0 || wkDays(monday(today())) >= 7) setTimeout(function () { lfWeekSumSoon(ymd(monday(today()))); }, 1400); } });
+  var s = lfSheet({ title: review ? w.n : '', body: b, foot: review ? null : [shr, done], full: !review, onClose: review ? null : function () { setTimeout(function () { /* the Christmas medals first, then whatever else is waiting */ if (!skNew.length || document.querySelector('.lf-cv, .lf-ul')) { lfBadgeNew(); return; } var mds = skNew.map(function (id) { return lfXmX(id, w.d); }); lfUnlock({ x: mds[mds.length - 1], fresh: mds }, function () { setTimeout(lfBadgeNew, 200); }); }, 380); setTimeout(lfLvCheck, 900); if (S.wo.length >= 5) lfRateSoon(); lfWkHold = 0; setTimeout(lfWeekDoneSoon, 900); if (today().getDay() === 0 || wkDays(monday(today())) >= 7) setTimeout(function () { lfWeekSumSoon(ymd(monday(today()))); }, 1400); } });
   done.addEventListener('click', function () { s.close(); });
   /* the count, eased so it lands rather than stops */
   var n = $('.lf-fin-vol span', b), t0 = 0, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13419,21 +13419,23 @@ document.addEventListener('visibilitychange', function () { if (document.hidden 
 function lfNtTiles(g, id, on, press) { [['r', 'clock', 'Rest over', 'When your rest is over'], ['d', 'day', 'Workout days', 'Before you usually train'], ['w', 'bars', 'Your week', 'When your week closes']].forEach(function (x) { g.appendChild(lfSetTile(id + x[0], x[1], x[2], x[3], on[x[0]] ? 'On' : 'Off', !!on[x[0]], function () { press(x[0]); })); }); }
 /* ── A RATING, on request ("a pop up for rating ... maybe when getting a medal"): Apple's own star box, once a medal has been closed, or after a workout from the fifth on for somebody no medal has come to.
    It is Apple's and never one of ours: a box of our own, or a question first that sends only the pleased ones on, is against its rules. Apple shows it three times a year at most and never says whether it did, so what is kept here is only when it was asked for: once a version, four months apart, never before the third workout. TestFlight never shows it. Nothing is kept with the record: it is about this phone (lift.rate.v1). ── */
-var LF_RT = 'lift.rate.v1', lfRtT = 0, lfRtN = 0, lfRtOk = 0, /* a medal was closed over the summary, which can stay up for as long as anybody likes */ lfRtMd = 0;
+var LF_RT = 'lift.rate.v1', lfRtT = 0, lfRtN = 0, lfRtOk = 0;
 function lfRtDue() {
   if (!LF_WGT || !LF_WGT.askRate || S.wo.length < 3) return false;
   var q = null; try { q = JSON.parse(localStorage.getItem(LF_RT)); } catch (e) {}
   if (!q || typeof q !== 'object' || !(+q.t > 0)) return true;
   return Math.abs(Date.now() - q.t) > 120 * 864e5 && !(q.v && q.v === lfCaps.version);
 }
-function lfRtQuiet() { return !(document.hidden || sessSheet || stack.length || lfStkOn || lfMsBusy || lfCvOpen || lfNtOn || document.querySelector('#lfOb, #lfHello:not(.is-out), .lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, .lf-xmenu')); }
-/* it waits for everything a finished workout can bring up, and for the screen to have been still for a moment after. A workout begun in the meantime is the end of it */
-function lfRateSoon() {
-  if (!lfRtDue()) return; clearTimeout(lfRtT); lfRtN = lfRtOk = 0;
+function lfRtQuiet(on) { return !(document.hidden || sessSheet || stack.length && stack[stack.length - 1] !== on || lfStkOn || lfMsBusy || lfCvOpen || lfNtOn || document.querySelector('#lfOb, #lfHello:not(.is-out), .lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, .lf-xmenu')); }
+/* AS SOON AS THE MEDAL IS CLICKED OFF, on request, whichever of its two buttons it was: over the shelf after See shelf, and over whatever the medal was standing on after Nice, the workout's summary with it. Anything else that comes up is waited for, and the screen has to have been still for a moment. A workout begun in the meantime is the end of it.
+   md: 'n' after Nice, 's' after See shelf, whose page is still on its way in as this is called */
+function lfRateSoon(md) {
+  if (!lfRtDue()) return; clearTimeout(lfRtT); lfRtN = lfRtOk = 0; var on = md === 'n' ? stack[stack.length - 1] : null;
   (function go() { lfRtT = setTimeout(function () {
     if (act || ++lfRtN > 60) return;
-    lfRtOk = lfRtQuiet() ? lfRtOk + 1 : 0;
-    if (lfRtOk < 4) { go(); return; }
+    if (md === 's' && lfRtN < 3) on = stack[stack.length - 1];
+    lfRtOk = lfRtQuiet(on) ? lfRtOk + 1 : 0;
+    if (lfRtOk < (md ? 3 : 4)) { go(); return; }
     if (!lfRtDue()) return;
     LF_WGT.askRate({}).then(function (x) { if (x && x.ok) try { localStorage.setItem(LF_RT, JSON.stringify({ t: Date.now(), v: lfCaps.version || '' })); } catch (e) {} }, function () {});
   }, 400); })();
