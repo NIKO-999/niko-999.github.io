@@ -108,6 +108,16 @@ final class PopUps: XCTestCase {
         XCTAssertTrue(says("Privacy & Security", 6), "turned down before, and it does not say where to undo it")
     }
 
+    /// Apple's star box. Run on a copy whose Rate Solva icon asks for the box and not for the App Store's page (popup-check.sh): a build off a Mac always shows it, where TestFlight never does
+    func test6Rate() {
+        start(); press("Not now"); sleep(1); press("You"); sleep(1); press("Settings"); sleep(2); shot("r0-settings"); press("Rate Solva")
+        let all = [app, phone, XCUIApplication(bundleIdentifier: "com.apple.ios.StoreKitUIService")], q = NSPredicate(format: "label CONTAINS[c] 'enjoying' OR label CONTAINS[c] 'tap a star' OR label CONTAINS[c] 'rate it'")
+        var up = false
+        for i in 0..<30 where !up { sleep(1); up = all.contains { ($0 == app || $0.state.rawValue > 1) && $0.descendants(matching: .any).matching(q).firstMatch.exists }; if i == 4 { shot("r1-early") } }
+        sleep(1); shot("r2-stars"); if !up { print("RATE TREE:", app.debugDescription.prefix(5000)) }
+        print("RATE BOX:", up); XCTAssertTrue(up, "Apple's star box never came up")
+    }
+
     func test2Allow() {
         start(); shot("4-card"); press("Turn on")
         let a = phone.alerts.firstMatch

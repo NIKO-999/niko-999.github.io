@@ -305,6 +305,11 @@ Single-file apps that share a design system:
   under it (`q: 1`). A light from the foot has only a button on it, never small words. Medals and the update screen keep their own.
   NOTIFICATIONS ARE ONE CARD, ONCE, on request (`lfNtAsk`, `lift.note.v1`): a rest that is over, half an hour before you usually train (`lfNtUsual`), and the week on Sunday at
   seven. It is the app's own pop-up with Settings' lit tiles, on request ("match what we have on the app"), where it was a grey card with a bell. Booked with the phone by the app (`notesSet`, `note` on `startRest`), sent by nobody, quiet after three weeks away. Alerts in Settings turns each off. The alert at the end of a rest had been taken out before and is back with this.
+  A RATING IS ASKED FOR AFTER A MEDAL, on request ("a pop up for rating ... maybe when getting a medal"; `lfRateSoon`, `lift.rate.v1`,
+  `askRate`, `SolvaRate.swift`): once a medal has been closed and the screen has been still a moment, or after a workout from the fifth on.
+  Never before the third workout, in one, or over anything; once a version, four months apart. IT IS APPLE'S OWN BOX: one of ours, or a
+  question first that sends only the pleased on, is against its rules. TestFlight never shows it; `popup-check.sh` does, on a simulated
+  iPhone. Rate Solva in Settings opens the App Store's page for writing one.
   EVERYTHING IS FELT, on request: every press gives one tap (firmer on a page's white button, `LF_FIRM`) and every slide a run of fine ones, asked
   for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
   A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`

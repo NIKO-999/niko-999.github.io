@@ -58,6 +58,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "cloudDrop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openNotes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "askRate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sparePut", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "spareGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
@@ -371,6 +372,14 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             if #available(iOS 16.0, *) { at = UIApplication.openNotificationSettingsURLString }
             guard let u = URL(string: at) else { call.resolve(["ok": false]); return }
             UIApplication.shared.open(u, options: [:]) { ok in call.resolve(["ok": ok]) }
+        }
+    }
+
+    // A rating: Apple's own box, or with page: true the App Store's page for writing one (SolvaRate.swift)
+    @objc func askRate(_ call: CAPPluginCall) {
+        let page = call.getBool("page") ?? false
+        DispatchQueue.main.async {
+            if page { SolvaRate.write { ok in call.resolve(["ok": ok]) } } else { call.resolve(["ok": SolvaRate.ask()]) }
         }
     }
 
