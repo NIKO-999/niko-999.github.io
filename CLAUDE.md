@@ -96,7 +96,7 @@ Single-file apps that share a design system:
   to press, a finger pressing it, one line saying it, and Try it at the end, which goes there. They are made with
   the app's own classes and words, so a button that is moved or renamed is changed here too.
   NOTHING IN ONE EVER GOES EMPTY, on report ("it's quite glitchy"): each loop and each page went by way of
-  black. A take is a layer that fades in whole over the last one (`play`), a page leaving fades off the one
+  black. A take is a layer that fades in whole over the last one, which goes once that is whole and never by a clock (`play`), a page leaving fades off the one
   under it, the ring and the finger are laid over the screen and never part of a button, and the finger comes
   up beside what it presses and leaves. A new step says what happens and never how long it lasts.
   Quick actions is your split with its seven days on a card, then two columns of one
@@ -178,7 +178,7 @@ Single-file apps that share a design system:
   of the names, each with a light in their colour and their days on the right, as in a screenshot
   of the app the owner sent ("More like this"). NOTHING IS ON THE RINGS OR IN THE MIDDLE ("I don't
   like how it has the profile circles on the ring", "I don't want anything to be said in the
-  ring"). Under it a row a person: name, medals, "2 of 4 this week" or Training now, and a bar as
+  ring"). Under it a row a person: a small dot in their colour left of the name and Training now in it too, both on request (somebody with nothing done this week has no bar to show it), name, medals, "2 of 4 this week" or Training now, and a bar as
   full as their own goal (`.fr-bar`). The week as seven dashes is gone ("I don't like the streaks
   that we got, like the dashes") and is not to come back. Tiles that fill up, places written out
   and "1 more passes Maya" were drawn and turned down. TRAINING NOW GLOWS (`.fr-on`), on request:
@@ -487,6 +487,12 @@ Single-file apps that share a design system:
   tapped comes to the front as a card, on request. A photo tried under a share card is drawn
   on the page and sent nowhere. The Earth below was the site before: its files are still
   here, `tools/instagram` and the ads use some of them, and nothing links to it.
+  THE NEXT ONE IS IN `tools/site-next` AND IS NOT LIVE, on request ("Don't update it straight away"). Whatever it shows of the
+  app is the app's own drawing, on request ("looks exactly like how it looks on the app"): stand each part beside the real screen
+  before calling it done, and change it when that screen changes.
+  NOT LAUNCHED UNTIL THEY SAY LAUNCH, their word for it. It holds only the important features, on request; ten more parts are in commit `bef8f2c0`.
+  THE BIG WATCH (`tools/watch/ultra.py`, `ultra-screen.js`, `ultra-pic.py`) was asked for off another app's picture, "exactly the same but with our
+  theme": our own model, a woven strap in black and orange or in tan. Its screen is a picture and not what the Watch app draws yet.
   THE SITE BEFORE WAS THE EARTH AT NIGHT (`solva/world.html`), on request: one page scrolled
   through, where the phone comes apart and goes back together, turns into a shooting star,
   and the app's parts come out of it one by one; it ends on the icon in a ring of light with
