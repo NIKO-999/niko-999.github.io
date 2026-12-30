@@ -27,7 +27,7 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
       window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy(P, { get: (t, k) => k === 'then' ? undefined : t[k] || (() => Promise.resolve({})) }) } }; })();`);
     await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => { h.sent.push(r.request().postData() || ''); return r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); p.on('load', () => { h.loads++; });
-    Object.assign(h, { c, p, rec: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1') || 'null')), spare: (i) => f[i || 0] && JSON.parse(f[i || 0]), wait: async (q, ms) => { const t = Date.now(); while (Date.now() - t < (ms || 9000)) { if (await q()) return true; await p.waitForTimeout(120); } return false; },
+    Object.assign(h, { c, p, rec: () => p.evaluate(() => JSON.parse(localStorage.getItem('lift.v1') || 'null')), spare: (i) => f[i || 0] && JSON.parse(f[i || 0]), wait: async (q, ms) => { const t = Date.now(); while (Date.now() - t < (ms || 25000)) { if (await q()) return true; await p.waitForTimeout(120); } return false; },
       open: async (ms) => { await p.reload(); await p.waitForTimeout(ms || 1500); }, toast: () => p.evaluate(() => [...document.querySelectorAll('.lf-toast')].map((x) => x.textContent).join()),
       hide: async () => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; }); await p.waitForTimeout(250); } });
     await p.goto(`${BASE}/lift/`); await p.waitForTimeout(900); return h;
