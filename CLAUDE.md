@@ -468,7 +468,11 @@ Single-file apps that share a design system:
   EVERY OTHER BADGE AND THE MONTHLY MEDALS ARE CRYSTALS, on request ("I absolutely love this design", "I want them all on
   the app"), picked off six looks drawn for the old flat ones: a thing in dark crystal on a black lacquer stand, its number
   lit on the front, the light inside it rising from its foot as the app's own light does. THE THING SAYS HOW IT IS WON
-  (`CR_OF`, by id), THE COLOUR IS THE TIER, and a rarer one has more light in it, stones round the stand, sparks, gold.
+  (`CR_OF`, by id), THE COLOUR IS THE TIER, and a rarer one has more light in it and more on the stand.
+  THEY ARE HELD TO THE FIRST PICTURES OF THEM, on
+  request ("I want it to look more like these"): soft light near white at the foot and nothing shining on it, clear glass that is
+  blown and not cut from a sheet, a plain black stand with two thin lit edges, black all round. Stones, metal rings and a disc of
+  colour behind were each made and taken off. Their pictures have a glow (`crBloom`), so on the shelf they stay pictures.
   One engine (`crKit`, `CR_IT`, `CR_DO`), a few plain draws each, the room worked out in its own shader; a new badge is a
   row in `CR_OF`. A month (`crMonth`) is its calendar, a square lit for every week on goal. Outlines come from
   `tools/crystal/outlines.py`. The solid 3D ones (festive, Mythic, Hidden, the figures, the rebuilt Legendaries) stay as they are, on request.
