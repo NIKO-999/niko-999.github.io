@@ -581,6 +581,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-cd-pv, .lf-cd-g button { background: radial-gradient(90% 70% at 82% 8%, #a3958a, transparent 70%), linear-gradient(165deg, #6b6059, #25201e 78%); }
 .lf-cd-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px 0 8px; } .lf-cd-t { margin-top: 12px; } .lf-cd-g button { height: 86px; border-radius: 16px; display: grid; place-items: center; overflow: hidden; } .lf-cd-g button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--log); }
 .lf-sh-ft > .lf-tk-add { flex: 1.7; }
+.lf-cs .lf-seg { transition: opacity .25s; } .lf-cs .lf-seg.is-off { opacity: .32; } .lf-cs .lf-cs-pv { height: clamp(146px, calc(100dvh - 424px), 380px); } .lf-cs-pv.is-pg canvas { border-radius: 16px; } .lf-cs-g button { height: 92px; }
 .lf-mw { display: flex; flex-direction: column; align-items: center; padding: 34px 0 6px; }
 .lf-mw-st { height: min(calc(100dvh - var(--safe-t) - 252px), calc((100vw - 56px) * 16 / 9)); max-width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #0c0c0e; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 18px 40px rgba(0,0,0,.5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lf-mw-st canvas { display: block; width: 100%; height: 100%; }
@@ -3571,7 +3572,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .cdr-b .cdr-p { inset: 2.4%; box-shadow: inset 0 0 0 1px var(--log); animation: cdr-out 3.2s cubic-bezier(.2, .6, .3, 1) infinite; } .cdr-b .cdr-p + .cdr-p { animation-delay: -1.6s; }
 .cdr-n { position: relative; font-size: min(58px, 14.9vw); font-weight: 650; line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; transition: opacity .35s, transform .5s cubic-bezier(.2, .7, .2, 1); } .cdr-n.is-long { font-size: min(46px, 11.6vw); } .cdr[data-st="off"] .cdr-n { opacity: 0; transform: scale(.82); }
 .cdr-w { height: 22px; margin: 46px 0 0; font-size: 15px; line-height: 22px; color: var(--dim); transition: opacity .3s; }
-.cdr:not([data-st="ask"]) .cdr-f { pointer-events: none; } .cdr-f { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 102px; margin-top: 10px; } .cdr-f > * { opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity .3s, transform .45s cubic-bezier(.2, .7, .2, 1), visibility 0s .3s; } .cdr[data-st="ask"] .cdr-f > * { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; } .cdr[data-st="ask"] .cdr-f > * + * { transition-delay: .06s, .06s, 0s; }
+.cdr:not([data-st="ask"]):not([data-end]) .cdr-f { pointer-events: none; } .cdr-f { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 102px; margin-top: 10px; } .cdr-f > * { opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity .3s, transform .45s cubic-bezier(.2, .7, .2, 1), visibility 0s .3s; } .cdr[data-st="ask"] .cdr-f > *, .cdr[data-end] .cdr-f > * { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; } .cdr[data-st="ask"] .cdr-f > * + *, .cdr[data-end] .cdr-f > * + * { transition-delay: .06s, .06s, 0s; }
 .cdr-f .lf-btn { width: 100%; max-width: 340px; min-height: 50px; } .cdr-f .cdr-k { min-height: 44px; padding: 0 22px; font-size: 14.5px; font-weight: 500; color: var(--dim); } .cdr[data-st="ask"] .cdr-w { opacity: 0; }
 /* done: the ring opens out and what you did is left in it, in sand */
 .cdr-b .cdr-s { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; pointer-events: none; } .cdr-m { position: absolute; left: 0; right: 0; bottom: 25%; text-align: center; font-size: 14px; font-weight: 500; color: var(--dim); opacity: 0; transition: opacity .5s .5s; }
@@ -5237,8 +5238,8 @@ function lfCardio() {
    app's colour going white at its head, a white point there with a bloom round it, and a soft glow under the part that
    is done. The glow is a band cut by one sweep, never a blur on an arc, which comes out as spokes on an iPhone. Here
    the point is there from the first second (`on`), and past an hour the lap before is left lit under it (`lap`) */
-function cdDraw(cv, f, lap, on) {
-  var D = Math.min(3, window.devicePixelRatio || 1), W = cv.offsetWidth || 312, g = cv.getContext('2d'), c = W / 2, q = W / 312, R = 120 * q, hx = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), col = /^#[0-9a-f]{6}$/i.test(hx) ? lfRgb(hx) : [255, 106, 51], A0 = -Math.PI / 2, WH = [255, 255, 255];
+function cdDraw(cv, f, lap, on, o) {
+  o = o || {}; var D = o.D || Math.min(3, window.devicePixelRatio || 1), W = o.W || cv.offsetWidth || 312, g = cv.getContext('2d'), c = W / 2, q = W / 312, R = 120 * q, hx = getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), col = o.col ? lfRgb(o.col) : /^#[0-9a-f]{6}$/i.test(hx) ? lfRgb(hx) : [255, 106, 51], A0 = -Math.PI / 2, WH = [255, 255, 255];
   var mix = function (a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }, css = function (v, o) { return 'rgba(' + v.map(Math.round).join() + ',' + o + ')'; }, i, k, x, y, p;
   if (cv.width !== Math.round(W * D)) cv.width = cv.height = Math.round(W * D); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, W);
   var e = Math.min(1, f) * Math.PI * 2, k1 = Math.max(.001, Math.min(1, f)), ring = function (w, s, z) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.arc(c, c, R, A0, A0 + z); g.stroke(); };
@@ -5248,14 +5249,14 @@ function cdDraw(cv, f, lap, on) {
     if (g.createConicGradient) { p = g.createConicGradient(A0, c, c); [[0, 0], [.35 * k1, .12], [k1, .85], [Math.min(.995, k1 + .035), .3], [Math.min(1, k1 + .07), 0], [1, 0]].forEach(function (s) { p.addColorStop(s[0], 'rgba(0,0,0,' + s[1] + ')'); }); g.fillStyle = p; }
     g.fillRect(0, 0, W, W); g.globalCompositeOperation = 'source-over';
   }
-  if (lap) ring(2.2 * q, css(col, .5), 7); else ring(1, 'rgba(245,245,247,.16)', 7);
+  if (lap) ring(2.2 * q, css(col, .5), 7); else ring(o.k0 || 1, o.k || 'rgba(245,245,247,.16)', 7);
   if (e > .02) {
-    p = css(col, 1); if (g.createConicGradient) { p = g.createConicGradient(A0 - .03, c, c); [[0, col, lap ? .5 : .1], [.6, col, 1], [1, mix(col, WH, .82), 1]].forEach(function (s) { p.addColorStop(Math.min(1, s[0] * k1 + .005), css(s[1], s[2])); }); }
-    ring(2.6 * q, p, e);
+    p = css(col, 1); if (g.createConicGradient) { p = g.createConicGradient(A0 - .03, c, c); [[0, col, lap ? .5 : .1], [.6, col, 1], [1, mix(col, WH, o.lt ? .12 : .82), 1]].forEach(function (s) { p.addColorStop(Math.min(1, s[0] * k1 + .005), css(s[1], s[2])); }); }
+    ring(2.6 * q * (o.lw || 1), p, e);
   }
   if (on) {
-    x = c + R * Math.cos(A0 + e); y = c + R * Math.sin(A0 + e); k = 27 * q; p = g.createRadialGradient(x, y, 0, x, y, k); [[0, mix(col, WH, .5), .95], [.18, col, .62], [.5, col, .2], [1, col, 0]].forEach(function (s) { p.addColorStop(s[0], css(s[1], s[2])); });
-    g.fillStyle = p; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 3.1 * q, 0, 7); g.fill();
+    x = c + R * Math.cos(A0 + e); y = c + R * Math.sin(A0 + e); k = 27 * q; p = g.createRadialGradient(x, y, 0, x, y, k); [[0, o.lt ? col : mix(col, WH, .5), .95], [.18, col, o.lt ? .8 : .62], [.5, col, .2], [1, col, 0]].forEach(function (s) { p.addColorStop(s[0], css(s[1], s[2])); });
+    g.fillStyle = p; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); if (o.lt) { g.fillStyle = css(col, 1); g.beginPath(); g.arc(x, y, 4.8 * q, 0, 7); g.fill(); } g.fillStyle = css(WH, 1); g.beginPath(); g.arc(x, y, 3.1 * q * (o.lw ? 1.5 : 1), 0, 7); g.fill();
   }
 }
 function cdPage(k) {
@@ -5286,7 +5287,8 @@ function cdPage(k) {
     st('done'); $('.cdr-m', b).textContent = m === 1 ? 'minute' : 'minutes'; ring.setAttribute('aria-label', m + (m === 1 ? ' minute' : ' minutes')); var cv = $('.cdr-s', b), t0 = 0, left = 0;
     lfSandLoop(cv, function (T, dt, W, H) { if (T === null) return null; if (!t0) t0 = T; var tx = String(m), q = lfReduced() ? 1 : Math.min(1, (T - t0) / 1.25); return { P: lfSand.fig(tx, Math.min(108, W * .62 / Math.max(1, tx.length) / .6)), A: null, p: q, x: W / 2, y: H * .46, S: 60, G: 0, ang: Math.sin(T * .8) * .3 }; });
     function out() { if (left) return; left = 1; pg.close(); lfRender(); lfToast(w.n + ' logged', function () { S.wo = S.wo.filter(function (q) { return q.id !== w.id; }); lfSave(); lfRender(); }); }
-    setTimeout(out, lfReduced() ? 1400 : 2900); setTimeout(function () { b.addEventListener('click', out); }, 700);
+    /* Share and Done come up under it once it has landed: it waits for one of them, and was logged the moment Finish was pressed */
+    setTimeout(function () { if (left || !b.isConnected) return; var f = $('.cdr-f', b); f.textContent = ''; var sr = el('<button type="button" class="lf-btn is-ink" id="lfCdShr">Share</button>'), dn = el('<button type="button" class="cdr-k" id="lfCdDone">Done</button>'); f.appendChild(sr); f.appendChild(dn); sr.addEventListener('click', function () { cdShare(w); }); dn.addEventListener('click', out); void f.offsetWidth; b.dataset.end = 1; }, lfReduced() ? 300 : 1500);
   });
   var pg = cdPg = lfSheet({ title: CARDIO_N[k], body: b, page: 1, cls: 'is-cdr', onClose: function () { clearInterval(iv); cdPg = null; lfRender(); } });
   st(cdLive ? 'on' : 'off'); fill(); if (cdLive) run(1); var lv = $('#lfLive'); if (lv && !lv.hidden) lfFadeTo(lv, false); document.body.classList.remove('lf-has-live'); return pg;
@@ -9951,8 +9953,24 @@ function lfPhMonth(w) {
   return { title: w.name, when: String(w.year), hero: lift ? Math.round(toDisp(st.vol)).toLocaleString() : String(d.mins > 0 ? Math.round(d.mins) : st.wo), unit: lift ? S.unit : d.mins > 0 ? 'min' : 'workouts', stats: stats, rows: rows, hasKg: lift, foot: [d.top ? 'Most trained' : '', d.top || '', d.prs.length ? lfPhStat(d.prs.length, 'new record').join(' ') : '', w.trained + ' of ' + w.nDays + ' days'], lines: rows.map(function (q) { return [q.n, q.s.join(', ')]; }) };
 }
 /* THE PICKER IS THE STICKERS' OWN, on request ("just have it like the stickers", "so it's not so big"): the one you picked at the top, all eight small under it, and one button. host: it goes into the workout's own share sheet, beside the stickers, instead of one of its own; what comes back stops it */
+/* SHARE PHOTO, for a whole picture */
+function lfPicOut(gen, full, name, ready) {
+  var busy = false;
+  var png = function () { return new Promise(function (res, rej) { full.toBlob(function (q) { if (q) res(q); else rej(new Error('no picture')); }, 'image/png'); }); };
+  var native = function (q) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(q); }).then(function (d) { return LF_WGT.shareStory({ kind: 'sheet', data: d, ext: 'png', appId: LF_FB_APP_ID }); }); };
+  var save = function (q) { var a = document.createElement('a'), u = URL.createObjectURL(q); a.href = u; a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); lfToast('Saving the photo'); };
+  /* THE PAGE'S OWN SHARE FIRST, the app's if it cannot, and a download where there is neither: whatever fails says so, because a press that does nothing reads as a broken button */
+  gen.addEventListener('click', function () {
+    if (busy || !ready()) return; busy = true;
+    png().then(function (q) {
+      var round = function () { if (!(LF_WGT && LF_WGT.shareStory)) { save(q); return null; } return native(q).then(function (r) { if (!r || !r.via) lfToast('Could not open the share sheet'); }); }, f = null, can = false;
+      try { f = new File([q], name + '.png', { type: 'image/png' }); can = !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) {}
+      return can ? navigator.share({ files: [f] }).catch(function (e) { if (e && e.name === 'AbortError') return null; return round(); }) : round();
+    }).catch(function () { lfToast('That did not work. Try again'); }).then(function () { busy = false; });
+  });
+}
 function lfPhotoSheet(D, name, host) {
-  var pick = '', dead = false, ready = false, busy = false; try { pick = localStorage.getItem('lift.photo.v1') || ''; } catch (e) {} if (LF_PH.indexOf(pick) < 0) pick = 'Half';
+  var pick = '', dead = false, ready = false; try { pick = localStorage.getItem('lift.photo.v1') || ''; } catch (e) {} if (LF_PH.indexOf(pick) < 0) pick = 'Half';
   var b = el('<div class="lf-tk lf-ph"><div class="lf-tk-pv lf-ph-pv" id="lfPhPv" role="img"><canvas></canvas></div><div class="lf-ph-g" role="group" aria-label="Photos"></div></div>'); document.adoptNode(b);
   var pv = $('.lf-ph-pv', b), g = $('.lf-ph-g', b), gen = el('<button type="button" class="lf-btn is-log is-full" id="lfPhShare" disabled>Share photo</button>'), full = document.createElement('canvas'), said = D.title + ', ' + D.when + ', ' + D.hero + ' ' + D.unit;
   /* drawn once at its real size and halved down to the one on the screen, or the small letters break up */
@@ -9961,18 +9979,7 @@ function lfPhotoSheet(D, name, host) {
   LF_PH.forEach(function (n) { var q = el('<button type="button"><canvas aria-hidden="true"></canvas></button>'); q.dataset.n = n; q.setAttribute('aria-label', n); q.setAttribute('aria-pressed', String(n === pick)); q.addEventListener('click', function () { pick = n; try { localStorage.setItem('lift.photo.v1', n); } catch (e) {} if (ready) show(); }); g.appendChild(q); });
   /* one a frame, so the sheet comes up without waiting for eight pictures */
   var paint = function () { show(); var i = 0, tmp = document.createElement('canvas'), qs = $$('button', g); (function next() { if (dead || i >= qs.length) return; lfPhDraw(qs[i].dataset.n, D, tmp); small(tmp, $('canvas', qs[i]), qs[i].clientWidth || 60); i++; requestAnimationFrame(next); })(); };
-  var png = function () { return new Promise(function (res, rej) { full.toBlob(function (q) { if (q) res(q); else rej(new Error('no picture')); }, 'image/png'); }); };
-  var native = function (q) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(q); }).then(function (d) { return LF_WGT.shareStory({ kind: 'sheet', data: d, ext: 'png', appId: LF_FB_APP_ID }); }); };
-  var save = function (q) { var a = document.createElement('a'), u = URL.createObjectURL(q); a.href = u; a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); lfToast('Saving the photo'); };
-  /* THE PAGE'S OWN SHARE FIRST, the app's if it cannot, and a download where there is neither: whatever fails says so, because a press that does nothing reads as a broken button */
-  gen.addEventListener('click', function () {
-    if (busy || !ready) return; busy = true;
-    png().then(function (q) {
-      var round = function () { if (!(LF_WGT && LF_WGT.shareStory)) { save(q); return null; } return native(q).then(function (r) { if (!r || !r.via) lfToast('Could not open the share sheet'); }); }, f = null, can = false;
-      try { f = new File([q], name + '.png', { type: 'image/png' }); can = !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) {}
-      return can ? navigator.share({ files: [f] }).catch(function (e) { if (e && e.name === 'AbortError') return null; return round(); }) : round();
-    }).catch(function () { lfToast('That did not work. Try again'); }).then(function () { busy = false; });
-  });
+  lfPicOut(gen, full, name, function () { return ready; });
   var fonts = [400, 500, 600, 700].map(function (q) { return document.fonts && document.fonts.load ? document.fonts.load(q + ' 40px Inter').catch(function () {}) : null; }), ic = LF_APPI[lfBali.on ? 'solvas' : lfSknKey()]; fonts.push(lfPhTex()); if (!lfAppIcon() && ic) fonts.push(new Promise(function (r) { ic.addEventListener('load', r); ic.addEventListener('error', r); }));
   var sh = null, stop = function () { dead = true; };
   if (host) { host.body.appendChild(b); host.foot.appendChild(gen); } else sh = lfSheet({ title: 'Share', body: b, foot: [gen], onClose: stop });
@@ -10368,6 +10375,68 @@ function lfTk(name, d, P) {
   }
 }
 /* one sticker on a see-through canvas, k times its own size, with room round it for its shadow */
+/* ═══════════ CARDIO'S OWN SHARE ═══════════
+   On request ("have share card but its its own thing separate looking from the workout ones"): a workout is a sheet of
+   glass with a list on it, and cardio is ROUND, made of its own ring (`cdDraw`), with no box and no list. Five of them:
+   Ring, a round pane whose edge is the ring; Halo, a big open one to stand inside; Small; Week, a pane a day; and Page,
+   the page you finished on as a photo, its time in sand. Dark and light, the photo aside. Solva is on the left and what
+   you did on the right, as on every card. The ring is as full as the time was: an hour is once round. */
+var LF_CS = ['Ring', 'Halo', 'Small', 'Week', 'Page'], LF_CSZ = { Ring: [800, 800], Halo: [1000, 1250], Small: [760, 220], Week: [980, 330], Page: [1080, 1920] };
+function lfOnlyCd(w) { return !!(w.cd && !w.ac && !w.x.length); }
+function cdShData(w) {
+  var ms = w.s > 1e11 && w.e > w.s ? w.e - w.s : 0, sec = ms && Math.abs(ms / 60000 - w.cd.m) <= 1 ? Math.floor(ms / 1000) : w.cd.m * 60, mo = monday(parseYmd(w.d)), wk = [], i, dk;
+  for (i = 0; i < 7; i++) { dk = ymd(addDays(mo, i)); wk.push(dk > w.d ? 0 : S.wo.reduce(function (a, q) { return a + (q.cd && q.d === dk ? q.cd.m : 0); }, 0)); }
+  return { n: CARDIO_N[w.cd.k], t: fmtClock(sec * 1000), f: sec % 3600 / 3600, lap: sec >= 3600, m: w.cd.m, over: w.d === ymd(today()) ? 'Today' : fmtDay(w.d), at: w.s > 1e11 ? fmtAt(new Date(w.s)) : '', km: w.cd.km ? lfKm(w.cd.km) : '', wk: wk, dw: (parseYmd(w.d).getDay() + 6) % 7, tot: wk.reduce(function (a, v) { return a + v; }, 0) };
+}
+function cdShDraw(name, d, P, k, cv) {
+  var lt = / light$/.test(name), look = name.replace(/ light$/, ''), Z = LF_CSZ[look], W = Z[0], H = Z[1]; if (look === 'Page') lt = false; cv = cv || document.createElement('canvas'); cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
+  var c = cv.getContext('2d'), FF = 'px Inter, -apple-system, system-ui, sans-serif', ink = lt ? '#17130f' : '#ffffff', dim = lt ? 'rgba(23,19,15,.72)' : 'rgba(255,255,255,.74)', acc = lt ? P.v : P.a, n = 0, L = function (h) { return lfLum(lfRgb(h)) + .05; };
+  while (n++ < 30 && (lt ? L('#c9c7c5') / L(acc) < 4.5 : L(acc) / L('#4c4b4c') < 3.4)) acc = lfShMix(acc, lt ? '#000000' : '#ffffff', .94);
+  c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H);
+  var F = function (px, wt, ls) { c.font = wt + ' ' + px + FF; if ('letterSpacing' in c) c.letterSpacing = (ls === undefined ? px > 70 ? -.05 : -.02 : ls) * px + 'px'; };
+  var wide = function (t, px, wt, ls) { F(px, wt, ls); return c.measureText(t).width; };
+  var T = function (t, x, y, px, wt, col, al, mx) { var z = mx ? Math.min(1, mx / wide(t, px, wt)) : 1; F(px * z, wt); c.textAlign = al || 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = col; c.fillText(t, x, y); return c.measureText(t).width; };
+  /* what stands on the photo with no glass under it has a soft shade of its own */
+  var free = function (fn) { c.save(); c.shadowColor = lt ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.6)'; c.shadowBlur = 26 * k; fn(); c.restore(); };
+  var pane = function (x, y, R) { var g = c.createRadialGradient(x, y - R * .5, 0, x, y, R * 1.15); g.addColorStop(0, lt ? 'rgba(255,253,251,.8)' : 'rgba(26,22,21,.64)'); g.addColorStop(1, lt ? 'rgba(247,244,241,.88)' : 'rgba(9,8,9,.8)'); c.beginPath(); c.arc(x, y, R, 0, 7); c.fillStyle = g; c.fill(); };
+  var ring = function (x, y, R, f, lap, on, q) { q = q || {}; var S0 = R / 120 * 312, t = document.createElement('canvas'); cdDraw(t, f, lap, on, { W: S0, D: k, col: lt ? P.v : P.a, lt: lt, lw: R < 80 ? 2 : 0, k0: q.k0 || Math.max(1.5, R / 150), k: q.k || (lt ? 'rgba(23,19,15,.2)' : 'rgba(255,255,255,.2)') }); c.drawImage(t, x - S0 / 2, y - S0 / 2, S0, S0); };
+  /* the icon and the name, together: how wide they came to */
+  var solva = function (x, y, s, glow) { var ic = lfAppIcon(), px = s * LF_NM.px, nx = x + s * (1 + LF_NM.gap); if (ic) { c.save(); lfTkRr(c, x, y - s / 2, s, s, s * .225); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, x, y - s / 2, s, s); c.restore(); } else { ic = lfIconTint(ink, 148); if (ic) c.drawImage(ic, x, y - s / 2, s, s); } return nx - x + lfName(c, nx, y + px * .365, px, ink, lt || !glow ? '' : P.a); };
+  var x, y, i;
+  if (look === 'Ring') {
+    x = y = 400; pane(x, y, 300); ring(x, y, 300, d.f, d.lap, 1);
+    T(d.over, x, y - 104, 32, 600, acc, 'center'); T(d.t, x, y + 50, d.t.length > 5 ? 116 : 152, 650, ink, 'center');
+    var s = 54, nw = s * (1 + LF_NM.gap) + lfNameW(c, s * LF_NM.px), kw = Math.min(216, wide(d.n, 34, 600)), g = 58, x0 = x - (nw + g + kw) / 2; solva(x0, y + 142, s, 0); T(d.n, x0 + nw + g + kw, y + 154, 34, 600, ink, 'right', 216);
+  } else if (look === 'Halo') {
+    x = 500; y = 470; ring(x, y, 400, d.f, d.lap, 1, { k0: 3, k: lt ? 'rgba(23,19,15,.34)' : 'rgba(255,255,255,.42)' });
+    free(function () { solva(100, 1078, 84, 0); T(d.n, 900, 1036, 42, 600, ink, 'right', 420); T(d.t, 900, 1148, d.t.length > 5 ? 96 : 116, 650, ink, 'right'); });
+  } else if (look === 'Small') {
+    var gr = c.createLinearGradient(0, 20, 0, 200); gr.addColorStop(0, lt ? 'rgba(255,253,251,.8)' : 'rgba(26,22,21,.66)'); gr.addColorStop(1, lt ? 'rgba(247,244,241,.88)' : 'rgba(9,8,9,.8)'); lfTkRr(c, 20, 25, 720, 170, 85); c.fillStyle = gr; c.fill();
+    ring(105, 110, 62, d.f, d.lap, 1); var ic = lfAppIcon(); if (ic) { c.save(); lfTkRr(c, 75, 80, 60, 60, 13.5); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(ic, 75, 80, 60, 60); c.restore(); }
+    lfName(c, 196, 104, 38, ink, ''); T(d.n, 196, 146, 30, 500, dim, 'left', 230); T(d.t, 696, 132, d.t.length > 5 ? 62 : 74, 650, ink, 'right');
+  } else if (look === 'Week') {
+    for (i = 0; i < 7; i++) { x = 100 + i * 130; y = 216; pane(x, y, 50); ring(x, y, 50, Math.min(1, d.wk[i] / 60) * (d.wk[i] >= 60 ? .9999 : 1), 0, i === d.dw, { k0: 1.5 }); T('MTWTFSS'[i], x, y + 11, 30, 600, i === d.dw ? ink : d.wk[i] ? ink : lt ? 'rgba(23,19,15,.5)' : 'rgba(255,255,255,.5)', 'center'); }
+    free(function () { solva(54, 84, 66, 0); T(d.tot + ' min this week', 926, 98, 42, 620, ink, 'right'); });
+  } else {
+    c.fillStyle = '#050506'; c.fillRect(0, 0, W, H);
+    /* the light the app's pages have, hung from the top */
+    var li = lfHex(lfAsh.col()), dp = lfShMix(li, '#7a0500', .62); [[300, -330, 1010, dp, .9], [860, -300, 900, li, 1], [1000, -220, 620, lfShMix(li, '#ffffff', .5), .62]].forEach(function (q) { var g = c.createRadialGradient(q[0], q[1], 0, q[0], q[1], q[2]), h = lfRgb(q[3]).join(); for (var j = 0; j <= 16; j++) g.addColorStop(j / 16, 'rgba(' + h + ',' + (q[4] * (1 - Math.pow(j / 16, 1.7)) * (1 - j / 16 * .4)).toFixed(4) + ')'); c.fillStyle = g; c.fillRect(0, 0, W, H); });
+    solva(90, 300, 92, 1); T(d.over + (d.at ? ', ' + d.at : ''), 990, 314, 38, 500, 'rgba(255,255,255,.9)', 'right');
+    T(d.n, 90, 506, 116, 650, '#fff', 'left', 900);
+    x = 540; y = 1010; ring(x, y, 400, d.f, d.lap, 1, { k0: 2 }); cdSand(c, d.t, d.t.length > 6 ? 170 : d.t.length > 5 ? 184 : 244, x, y, k);
+    var ft = [d.km ? ['Distance', d.km] : null, ['This week', d.tot + ' min']].filter(Boolean); c.textAlign = 'center'; ft.forEach(function (q, j) { var X = ft.length > 1 ? 330 + j * 420 : 540; T(q[0], X, 1560, 36, 500, 'rgba(255,255,255,.66)', 'center'); T(q[1], X, 1630, 60, 650, '#fff', 'center'); });
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0); return cv;
+}
+/* the app's sand standing still, every grain of it, for a picture: the same figure `lfSand` turns, lit from the same side */
+function cdSand(c, t, px, x, y, k) {
+  var P = lfSand.fig(t, px), ang = -.16, ca = Math.cos(ang), sa = Math.sin(ang), A = lfAsh.col().join(), r = lfAsh.rand(11), D = Math.max(6, px * .17), z, i, j, u; c.save();
+  for (u = 0; u < 3; u++) for (i = 0; i < P.n; i++) {
+    j = i * 4; var K = P.a[j + 3]; if (K > 2.5) continue; var ax = P.a[j] + (u ? r() * 3 - 1.5 : 0), ay = P.a[j + 1] + (u ? r() * 3 - 1.5 : 0), az = P.a[j + 2], X = ax * ca + az * sa, V = -ax * sa + az * ca, lit = K > 1.5 ? .7 : K > .5 ? .22 + .78 * Math.max(0, (-.75 * P.b[j] * ca - .35 * P.b[j + 1] - .55 * P.b[j] * sa) / .994) : .46, q = P.c[j + 1], s = (1.1 + q * q * 1.1) * (P.b[j + 2] ? 1.7 : 1); z = Math.max(.16, Math.min(1, (V + D) / (D * 1.8)));
+    c.globalAlpha = Math.min(1, lit * z * (.55 + .45 * q) * 1.35); c.fillStyle = P.b[j + 2] ? 'rgb(' + A + ')' : '#f1eeec'; c.fillRect(x + X - s / 2, y + ay - s / 2, s, s);
+  }
+  c.restore();
+}
 function lfTkDraw(name, d, P, k, cv, room) {
   var q = lfTk(name, d, P), m = room === undefined ? 70 : room; cv = cv || document.createElement('canvas'); cv.width = Math.ceil((q.w + m * 2) * k); cv.height = Math.ceil((q.h + m * 2) * k);
   var c = cv.getContext('2d'); lfTkK = k; c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0); q.d(c, m, m); c.setTransform(1, 0, 0, 1, 0, 0); return cv;
@@ -10379,8 +10448,49 @@ function lfTkFonts(P) {
   if (!P.ic.complete) a.push(new Promise(function (r) { P.ic.addEventListener('load', r); P.ic.addEventListener('error', r); }));
   return Promise.race([Promise.all(a), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
 }
+/* COPY AND ADD TO STORY, for anything laid on a photo: a workout's cards and stickers, and cardio's own */
+function lfStkOut(cp, add, name, png, ready) {
+  var b64 = function (b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b); }); };
+  /* the app hands the picture over itself; a browser copies or shares it as a file */
+  var nat = function (kind) { if (!(LF_WGT && LF_WGT.shareSticker)) return Promise.resolve(null); return png().then(b64).then(function (q) { return LF_WGT.shareSticker({ kind: kind, data: q, appId: LF_FB_APP_ID }); }).catch(function () { return null; }); };
+  var busy = false, press = function (fn) { return function () { if (busy || !ready()) return; busy = true; fn().catch(function () { lfToast('That did not work. Try again'); }).then(function () { busy = false; }); }; };
+  cp.addEventListener('click', press(function () {
+    return nat('copy').then(function (r) {
+      if (r && r.ok) return true;
+      return navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
+    }).then(function () { lfToast('Copied. Paste it on your story'); });
+  }));
+  add.addEventListener('click', press(function () {
+    return nat('instagram').then(function (r) {
+      if (r) { if (r.ok === false && r.via === 'instagram') lfToast('Instagram did not open. Copy it and paste it on your story'); return null; }
+      return png().then(function (b) { var f = new File([b], name + '.png', { type: 'image/png' }); return navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') throw e; }); });
+    });
+  }));
+}
 /* SHARING A WORKOUT: the cards, the stickers and the photos, one tab each. The sheet stays and what is in it changes. It opens on the cards, and after that on whichever you were on last. */
+function cdShare(w) {
+  var d = cdShData(w), P = lfPhPal(), pick = '', lt = false, ready = false, dead = false, full = document.createElement('canvas'); try { pick = localStorage.getItem('lift.cdcard.v1') || ''; } catch (e) {} lt = / light$/.test(pick); pick = pick.replace(/ light$/, ''); if (LF_CS.indexOf(pick) < 0) pick = 'Ring';
+  var b = el('<div class="lf-tk lf-cs"><div class="lf-tk-pv lf-cd-pv lf-cs-pv" id="lfCsPv" role="img"><canvas></canvas></div><div class="lf-seg lf-cd-t" role="group" aria-label="Glass"><button type="button" id="lfCsDk">Dark</button><button type="button" id="lfCsLt">Light</button></div><div class="lf-cd-g lf-cs-g" role="group" aria-label="Cards"></div></div>'), pv = $('.lf-cs-pv', b), g = $('.lf-cs-g', b), seg = $('.lf-seg', b);
+  var cp = el('<button type="button" class="lf-btn" id="lfCsCopy" disabled>Copy</button>'), add = el('<button type="button" class="lf-btn is-log lf-tk-add" id="lfCsAdd" disabled>Add to story</button>'), pic = el('<button type="button" class="lf-btn is-log is-full" id="lfCsPic" disabled>Share photo</button>');
+  var nm = function (n) { return n + (lt && n !== 'Page' ? ' light' : ''); }, said = d.n + ', ' + d.t + ', ' + d.over + ', ' + d.tot + ' minutes this week';
+  var fit = function (n, cv, mw, mh) { var z = LF_CSZ[n], q = Math.min(mw / z[0], mh / z[1], 1), r = Math.min(3, window.devicePixelRatio || 1); cdShDraw(nm(n), d, P, q * r, cv); cv.style.width = cv.width / r + 'px'; cv.style.height = cv.height / r + 'px'; };
+  var show = function () {
+    var pg = pick === 'Page'; fit(pick, $('canvas', pv), (pv.clientWidth || 320) - 24, (pv.clientHeight || 300) - 24); pv.classList.toggle('is-pg', pg); pv.setAttribute('aria-label', pick + ' card: ' + said);
+    /* the photo is the app's own page, so it is always the dark one */
+    seg.classList.toggle('is-off', pg); $$('button', seg).forEach(function (q) { q.disabled = pg; }); $('#lfCsDk', b).setAttribute('aria-pressed', String(pg || !lt)); $('#lfCsLt', b).setAttribute('aria-pressed', String(!pg && lt));
+    $$('button', g).forEach(function (q) { q.setAttribute('aria-pressed', String(q.dataset.n === pick)); }); cp.hidden = add.hidden = pg; pic.hidden = !pg; if (pg) cdShDraw('Page', d, P, 1, full);
+  };
+  var all = function () { if (dead) return; $$('button', g).forEach(function (q) { fit(q.dataset.n, $('canvas', q), (q.clientWidth || 62) - 10, 74); }); show(); }, keep = function () { try { localStorage.setItem('lift.cdcard.v1', pick + (lt ? ' light' : '')); } catch (e) {} };
+  LF_CS.forEach(function (n) { var q = el('<button type="button"><canvas aria-hidden="true"></canvas></button>'); q.dataset.n = n; q.setAttribute('aria-label', n); q.addEventListener('click', function () { pick = n; keep(); show(); }); g.appendChild(q); });
+  [['#lfCsDk', false], ['#lfCsLt', true]].forEach(function (z) { $(z[0], b).addEventListener('click', function () { if (lt === z[1]) return; lt = z[1]; keep(); all(); }); });
+  var name = 'solva-' + w.d; lfStkOut(cp, add, name, function () { return new Promise(function (res, rej) { cdShDraw(nm(pick), d, P, 2).toBlob(function (q) { if (q) res(q); else rej(new Error('no picture')); }, 'image/png'); }); }, function () { return ready; }); lfPicOut(pic, full, name, function () { return ready; });
+  var sh = lfSheet({ title: 'Share', body: b, foot: [cp, add, pic], onClose: function () { dead = true; } }); show();
+  lfTkFonts(lfTkPal()).then(function () { return Promise.all([500, 600, 650, 800].map(function (q) { return document.fonts && document.fonts.load ? document.fonts.load(q + ' 40px Inter').catch(function () {}) : null; })); }).then(function () { ready = true; cp.disabled = add.disabled = pic.disabled = false; all(); });
+  return sh;
+}
 function lfShareSheet(w, prs) {
+  /* cardio by itself has cards of its own */
+  if (lfOnlyCd(w)) return cdShare(w);
   var card = lfCardWorkout(w, prs), d = lfTkData(w, card), P = lfTkPal(), list = lfTkNames(d), pick = '', vid = null, dead = false, ready = false, on = 'cd', D = lfCdData(w, card), PC = lfPhPal(), cds = lfCdNames(D), cdp = '';
   try { cdp = localStorage.getItem('lift.card.v1') || ''; on = localStorage.getItem('lift.sharetab.v1') || 'cd'; } catch (e) {} if (cds.indexOf(cdp) < 0) cdp = 'List'; if (!/^(cd|tk|ph)$/.test(on)) on = 'cd';
   try { pick = localStorage.getItem('lift.sticker.v1') || ''; } catch (e) {} if (list.indexOf(pick) < 0) pick = 'Glass';
@@ -10404,22 +10514,7 @@ function lfShareSheet(w, prs) {
   [['#lfCdDk', ''], ['#lfCdLt', ' light']].forEach(function (z) { $(z[0], cpane).addEventListener('click', function () { var n = cdp.replace(/ light$/, '') + z[1]; if (n === cdp) return; csay(n); ctone(); paint(); }); }); ctone();
   var paint = function () { if (dead || vid) return; if (on === 'cd') { $$('button', cg).forEach(function (q) { cfit(q.dataset.n, $('canvas', q), (q.clientWidth || 62) - 12, 74); }); cshow(); return; } $$('button', g).forEach(function (q) { fit(q.dataset.n, q, $('canvas', q), q.clientWidth || 62, 74, 4); }); show(); };
   var name = 'solva-' + w.d, png = function () { return new Promise(function (res, rej) { (on === 'cd' ? lfCdDraw(cdp, D, PC, 2) : lfTkDraw(pick, d, P, 2)).toBlob(function (b) { if (b) res(b); else rej(new Error('no picture')); }, 'image/png'); }); };
-  var b64 = function (b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b); }); };
-  /* the app hands the picture over itself; a browser copies or shares it as a file */
-  var nat = function (kind) { if (!(LF_WGT && LF_WGT.shareSticker)) return Promise.resolve(null); return png().then(b64).then(function (q) { return LF_WGT.shareSticker({ kind: kind, data: q, appId: LF_FB_APP_ID }); }).catch(function () { return null; }); };
-  var busy = false, press = function (fn) { return function () { if (busy || !ready) return; busy = true; fn().catch(function () { lfToast('That did not work. Try again'); }).then(function () { busy = false; }); }; };
-  cp.addEventListener('click', press(function () {
-    return nat('copy').then(function (r) {
-      if (r && r.ok) return true;
-      return navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
-    }).then(function () { lfToast('Copied. Paste it on your story'); });
-  }));
-  add.addEventListener('click', press(function () {
-    return nat('instagram').then(function (r) {
-      if (r) { if (r.ok === false && r.via === 'instagram') lfToast('Instagram did not open. Copy it and paste it on your story'); return null; }
-      return png().then(function (b) { var f = new File([b], name + '.png', { type: 'image/png' }); return navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') throw e; }); });
-    });
-  }));
+  lfStkOut(cp, add, name, png, function () { return ready; });
   var tab = function (v) {
     on = v; try { localStorage.setItem('lift.sharetab.v1', v); } catch (e) {} [['#lfShCd', 'cd'], ['#lfShStk', 'tk'], ['#lfShPh', 'ph']].forEach(function (q) { $(q[0], head).setAttribute('aria-pressed', String(q[1] === v)); });
     if (vid) { vid(); vid = null; } body.textContent = ''; sh.foot.textContent = ''; sh.foot.onclick = null; sh.body.scrollTop = 0;

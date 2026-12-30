@@ -96,7 +96,13 @@ Single-file apps that share a design system:
   on a clock, and past that it goes round again over the first. It is drawn once a second; the pulse round it is
   transform and opacity. Under a minute is not logged. The time comes off the moment it was started, so it is right with
   the phone locked or the app closed. A workout and cardio are never both running. Cardio put inside a workout, and one
-  on a day gone by, are still typed (`lfCardioPick`), as is a class (`lfActSheet`).
+  on a day gone by, are still typed (`lfCardioPick`), as is a class (`lfActSheet`). Finished, the minutes stay up with
+  Share and Done under them.
+  CARDIO'S SHARE CARDS ARE ITS OWN, on request ("its its own thing separate looking from the workout ones"): `cdShare`,
+  `cdShDraw`, `LF_CS`. A workout is a glass sheet with a list; cardio is ROUND, made of its own ring, no box and no list:
+  Ring, Halo (a big open one to stand inside), Small, Week (a pane a day) and Page, the page it finished on as a photo
+  with the time in sand. Solva left, what you did right. Dark and Light on all but the photo. The workout's cards,
+  stickers and photos are not offered for it. A class, or cardio inside a workout, still shares as a workout.
   TUTORIALS (`tuAll`, `lfTutOpen`, `.is-tut`, tested by `tests/tutorials.js`), on request: "pop-ups in the
   middle of the screen", "as easy as possible", "icons so you can select which tutorial", "the same size card".
   An icon on You opens twelve icons, and for a woman a row of three more on the cycle, on request (find your way
