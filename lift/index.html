@@ -24159,13 +24159,13 @@ function crEars(P) {
 /* opened, a curve is drawn twice as fine; a corner stays a corner */
 function crFine(P) { if (P._f) return P._f; var n = P.length, at = function (i) { return P[(i + n) % n]; }, turn = P.map(function (b, i) { var a = at(i - 1), c = at(i + 1), d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }), o = []; P.forEach(function (b, i) { var c = at(i + 1), a = at(i - 1), d = at(i + 2), l = Math.hypot(c[0] - b[0], c[1] - b[1]), ok = turn[i] < .5 && turn[(i + 1) % n] < .5 && l < 3 * Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(d[0] - c[0], d[1] - c[1])); o.push(b); o.push(ok ? [(9 * (b[0] + c[0]) - a[0] - d[0]) / 16, (9 * (b[1] + c[1]) - a[1] - d[1]) / 16] : [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]); }); return P._f = o; }
 /* a plate with a round edge all the way about: where the shape comes to a point the edge narrows with it, and its two flat faces are lit as if they swelled a little, or the whole of one would flash white at once as it turned */
-function crPlate(P, Z, b, hi) {
+function crPlate(P, Z, b, hi, flat) {
   if (hi && P.length > 30) P = crFine(P);
   var n = P.length, N = [], D = [], M = hi ? 5 : 2, p = [], q = [], I = [], i, j, m, cx = 0, cy = 0;
   for (i = 0; i < n; i++) { var A = P[(i + n - 1) % n], B = P[i], C = P[(i + 1) % n], l1 = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, l2 = Math.hypot(C[0] - B[0], C[1] - B[1]) || 1, x = (B[1] - A[1]) / l1 + (C[1] - B[1]) / l2, y = -(B[0] - A[0]) / l1 - (C[0] - B[0]) / l2, l = Math.hypot(x, y) || 1; N.push([x / l, y / l]); cx += B[0] / n; cy += B[1] / n; }
   for (i = 0; i < n; i++) { var t = b; for (m = 0; m < 12; m++) { var X = P[i][0] - N[i][0] * t, Y = P[i][1] - N[i][1] * t, d = 9; for (j = 0; j < n; j++) { var a = P[j], c = P[(j + 1) % n], vx = c[0] - a[0], vy = c[1] - a[1], u = Math.max(0, Math.min(1, ((X - a[0]) * vx + (Y - a[1]) * vy) / (vx * vx + vy * vy || 1))); d = Math.min(d, Math.hypot(X - a[0] - vx * u, Y - a[1] - vy * u)); } if (d >= t * .9) break; t *= .78; } D.push(t); }
   /* where it narrows to a tip it thins the other way too, or a tip is a square stub */
-  var W = D.map(function (d) { return .34 + .66 * Math.min(1, d / b * 1.15); }); for (m = 0; m < 5; m++) W = W.map(function (w, k) { return w * .5 + (W[(k + n - 1) % n] + W[(k + 1) % n]) * .25; });
+  var W = D.map(function (d) { return flat ? 1 : .34 + .66 * Math.min(1, d / b * 1.15); }); for (m = 0; m < 5; m++) W = W.map(function (w, k) { return w * .5 + (W[(k + n - 1) % n] + W[(k + 1) % n]) * .25; });
   function ring(s) { for (var k = 0; k <= M; k++) { var g = s > 0 ? k / M * 1.5708 : 1.5708 - k / M * 1.5708, sn = Math.sin(g), cs = Math.cos(g); for (i = 0; i < n; i++) { p.push(P[i][0] - N[i][0] * D[i] * (1 - sn), P[i][1] - N[i][1] * D[i] * (1 - sn), s * (Z - b + b * cs) * W[i]); q.push(N[i][0] * sn, N[i][1] * sn, s * cs); } } }
   ring(1); ring(-1); var ears = crEars(P);
   for (m = 0; m < 2 * M + 1; m++) for (i = 0; i < n; i++) { var i2 = (i + 1) % n, r0 = m * n, r1 = r0 + n; I.push(r0 + i, r1 + i, r0 + i2, r0 + i2, r1 + i, r1 + i2); }
@@ -24222,7 +24222,7 @@ function crKit(A, b, col) {
   S.group = function (x, y, z, to) { return K.mv(K.group(x, y, z, to || S.root)); };
   S.body = S.group(0, -.9, 0);
   /* a shape in crystal with its light in it: d how thick, b how round, cd the light's own */
-  S.cut = function (n, o) { o = o || {}; var P = typeof n === 'string' ? crShp(n) : n, d = o.d || .26, bb = o.b || .1; S.put('shell', crPlate(P[0], d, bb, A.hi), o); if (!o.no) S.put('core', crPlate(P[1], o.cd || d * .42, Math.min(o.cd || d * .42, .05), A.hi), o); };
+  S.cut = function (n, o) { o = o || {}; var P = typeof n === 'string' ? crShp(n) : n, d = o.d || .26, bb = o.b || .1; S.put('shell', crPlate(P[0], d, bb, A.hi), o); if (!o.no) S.put('core', crPlate(P[1], o.cd || d * .42, Math.min(o.cd || d * .42, .05), A.hi, true), o); };
   S.orb = function (r, o) { S.put('shell', crBall(r, A.hi), o); S.put('core', crBall(r * .6, A.hi), o); };
   S.hoop = function (R, r, o) { S.put('shell', crHoop(R, r, A.hi), o); S.put('core', crHoop(R, r * .46, A.hi), o); };
   S.quartz = function (h, r, o) { S.put('shell', crQuartz(h, r), o); S.put('core', crQuartz(h * .8, r * .56), o); };
