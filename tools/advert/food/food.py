@@ -1,0 +1,187 @@
+"""SOLVA FOOD, COMING SOON: one unbroken shot. A grain falls in the dark, hundreds come after it, and where they land the app's ball of sand wakes and listens.
+   A dinner is said, checked and logged; sand pours in and runs round the ring; the ring winds up off the glass and is the icon.
+   python food.py W H SPP out first last step"""
+import sys,time,os,json,gzip; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(HERE)); from grains import *
+from scipy.interpolate import Akima1DInterpolator as Aki
+from scipy.ndimage import distance_transform_edt as edt
+from mathutils import Matrix, Quaternion
+from PIL import Image as PI
+AD=HERE+'/'; SCR=os.environ.get('SCR',AD+'scr'); ICON=os.environ.get('ICON',AD+'icon.png')
+W,H,SPP,OUT,F0,F1,ST=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],*map(int,sys.argv[5:8]); os.makedirs(OUT,exist_ok=True)
+s=reset(W,H,SPP); ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); sm=lambda u:(lambda u:u*u*u*(u*(u*6-15)+10))(np.clip(u,0,1)); fr=lambda v:v-np.floor(v)
+# ---- times, the film's own seconds. The app was filmed by the same ones (screens.js), from CLIP on
+LAND=3.6; CLIP,CEND=3.4,17.6; LOG=9.35; RUN=(10.25,14.45); FULL=.8269; LIFT=15.4; BIG=20.4
+def head(t): u=np.clip((np.asarray(t,float)-RUN[0])/(RUN[1]-RUN[0]),0,1); return FULL*(.35*u+.65*u*u*(3-2*u))
+# ---- the phone, lying on its back
+def mt(name,col,me,ro,spec=.5):
+    m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*lin(col),1); b.inputs['Metallic'].default_value=me or 0; b.inputs['Roughness'].default_value=ro if ro is not None else .5; b.inputs['Specular IOR Level'].default_value=spec; return m
+scr=None
+for k,m in enumerate(json.load(gzip.open(AD+'phone.json.gz'))):
+    if m['tr'] and m['which']!='screen': continue
+    V=np.array(m['p'],np.float32).reshape(-1,3); F=np.array(m['i']).reshape(-1,3)
+    if m['which']=='screen': V[:,2]+=.0006
+    if m['which']=='island': V[:,2]+=.0012
+    me=bpy.data.meshes.new('p%d'%k); me.from_pydata(V.tolist(),[],F.tolist()); me.update(); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.normals_split_custom_set_from_vertices(np.array(m['n'],np.float32).reshape(-1,3).tolist())
+    o=bpy.data.objects.new('p%d'%k,me); bpy.context.collection.objects.link(o)
+    if m['which']=='screen': scr=o; GZ=float(V[:,2].max())
+    else: me.materials.append(mt('m%d'%k,m['col'] or '#000000',m.get('me'),max(.06,m.get('ro') or .2)))
+RC=np.array([0,(.5-304/870)*2.163]); RR=120/402                                   # the ring on the glass, where the app has it
+sm_=bpy.data.materials.new('screen'); sm_.use_nodes=True; nt=sm_.node_tree; B=nt.nodes['Principled BSDF']; B.inputs['Base Color'].default_value=(.002,.002,.002,1); B.inputs['Roughness'].default_value=.09; B.inputs['Specular IOR Level'].default_value=.38
+N_=lambda ty,**k:(lambda n:([setattr(n,a,v) for a,v in k.items()],n)[1])(nt.nodes.new(ty)); L_=nt.links.new
+def M_(op,a,b): n=N_('ShaderNodeMath',operation=op); [L_(q,n.inputs[i]) if hasattr(q,'links') else setattr(n.inputs[i],'default_value',q) for i,q in enumerate((a,b))]; return n
+tc=N_('ShaderNodeTexCoord'); mp=N_('ShaderNodeMapping'); mp.inputs['Location'].default_value=(.5,.5,0); mp.inputs['Scale'].default_value=(1,1/2.163,1); L_(tc.outputs['Object'],mp.inputs['Vector']); it=N_('ShaderNodeTexImage',interpolation='Cubic',extension='EXTEND'); L_(mp.outputs[0],it.inputs[0])
+sx=N_('ShaderNodeSeparateXYZ'); L_(tc.outputs['Object'],sx.inputs[0]); mx=M_('MULTIPLY',sx.outputs[0],1.); my=M_('MULTIPLY',sx.outputs[1],0.); ad=M_('ADD',mx.outputs[0],my.outputs[0])
+def ramp(x): n=N_('ShaderNodeMapRange',interpolation_type='SMOOTHERSTEP'); L_(x,n.inputs['Value']); return n
+shade=ramp(ad.outputs[0]); cb=N_('ShaderNodeCombineXYZ'); L_(sx.outputs[0],cb.inputs[0]); L_(sx.outputs[1],cb.inputs[1]); dist=N_('ShaderNodeVectorMath',operation='LENGTH'); L_(cb.outputs[0],dist.inputs[0]); wake=ramp(dist.outputs['Value']); wake.inputs['To Min'].default_value=1; wake.inputs['To Max'].default_value=0
+foot=ramp(sx.outputs[1]); st=M_('MULTIPLY',M_('MULTIPLY',M_('MULTIPLY',shade.outputs['Result'],foot.outputs['Result']).outputs[0],wake.outputs['Result']).outputs[0],0.); VAL={}
+def V_(nm): n=N_('ShaderNodeValue'); n.outputs[0].default_value=0; VAL[nm]=n.outputs[0]; return n.outputs[0]
+dd=M_('DIVIDE',M_('SUBTRACT',dist.outputs['Value'],V_('rr')).outputs[0],V_('rw')); VAL['rw'].default_value=.02; rp=M_('MULTIPLY',M_('EXPONENT',M_('MULTIPLY',M_('MULTIPLY',dd.outputs[0],dd.outputs[0]).outputs[0],-1.).outputs[0],0).outputs[0],V_('rk'))
+sc=lambda c,k:(lambda n:(L_(c,n.inputs[0]) if hasattr(c,'links') else setattr(n.inputs[0],'default_value',c),L_(k,n.inputs['Scale']),n.outputs[0])[-1])(N_('ShaderNodeVectorMath',operation='SCALE')); add=N_('ShaderNodeVectorMath',operation='ADD'); L_(sc(it.outputs['Color'],st.outputs[0]),add.inputs[0]); L_(sc((1.,.27,.075),rp.outputs[0]),add.inputs[1]); L_(add.outputs[0],B.inputs['Emission Color']); B.inputs['Emission Strength'].default_value=1; scr.data.materials.append(sm_); IMG={}
+def screen(i,gain,ang,edge,soft,floor,woke,ft=-9):
+    """which picture, how bright, where the shadow across it starts, and how far from the middle it has woken"""
+    p=next(q for q in (f'{SCR}/{i:04d}.webp',f'{SCR}/{i:04d}.jpg') if os.path.exists(q))
+    if p not in IMG:
+        for q in list(IMG): bpy.data.images.remove(IMG.pop(q))
+        IMG[p]=bpy.data.images.load(p)
+    it.image=IMG[p]; a=math.radians(ang); mx.inputs[1].default_value=math.cos(a); my.inputs[1].default_value=math.sin(a); shade.inputs['From Min'].default_value=edge+soft; shade.inputs['From Max'].default_value=edge-soft; shade.inputs['To Min'].default_value=floor; shade.inputs['To Max'].default_value=1; foot.inputs['From Min'].default_value=ft-.10; foot.inputs['From Max'].default_value=ft+.07; wake.inputs['From Min'].default_value=woke-.34; wake.inputs['From Max'].default_value=woke; st.inputs[1].default_value=gain
+# ---- the first grain, and how everything falls: all of it on the one slow pull
+HS=.0046; G=2*.42/LAND**2
+def hero(t):
+    if t<=LAND: return np.array([0,0,GZ+HS*.62+.5*G*(LAND**2-max(t,-.6)*abs(t))])
+    u=t-LAND; b=.030*4*np.clip(u/.62,0,1)*(1-np.clip(u/.62,0,1))+.006*4*np.clip((u-.62)/.3,0,1)*(1-np.clip((u-.62)/.3,0,1)); return np.array([.030*min(u,.92)**.8,-.022*min(u,.92)**.8,GZ+HS*.62+b])
+def glass(name,base,tint,dens):
+    m=material(name,base,.90,.14,0,dens/HS,tint); [setattr(n.inputs['Distance'],'default_value',.08*HS) for n in m.node_tree.nodes if n.type=='BUMP']; return m
+ho=shape(3,6,21,34.); ho.scale=(HS,)*3; ho.data.materials.append(glass('amber',(1,.70,.44),(1,.47,.17),1.15)); ho.rotation_mode='AXIS_ANGLE'
+# ---- the sand: the same grains from the ring to the icon
+r=np.random.default_rng(12); Q_=float(os.environ.get('NQ',1)); NR,NX=int(30000*Q_),int(34000*Q_); N=NR+NX; ring=np.arange(N)<NR
+th=np.sort(r.random(NR))*FULL; q0=np.linspace(RUN[0],RUN[1],900); V_=.52; tl=np.interp(th,head(q0),q0)-th/V_-.10*r.random(NR); lat=np.clip(r.normal(size=NR)*.50,-1.5,1.5); HWD=.0125; pile=np.clip(1-np.abs(lat)/1.35,0,1)*.0092*np.sqrt(r.random(NR)); spill=r.random(NR)<.028; sp_=r.normal(size=(NR,2))*np.array([.055,.045]); fx=r.normal(size=NR)*.0042; fy=r.normal(size=NR)*.0042; hop=r.random(NR)**5*.011+.001; hf=r.uniform(9,22,NR); hp=r.uniform(0,6.28,NR); FT=.62; ZF=1.75
+def polar(a,ro): return np.stack([RC[0]+ro*np.sin(2*np.pi*a),RC[1]+ro*np.cos(2*np.pi*a)],1)
+def pour(t):
+    """down out of the dark in one thread, on to the top of the ring, and round it to where it lies"""
+    a=np.minimum(th,np.clip(t-tl,0,None)*V_); lie=np.clip((a-th+.05)/.05,0,1)*(a>=th-1e-9)+0.; near=np.clip(1-(th-a)/.05,0,1); la=lat*(.55+.45*near); p=polar(a,RR+la*HWD); end=np.sqrt(np.clip((th-.0)/.010,0,1))*np.sqrt(np.clip((head(t)+.004-a)/.012,0,1)); p=polar(a,RR+la*HWD*end)
+    go=(th-a)>1e-6; z=GZ+.0009+pile*near*end+(1-near)*(.0075*np.clip(1-np.abs(la),0,1)+hop*np.abs(np.sin(hf*(t-tl)+hp)))*go
+    u=np.clip((t-tl+FT)/FT,0,1); f=t<tl; top=polar(np.zeros(1),RR)[0]; sway=.010*np.sin(t*1.7+ZF*3*(1-u*u)); zf=GZ+.006+ZF*(1-u*u); P=np.column_stack([np.where(f,top[0]+fx*(1.6-u)+sway*(1-u),p[:,0]),np.where(f,top[1]+fy*(1.6-u),p[:,1]),np.where(f,zf,z)])
+    k=spill&~f; v=np.clip((t-tl)/.42,0,1); e=1-(1-v)**2; P[k,0]=(top[0]+sp_[:,0]*e)[k]; P[k,1]=(top[1]+sp_[:,1]*e)[k]; P[k,2]=(GZ+.0009+.030*4*v*(1-v)*hop/.006)[k]; return P,(t>=tl-FT)&~(f&(u<=0))
+Z=.5; IC=np.array([0,.35,1.9])
+def icon():
+    im=np.asarray(PI.open(ICON).convert('RGB').resize((600,600),PI.LANCZOS)).astype(np.float32)/255; n=600; yy,xx=np.mgrid[0:n,0:n]; u=(xx+.5)/n-.5; v=.5-(yy+.5)/n; q=np.maximum(np.abs(np.stack([u,v]))-.275,0); tile=np.hypot(*q)<.225; mark=im.min(2)>.55; dt=edt(tile)/n; dm=edt(mark)/n
+    hg=-.035*np.clip(1-dt/.05,0,1)**2+.030*np.sqrt(np.clip(dm/.035,0,1)); L=np.where(im<=.04045,im/12.92,((im+.055)/1.055)**2.4); isM=np.zeros(N,bool); isM[r.permutation(N)[:int(N*.30)]]=True; Q=np.zeros((N,3)); C=np.zeros((N,3))
+    for mk,jj in ((tile&~mark,~isM),(mark,isM)): c=np.flatnonzero(mk); k=int(jj.sum()); c=c[r.integers(len(c),size=k)]; y,x=np.divmod(c,n); x=x+r.random(k); y=y+r.random(k); xi=np.clip(x.astype(int),0,n-1); yi=np.clip(y.astype(int),0,n-1); Q[jj]=np.stack([(x/n-.5)*Z,(.5-y/n)*Z,hg[yi,xi]*Z+r.normal(size=k)*.0016],1); C[jj]=L[yi,xi]
+    w=r.random(N)[:,None]; Ct=np.clip(C*(.62+.9*w)+.004,0,1); sp=r.random(N)<.035; Ct[sp]=np.array([.72,.55,.42])*r.uniform(.5,1.1,(sp.sum(),1)); Cm=np.array([.86,.78,.70])*(.72+.42*w); sp=r.random(N)<.05; Cm[sp]=np.array([1,.30,.09])*.9; return Q+IC,np.where(isM[:,None],Cm,Ct),isM
+QI,CI,isM=icon(); S0=np.zeros((N,3)); S0[:NR]=pour(LIFT)[0]
+sa=r.integers(5,size=N); A=np.array([(-1.7,-1.3,1.0),(1.65,-1.0,1.3),(1.75,1.5,1.15),(-1.7,1.85,1.5),(-.3,-1.95,1.9)]); BB=np.array([(.35,-.65,2.25),(.55,.75,2.35),(-.45,1.05,1.7),(-.75,.2,2.3),(-.65,-.05,2.55)]); S0[~ring]=A[sa][~ring]+r.normal(size=((~ring).sum(),3))*np.array([.055,.055,.06])
+ang=np.arctan2(S0[:,0]-RC[0],S0[:,1]-RC[1]); rad=np.hypot(S0[:,0]-RC[0],S0[:,1]-RC[1]); along=fr(ang/(2*np.pi)); MM=BB[sa]+r.normal(size=(N,3))*.022
+ed=np.hypot(QI[:,0]-IC[0],QI[:,1]-IC[1])/Z; land=np.where(isM,BIG-.12-.55*r.random(N)**1.5-.35*np.abs(QI[:,0]-IC[0])/Z*2,BIG-.75-1.2*r.random(N)-.2*(.7-ed)); go=np.where(ring,LIFT+.05+1.0*(1-along/FULL)+.45*r.random(N)**1.3,np.maximum(land-r.uniform(2.2,2.8,N),LIFT+1.3+sa*.16+.7*r.random(N)**1.4)); go=np.minimum(go,land-1.8); dur=land-go
+loose=r.random(N)<.022; t_=r.uniform(0,6.28,N); rho=np.abs(r.normal(size=N))*.045+.008; ph=r.uniform(0,6.28,(N,3)); spin=r.normal(size=(N,3))*2.2; rot=r.uniform(0,6.28,(N,3)); ld=r.normal(size=(N,3))*np.array([.10,.09,.12])+np.array([.05,.07,.06])
+szR=r.uniform(.0009,.0021,N)*np.where(r.random(N)<.06,1.45,1); szI=r.uniform(.0019,.0037,N)
+kd=r.random(N)[:,None]; OWN=np.where(kd<.72,np.array([.95,.86,.71])*r.uniform(.40,1.10,(N,1)),np.where(kd<.92,np.array([1,.38,.13])*r.uniform(.5,1.1,(N,1)),np.array([.34,.16,.08])*r.uniform(.4,1.,(N,1))))
+def where(t):
+    e=np.zeros(N)
+    if t<=LIFT: P=S0.copy(); P[:NR],on=pour(t); vis=np.zeros(N); vis[:NR]=on; return P,e,vis
+    u=np.clip((t-go)/dur,0,1); e=sm(u)*.55+.45*(u*u*(3-2*u)); k=e[:,None]; p=(1-k)**2*S0+2*k*(1-k)*MM+k*k*QI; env=np.sin(np.pi*k)**1.2; a=t_[:,None]+5.2*k; p=p+env*rho[:,None]*np.concatenate([np.cos(a),np.sin(a),.8*np.sin(a*1.3+1)],1)+env*.030*np.sin(ph+np.array([1.1,1.4,.9])*t*1.3+p[:,[1,2,0]]*7)
+    # the ring winds up out of the glass the way it was going, and closes on the icon
+    kr=e[ring]; kk=sm((kr-.42)/.58)[:,None]; a=ang[ring]+3.9*kr**1.15; ro=rad[ring]*(1+.42*np.sin(np.pi*np.minimum(1,kr*1.25)))+.03*np.sin(np.pi*kr); wv=rho[ring]*np.sin(np.pi*kr)**1.2*.55; zc=GZ+(IC[2]-GZ)*kr; cy=RC[1]+(IC[1]-RC[1])*sm(kr/.8)
+    V=np.stack([ro*np.sin(a)+wv*np.cos(t_[ring]+5*kr),cy+ro*np.cos(a)+wv*np.sin(t_[ring]+5*kr),zc+wv*np.sin(ph[ring,0]+4*kr)+S0[ring,2]-GZ],1); p[ring]=V*(1-kk)+QI[ring]*kk
+    tt=max(0,t-(BIG-1.0)); tt=tt**1.4*1.1 if tt<1.6 else 1.6**1.4*1.1+(tt-1.6)*1.55*(1-.055*(tt-1.6)); p[loose]+=ld[loose]*tt*e[loose][:,None]; return p,e,np.where(ring,1,np.clip(e/.13,0,1)**1.5)
+def linear(id_):
+    act=id_.animation_data.action
+    for f in (act.fcurves if hasattr(act,'fcurves') else act.layers[0].strips[0].channelbags[0].fcurves):
+        for p in f.keyframe_points: p.interpolation='LINEAR'
+col=bpy.data.collections.new('gr'); m=bpy.data.materials.new('sandy'); m.use_nodes=True; mt_=m.node_tree; b=mt_.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.40; b.inputs['Specular IOR Level'].default_value=.60
+a=mt_.nodes.new('ShaderNodeAttribute'); a.attribute_type='INSTANCER'; a.attribute_name='col'; mt_.links.new(a.outputs['Color'],b.inputs['Base Color']); h=mt_.nodes.new('ShaderNodeAttribute'); h.attribute_type='INSTANCER'; h.attribute_name='heat'; mt_.links.new(a.outputs['Color'],b.inputs['Emission Color']); mt_.links.new(h.outputs['Fac'],b.inputs['Emission Strength'])
+for i in range(6): q=shape(60+i,3); [bpy.context.scene.collection.objects.unlink(q) if q.name in bpy.context.scene.collection.objects else None]; q.data.materials.append(m); col.objects.link(q)
+ng=bpy.data.node_groups.new('g','GeometryNodeTree'); ng.interface.new_socket('Geometry',in_out='INPUT',socket_type='NodeSocketGeometry'); ng.interface.new_socket('Geometry',in_out='OUTPUT',socket_type='NodeSocketGeometry'); A_=ng.nodes.new; gi,go_,ip,ci=A_('NodeGroupInput'),A_('NodeGroupOutput'),A_('GeometryNodeInstanceOnPoints'),A_('GeometryNodeCollectionInfo')
+ci.inputs['Collection'].default_value=col; ci.inputs['Separate Children'].default_value=True; ci.inputs['Reset Children'].default_value=True; ip.inputs['Pick Instance'].default_value=True; K_=ng.links.new
+def at(nm,ty): q=A_('GeometryNodeInputNamedAttribute'); q.data_type=ty; q.inputs['Name'].default_value=nm; return next(z for z in q.outputs if z.enabled and z.name=='Attribute')
+K_(gi.outputs[0],ip.inputs['Points']); K_(ci.outputs[0],ip.inputs['Instance']); K_(at('k','INT'),ip.inputs['Instance Index']); K_(at('rot','FLOAT_VECTOR'),ip.inputs['Rotation']); K_(at('s','FLOAT'),ip.inputs['Scale']); K_(ip.outputs[0],go_.inputs[0])
+def cloud(name,P,C,seed):
+    """points that are each a grain, moved between two moments so the film blurs them"""
+    n=len(P); g=np.random.default_rng(seed); me=bpy.data.meshes.new(name); me.from_pydata(P.tolist(),[],[]); o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o)
+    for nm,ty in (('s','FLOAT'),('k','INT'),('rot','FLOAT_VECTOR'),('col','FLOAT_COLOR'),('heat','FLOAT')): me.attributes.new(nm,ty,'POINT')
+    me.attributes['k'].data.foreach_set('value',g.integers(6,size=n).astype(np.int32)); me.attributes['col'].data.foreach_set('color',np.column_stack([C,np.ones(n)]).astype(np.float32).ravel()); me.attributes['rot'].data.foreach_set('vector',g.uniform(0,6.28,n*3).astype(np.float32))
+    o.shape_key_add(name='a'); kb=o.shape_key_add(name='b'); ka,kb=o.data.shape_keys.key_blocks; kb.value=0; kb.keyframe_insert('value',frame=0); kb.value=1; kb.keyframe_insert('value',frame=2); linear(o.data.shape_keys); mo=o.modifiers.new('g','NODES'); mo.node_group=ng
+    def put(a,b,s,**kw):
+        ka.data.foreach_set('co',a.astype(np.float32).ravel()); kb.data.foreach_set('co',b.astype(np.float32).ravel()); me.attributes['s'].data.foreach_set('value',s.astype(np.float32))
+        for nm,(f,v) in dict(col=('color',kw.get('col')),heat=('value',kw.get('heat')),rot=('vector',kw.get('rot'))).items():
+            if v is not None: me.attributes[nm].data.foreach_set(f,v.astype(np.float32).ravel())
+        me.update_tag(); o.update_tag()
+    return o,put
+SAND,sand=cloud('sand',S0,OWN,1)
+# the ones that come after the first: the same fall, a little later each, over where the ball will be
+g=np.random.default_rng(8); NF=int(2600*Q_); TT=LAND+.10+1.75*g.random(NF)**1.25; ra=.40*np.sqrt(g.random(NF)); aa=g.uniform(0,6.28,NF); FX=np.stack([ra*np.cos(aa),ra*np.sin(aa)],1); near_=np.hypot(*FX.T)<.030; FX[near_]*=2.5; FS=g.uniform(.0013,.0030,NF); w=g.random(NF)[:,None]; FC=np.where(w<.6,np.array([.92,.84,.76]),np.array([1,.38,.13]))*g.uniform(.5,1.1,(NF,1)); FO,fall=cloud('fall',np.column_stack([FX,np.ones(NF)]),FC,2)
+def falling(t): return np.column_stack([FX,np.maximum(GZ,GZ+.5*G*(TT**2-max(t,-.6)*abs(t)))])
+# what hangs in the air: some of it close round the first grain, so there is something to fall past
+NM,NN=int(800*Q_),int(520*Q_); MP=np.vstack([np.stack([g.uniform(-1.6,1.6,NM),g.uniform(-1.7,2.1,NM),g.uniform(.12,3.4,NM)],1),np.stack([g.normal(size=NN)*.055,g.uniform(-.02,.30,NN)*1.,g.uniform(0,.62,NN)],1)]); q=np.hypot(MP[NM:,0],MP[NM:,1])<.012; MP[NM:][q,1]+=.03; MV=np.array([.020,.014,.010])+g.normal(size=(NM+NN,3))*.012; MS=np.concatenate([g.uniform(.0010,.0036,NM),g.uniform(.0006,.0022,NN)]); w=g.random(NM+NN)[:,None]; AIR,air=cloud('air',MP,np.where(w<.5,np.array([.88,.80,.72]),np.array([1,.36,.12]))*g.uniform(.4,1,(NM+NN,1)),3)
+s.render.use_motion_blur=True; s.render.motion_blur_shutter=.5
+# ---- camera and lamps
+c=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(cam); s.camera=cam; c.sensor_width=36; c.sensor_fit='HORIZONTAL'; c.lens=46; c.dof.use_dof=True; c.clip_start=.002; cam.rotation_mode='QUATERNION'
+E=lin('#ff5a22'); WM=(1,.86,.74); strip=area('strip',(0,0,3),(0,0,0),.12,5,0,WM); emb=area('emb',(0,0,-3),(0,0,0),.6,5,0,E); fill=area('fill',(0,0,4),(0,0,0),2,2,0,(1,.7,.5))
+kh=HS; back=area('back',(0,1,0),(0,0,0),1.4*kh,16*kh,0,E); halo=area('halo',(0,1,0),(0,0,0),.35*kh,14*kh,0,(1,.80,.62)); rim=area('rim',(0,1,0),(0,0,0),.4*kh,9*kh,0,(1,.9,.82)); key=area('key',(0,1,0),(0,0,0),1.2*kh,5*kh,0,(1,.86,.74)); hit_=area('hit',(0,0,.05),(0,0,0),.10,.10,0,(1,.72,.48)); side=area('side',(1,1,1),(0,0,0),.25,1.2,0,(1,.95,.87)); low=area('low',(-1,0,.4),(0,0,0),.5,.5,0,(1,.62,.36))
+for l_ in (strip,emb,fill,back,halo,rim,key,hit_,side,low): l_.visible_camera=False
+for l_ in (fill,hit_,side,low,back,halo): l_.visible_glossy=False     # nothing long and bright is seen lying in the glass
+#     when    looks at            how far  up   round
+CK=[(-.6,( .000, .000, .000), .0235, 3,-30),
+    ( 0.0,( .000, .000, .000), .0250, 3,-26),
+    ( 1.2,( .000, .000, .000), .0340, 5,-12),
+    ( 2.3,( .000, .000, .000), .0900, 9,  1),
+    ( 3.1,( .000, .000,-.030), .3400,16,  8),
+    ( 3.6,( .000, .000, .020), .6200,24, 11),
+    ( 4.5,( .000, .010, .000),1.2800,43,  9),
+    ( 5.4,( .000, .010, .000),1.4200,60,  2),
+    ( 6.4,( .000, .030, .000),1.2600,68, -5),
+    ( 7.3,( .000, .330, .000),1.4000,69, -7),
+    ( 8.3,( .000, .340, .000),1.3500,66, -6),
+    ( 9.35,(.004, .335, .000),1.2700,60, -2),
+    (10.35,(.012, .350, .010),1.1000,47,  8),
+    (11.4,( .035, .410, .025), .7700,31, 17),
+    (12.6,( .050, .300, .010), .7200,34,  9),
+    (13.6,( .000, .290, .000), .9000,52, -7),
+    (14.7,( .000, .310, .000),1.1600,75, -2),
+    (15.6,( .000, .325, .000),1.1500,77,  0),(16.4,(0,.33,0),1.15,78,0)]
+KT=[k[0] for k in CK]; CA=Aki(KT,np.array([k[1] for k in CK]),method='makima'); CD=Aki(KT,np.log([k[2] for k in CK]),method='makima'); CE=Aki(KT,np.array([k[3:] for k in CK],float),method='makima')
+HITS=(LAND,LOG,14.9)
+def view(t):
+    q=min(t,16.4); A=np.array(CA(q)); d=math.exp(float(CD(q))); el,az=np.radians(CE(q)); hw=1-float(ss(3.25,3.6,t)); hz=hero(min(t,LAND)); A=A+hz*hw+np.array([0,0,GZ])*(1-hw); P=A+d*np.array([math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)]); F=A.copy()
+    if t<LAND+.5: F=F*(1-hw)+hz*hw
+    if t>LIFT: k=float(sm((t-LIFT-.25)/3.6)); P=P*(1-k)+np.array([0,.35,3.32])*k; A=A*(1-k)+IC*k; F=F*(1-k)+IC*k
+    if t>BIG-.35: b=float(sm((t-BIG+.35)/3.4)); P=np.array([0,.35-.15*b,3.32+3.51*b]); A=IC-np.array([0,.15*b,0]); F=IC.copy()
+    q=sum(.0014*min(1,d)*math.exp(-((t-h-.02)/.14)**2) for h in HITS); return P+q*np.array([math.sin(t*61),math.sin(t*73+2),0]),A,F,d
+def rotq(P,A): z=Vector(P-A).normalized(); x=Vector((0,1,1)).cross(z).normalized(); y=z.cross(x); return Matrix((x,y,z)).transposed().to_quaternion()
+def pose(t,f):
+    dt=1/30; was=None
+    for fr_,tt in ((0,t-dt),(2,t+dt)):
+        P,A,_,_=view(tt); q=rotq(P,A); q=-q if was is not None and was.dot(q)<0 else q; was=q.copy(); cam.location=P; cam.rotation_quaternion=q; cam.keyframe_insert('location',frame=fr_); cam.keyframe_insert('rotation_quaternion',frame=fr_); ho.location=hero(tt); ho.rotation_axis_angle=(.50*tt+2.0+(3.2*(min(tt,LAND+.9)-LAND) if tt>LAND else 0),.25,.9,.2); ho.keyframe_insert('location',frame=fr_); ho.keyframe_insert('rotation_axis_angle',frame=fr_)
+    linear(cam); linear(ho); P,A,F,d_=view(t); ax=(A-P)/np.linalg.norm(A-P); d=max(.02,float(np.dot(F-P,ax))); read_=ss(4.6,5.2,t)*(1-ss(9.9,10.4,t)); c.dof.focus_distance=d; c.dof.aperture_fstop=c.lens/1000/min(.0135-.006*float(read_),.030*d)
+    ho.hide_render=t>LAND+1.15; ho.scale=(HS*(1-.98*float(ss(LAND+.75,LAND+1.12,t))),)*3
+    p,e,vis=where(t); a_=where(t-dt)[0]; b_=where(t+dt)[0]; dc=np.linalg.norm(p-P,axis=1)
+    if t<=LIFT: sz=szR*vis; j=np.arange(N)<NR; bad=np.zeros(N,bool); bad[:NR]=(t-dt<tl-FT)|((t-dt<tl)&(t+dt>=tl)); a_=np.where(bad[:,None],2*p-b_,a_) if False else np.where(bad[:,None],p,a_); b_=np.where(bad[:,None],p,b_)
+    else: k=np.where(ring,np.clip(e/.55,0,1),1); sz=(szR*(1-k)+szI*k)*vis*np.where(ring&(e<.05),1,np.clip((dc-.28)/.50,0,1))
+    if t>BIG+.42: sz=szI*np.where(loose,1.15,0)
+    kc=(np.clip((e-.55)/.45,0,1)**2.2)[:,None]; hot=float(ss(BIG-.9,BIG,t)); pu=math.exp(-max(0,t-14.9)*2.4)*float(ss(14.8,14.95,t)); base=np.where(ring,.012+.07*pu+.20*np.sin(np.pi*np.clip(e*1.6,0,1)),.07+.30*np.clip(1-e*5,0,1)); fl=np.zeros(N); fl[:NR]=(t<tl)*.12; heat=np.where(isM,.10,.55)*hot*(e>.999)+(base+fl)*(1-hot)
+    SAND.hide_render=t<RUN[0]-FT-.15; sand(a_,b_,sz,col=np.column_stack([OWN*(1-kc)+CI*kc,np.ones(N)]),heat=heat,rot=rot+spin*(np.where(ring,np.clip(t-LIFT,0,None),t))[:,None])
+    FO.hide_render=bool(t>TT.max()+.3 or t<.5)
+    if not FO.hide_render: q=falling(t); dc=np.linalg.norm(q-P,axis=1); fall(falling(t-dt),falling(t+dt),FS*np.clip((dc-.05)/.12,0,1)*(1-np.clip((t-TT)/.10,0,1))*float(ss(.6,2.0,t)),heat=np.full(NF,.05)+.35*np.exp(-((q[:,2]-GZ)/.02)**2))
+    q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.clip((np.linalg.norm(q-P,axis=1)-.010)/.02,0,1)*np.where(np.arange(len(MS))<NM,float(ss(1.6,3.2,t)),1-float(ss(3.7,5.0,t))),heat=np.full(len(MS),.03))
+    # ---- what is on the glass
+    lit=float(ss(LAND,LAND+.30,t))*(1-float(ss(16.0,17.3,t))); woke=float(np.interp(t,[LAND,LAND+.35,LAND+1.3,LAND+2.2],[.04,.26,.72,1.9])); i=int(np.clip(math.floor((t-CLIP)*30+1e-6),0,425))
+    if t<LOG+.05: a,e_,so,fo,ga=78,-.95+1.65*float(ss(6.6,8.0,t)) if t>6.55 else 1.4,.60,.10,1.45
+    if t<6.55: a,e_,so,fo,ga=78,2.4,.6,.10,1.55
+    elif t>=LOG+.05: a,e_,so,fo,ga=90,.60+.40*float(ss(13.4,14.9,t)),.42,.06,1.45
+    screen(i,ga*lit,a,e_,so,fo,woke,-1.3+1.33*float(ss(9.45,10.1,t))*(1-float(ss(13.1,14.5,t))) if t>LOG else -9)
+    u=max(0,t-LAND); VAL['rr'].default_value=.02+.62*(1-math.exp(-u*1.9)); VAL['rw'].default_value=.0035+.017*u; VAL['rk'].default_value=.55*math.exp(-u*4.2)*float(ss(LAND-.02,LAND+.03,t))
+    # ---- lamps: on the first grain, on the phone, on the ring, on the icon
+    hz=hero(t); u=float(ss(-.6,4.0,t)); X=(-9+17*u)*kh; on=float(ss(.15,1.6,t)); out=1-float(ss(3.0,LAND+.05,t)); hh=math.exp(-((t-1.75)/.5)**2); y0=10*kh
+    for l_,p_,w_ in ((back,(X,y0,(3.2-2.4*u)*kh),(90+3000*on+2400*hh)*out),(halo,(X*.8,.75*y0,(3-2.2*u)*kh),(60+520*on+760*hh)*out),(rim,(X*.35+4.2*kh,3.2*kh,5.2*kh),(110+170*on)*out),(key,(-8*kh,-7*kh,6*kh),(6+70*float(ss(1.2,2.8,t)))*out)): l_.location=hz+np.array(p_); aim(l_,tuple(hz)); l_.data.energy=w_*kh*kh*1.25; l_.hide_render=out<=0
+    rim.visible_glossy=key.visible_glossy=bool(t<2.6)
+    hit_.location=(0,0,GZ+.055); aim(hit_,(0,0,0)); hit_.data.energy=1.5*math.exp(-max(0,t-LAND)*5.5)*float(ss(LAND-.03,LAND+.02,t))
+    k1=float(ss(4.0,5.1,t)); w1=float(ss(1.5,3.0,t))*(1-float(ss(4.8,5.6,t))); glos=bool(4.0<=t<10.1); strip.visible_glossy=emb.visible_glossy=glos
+    strip.location=(-2.9+1.5*k1,1.5-1.0*k1,.9); aim(strip,(-.3,0,-.05)); strip.data.energy=k1*(1-.45*float(ss(5.2,7.0,t)))*(1-float(ss(9.2,10.0,t)))*95; emb.location=(2.2,1.1-.7*k1,-1.6); aim(emb,(.2,0,0)); emb.data.energy=k1*(1-.45*float(ss(5.2,7.4,t)))*(1-float(ss(9.2,10.0,t)))*190
+    d1=float(ss(9.7,10.5,t))*(1-float(ss(LIFT+.4,LIFT+2.0,t))); side.location=(-.95,1.55,.85); aim(side,(0,.42 if t>8 else 0,0 if t>8 else .2)); side.data.energy=d1*(46+34*pu)+w1*22; low.location=(1.0,-.15,.38) if t>8 else (1.1,.5,.5); aim(low,(0,.33 if t>8 else 0,0 if t>8 else .2)); low.data.energy=d1*2.2+w1*16
+    fill.data.energy=0; w=float(ss(LIFT+.3,LIFT+2.0,t)); fin=float(ss(BIG-2.2,BIG+.2,t))
+    if w>0: strip.location=(-1.9+.5*fin,1.7,2.9); aim(strip,(0,.3,1.6)); strip.data.energy=w*(150-93*fin); emb.location=(1.5-.3*fin,-1.1,1.0+.9*fin); aim(emb,(0,.3,1.7)); emb.data.energy=w*(62+63*fin); fill.location=(.9,1.3,3.6); aim(fill,tuple(IC)); fill.data.energy=w*(24-9*fin)
+    s.frame_set(1)
+if __name__=='__main__':
+    for f in ([int(q) for q in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else range(F0,F1,ST)):
+        p=f'{OUT}/{f:04d}.exr'
+        if os.path.exists(p): continue
+        t0=time.time(); pose(f/30,f); s.cycles.seed=f; s.render.filepath=p; bpy.ops.render.render(write_still=True); print('DONE',f,round(time.time()-t0,1),flush=True)
