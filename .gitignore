@@ -4,3 +4,4 @@ node_modules/
 # evidence for one run, not something to keep.
 tests/*.png
 tests/out/
+__pycache__/
