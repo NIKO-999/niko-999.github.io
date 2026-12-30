@@ -1178,6 +1178,7 @@ body.is-end .lf-bar::before { opacity: 0; }
 .lf-fin-vol small { white-space: nowrap; font-size: 18px; font-weight: 600; color: var(--dim); margin-left: 4px; letter-spacing: 0; }
 .lf-fin-u { color: var(--dim); font-size: 13px; margin: 6px 0 18px; }
 .lf-fin-u.is-up { color: var(--good); font-weight: 600; }
+.lf-fin-u.is-old { max-width: 300px; margin: 12px auto 18px; font-size: 15px; line-height: 1.35; text-wrap: balance; } .lf-fin-u.is-old small { display: block; margin-bottom: 3px; font-size: 13px; } .lf-fin-u.is-old b { color: var(--ink); font-weight: 600; }
 .lf-fin .lf-sum { text-align: left; }
 .lf-fin-l { text-align: left; margin-top: 18px; }
 /* opened again from Home it is the same screen, a size down, so it sits in a sheet rather than taking the phone */
@@ -1252,6 +1253,8 @@ body.is-end .lf-bar::before { opacity: 0; }
 .lf-ws-mr b { color: #ff6961; font-size: 14px; }
 .lf-ws-mr > i { grid-column: 1 / -1; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
 .lf-ws-mr > i i { display: block; height: 100%; border-radius: inherit; background: #ff453a; }
+.lf-wsh.is-miss #lfWsPr .lf-tag svg { color: var(--ink); } /* a record is never red */
+.lf-wsh.is-part .lf-ws-mr b { color: var(--dim); } .lf-wsh.is-part .lf-ws-mr > i i { background: var(--log); }
 @media (prefers-reduced-motion: reduce) { .lf-ws-k, .lf-ws-ring, .lf-ws-ring.is-hit::after, .lf-ws-days .is-on i, .lf-wsh.is-met .lf-ws-ring::before, .lf-sheet.lf-wsh.is-met::before { animation: none; } .lf-ws-arc { transition: none; } }
 .fr-live { display: inline-flex; align-items: center; gap: 6px; color: var(--good); font-weight: 600; }
 button.fr-live { position: relative; }
@@ -3346,20 +3349,25 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-pvb { display: flex; gap: 3px; height: 8px; }
 .lf-pvb i { display: block; border-radius: 4px; min-width: 0; }
 .lf-pvb .is-up { background: var(--log); } .lf-pvb .is-hold { background: color-mix(in srgb, var(--ink) 22%, transparent); } .lf-pvb .is-stall { background: #f5a524; }
-.lf-l3 { margin-top: 14px; }
-.lf-l3 .lf-cap { margin: 0 2px 8px; }
-.lf-l3-p { position: relative; height: 200px; border-radius: 16px; background: var(--card); overflow: hidden; }
-.lf-l3-p svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lf-l3-p polyline { fill: none; stroke: color-mix(in srgb, var(--log) 75%, transparent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.lf-l3-d { position: absolute; border-radius: 50%; transform: translate(-50%, 50%); background: color-mix(in srgb, var(--ink) 45%, var(--card)); }
-.lf-l3-d { width: 14px; height: 14px; }
-.lf-l3-d.is-now { background: var(--log); }
-.lf-l3-d.is-now { box-shadow: 0 0 0 5px color-mix(in srgb, var(--log) 28%, transparent), 0 0 14px 2px color-mix(in srgb, var(--log) 45%, transparent); }
-.lf-l3-l, .lf-l3-t, .lf-l3-x { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.lf-l3-l { font-size: 14px; font-weight: 600; line-height: 1.2; }
-.lf-l3-x { font-size: 11px; color: var(--dim); }
-.lf-l3-t { font-style: normal; font-size: 12px; font-weight: 600; line-height: 20px; padding: 0 9px; border-radius: 999px; --pc: var(--dim); color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); }
-.lf-l3-t.is-up { --pc: var(--good); } .lf-l3-t.is-down { --pc: #f5a524; }
+.lf-sol { margin-top: 10px; --sol: color-mix(in srgb, var(--log) 72%, #fff); }
+.lf-sol-p { position: relative; height: 190px; touch-action: pan-y; }
+.lf-sol-p > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lf-sol-p > svg.is-lit { -webkit-mask: linear-gradient(90deg, #000 84%, transparent 97%); mask: linear-gradient(90deg, #000 84%, transparent 97%); }
+.lf-sol-b { position: absolute; bottom: 0; animation: lf-sol-in .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i) * 90ms); background: linear-gradient(180deg, color-mix(in srgb, var(--log) calc(var(--o) * 100%), transparent), color-mix(in srgb, var(--log) calc(var(--o) * 34%), transparent) 45%, transparent 96%); }
+.lf-sol-b.is-now { padding-right: 7%; -webkit-mask: linear-gradient(90deg, #000 80%, transparent); mask: linear-gradient(90deg, #000 80%, transparent); }
+.lf-sol-b.is-now::before, .lf-sol-b.is-now::after { display: none; }
+.lf-sol-b.is-line { background: none; }
+.lf-sol-k { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px color-mix(in srgb, var(--log) 80%, transparent); animation: lf-sol-kin .7s ease-out both; animation-delay: calc(var(--i) * 90ms + 120ms); }
+@keyframes lf-sol-kin { from { opacity: 0; } }
+.lf-sol-b::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; border-radius: 2px; background: var(--l); }
+.lf-sol-b::after { content: ''; position: absolute; left: -4px; right: -4px; top: -9px; height: 20px; background: var(--l); opacity: .32; -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
+.lf-sol-w { position: absolute; transform: translateY(calc(-100% - 7px)); font-style: normal; font-size: 12px; font-weight: 500; line-height: 1; color: var(--dim); white-space: nowrap; animation: lf-sol-in .7s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i) * 90ms); }
+.lf-sol-w.is-now { font-size: 20px; font-weight: 600; color: var(--ink); letter-spacing: -.02em; transform: translateY(calc(-100% - 13px)); }
+.lf-sol-t { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0 2.5px, color-mix(in srgb, var(--log) 80%, transparent) 4px, color-mix(in srgb, var(--log) 22%, transparent) 14px, transparent 28px); animation: lf-sol-in .7s ease-out both; animation-delay: calc(var(--i) * 90ms + 200ms); }
+.lf-sol-d { display: flex; justify-content: space-between; margin-top: 8px; padding-right: 3%; font-size: 12px; color: var(--dim); }
+.lf-sol-s { margin: 16px 0 4px; font-size: 15px; line-height: 1.4; color: var(--dim); text-wrap: balance; } .lf-sol-s b { font-weight: 600; color: var(--ink); }
+@keyframes lf-sol-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lf-sol-b, .lf-sol-w, .lf-sol-t, .lf-sol-k { animation: none; } }
 .lf-mc .lf-li { display: flex; align-items: center; gap: 14px; }
 .lf-mc-g { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 15px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
 .lf-mc .lf-li[aria-pressed="true"] .lf-mc-g { background: var(--ink); color: var(--on-ink); }
@@ -7837,7 +7845,7 @@ function lfAddEx(id, tg) {
    last time at the TOP of the range → the weight goes up a step and the
    reps start again at the bottom. Otherwise the same weight, one more
    rep, capped at the top. With no range it is simply last time again.
-   The step is 2.5 kg, or 5 lb, because that is the plate you have. */
+   The step is 2.5 kg, or 5 lb, until your own log says otherwise (lfStepOf). */
 /* A SWAP CARRIES THE ORIGINAL'S HISTORY: the exercise that stands in has no past of its own, so what you did on the one it replaced is what it starts from. */
 function lfCarry(id) {
   var sw = S.sw || {};
@@ -7845,15 +7853,48 @@ function lfCarry(id) {
   return null;
 }
 /* A STALLED LIFT: the heaviest weight has been the same for three sessions in a row and the best set at it has not gained a rep. A lighter week (a tenth off, to the plate you have) is the usual way through, so that is what it offers. Never for body weight, which has no weight to take off, and never when the last session already hit the top of the range, which is progress. */
-function lfStalled(id, hi) {
+/* THE COACH SPEAKS YOUR GYM'S WEIGHTS, picked off a list of ideas ("build 1, 3, and 4"): it always went up 2.5 kg, so somebody on dumbbells of 28, 30 and 32 was told to try 34.5, which no gym has. The step is read off what was logged on this lift, warm-ups and drops with it, each lift on its own: the smallest gap that keeps coming up among the weights near the one you are on, which most of them have to sit on, so one slip of the thumb teaches it nothing. A bar and plates always have a small one, so a bar only learns a smaller step, or a bigger one from five weights or more. Nothing learned gives 0, and the plain step stands. In kilos, whatever you log in. */
+function lfPlates(id) { var x = exById(id), n = x && x.n || ''; return !!(BARBELL[id] || x && x.t === 'bw' || /barbell|smith|hack squat|leg press|hip thrust|t-bar|ez-bar|trap bar|landmine|deadlift/i.test(n) && !/dumbbell|cable|kettlebell|machine/i.test(n)); }
+function lfWts(id) {
+  var u = S.unit === 'lb' ? LB : 1, o = {}, top = 0, add = function (q) { if (q && q.r > 0 && +q.w > 0) o[Math.round(+q.w / u * 100) / 100] = +q.w; };
+  historyFor(id).slice(-30).forEach(function (x) { top = x.sets.reduce(function (a, q) { return Math.max(a, +q.w || 0); }, 0) || top; x.w.x.forEach(function (e) { if (e.id === id) e.sets.concat(e.wu || []).forEach(function (q) { add(q); (q.ds || []).forEach(add); }); }); });
+  return Object.keys(o).map(Number).filter(function (v) { return v * u >= top * .5 && v * u <= top * 1.6; }).sort(function (a, b) { return a - b; }).map(function (v) { return { v: v, kg: o[v] }; });
+}
+function lfStepOf(id) {
+  var W = lfWts(id).map(function (q) { return q.v; }), d = S.unit === 'lb' ? 5 : 2.5, n = W.length, g = {}, pl = lfPlates(id); if (!n) return 0;
+  /* TOO FEW TO LEARN FROM, but the figure itself can say it: 24 kg is on a rack that goes up in twos, never one in two and a halves */
+  var two = !pl && S.unit !== 'lb' && W.every(function (v) { return v % 2 === 0; }) && W.some(function (v) { return v % 2.5; }) ? 2 : 0; if (n < 3) return two;
+  for (var i = 1; i < n; i++) { var k = Math.round((W[i] - W[i - 1]) * 100) / 100; if (k >= d * .2) g[k] = (g[k] || 0) + 1; }
+  var sits = function (q) { return Math.max.apply(null, W.map(function (a) { return W.filter(function (v) { var m = Math.abs(v - a) / q; return Math.abs(m - Math.round(m)) < .06; }).length; })) / n; };
+  var got = Object.keys(g).map(Number).sort(function (a, b) { return a - b; }).filter(function (q) {
+    if (pl) return g[q] > 1 && (q < d ? sits(q) > .9 : q > d && q <= d * 2 && n > 4 && sits(q) === 1);
+    return q <= d * 2 ? g[q] > 1 && sits(q) >= .75 || q >= d * .6 && sits(q) === 1 : g[q] > 2 && q <= W[n - 1] * .25 && sits(q) === 1;
+  })[0];
+  return !got ? two && g[2] ? two : 0 : Math.abs(got - d) > .02 ? got * (S.unit === 'lb' ? LB : 1) : 0;
+}
+/* the next one up (or down, for help): the step on from here, or the weight beside it that you have already had in your hands */
+function lfNextW(id, w, dir) {
+  var g = lfStepOf(id) || (S.unit === 'lb' ? 5 * LB : 2.5), t = w + g * (dir || 1); if (lfPlates(id)) return t;
+  var had = lfWts(id).map(function (q) { return q.kg; }).filter(function (v) { return Math.abs(v - t) <= g * .6 && (v - w) * (dir || 1) > g * .4; }).sort(function (a, b) { return Math.abs(a - t) - Math.abs(b - t); })[0];
+  return had === undefined ? t : had;
+}
+/* about nine tenths of a weight (or any other share of it), on the steps your gym has: at least one of them. 0 when nothing is learned, and the plain rounding stands */
+function lfShareW(id, w, f) { var g = lfStepOf(id); if (!g || !(w > 0)) return 0; var k = Math.max(1, Math.round(Math.abs(w * f - w) / g)); return Math.max(0, w + (f < 1 ? -1 : 1) * k * g); }
+/* the range a lift is worked in: your split's own, or the one the coach falls back on */
+function lfTgOf(id) {
+  var t = null; lfProg().days.some(function (d) { var g = d.tg && d.ex && d.ex.indexOf(id) >= 0 && d.tg[id]; if (!g || g[3] === 'rounds' || !(g[2] > 0)) return false; t = lfLsTg(id, g); return true; });
+  return t ? [t[1], t[2]] : BARBELL[id] ? [5, 8] : [8, 12];
+}
+function lfStalled(id, hi, h0) {
   /* a session on a rough day of the cycle is never part of a plateau: a dip there is the cycle, not a stall, and a deload for it would take away weight that was never lost. Nor is one you said felt weak or tired you out */
   if (lfAst(id)) return null; /* a tenth off the help is not a lighter week */
-  var h = historyFor(id).filter(function (x) { return !lfFtSkip(x.w, id); }); if (h.length < 3) return null;
-  var l3 = h.slice(-3), topw = function (ss) { return ss.reduce(function (a, q) { return Math.max(a, q.w); }, 0); }, w0 = topw(l3[0].sets);
+  var h = h0 || historyFor(id), l3 = []; for (var i = h.length - 1; i >= 0 && l3.length < 3; i--) if (!lfFtSkip(h[i].w, id)) l3.unshift(h[i]);
+  if (l3.length < 3) return null;
+  var topw = function (ss) { return ss.reduce(function (a, q) { return Math.max(a, q.w); }, 0); }, w0 = topw(l3[0].sets);
   if (!(w0 > 0) || !l3.every(function (x) { return Math.abs(topw(x.sets) - w0) < 1e-9; })) return null;
   var best = l3.map(function (x) { return x.sets.filter(function (q) { return Math.abs(q.w - w0) < 1e-9; }).reduce(function (a, q) { return Math.max(a, q.r); }, 0); });
   if (best[2] > best[0] || l3[2].sets.every(function (q) { return q.r >= hi; })) return null;
-  var step = S.unit === 'lb' ? 5 * LB : 2.5, w = Math.round(w0 * 0.9 / step) * step;
+  var step = S.unit === 'lb' ? 5 * LB : 2.5, w = lfShareW(id, w0, .9) || Math.round(w0 * 0.9 / step) * step;
   if (w >= w0) w = w0 - step;
   return w > 0 ? { w: w, from: w0, n: 3 } : null;
 }
@@ -7877,7 +7918,7 @@ function lfAim(e) {
   if (car) r.note = 'Picking up from ' + exName(car.from) + (r.note ? ' · ' + r.note : '');
   /* AN EASIER WEEK comes before everything else: last time's reps at about nine tenths of the weight, to a plate you have, and body weight as it was. What hangs off you is a weight like any other: a weighted pull-up drops its belt by the same tenth, and the coach says that figure rather than BW */
   if (lfEzOn() && last && last.length && r.fill) {
-    var ei = exById(e.id), eb = !!(ei && ei.t === 'bw'), es = S.unit === 'lb' ? 5 * LB : 2.5, ast = lfAst(e.id), ezs = last.map(function (q) { var w = q.w; if (ast) { if (w > 0) w = Math.max(w + es, Math.round(q.w * 1.1 / es) * es); } else if (w > 0) { w = Math.round(q.w * .9 / es) * es; if (w >= q.w) w = q.w - es; if (!(w > 0)) w = eb ? 0 : q.w; } return { w: w, r: q.r }; });
+    var ei = exById(e.id), eb = !!(ei && ei.t === 'bw'), es = S.unit === 'lb' ? 5 * LB : 2.5, ast = lfAst(e.id), ezs = last.map(function (q) { var w = q.w, sw = w > 0 ? lfShareW(e.id, w, ast ? 1.1 : .9) : 0; if (sw) w = sw; else if (ast) { if (w > 0) w = Math.max(w + es, Math.round(q.w * 1.1 / es) * es); } else if (w > 0) { w = Math.round(q.w * .9 / es) * es; if (w >= q.w) w = q.w - es; if (!(w > 0)) w = eb ? 0 : q.w; } return { w: w, r: q.r }; });
     var et = lfTopOf(e.id, ezs);
     return { sets: ezs, fill: ezs, ease: 1, note: (car ? 'Picking up from ' + exName(car.from) + ' \u00b7 ' : '') + 'Easy ' + fmtWS(et.w) + ' \u00d7 ' + et.r };
   }
@@ -7904,27 +7945,26 @@ function lfAim0(e, last) {
   if (tg && tg[3] === 'rounds') return { sets: last, note: '' };
   var top = lfTopOf(e.id, last);
   if (e.xs && tg) { var ext = []; for (var xi = 0; xi < tg[0]; xi++) ext.push({ w: top.w, r: hi }); return { sets: ext, fill: ext, note: 'Add a set: ' + fmtWS(top.w) + ' × ' + hi }; }
-  if (lfAst(e.id)) return lfAimAst(last, lo, hi, tg);
+  if (lfAst(e.id)) return lfAimAst(last, lo, hi, tg, e.id);
   /* the whole of a plain progression: every set at the top of the range, add weight and start the reps again; otherwise the same weight and one more rep */
   if (!bw && last.every(function (s) { return s.r >= hi; })) {
-    var step = S.unit === 'lb' ? 5 * LB : 2.5, w = top.w + step;
+    var w = lfNextW(e.id, top.w);
     var upS = last.map(function () { return { w: w, r: lo }; });
     return { up: 1, sets: tg ? upS : last, fill: upS, note: 'Try ' + fmtW(w) + ' × ' + lo };
   }
   var st = bw ? null : lfStalled(e.id, hi);
   if (st) { var dl = last.map(function () { return { w: st.w, r: lo }; }); return { stall: st, sets: tg ? dl : last, fill: dl, note: 'Plateau for 3 sessions. Deload to ' + fmtW(st.w) + ' × ' + lo }; }
   /* EACH SET PROGRESSES FROM ITS OWN LAST RESULT, so they are not all the same: a set that already reached the top of the range steps the weight up and starts the reps again, and one that has not adds a rep. The first set usually gets there first and the others follow. */
-  var stp = S.unit === 'lb' ? 5 * LB : 2.5;
-  var sets = last.map(function (s) { return !bw && hi && s.r >= hi && s.w > 0 ? { w: s.w + stp, r: lo } : { w: s.w, r: bw ? s.r + 1 : Math.min(hi, Math.max(lo, s.r + 1)) }; });
+  var sets = last.map(function (s) { return !bw && hi && s.r >= hi && s.w > 0 ? { w: lfNextW(e.id, s.w), r: lo } : { w: s.w, r: bw ? s.r + 1 : Math.min(hi, Math.max(lo, s.r + 1)) }; });
   /* IF THE FIRST SET REACHED THE TOP, YOU ARE STRONGER THAN LAST TIME: the sets after it start from that new weight too, at the bottom of the range, instead of going on with the old one */
   if (!bw && sets.length > 1 && sets[0].w > last[0].w) for (var k = 1; k < sets.length; k++) if (sets[k].w < sets[0].w) sets[k] = { w: sets[0].w, r: lo };
   /* an exercise with no plan still ticks as last time; the suggestion is there, and one tap takes it */
   return { sets: tg ? sets : last, fill: sets, note: 'Try ' + fmtWS(sets[0].w) + ' × ' + sets[0].r };
 }
 /* AN ASSISTED LIFT GOES ON BY TAKING HELP AWAY: a set at the top of the range comes down a step of help and starts the reps again, until there is none left, and then it is reps like any other */
-function lfAimAst(last, lo, hi, tg) {
-  var st = S.unit === 'lb' ? 5 * LB : 2.5, up = last.every(function (s) { return s.r >= hi && s.w > 0; });
-  var sets = last.map(function (s) { return s.w > 0 && s.r >= hi ? { w: Math.max(0, s.w - st), r: lo } : { w: s.w, r: s.w > 0 ? Math.min(hi, Math.max(lo, s.r + 1)) : s.r + 1 }; });
+function lfAimAst(last, lo, hi, tg, id) {
+  var up = last.every(function (s) { return s.r >= hi && s.w > 0; });
+  var sets = last.map(function (s) { return s.w > 0 && s.r >= hi ? { w: Math.max(0, lfNextW(id, s.w, -1)), r: lo } : { w: s.w, r: s.w > 0 ? Math.min(hi, Math.max(lo, s.r + 1)) : s.r + 1 }; });
   if (sets[0].w < last[0].w) for (var k = 1; k < sets.length; k++) if (sets[k].w > sets[0].w) sets[k] = { w: sets[0].w, r: lo };
   return { up: up ? 1 : 0, sets: tg ? sets : last, fill: sets, note: sets[0].w < last[0].w && !(sets[0].w > 0) ? 'Try it with no help \u00d7 ' + sets[0].r : 'Try ' + fmtWS(sets[0].w) + ' \u00d7 ' + sets[0].r };
 }
@@ -9128,7 +9168,7 @@ function lfPaintSessionNow() {
       if (li < 0) { lfToast('Tick a set first, then drop from it'); return; }
       var q = e.sets[li]; q.ds = q.ds || [];
       if (q.ds.length >= 6) return;
-      var base = q.ds.length ? q.ds[q.ds.length - 1].w : q.w, dst = S.unit === 'lb' ? 5 : 2.5, bw = +base > 0 ? capW(fromDisp(Math.round(toDisp(+base * (lfAst(e.id, e.n) ? 1.2 : .8)) / dst) * dst)) : '';
+      var base = q.ds.length ? q.ds[q.ds.length - 1].w : q.w, dst = S.unit === 'lb' ? 5 : 2.5, ash = lfAst(e.id, e.n) ? 1.2 : .8, bw = +base > 0 ? capW(lfShareW(e.id, +base, ash) || fromDisp(Math.round(toDisp(+base * ash) / dst) * dst)) : '';
       q.ds.push({ w: bw, r: '', ok: 0 }); lfSaveAct(); lfPaintSession(); lfTick();
     });
     /* a warm-up goes in above the first set, starting from the last one's weight */
@@ -9475,6 +9515,26 @@ function lfNextTime(w) {
   });
   return rows.sort(function (a, c) { return a.rank - c.rank; }).slice(0, 6);
 }
+/* YOUR OLD TOP SET IS YOUR WARM-UP, picked off a list of ideas ("build 1, 3, and 4"): the one line under the figure, the first time a warm-up is as heavy as the heaviest you had lifted at least six weeks before. Once a weight, since a warm-up you have done before says nothing. Read off the record each time, so opening the workout again says the same. */
+function lfOldTop(w) {
+  var out = null, dn = lfCyDn(w.d);
+  w.x.forEach(function (e) {
+    if (!e.wu || lfAst(e.id, e.n) || lfHold({ id: e.id })) return;
+    var mx = function (a) { return (a || []).reduce(function (t, q) { return q.r > 0 ? Math.max(t, +q.w || 0) : t; }, 0); }, ww = mx(e.wu); if (!(ww > 0) || !(mx(e.sets) > ww)) return;
+    var best = 0, hit = '', at = 0, was = 0;
+    historyFor(e.id).forEach(function (x) {
+      if (x.w === w || x.w.d >= w.d) return; var q = x.w.x.filter(function (y) { return y.id === e.id; })[0], t = mx(q.sets);
+      if (mx(q.wu) >= ww - 1e-6) was = 1;
+      if (t > 0 && t >= best - 1e-9) { best = t; if (t <= ww + 1e-6) { hit = x.w.d; at = t; } }
+    });
+    if (was || !hit || dn - lfCyDn(hit) < 42) return;
+    if (!out || hit < out.d) out = { n: exName(e.id, e.n), d: hit, at: at, ww: ww };
+  });
+  if (!out) return null;
+  var m = parseYmd(out.d), mo = MON[m.getMonth()] + (dn - lfCyDn(out.d) > 330 ? ' ' + m.getFullYear() : ''), same = fmtW(out.at) === fmtW(out.ww);
+  out.a = fmtW(out.at) + ' ' + S.unit + ' was your top set in ' + mo + '.'; out.b = same ? 'Today it was your warm-up.' : 'Today you warmed up with ' + fmtW(out.ww) + '.';
+  return out;
+}
 function lfSummary(w, prs, review) {
   /* a session with no weight in it is measured in reps, here as on the video: 0 kg moved is not what you did */
   var ns = lfNoSets(w), bwo = !ns && !(woVol(w) > 0), met = bwo ? woReps : woVol, vol = ns ? lfOnlyMin(w) : bwo ? woReps(w) : toDisp(woVol(w));
@@ -9495,6 +9555,7 @@ function lfSummary(w, prs, review) {
     u.classList.toggle('is-up', pc > 0);
   } else u.textContent = S.wo.some(function (q) { return q !== w && q.d <= w.d && (w.rt ? q.rt === w.rt : q.n === w.n); }) ? '' : 'The first ' + w.n + ' on record';
   if (!ns && lfEzDay(w.d)) { u.textContent = 'Easier week, as planned'; u.classList.remove('is-up'); }
+  else { var ot = ns ? null : lfOldTop(w); if (ot) { u.className = 'lf-fin-u is-old'; u.innerHTML = '<small></small><b></b> <span></span>'; $('small', u).textContent = ot.n; $('b', u).textContent = ot.a; $('span', u).textContent = ot.b; } }
   if (!ns) b.appendChild(lfSum([w.s > 1e11 && w.e > w.s ? [fmtDur(Math.max(60000, w.e - w.s)), 'time'] : null, [woSets(w), 'sets'], [fmtBig(woReps(w)), 'reps']].filter(Boolean)));
   var cfl = lfFeel(w, function () { var was = $('#lfFinNext', b), now = nextList(); if (was && now) b.replaceChild(now, was); }); if (cfl) b.appendChild(cfl);
   if (prs.length) {
@@ -10740,8 +10801,8 @@ function lfWrapDraw(w, ms, cv, calm, mode) {
     o.word(nx, 76, 1110, xp, 200, P.ink, RL(650, 900, 45));
     o.hl(L, 1180, 912, at(900, 1200));
   }
-  /* a short dip to the page between scenes, and at the very end, so it loops cleanly when it is posted. Between scenes only the scene goes: the mark and the bar along the foot stay */
-  if (!calm) { var rem = w.total - ms, dip = Math.max(i ? cl(1 - lt / 240) : 0, last ? cl(1 - rem / 900) : cl(1 - (sl.dur - raw) / 240)); if (dip > 0) { var whole = P.leaf || (last && rem < 900); c.save(); c.beginPath(); c.rect(0, whole ? 0 : 340, 1080, whole ? 1920 : 1295); c.clip(); c.globalAlpha = dip; c.fillStyle = P.page; c.fillRect(0, 0, 1080, 1920); c.restore(); } }
+  /* a short dip to the page between scenes, and at the very end where it loops, as on the site. In the app it does not loop, so it holds its last card (`hold`): it faded to an empty one and stayed there. Between scenes only the scene goes: the mark and the bar along the foot stay */
+  if (!calm) { var rem = w.total - ms, dip = Math.max(i ? cl(1 - lt / 240) : 0, last ? w.hold ? 0 : cl(1 - rem / 900) : cl(1 - (sl.dur - raw) / 240)); if (dip > 0) { var whole = P.leaf || (last && rem < 900); c.save(); c.beginPath(); c.rect(0, whole ? 0 : 340, 1080, whole ? 1920 : 1295); c.clip(); c.globalAlpha = dip; c.fillStyle = P.page; c.fillRect(0, 0, 1080, 1920); c.restore(); } }
   c.globalAlpha = 1;
 }
 function lfWrapText(w) {
@@ -10757,7 +10818,7 @@ function lfWrapText(w) {
   return out;
 }
 function lfMonthSheet(m) {
-  var w = lfWrapData(m), d = w.d, name = w.name, P = w.plan;
+  var w = lfWrapData(m), d = w.d, name = w.name, P = w.plan; w.hold = 1;
   var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var cv = document.createElement('canvas'), txt = lfWrapText(w);
   var b = el('<div class="lf-mw" id="lfMonthSum"><div class="lf-mw-st" role="group" aria-label="Month wrapped. Press the right side for the next card and the left for the one before"></div><div class="lf-mw-sr"></div></div>');
@@ -10828,14 +10889,16 @@ function lfWeekSheet(m) {
   var miss = [];
   if (gw > 0 && gd < gw) miss.push(['Workouts', gd, gw]);
   fpri.forEach(function (f) { if ((mu[f.m] || 0) < f.lo) miss.push([f.m + ' sets', mu[f.m] || 0, f.lo]); });
-  var met = !miss.length, perfect = gd >= 7;
+  /* THE WEEK YOU STARTED IN IS NOT GRADED: somebody who joined on a Friday was told in red that they missed four workouts */
+  var first1 = !S.wo.some(function (w) { return w.d < a; });
+  var met = !miss.length, perfect = gd >= 7, new1 = first1 && !met;
   var range = m.getDate() + (m.getMonth() !== e.getMonth() ? ' ' + MON[m.getMonth()].slice(0, 3) : '') + '–' + e.getDate() + ' ' + MON[e.getMonth()].slice(0, 3);
   var b = el('<div class="lf-fin lf-wk-sum" id="lfWeekSum"><div class="lf-cap lf-ws-k">Week in review</div><h3></h3><p class="lf-ws-verdict"></p>'
     + '<div class="lf-ws-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lfWsG" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--log)"/><stop offset=".5" style="stop-color:color-mix(in srgb, var(--log) 25%, #fff)"/><stop offset="1" style="stop-color:var(--log)"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="lf-ws-tr"/><circle cx="60" cy="60" r="52" class="lf-ws-arc"/></svg><div class="lf-ws-in"><b class="lf-num"></b><span></span></div></div>'
     + '<div class="lf-fin-vol lf-num"><span>0</span><small></small></div><p class="lf-fin-u"></p>'
     + '<div class="lf-ws-days" aria-hidden="true"></div></div>');
   $('h3', b).textContent = range;
-  $('.lf-ws-verdict', b).textContent = perfect ? 'Perfect week. Seven for seven' : met ? 'Every target hit' : hit ? 'Workout goal hit, some sets short' : 'Targets weren\'t met';
+  $('.lf-ws-verdict', b).textContent = perfect ? 'Perfect week. Seven for seven' : met ? 'Every target hit' : new1 ? 'Your first week' : hit ? 'Workout goal hit, some sets short' : 'Targets weren\'t met';
   if (perfect) $('.lf-ws-k', b).textContent = 'Perfect week';
   /* the goal as a ring, filled to how much of it the week closed */
   var k = gw > 0 ? Math.min(1, gd / gw) : 1, len = 2 * Math.PI * 52, arc = $('.lf-ws-arc', b);
@@ -10846,7 +10909,7 @@ function lfWeekSheet(m) {
   $('.lf-fin-vol small', b).textContent = S.unit + (ymd(addDays(m, 6)) < ymd(today()) ? ' that week' : ' this week');
   var u = $('.lf-fin-u', b);
   if (prv.vol > 0 && (st.vol - prv.vol) / prv.vol * 100 <= LF_DELTA_MAX) { var pc = Math.round((st.vol - prv.vol) / prv.vol * 100); u.textContent = (pc >= 0 ? '+' + pc : pc) + '% on last week'; u.classList.toggle('is-up', pc > 0); }
-  else u.textContent = prv.vol > 0 ? '' : 'Your first week on record';
+  else u.textContent = first1 && !new1 ? 'Your first week on record' : '';
   /* the seven days, lit in turn */
   var days = $('.lf-ws-days', b);
   for (var i = 0; i < 7; i++) {
@@ -10883,19 +10946,19 @@ function lfWeekSheet(m) {
     var place = all.filter(function (x) { return x > mine + 1e-9; }).length + 1;
     line(TAG_IC.goal, (place === 1 ? 'First' : place === 2 ? 'Second' : place === 3 ? 'Third' : place + 'th') + ' of ' + all.length + ' on the friends rings', place === 1 ? 'is-crown' : '');
   }
-  if (met) b.appendChild(ln);
+  var ml = null;
+  if (met || new1) b.appendChild(ln);
   else {
     $('.lf-fin-u', b).remove();
-    var ml = el('<div class="lf-fin-l lf-ws-miss" id="lfWsMiss"><div class="lf-cap">What fell short</div></div>');
+    ml = el('<div class="lf-fin-l lf-ws-miss" id="lfWsMiss"><div class="lf-cap">What fell short</div></div>');
     miss.forEach(function (x) {
       var row = el('<div class="lf-ws-mr"><span></span><b class="lf-num"></b><i><i></i></i></div>');
       $('span', row).textContent = x[0]; $('b', row).textContent = lfSetsN(x[1]) + ' / ' + x[2];
       $('i i', row).style.width = Math.min(100, x[1] / x[2] * 100) + '%';
       ml.appendChild(row);
     });
-    b.appendChild(ml);
   }
-  /* the week's records: a heavier weight than any before the week */
+  /* the week's records: a heavier weight than any before the week. THEY ARE SAID WHATEVER FELL SHORT, and before it: a week with every workout done and two records said nothing of them because calves were three sets under */
   var prs = [];
   var exIds = {}; ws.forEach(function (w) { w.x.forEach(function (x) { exIds[x.id] = x.n; }); });
   Object.keys(exIds).forEach(function (id) {
@@ -10904,12 +10967,13 @@ function lfWeekSheet(m) {
     S.wo.forEach(function (w) { w.x.forEach(function (x) { if (x.id !== id) return; x.sets.forEach(function (q) { if (!(q.r > 0)) return; var v = +q.w || 0; if (w.d < a) before = Math.max(before, v); else if (w.d <= z) inW = Math.max(inW, v); }); }); });
     if (before >= 0 && inW > 0 && inW > before + 1e-9 && lfPrOk(z, inW, before, 0, id)) prs.push(exName(id, exIds[id]));
   });
-  if (met && prs.length) { var pl = el('<div class="lf-fin-l" id="lfWsPr"><div class="lf-cap">Records this week</div><div class="lf-tags"></div></div>'); prs.forEach(function (n) { $('.lf-tags', pl).appendChild(lfTag(['pr', n])); }); b.appendChild(pl); }
+  if (prs.length) { var pl = el('<div class="lf-fin-l" id="lfWsPr"><div class="lf-cap">Records this week</div><div class="lf-tags"></div></div>'); prs.forEach(function (n) { $('.lf-tags', pl).appendChild(lfTag(['pr', n])); }); b.appendChild(pl); }
   var got = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && x.d >= a && x.d <= z; });
-  if (met && got.length) { var bl = el('<div class="lf-fin-l" id="lfWsBg"><div class="lf-cap">Badges this week</div><div class="lf-ws-coins"></div></div>'); got.forEach(function (x) { var it = el('<div class="lf-bdi"><b></b></div>'); if (x.d && x.b.r) it.dataset.r = bdTone(x.b); it.insertBefore(lfCoinBtn(x, 56), it.firstChild); $('b', it).textContent = x.b.n; $('.lf-ws-coins', bl).appendChild(it); }); b.appendChild(bl); }
+  if (got.length) { var bl = el('<div class="lf-fin-l" id="lfWsBg"><div class="lf-cap">Badges this week</div><div class="lf-ws-coins"></div></div>'); got.forEach(function (x) { var it = el('<div class="lf-bdi"><b></b></div>'); if (x.d && x.b.r) it.dataset.r = bdTone(x.b); it.insertBefore(lfCoinBtn(x, 56), it.firstChild); $('b', it).textContent = x.b.n; $('.lf-ws-coins', bl).appendChild(it); }); b.appendChild(bl); }
+  if (ml) b.appendChild(ml);
   var done = el('<button type="button" class="lf-btn is-log is-full" id="lfWsDone">' + (met ? 'On to next week' : 'Done') + '</button>');
   var shr = el('<button type="button" class="lf-btn is-full" id="lfWsShare">Share to story</button>');
-  var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wsh' }); s.el.classList.add(met ? 'is-met' : hit ? 'is-part' : 'is-miss'); /* red is for a week short of its workouts: six out of five in a red ring told somebody off for a good week, so with the workouts done the sets that fell short are listed and nothing is red */
+  var s = lfSheet({ title: '', body: b, foot: [shr, done], full: true, cls: 'lf-wsh' }); s.el.classList.add(met ? 'is-met' : hit || new1 ? 'is-part' : 'is-miss'); /* red is for a week short of its workouts: six out of five in a red ring told somebody off for a good week, so with the workouts done the sets that fell short are listed and nothing is red */
   /* THE WEEK AS A PHOTO: what you lifted, what you trained most, and every workout with when you went */
   shr.addEventListener('click', function () {
     lfPhotoSheet(lfPhWeek(ws.slice().sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : (x.s || 0) - (y.s || 0); }), st, mins, range, top && mu[top] > 0 ? top : ''), 'solva-week-' + a);
@@ -11078,35 +11142,54 @@ function lfHowCard(id, name) {
   return c;
 }
 
-/* THE LAST THREE SESSIONS OF ONE LIFT AS A LINE, oldest to newest: one dot a session, at the strength of its best set (weight and reps together), labelled with the set itself. The tag above says what it did against the session before: more weight, more reps, the same, or less. The scale starts below the lowest dot so a small step still shows. */
-function lfLast3(h, exId) {
-  var n = Math.min(3, h.length), H = 200, W = 300, cols = [];
-  var id = exId, ast = lfAst(id), val = function (q) { return lfScore(id, q); };
-  var top = function (x) { var b = null, bv = -1; x.sets.forEach(function (q) { var v = val(q); if (v > bv) { bv = v; b = q; } }); return b; };
-  for (var i = h.length - n; i < h.length; i++) {
-    var b = top(h[i]), pb = i > 0 ? top(h[i - 1]) : null, t = 'First', k = 'is-same';
-    if (pb && b) {
-      var dw = (+b.w || 0) - (+pb.w || 0), dr = b.r - pb.r;
-      if (Math.abs(dw) > 1e-9) { t = (dw > 0 ? '+' : '−') + fmtW(Math.abs(dw)) + ' ' + S.unit + (ast ? ' help' : ''); k = (ast ? dw < 0 : dw > 0) ? 'is-up' : 'is-down'; }
-      else if (dr) { t = (dr > 0 ? '+' : '−') + Math.abs(dr) + (Math.abs(dr) === 1 ? ' rep' : ' reps'); k = dr > 0 ? 'is-up' : 'is-down'; }
-      else t = 'Same';
-    }
-    cols.push({ v: val(b), t: t, k: k, set: b ? fmtWS(+b.w || 0) + ' × ' + b.r : '', d: fmtDay(h[i].w.d) });
+/* STEPS OF LIGHT, picked off a list of ideas ("build 1, 3, and 4"), in place of the last three sessions on a grey card. A lift opened from Progress is a stair: one step a weight, as long as you stayed on it, brighter along it as the reps came up, and the light falling away under it. Under it, in words, how long you have been on this one and how long yours usually take. An easier week is left out and a lighter day or two is stepped over, since neither is where you were. A lift with no weight on it, one held for time, or one whose weight goes up and down has no steps, so it is the same light over a plain line, a point a session. A press anywhere says what that session was. */
+function lfStepsOf(h, id) {
+  var ast = lfAst(id), hp = ast ? -1 : 1, runs = [], ss = h.filter(function (x) { return !lfEzDay(x.w.d) && x.sets.some(function (q) { return q.r > 0; }); });
+  ss = ss.map(function (x) { var t = lfTopOf(id, x.sets.filter(function (q) { return q.r > 0; })), w = +t.w || 0; return { x: x, w: w, r: x.sets.reduce(function (a, q) { return Math.abs((+q.w || 0) - w) < 1e-9 ? Math.max(a, q.r) : a; }, 0) }; });
+  if (!ss.length || lfHold({ id: id }) || !ss.some(function (q) { return q.w > 0; })) return null;
+  ss.forEach(function (q) { var l = runs[runs.length - 1]; if (l && hp * q.w < hp * l.w && lfFtSkip(q.x.w, id)) return; if (l && Math.abs(l.w - q.w) < 1e-6) l.s.push(q); else runs.push({ w: q.w, s: [q] }); });
+  for (var i = 1; i < runs.length - 1; i++) {
+    var p = runs[i - 1], c = runs[i], n = runs[i + 1]; if (c.s.length > 2 || hp * c.w >= hp * p.w || hp * n.w < hp * p.w) continue;
+    if (Math.abs(n.w - p.w) < 1e-6) { p.s = p.s.concat(n.s); runs.splice(i, 2); } else runs.splice(i, 1);
+    i = Math.max(0, i - 2);
   }
-  var vs = cols.map(function (c) { return c.v; }), lo = Math.min.apply(null, vs.filter(function (v) { return v > 0; })), hi = Math.max.apply(null, vs);
-  var y = function (v) { return 52 + (hi > lo ? Math.max(0, (v - lo * 0.9) / (hi - lo * 0.9)) : 0.5) * 70; };
-  var X = function (ix) { return (ix + 0.5) / n * 100; };
-  var box = el('<div class="lf-l3"></div>'), cap = el('<div class="lf-cap lf-gh"></div>'); cap.textContent = n === 1 ? 'Last session' : 'Last ' + n + ' sessions'; box.appendChild(cap);
-  var pl = el('<div class="lf-l3-p"></div>');
-  pl.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + cols.map(function (c, ix) { return (X(ix) * W / 100).toFixed(1) + ',' + (H - y(c.v)).toFixed(1); }).join(' ') + '"/></svg>';
-  var put = function (tag, cls, ix, bottom, txt) { var e = el('<' + tag + ' class="lf-l3-' + cls + '"></' + tag + '>'); if (txt !== undefined) e.textContent = txt; e.style.left = X(ix) + '%'; e.style.bottom = bottom + 'px'; pl.appendChild(e); return e; };
-  cols.forEach(function (c, ix) {
-    var yb = y(c.v), d = put('i', 'd', ix, yb); if (ix === cols.length - 1) d.classList.add('is-now');
-    put('b', 'l', ix, yb + 14, c.set);
-    put('em', 't', ix, yb + 36, c.t).classList.add(c.k);
-    put('span', 'x', ix, 8, c.d);
-  });
-  box.appendChild(pl);
+  var dn = 0, up = []; runs.forEach(function (c, i) { var n = runs[i + 1]; if (!n) return; if (hp * n.w > hp * c.w) up.push(c.s.length); else dn++; });
+  var dl = 0; runs.slice(-6).forEach(function (c, i, a) { if (i && hp * c.w < hp * a[i - 1].w) dl++; });
+  if (dl > 1 || dn > 1 && dn > (runs.length - 1) * .34) return null;
+  var two = up.length === 2 ? up.slice() : null; up.sort(function (a, b) { return a - b; });
+  return { runs: runs, two: two, use: up.length > 2 ? up[(up.length - 1) >> 1] : 0, hp: hp };
+}
+function lfSol(h, id) {
+  var T = lfStepsOf(h, id), box = el('<div class="lf-sol"><div class="lf-sol-p"></div><div class="lf-sol-d" aria-hidden="true"><span></span><span></span></div><p class="lf-sol-s"></p></div>'), pl = $('.lf-sol-p', box), H = 190, pts = [], ses = [], rg = lfTgOf(id), say = $('.lf-sol-s', box), put = function (c, st, t) { var e = el('<i class="' + c + '" aria-hidden="true"></i>'); for (var k in st) e.style.setProperty(k, st[k]); if (t !== undefined) e.textContent = t; pl.appendChild(e); return e; };
+  if (T) {
+    var R = T.runs.slice(-6), tot = R.reduce(function (a, q) { return a + q.s.length; }, 0), wd = R.map(function (q) { return Math.max(.13, q.s.length / tot); }), sum = wd.reduce(function (a, v) { return a + v; }, 0), vs = R.map(function (q) { return T.hp * q.w; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), x = 0, cur = R[R.length - 1], n = cur.s.length;
+    R.forEach(function (q, i) {
+      var w = wd[i] / sum * 94, y = hi === lo ? 70 : 138 - (T.hp * q.w - lo) / (hi - lo) * 98, k = q.s.length, br = q.s.map(function (z) { return Math.max(.16, Math.min(1, .2 + .8 * (z.r - rg[0] + 1) / Math.max(1, rg[1] - rg[0] + 1))); }), last = i === R.length - 1;
+      put('lf-sol-b' + (last ? ' is-now' : ''), { left: x + '%', width: w + '%', top: y + 'px', '--i': i, '--l': 'linear-gradient(90deg,' + br.concat(k < 2 ? br : []).map(function (v) { return 'color-mix(in srgb, var(--sol) ' + Math.round(v * 100) + '%, transparent)'; }).join(',') + ')', '--o': (.12 + .36 * Math.pow((i + 1) / R.length, 1.6)).toFixed(2) });
+      if (k > 1) q.s.forEach(function (z, j) { if (!(last && j === k - 1)) put('lf-sol-k', { left: x + w * (.06 + .88 * j / (k - 1)) + '%', top: y + 'px', opacity: (.25 + .75 * br[j]).toFixed(2), '--i': i }); });
+      if (last) put('lf-sol-b is-line', { left: x + '%', width: w + '%', top: y + 'px', '--i': i, '--l': 'linear-gradient(90deg, color-mix(in srgb, var(--sol) 45%, transparent), #fff)' });
+      put('lf-sol-w lf-num' + (last ? ' is-now' : ''), { left: x + '%', top: y + 'px', '--i': i }, T.hp < 0 && !(q.w > 0) ? 'No help' : fmtWS(q.w));
+      q.s.forEach(function (z, j) { pts.push([x + w * (k > 1 ? .06 + .88 * j / (k - 1) : .5), y / H * 100]); ses.push(z.x); });
+      if (last) { pts[pts.length - 1][0] = x + w; put('lf-sol-t', { left: x + w + '%', top: y + 'px', '--i': i }); }
+      x += w;
+    });
+    var at = T.hp < 0 ? cur.w > 0 ? fmtW(cur.w) + '\u00a0' + S.unit + ' of help' : 'no help' : fmtW(cur.w) + '\u00a0' + S.unit;
+    say.innerHTML = '<b></b> <span></span>'; $('b', say).textContent = n === 1 ? 'Your first session at ' + at + '.' : lfCap(at) + ' for ' + n + ' sessions.';
+    if (T.use) $('span', say).textContent = 'Your steps usually take ' + T.use + '.'; else if (T.two) $('span', say).textContent = 'The two before took ' + T.two.join(' and ') + '.';
+  } else {
+    var a = h.filter(function (z) { return z.sets.some(function (q) { return q.r > 0; }); }).slice(-12), bs = a.map(function (z) { return z.sets.reduce(function (b, q) { return !b || lfScore(id, q) > lfScore(id, b) ? q : b; }, null); }), v = bs.map(function (q) { return lfScore(id, q); }), l0 = Math.min.apply(null, v), h0 = Math.max.apply(null, v), m = a.length;
+    pts = v.map(function (q, i) { return [m > 1 ? i / (m - 1) * 94 : 50, (h0 === l0 ? 70 : 138 - (q - l0) / (h0 - l0) * 98) / H * 100]; }); ses = a;
+    if (m > 1) {
+      var P = pts.map(function (q) { return [q[0] * 3.54, q[1] * H / 100]; }), d = 'M' + P[0].map(function (q) { return q.toFixed(1); }).join(' '); for (var i = 1; i < m; i++) { var mx = (P[i - 1][0] + P[i][0]) / 2; d += 'C' + [mx, P[i - 1][1], mx, P[i][1], P[i][0], P[i][1]].map(function (q) { return q.toFixed(1); }).join(' '); }
+      pl.insertAdjacentHTML('afterbegin', '<svg class="is-lit" viewBox="0 0 354 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lfSoG" x1="0" y1="0" x2="0" y2="1"><stop style="stop-color:var(--log)" stop-opacity=".42"/><stop offset=".8" style="stop-color:var(--log)" stop-opacity="0"/></linearGradient></defs><path fill="url(#lfSoG)" d="' + d + 'L354 ' + P[m - 1][1].toFixed(1) + 'V' + H + 'H0Z"/></svg><svg viewBox="0 0 354 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lfSoN" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="333" y2="0"><stop style="stop-color:var(--log)" stop-opacity=".25"/><stop offset=".6" style="stop-color:var(--log)"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path fill="none" stroke="url(#lfSoN)" stroke-width="2" vector-effect="non-scaling-stroke" d="' + d + '"/></svg>');
+    }
+    var e = pts[m - 1], z = bs[m - 1], txt = function (q) { return lfHold({ id: id }) && !(q.w > 0) ? q.r + ' s' : fmtWS(+q.w || 0) + ' \u00d7 ' + lfRepTxt(q); }; put('lf-sol-t', { left: e[0] + '%', top: e[1] * H / 100 + 'px', '--i': 0 });
+    put('lf-sol-w lf-num is-now is-end', { right: 'calc(' + (100 - e[0]) + '% - ' + (m > 1 ? 18 : -10) + 'px)', top: Math.min.apply(null, pts.slice(m > 8 ? -4 : -3).map(function (q) { return q[1]; })) * H / 100 + 'px', '--i': 0 }, txt(z));
+    var wm = v.indexOf(h0); say.innerHTML = '<b></b>'; $('b', say).textContent = m === 1 ? 'One session so far.' : wm === m - 1 ? 'Your best yet.' : 'Your best is ' + txt(bs[wm]) + ', ' + (m - 1 - wm) + (m - 1 - wm === 1 ? ' session' : ' sessions') + ' ago.';
+  }
+  var ds = $$('.lf-sol-d span', box), ld = function (w) { var q = parseYmd(w.d); return q.getDate() + ' ' + MON[q.getMonth()].slice(0, 3); }; if (ses.length > 1) ds[0].textContent = ld(ses[0].w); ds[1].textContent = ld(ses[ses.length - 1].w);
+  pl.setAttribute('role', 'img'); pl.setAttribute('aria-label', say.textContent);
+  lfScrub(pl, pts, function (i) { var x = ses[i], t = x.sets.reduce(function (b, q) { return !b || lfScore(id, q) > lfScore(id, b) ? q : b; }, null); return [t ? fmtWS(+t.w || 0) + ' \u00d7 ' + lfRepTxt(t) : '', fmtDay(x.w.d)]; });
   return box;
 }
 function lfExSheet(id, lite) {
@@ -11116,10 +11199,10 @@ function lfExSheet(id, lite) {
   var b = el('<div></div>');
   var best = null, bestE = 0;
   /* A ONE-REP MAX MEANS NOTHING ON A HOLD OR ON AN ASSISTED LIFT: seconds are not reps, and the figure is help. Those are ranked on the lift's own scale, and the page says the best set and how many sessions */
-  var nm = lfAst(id, name) || !!LF_HOLD[id];
+  var nm = lfAst(id, name) || !!LF_HOLD[id] || !h.some(function (x) { return x.sets.some(function (q) { return +q.w > 0; }); }); /* nor on one with no weight on it: its best set said nothing at all */
   h.forEach(function (x) { x.sets.forEach(function (s) { var e = nm ? lfScore(id, s, name) : e1rm(s.w, s.r); if (e > bestE) { bestE = e; best = s; } }); });
   /* OPENED FROM PROGRESS (lite): the best set, the estimated one-rep max and the last twelve sessions drawn, and nothing else. */
-  var sumRows = [[best ? fmtWS(best.w) + '×' + lfRepTxt(best) : '—', lfAst(id, name) ? 'best set, ' + S.unit + ' of help' : 'best set']];
+  var sumRows = [[best ? lfHold({ id: id }) && !(best.w > 0) ? best.r + ' s' : fmtWS(best.w) + '×' + lfRepTxt(best) : '—', lfAst(id, name) ? 'best set, ' + S.unit + ' of help' : 'best set']];
   if (!nm) sumRows.push([bestE ? fmtW(bestE) : '—', 'est. 1RM ' + S.unit]);
   if (!lite || nm) sumRows.push([h.length, 'sessions']);
   b.appendChild(lfSum(sumRows));
@@ -11127,7 +11210,7 @@ function lfExSheet(id, lite) {
   var rl = el('<p class="lf-recd" id="lfRecd"></p>');
   rl.textContent = rc.kind + ' · ' + rc.sets + ' × ' + rc.lo + '–' + rc.hi + ' · ' + rc.rir + ' · rest ' + lfRestTxt({ lo: rc.rlo, hi: rc.rhi });
   if (!lite) { b.appendChild(rl); b.appendChild(lfHowCard(id, name)); }
-  if (lite) b.appendChild(lfLast3(h, id));
+  if (lite) b.appendChild(lfSol(h, id));
   if (h.length > 1 && !lite) {
     var tops = h.slice(-12).map(function (x) { return nm ? Math.max(0, lfScore(id, x.sets.reduce(function (a, s) { return lfScore(id, s, name) > lfScore(id, a, name) ? s : a; }), name)) : toDisp(Math.max.apply(null, x.sets.map(function (s) { return e1rm(s.w, s.r); }))); });
     var c = el('<div class="lf-card lf-sec"><div class="lf-lab">' + (nm ? 'Best set' : 'Est. 1RM') + ', last ' + tops.length + ' sessions</div><div class="lf-area" style="height:90px"></div></div>');
@@ -13957,7 +14040,12 @@ function lfCyBucket(c, day) { return day <= c.pl ? 'mens' : lfCyNoPh() || c.gap 
 function lfCyAvg(a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : 0; }
 function lfCySxDays(c) { var n = 0; for (var d = 0; d < c.len; d++) { var q = S.cy.sx[lfCyDk(c.a + d)]; if (q && q.length) n++; } return n; }
 function lfCyWork(c) { return windowStats(parseYmd(c.k), parseYmd(lfCyDk(c.a + (c.cur ? Math.max(c.len, c.day) : c.len) - 1))); }
-/* HOW YOU LIFTED IN EACH PHASE, against yourself: every lift is compared with its own average (so a squat and a curl count alike), and each session goes into the phase it fell in. A lift needs four sessions to have an average, a phase needs three samples to say anything, and it is never more than "you tend to". */
+/* HOW YOU LIFTED IN EACH PHASE, against yourself: every session is held against what that lift was doing in the weeks round it (so a squat and a curl count alike), and goes into the phase it fell in. A lift needs four sessions, a phase needs three samples to say anything, and it is never more than "you tend to". NOT AGAINST ITS AVERAGE OF ALL TIME: anybody getting stronger is over that lately and under it early on, so whichever phase came last was called their strongest. A line through the sessions up to five weeks either side takes the getting stronger out and leaves the cycle in. */
+function lfCyBase(a, n) {
+  var k = 0, sx = 0, sy = 0, xx = 0, xy = 0;
+  a.forEach(function (q) { var x = q.n - n; if (Math.abs(x) > 35) return; k++; sx += x; sy += q.v; xx += x * x; xy += x * q.v; });
+  var d = k * xx - sx * sx; return k < 4 || !(d > 0) ? k ? sy / k : 0 : (sy * xx - sx * xy) / d;
+}
 function lfCyStrength(only, minN) {
   var all = lfCyDone(), pts = {}, bk = { mens: [], fol: [], ovu: [], lut: [] }, out = {};
   S.wo.forEach(function (w) {
@@ -13967,13 +14055,12 @@ function lfCyStrength(only, minN) {
     w.x.forEach(function (e) {
       var ex = exById(e.id); if (ex && ex.t === 'bw' || lfAst(e.id, e.n)) return;
       var best = 0; e.sets.forEach(function (q) { if (q.w > 0 && q.r > 0) best = Math.max(best, e1rm(q.w, q.r)); });
-      if (best) (pts[e.id] = pts[e.id] || []).push({ b: b, v: best, a: c.a });
+      if (best) (pts[e.id] = pts[e.id] || []).push({ b: b, v: best, a: c.a, n: dn });
     });
   });
   Object.keys(pts).forEach(function (id) {
     var a = pts[id]; if (a.length < 4) return;
-    var m = a.reduce(function (x, q) { return x + q.v; }, 0) / a.length;
-    a.forEach(function (q) { if (!only || q.a === only) bk[q.b].push(q.v / m); });
+    a.forEach(function (q) { var m = !only || q.a === only ? lfCyBase(a, q.n) : 0; if (m > 0) bk[q.b].push(q.v / m); });
   });
   Object.keys(bk).forEach(function (k) { var a = bk[k]; out[k] = a.length >= minN ? Math.round((a.reduce(function (x, y) { return x + y; }, 0) / a.length - 1) * 100) : null; });
   return out;
@@ -14053,7 +14140,7 @@ function lfCyHistView(root) {
     $('.lf-cyc-g', tc).innerHTML = lfCyChart(vals, labels, o); $('.lf-cyc-c', tc).textContent = cap;
     if (calCyT === 'tr') {
       var res = lfCyStrength(0, 3), any = Object.keys(res).some(function (k) { return res[k] !== null; });
-      if (any && !lfCyNoPh()) { var bh = el('<div class="lf-lab lf-cyc-h">Your lifts through your cycle</div>'); tc.appendChild(bh); tc.appendChild(lfCyBars(res)); var bn = el('<p class="lf-cyc-c">Each lift compared with your own average. It can change from cycle to cycle.</p>'); tc.appendChild(bn); }
+      if (any && !lfCyNoPh()) { var bh = el('<div class="lf-lab lf-cyc-h">Your lifts through your cycle</div>'); tc.appendChild(bh); tc.appendChild(lfCyBars(res)); var bn = el('<p class="lf-cyc-c">Each lift compared with your own weeks around it. It can change from cycle to cycle.</p>'); tc.appendChild(bn); }
     }
     root.appendChild(tc);
   } else {
@@ -14146,7 +14233,7 @@ function lfCyDetail(root, a) {
   var ws = lfCyWork(c);
   if (ws.wo) {
     var tc = el('<div class="lf-card lf-cyv-s" id="lfCyTrain"><div class="lf-lab">Training</div></div>'); tc.appendChild(kv('Workouts', ws.wo + ' \u00b7 ' + fmtBig(toDisp(ws.vol)) + ' ' + S.unit));
-    if (!c.cur && !c.gap && !lfCyNoPh() && lfCyDone().length >= 3) { var res = lfCyStrength(c.a, 1); if (Object.keys(res).some(function (k) { return res[k] !== null; })) { tc.appendChild(lfCyBars(res)); var bn = el('<p class="lf-cyc-c">Each lift compared with your own average.</p>'); bn.style.paddingBottom = '10px'; tc.appendChild(bn); } }
+    if (!c.cur && !c.gap && !lfCyNoPh() && lfCyDone().length >= 3) { var res = lfCyStrength(c.a, 1); if (Object.keys(res).some(function (k) { return res[k] !== null; })) { tc.appendChild(lfCyBars(res)); var bn = el('<p class="lf-cyc-c">Each lift compared with your own weeks around it.</p>'); bn.style.paddingBottom = '10px'; tc.appendChild(bn); } }
     root.appendChild(tc);
   }
 }
@@ -14604,7 +14691,10 @@ function lfPvOf(id) {
   var now = avg(pts.slice(-3)), then = n >= 6 ? avg(pts.slice(-6, -3)) : avg(pts.slice(0, Math.max(1, n - 3)));
   var chg = then > 0 ? (now - then) / then : 0, win = pts.slice(-8);
   var st = n < 3 ? 'new' : chg >= 0.02 ? 'up' : since >= 4 && chg < 0.01 ? 'stall' : 'hold';
-  return { id: id, n: n, pts: win, st: st, chg: chg, since: since, d: win[win.length - 1] - win[0], wt: wt, last: pts[n - 1], prev: n > 1 ? pts[n - 2] : null, ls: bests[n - 1], ps: n > 1 ? bests[n - 2] : null, lastD: h[h.length - 1].w.d, all: ast ? null : pts, ds: h.map(function (x) { return x.w.d; }) };
+  /* WHERE THE COACH SAYS GO LIGHTER, THE LIFT IS STUCK: Progress had it going up 10.8% on the same day the workout asked for less, because the two looked at different stretches. The coach wins, since it is what you act on */
+  var rg = lfTgOf(id), sg = st === 'new' ? null : lfStalled(id, rg[1], h), sn = 0;
+  if (sg) { st = 'stall'; for (var i = n - 1; i >= 0 && (lfFtSkip(h[i].w, id) || Math.abs(h[i].sets.reduce(function (a, q) { return Math.max(a, q.w); }, 0) - sg.from) < 1e-9); i--) sn++; sg.r = rg[0]; sg.n = sn; }
+  return { sg: sg, bs: bests[pts.indexOf(best)], wks: Math.max(1, Math.round((parseYmd(h[n - 1].w.d) - parseYmd(h[sg ? n - sn : n - 1 - since].w.d)) / 6048e5)), id: id, n: n, pts: win, st: st, chg: chg, since: since, d: win[win.length - 1] - win[0], wt: wt, last: pts[n - 1], prev: n > 1 ? pts[n - 2] : null, ls: bests[n - 1], ps: n > 1 ? bests[n - 2] : null, lastD: h[h.length - 1].w.d, all: ast ? null : pts, ds: h.map(function (x) { return x.w.d; }) };
 }
 function lfPvSpark(pts) {
   var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), sp = hi - lo || 1, n = pts.length;
@@ -14690,10 +14780,13 @@ function lfProgressSheet() {
       $('b', li).textContent = exName(r.id);
       var setTxt = function (q) { return q ? fmtWS(+q.w || 0) + ' × ' + lfRepTxt(q) : ''; };
       var vs = r.ps ? (Math.abs(r.last - r.prev) < 1e-9 ? ' · same as before' : (r.last > r.prev ? ' \u00b7 up from ' : ' \u00b7 down from ') + setTxt(r.ps)) : '', sub = 'Last ' + setTxt(r.ls) + vs;
-      if (r.st === 'stall') { var sg = lfStalled(r.id, lfRec(r.id).hi); sub += ' · no new best in ' + r.since + ' sessions' + (sg ? ', deload to ' + fmtW(sg.w) + ' ' + S.unit : ''); }
+      /* a lift that is going up and had one lower day says its best, not that it is down */
+      if (r.st === 'up' && r.last < r.prev && r.bs) sub = 'Last ' + setTxt(r.ls) + ' \u00b7 best ' + setTxt(r.bs);
+      if (r.sg) sub = r.sg.n + ' sessions at ' + fmtW(r.sg.from) + ' \u00b7 next time ' + fmtW(r.sg.w) + ' \u00d7 ' + r.sg.r;
+      else if (r.st === 'stall') sub += ' \u00b7 no new best in ' + r.since + ' sessions';
       $('span', li).textContent = sub;
       $('.lf-pv-s', li).innerHTML = lfPvSpark(r.pts);
-      $('.lf-pv-t', li).textContent = r.st === 'new' ? 'New' : (r.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(r.chg * 1000) / 10) + '%';
+      $('.lf-pv-t', li).textContent = r.st === 'new' ? 'New' : r.st === 'stall' ? r.wks + (r.wks === 1 ? ' week' : ' weeks') : (r.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(r.chg * 1000) / 10) + '%';
       li.setAttribute('aria-label', exName(r.id) + ': ' + g[1].toLowerCase() + ', ' + sub);
       li.addEventListener('click', function () { lfExSheet(r.id, true); });
       inner.appendChild(li);

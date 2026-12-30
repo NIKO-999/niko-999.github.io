@@ -224,6 +224,18 @@ Single-file apps that share a design system:
   (`.fr-rg-gl`), drawn once and faded in as they land, never a blur on an arc that is
   sweeping. And your medals for friends are worked out once a record (`frBgAll`): opening
   the tab went through every set ever logged, twice, before it drew anything.
+  FROM A STUDY OF THE WHOLE APP (30 December 2026), six fixes and the three ideas they picked ("build 1, 3, and 4"),
+  each in place of something already on the screen and none of them a new card. THE COACH ASKS FOR WEIGHTS YOUR GYM HAS
+  (`lfStepOf`, `lfNextW`, `lfShareW`): the step is read off what was logged on that lift, since 2.5 kg every time asked
+  for a 34.5 dumbbell. A bar always has small plates, so it only learns with good reason. STEPS OF LIGHT (`lfSol`) are a
+  lift's page from Progress, where three sessions stood on a grey card: a step a weight, as long as you stayed on it, and
+  in words how long yours usually take; a lift with no weight, or up and down, is a line in the same light. YOUR OLD TOP
+  SET IS YOUR WARM-UP (`lfOldTop`), one line on the finish page, the first time only and from six weeks back or more.
+  PROGRESS AND THE COACH SAY ONE THING: where the coach says go lighter the lift is Stuck (`lfPvOf`), and the coach wins.
+  The week in review says its records and badges whatever fell short, and above it; the week somebody started in is Your
+  first week and never red. The month holds its last card in the app (`w.hold`) and loops only on the site. STRONGEST
+  BEFORE YOUR PERIOD is held against the weeks round each session (`lfCyBase`), never the average of all time, or getting
+  stronger is taken for the cycle. Friends are sent what time you trained and for how long, wanted, and the privacy page says so.
   A HOLD, AN ASSISTED LIFT AND A BADGE'S UNIT, on report. Reps stop at 50 and a
   hold's seconds at 600 (`lfRepMax`, by id or by name, since a stored set says
   nothing else); past 50 they add nothing to reps or volume. On an assisted lift

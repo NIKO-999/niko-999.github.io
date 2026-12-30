@@ -2035,7 +2035,13 @@ const freeze = (at) => `(() => {
     ok('a week that missed its targets goes red and says so in one line', await sh.locator('#lfWeekSum').count() === 1 && await page.evaluate(() => document.querySelector('.lf-wsh').classList.contains('is-miss')) && /Targets weren.t met/.test(await sh.textContent('.lf-ws-verdict')));
     const rows = await sh.locator('#lfWsMiss .lf-ws-mr').allTextContents();
     ok('and lists only what fell short: the workouts and the sets', rows.length === 2 && /Workouts1 \/ 3/.test(rows[0]) && /Quads sets2 \/ 10/.test(rows[1]), rows);
-    ok('with none of the cheer: no streak lines, no records', await sh.locator('.lf-ws-lines').count() === 0 && await sh.locator('#lfWsPr').count() === 0);
+    /* THE RECORDS ARE SAID WHATEVER FELL SHORT, and before it */
+    const r9 = await page.evaluate(() => { const p = document.querySelector('#lfWsPr'), m = document.querySelector('#lfWsMiss'); return p && m && { t: p.textContent, first: !!(p.compareDocumentPosition(m) & 4) }; });
+    ok('with no streak lines, but it still says its records, above what fell short', await sh.locator('.lf-ws-lines').count() === 0 && !!r9 && /Hack squat/.test(r9.t) && r9.first, r9);
+    /* THE WEEK YOU STARTED IN IS NOT GRADED */
+    const cf = await ctx({ unit: 'kg', goal: 4, wo: [wo[1]], wkSum: '', focus: [{ m: 'Quads', lo: 10, hi: 12, p: 1 }] }, '2026-11-08T20:30:00'); await cf.page.waitForTimeout(1800);
+    const f9 = await cf.page.evaluate(() => { const w = document.querySelector('.lf-wsh'); return w && { red: w.classList.contains('is-miss'), t: w.querySelector('.lf-ws-verdict').textContent, miss: w.querySelectorAll('#lfWsMiss').length }; });
+    ok('your first week is called that, never red and with nothing said to have fallen short', !!f9 && !f9.red && f9.t === 'Your first week' && f9.miss === 0, f9); await cf.c.close();
     /* the same thin week with the workouts done: the sets that fell short are still said, and nothing is red */
     const c9 = await ctx({ unit: 'kg', goal: 1, wo, wkSum: '', focus: [{ m: 'Quads', lo: 10, hi: 12, p: 1 }] }, '2026-11-08T20:30:00'); await c9.page.waitForTimeout(1800);
     const p9 = await c9.page.evaluate(() => { const w = document.querySelector('.lf-wsh'); return w && { red: w.classList.contains('is-miss'), t: w.querySelector('.lf-ws-verdict').textContent, rows: w.querySelectorAll('#lfWsMiss .lf-ws-mr').length }; });
@@ -2210,6 +2216,11 @@ const freeze = (at) => `(() => {
     ok('after the first days it does not come up by itself, but last month is a Quick action', upm === 0 && await o.page.locator('#lfLastMonth').count() === 1);
     await o.page.click('#lfLastMonth'); await settle(o.page);
     ok('and pressing it plays it, with the weeks on goal and the best week', await o.page.locator('#lfMonthSum').count() === 1 && /4 of 5 weeks on goal|weeks on goal/.test(await o.page.textContent('#lfMonthSum')) && /Best week/.test(await o.page.textContent('#lfMonthSum')));
+    /* IT ENDS ON ITS LAST CARD: it used to fade to an empty one and stay there */
+    const lit = () => o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum canvas'), q = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < q.length; i += 40) if (q[i] > 150) k++; return k; });
+    const nS = +await o.page.getAttribute('#lfMonthSum canvas', 'data-slides'); for (let i = 1; i < nS; i++) await o.page.evaluate(() => { const c = document.querySelector('.lf-mw-st'), r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.right - 20, clientY: r.top + 100 })); });
+    await o.page.waitForTimeout(2600); const mid = await lit(); await o.page.waitForTimeout(6500); const end = await lit();
+    ok('the month stops on its last card and stays there, never an empty one', mid > 200 && end >= mid * .9, { mid, end });
     await o.c.close();
     o = await ctx({ unit: 'kg', goal: 1, wo: [W('t1', '2026-10-30', '07')] }, '2026-10-30T18:00:00');
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page);
