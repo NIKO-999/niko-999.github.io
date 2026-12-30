@@ -19,7 +19,8 @@ npx cap add ios
 npx @capacitor/assets generate --ios --iconBackgroundColor '#000000' --splashBackgroundColor '#000000' >/dev/null || true
 npx cap sync ios
 gem list xcodeproj -i >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
-BUNDLE_ID=$ID TEAM_ID=0000000000 BUILD_NUMBER=1 MARKETING_VERSION=$V ruby native/add-widgets.rb
+# a high number: under the one in min.json, Solva shows nothing but its Update screen
+BUNDLE_ID=$ID TEAM_ID=0000000000 BUILD_NUMBER=99999 MARKETING_VERSION=$V ruby native/add-widgets.rb
 P=ios/App/App/Info.plist
 # OLD_START=1: the way both apps started up before, to hold the new way against (the old tools only)
 if [ -n "$OLD_START" ]; then /usr/libexec/PlistBuddy -c "Delete :UIApplicationSceneManifest" "$P"; fi
