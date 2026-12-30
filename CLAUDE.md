@@ -466,6 +466,7 @@ Single-file apps that share a design system:
   the medal's edge and gone before the next one's. As strong as the colour itself, or wide enough to meet its neighbour, it ran
   together into one flat colour and the medals were lost in it. One plain patch each, never a blur, all of them behind all the
   medals; `lfDrawer` cuts a shelf by a shape that lets the light out, and `.lf-bfade` fades it out under the way back.
+  FRIENDS HAS IT TOO, on request (`--bgl`, one light for both): softer on the list, where a medal is 36 points wide and was lost in it.
   THE UPDATE SCREEN (`lfForceUpdate`, `.lf-upd`, for an app below `min.json`) is a dark glass card
   with the ember light running round its edge, picked by the owner off nine and then three: the
   website's colours whatever the app wears, no picture to load, one slim Update. It is built into
