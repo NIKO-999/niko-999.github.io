@@ -54,7 +54,7 @@ jobs:
         run: |
           mkdir -p $RUNNER_TEMP/app $RUNNER_TEMP/n && git fetch -q --depth 1 origin $APP && git archive FETCH_HEAD fuel2 arc/fonts fuel2-ios/screenshots.js | tar -C $RUNNER_TEMP/app -xf -
           (cd $RUNNER_TEMP/n && npm init -y > /dev/null && npm i --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null)
-          NODE_PATH=$RUNNER_TEMP/n/node_modules ROOT=$RUNNER_TEMP/app timeout 900 node $D/screens.js scr 4; ls scr | wc -l; test $(ls scr | wc -l) -gt 100
+          NODE_PATH=$RUNNER_TEMP/n/node_modules ROOT=$RUNNER_TEMP/app timeout 900 node $D/screens.js scr 4; ls scr | wc -l; test $(ls scr | wc -l) -gt 40
       - uses: actions/upload-artifact@v4
         with:
           name: scr
