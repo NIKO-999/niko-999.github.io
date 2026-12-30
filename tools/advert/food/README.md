@@ -1,6 +1,6 @@
 # Solva Food, coming soon
 
-Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring, then becomes the flame icon, in the style of the film in `docs/COMING-SOON-GOLD-STANDARD.md`. 48 seconds, 1080 x 1920, one unbroken shot, its own music.
+Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring, then becomes the flame icon, in the style of the film in `docs/COMING-SOON-GOLD-STANDARD.md`. 45 seconds, 1080 x 1920, one unbroken shot, its own music.
 
 | From | What |
 |---|---|
@@ -11,13 +11,12 @@ Picked on 30 December 2026 off five ideas: sand pours in, fills the calorie ring
 | 12.25 s | The list, checked, and at 14.5 s logged |
 | 15.5 s | More sand pours in, the ring runs on, and the figure comes down with it to 341 |
 | 19.3 s | The ring falls apart and lands as a bar for every day of the month, stood up off the glass: 1,848 kcal a day |
-| 23.6 s | The bars go, one after another, and each is that same day on the calendar, a ring of sand round its number |
-| 27 s | All of it is the ball again, and it is asked something: how much protein did I average this month. 170 g |
-| 33.4 s | The answer lifts off the glass and is a solid 28, turning: days tracked in a row |
-| 37 s | The 28 winds up, and at 41.4 s it is the icon |
-| 43 s | Solva Food slides out, and "Coming soon." under it and nothing else |
+| 23.6 s | The bars go up into the ball again, and it is asked something: how much protein did I average this month. 170 g |
+| 29.9 s | The answer lifts off the glass and is a solid 28, turning: days tracked in a row |
+| 33.5 s | The 28 winds up, and at 37.9 s it is the icon |
+| 40 s | Solva Food slides out, and "Coming soon." under it and nothing else |
 
-The four from 19.3 s are the owner's, picked off a picture of the app's own screens ("I wanna show more features of the app but I like it so far"), and all four of what was offered.
+The three from 19.3 s are the owner's, picked off a picture of the app's own screens ("I wanna show more features of the app but I like it so far"). The calendar was the fourth: each bar became that same day on it, a ring of sand round its number. It was drawn and taken out, on request ("Remove the calander part").
 
 Two more things in it are the owner's own words, said of the rough cut: "I want it to start with the sand falling into the kcals left then transition to asking what you ate" (it had opened on the ball), and "I just want coming soon" ("Say what you ate." stood above it).
 
