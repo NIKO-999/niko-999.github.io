@@ -1,5 +1,5 @@
 """SOLVA FOOD, COMING SOON: one unbroken shot. A grain falls in the dark and a thread of sand after it, on to the calorie ring: 988 left. The sand lifts, and is the app's ball asking what you ate.
-   A dinner is said, checked and logged; more sand pours in, the ring runs on and the figure comes down to 341. Then the ring falls apart and lands as a bar for every day
+   A dinner is said and checked, and the button is pressed: each food comes up off its line as what it is worth, +336, +251 and +60, and runs down into the ring in turn, which brings the figure down to 341. Then the ring falls apart and lands as a bar for every day
    of the month, stood up off the glass; all of it is the ball again, asked something else; and the answer lifts off as a solid 28, the streak, which winds up and is the icon.
    python food.py W H SPP out first last step"""
 import sys,time,os,json,gzip; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(HERE)); from grains import *
@@ -11,10 +11,10 @@ AD=HERE+'/'; SCR=os.environ.get('SCR',AD+'scr'); ICON=os.environ.get('ICON',AD+'
 W,H,SPP,OUT,FROM,UPTO,ST=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],*map(int,sys.argv[5:8]); os.makedirs(OUT,exist_ok=True)
 s=reset(W,H,SPP); ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); sm=lambda u:(lambda u:u*u*u*(u*(u*6-15)+10))(np.clip(u,0,1)); fr=lambda v:v-np.floor(v)
 # ---- times, the film's own seconds. The app was filmed by the same ones (screens.js), from CLIP on
-LAND=2.6; CLIP,CLAST=2.3,971; RUN1=(2.75,6.1); SWEEP=6.95; ASKED=7.7; BALL=8.1; SAID=11.75; LOG=14.5; BACK=14.9; RUN2=(15.9,18.4); WHOLE=18.8; F1,FULL=982/1970,1629/1970; M0=19.3; MON=20.55; A0=23.55; BALL2=24.65; K0=30.45; NUM=31.85; LIFT=34.1; BIG=38.5
+LAND=2.6; CLIP,CLAST=2.3,1004; RUN1=(2.75,6.1); SWEEP=6.95; ASKED=7.7; BALL=8.1; SAID=11.75; PRESS=14.5; LOG=15.35; BACK=15.6; ADD=((17.75,18.55,336),(18.65,19.25,251),(19.35,19.65,60)); WHOLE=19.85; F1,FULL=982/1970,1629/1970; M0=20.4; MON=21.65; A0=24.65; BALL2=25.75; K0=31.55; NUM=32.95; LIFT=35.2; BIG=39.6
 def on_(R,t): u=np.clip((np.asarray(t,float)-R[0])/(R[1]-R[0]),0,1); return .35*u+.65*u*u*(3-2*u)
 def head1(t): return F1*on_(RUN1,t)
-def head2(t): return F1+(FULL-F1)*on_(RUN2,t)
+def head2(t): return F1+sum(on_((a,b),t)*k for a,b,k in ADD)/1970
 # ---- the phone, lying on its back
 def mt(name,col,me,ro,spec=.5):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*lin(col),1); b.inputs['Metallic'].default_value=me or 0; b.inputs['Roughness'].default_value=ro if ro is not None else .5; b.inputs['Specular IOR Level'].default_value=spec; return m
@@ -59,7 +59,7 @@ def glass(name,base,tint,dens):
 ho=shape(3,6,21,34.); ho.scale=(HS,)*3; ho.data.materials.append(glass('amber',(1,.70,.44),(1,.47,.17),1.15)); ho.rotation_mode='AXIS_ANGLE'
 # ---- the sand: the same grains from the ring to the icon
 r=np.random.default_rng(12); Q_=float(os.environ.get('NQ',1)); NR,NX=int(30000*Q_),int(34000*Q_); N=NR+NX; ring=np.arange(N)<NR
-th=np.sort(r.random(NR))*FULL; one=th<=F1; V1,V2=.52,1.15; q1=np.linspace(*RUN1,900); q2=np.linspace(*RUN2,900); jt=.10*r.random(NR)
+th=np.sort(r.random(NR))*FULL; one=th<=F1; V1,V2=.52,1.7; q1=np.linspace(*RUN1,900); q2=np.linspace(ADD[0][0],ADD[-1][1],900); jt=.10*r.random(NR)
 tl=np.where(one,np.interp(th,head1(q1),q1)-th/V1,np.interp(th,head2(q2),q2)-th/V2)-jt; VV=np.where(one,V1,V2)      # when each lands, so that it gets to its place as the ring does
 lat=np.clip(r.normal(size=NR)*.50,-1.5,1.5); HWD=.0125; pile=np.clip(1-np.abs(lat)/1.35,0,1)*.0092*np.sqrt(r.random(NR)); spill=r.random(NR)<.028; sp_=r.normal(size=(NR,2))*np.array([.055,.045]); fx=r.normal(size=NR)*.0042; fy=r.normal(size=NR)*.0042; hop=r.random(NR)**5*.011+.001; hf=r.uniform(9,22,NR); hp=r.uniform(0,6.28,NR); FT=.62; ZF=1.75
 def polar(a,ro): return np.stack([RC[0]+ro*np.sin(2*np.pi*a),RC[1]+ro*np.cos(2*np.pi*a)],1)
@@ -96,17 +96,17 @@ def leg(A,B,t,s_,d_,mid,turn=0,c=(0,0),nz=None):
     return (p if nz is None else p+np.sin(np.pi*k)*nz),e
 g4=np.random.default_rng(44); RING=pour(M0)[0]; nz4=g4.normal(size=(NR,3))*.024
 # the month: a bar for every day, as tall as the app draws it, then stood up out of the glass on its foot
-XB=(54.5+11.667*np.arange(28))/402-.5; YB=(.5-428/870)*2.163; im_=frame(20.55+.2); hh_,ww_=im_.shape
+XB=(54.5+11.667*np.arange(28))/402-.5; YB=(.5-428/870)*2.163; im_=frame(21.65+.2); hh_,ww_=im_.shape
 def top(b): c=int((54.5+11.667*b)/402*ww_); w=im_[int(hh_*250/870):int(hh_*425/870),c-2:c+3].max(1); return int(np.argmax(w>110))/hh_*870+250
-im_=frame(22.0) if False else im_; HB=np.array([(428-top(b))/870*2.163 for b in range(28)]); BAR=g4.choice(28,size=NR,p=HB/HB.sum()); fb=g4.random(NR)**.9; xb=XB[BAR]+g4.normal(size=NR)*.0036; zb=g4.normal(size=NR)*.0036
-def bars(t): a=math.radians(50)*float(sm((t-20.35)/1.7)); L=fb*HB[BAR]*(1-.10*float(sm((t-20.35)/1.7))); return np.column_stack([xb,YB+L*math.cos(a)-zb*math.sin(a),GZ+.004+L*math.sin(a)+np.abs(zb)*math.cos(a)])
-l1=20.30+.95*BAR/27+.22*g4.random(NR); d1_=g4.uniform(.80,1.15,NR); s1=np.maximum(l1-d1_,M0+.02+.25*g4.random(NR)); d1_=l1-s1; m1=np.column_stack([RING[:,0]*.5+xb*.6,RING[:,1]*.5+.12+g4.normal(size=NR)*.05,GZ+.62+.20*g4.random(NR)])
+HB=np.array([(428-top(b))/870*2.163 for b in range(28)]); BAR=g4.choice(28,size=NR,p=HB/HB.sum()); fb=g4.random(NR)**.9; xb=XB[BAR]+g4.normal(size=NR)*.0036; zb=g4.normal(size=NR)*.0036
+def bars(t): a=math.radians(50)*float(sm((t-21.45)/1.7)); L=fb*HB[BAR]*(1-.10*float(sm((t-21.45)/1.7))); return np.column_stack([xb,YB+L*math.cos(a)-zb*math.sin(a),GZ+.004+L*math.sin(a)+np.abs(zb)*math.cos(a)])
+l1=21.4+.95*BAR/27+.22*g4.random(NR); d1_=g4.uniform(.80,1.15,NR); s1=np.maximum(l1-d1_,M0+.02+.25*g4.random(NR)); d1_=l1-s1; m1=np.column_stack([RING[:,0]*.5+xb*.6,RING[:,1]*.5+.12+g4.normal(size=NR)*.05,GZ+.62+.20*g4.random(NR)])
 # the question: all of them into the ball again
 def lit_(t,y0,y1,lo=58): g=frame(t).copy(); h,w=g.shape; g[:int(h*y0)]=0; g[int(h*y1):]=0; j=np.flatnonzero(g>lo); j=j[g4.integers(len(j),size=NR)]; y,x=np.divmod(j,w); return np.stack([(x+g4.random(NR))/w-.5,(.5-(y+g4.random(NR))/h)*2.163],1)
 B2=lit_(BALL2+.5,.27,.73); dm2=.20*np.sqrt(np.clip(1-(np.hypot(*B2.T)/.43)**2,0,1)); s3=A0+.42*g4.random(NR)+.18*BAR/27; l3=BALL2+.10+.45*g4.random(NR)**.8; B1=bars(A0); m3=np.column_stack([B1[:,0]*.45,(B1[:,1]-.2)*.35+.10,GZ+.42+.16*g4.random(NR)]); SK2=np.clip(ss(.05,-.36,B2[:,1]),0,1)*.85
 # the streak: what the ball had in it, up into a solid 28
-B3=lit_(30.1,.13,.50); T3=np.column_stack([B3,np.full(NR,GZ+.003)])
-def solid(p,HG,TH):
+B3=lit_(31.2,.13,.50); T3=np.column_stack([B3,np.full(NR,GZ+.003)])
+def solid(p,HG,TH,NR=NR):
     im=np.asarray(PI.open(p).getchannel('A')).astype(np.float32)/255>.5; ys,xs=np.where(im); im=np.pad(im[ys.min():ys.max()+1,xs.min():xs.max()+1],6); h,w=im.shape; k=HG/(h-12); dt=edt(im); edge=(dt>0)&(dt<=1.5); gy,gx=np.gradient(dt); u=g4.random(NR); Q=np.zeros((NR,3))
     def pick(mask,n): j=np.flatnonzero(mask); j=j[g4.integers(len(j),size=n)]; y,x=np.divmod(j,w); return y,x
     f=u<.46; y,x=pick(im,int(f.sum())); d=dt[y,x]*k; Q[f]=np.stack([(x+g4.random(len(x))-w/2)*k,(h/2-y-g4.random(len(x)))*k,TH/2-.008*np.clip(1-d/.010,0,1)**2+g4.normal(size=len(x))*.0010],1)
@@ -124,6 +124,24 @@ def late(t):
         if t>=A0-.05: Q,e3=leg(bars(t),np.column_stack([B2,GZ+.004+dm2]),t,s3,l3-s3,m3,1.6,(0,.05),nz4*.8); P=np.where((e3>0)[:,None],Q,P); e=e3; SPV[0]=SPV[0]+e3; sink=np.clip((t-l3)/.45,0,1); P[:,2]-=dm2*sink**1.5; v=1-ss(.45,1.,sink)
         return P,v,np.where(v>0,5,0),e
     P,e=leg(T3,streak(t),t,s4,l4-s4,m4,-1.1,(0,.2),nz4*.8); SPV[0]=e; v=ss(0,.35,t-K0-.25*hp/6.28); return P,v,np.where(v>0,6,0),e
+# the dinner, logged: each food comes up off its own line on the list and is what it was worth, in solid sand over the ring, and then runs down into it
+SH=np.cumsum([0]+[k for _,_,k in ADD])/1970+F1; b2=np.flatnonzero(~one); EX=[int(q*Q_) for q in (7600,8200,7600)]; ID=np.concatenate([b2,NR+np.arange(sum(EX))]); BK=np.concatenate([np.clip(np.searchsorted(SH,th[b2])-1,0,2),np.repeat([0,1,2],EX)]); FT2=.55; nI=len(ID); isR=ID<NR
+TL2=np.concatenate([tl[b2],np.zeros(sum(EX))]); LOC=np.zeros((nI,3)); ROWZ=np.zeros((nI,3)); im_=frame(PRESS-.1); hh_,ww_=im_.shape
+for k_,(nm,y0,y1) in enumerate((('n336',216,262),('n251',277,323),('n60',338,384))):
+    j=np.flatnonzero(BK==k_); w=TL2[j[isR[j]]]; lo,hi=np.percentile(w,2),np.percentile(w,97); x_=j[~isR[j]]; TL2[x_]=lo+(hi-lo)*(np.arange(len(x_))+g4.random(len(x_)))/len(x_); q=solid(f'{HERE}/lay/{nm}.png',.135,.034,len(j)); q=q[np.argsort(q[:,1]+g4.normal(size=len(q))*.012)]; LOC[j[np.argsort(TL2[j])]]=q
+    g=im_[int(hh_*y0/870):int(hh_*y1/870)]; c_=np.flatnonzero(g>120); c_=c_[g4.integers(len(c_),size=len(j))]; y,x=np.divmod(c_,ww_); ROWZ[j]=np.column_stack([(x+g4.random(len(j)))/ww_-.5,(.5-(y+g4.random(len(j))+int(hh_*y0/870))/hh_)*2.163,np.full(len(j),GZ+.002)])
+UPV=np.array([0,math.sin(math.radians(50)),math.cos(math.radians(50))]); NOV=np.array([0,-UPV[2],UPV[1]]); LAST=[float(np.percentile(TL2[BK==k_],98))-FT2 for k_ in range(3)]; TOP3=np.array([TOP[0],TOP[1],GZ])
+ls_=PRESS+.16+.20*BK+.24*g4.random(nI); la_=ls_+.80+.28*g4.random(nI); fn=g4.normal(size=(nI,2))*.0042; wb=g4.normal(size=(nI,3))*.030
+def num_(tt):
+    """where each grain of the three numbers is at its own time: they come down one place as the one below runs out"""
+    sl=np.zeros(nI)
+    for j in range(2): sl+=(BK>j)*(1-ss(LAST[j]-.30,LAST[j]+.22,tt))
+    a=-.20+.16*np.sin((tt-15.4)*.55+BK*.5); x=LOC[:,0]*np.cos(a)+LOC[:,2]*np.sin(a); z=-LOC[:,0]*np.sin(a)+LOC[:,2]*np.cos(a); return TOP3+np.outer(.205+.182*sl+.006*np.sin(tt*1.5+BK)+LOC[:,1],UPV)+np.outer(z,NOV)+np.outer(x,[1,0,0])
+def logged(t,P,v,S):
+    if not PRESS<t<=M0: return
+    t0=TL2-FT2; e=sm((t-ls_)/(la_-ls_))[:,None]; T_=num_(np.minimum(t,t0)); md=np.column_stack([ROWZ[:,0]*.35+wb[:,0]*3.4,ROWZ[:,1]*.55+.30+wb[:,1]*1.6,GZ+.36+wb[:,2]*2.2]); p=(1-e)**2*ROWZ+2*e*(1-e)*md+e*e*T_+np.sin(np.pi*e)*wb
+    u=np.clip((t-t0)/FT2,0,1); k=(1-(1-np.clip(u*1.25,0,1))**2.4)[:,None]; f=t>t0; q=np.column_stack([T_[:,0:1]*(1-k)+(TOP[0]+fn[:,0:1])*k,T_[:,1:2]*(1-k)+(TOP[1]+fn[:,1:2])*k,T_[:,2]+(GZ+.006-T_[:,2])*(.25*u+.75*u*u)]); p=np.where(f[:,None],q,p)
+    on=np.where(isR,t<TL2,True); i=ID[on]; P[i]=p[on]; v[i]=(ss(-.10,.04,t-ls_)*np.where(isR,1,1-ss(-.02,.07,t-TL2)))[on]; S[i]=7
 S0=np.zeros((N,3)); S0[:NR]=late(LIFT)[0]
 sa=r.integers(5,size=N); A=np.array([(-1.7,-1.3,1.0),(1.65,-1.0,1.3),(1.75,1.5,1.15),(-1.7,1.85,1.5),(-.3,-1.95,1.9)]); BB=np.array([(.35,-.65,2.25),(.55,.75,2.35),(-.45,1.05,1.7),(-.75,.2,2.3),(-.65,-.05,2.55)]); S0[~ring]=A[sa][~ring]+r.normal(size=((~ring).sum(),3))*np.array([.055,.055,.06])
 MM=BB[sa]+r.normal(size=(N,3))*.022; MM[:NR]=S0[:NR]*np.array([1.5,1.2,1.])+np.array([-.28,.06,.85])+r.normal(size=(NR,3))*.05
@@ -134,7 +152,7 @@ szR=r.uniform(.0009,.0021,N)*np.where(r.random(N)<.06,1.45,1); szI=r.uniform(.00
 kd=r.random(N)[:,None]; OWN=np.where(kd<.72,np.array([.95,.86,.71])*r.uniform(.40,1.10,(N,1)),np.where(kd<.92,np.array([1,.38,.13])*r.uniform(.5,1.1,(N,1)),np.array([.34,.16,.08])*r.uniform(.4,1.,(N,1))))
 def where(t):
     e=np.zeros(N)
-    if t<=LIFT: P=S0.copy(); P[:NR],v,S,k=(early if t<=M0 else late)(t); vis=np.zeros(N); vis[:NR]=v; st_=np.zeros(N,int); st_[:NR]=S; e[:NR]=k; return P,e,vis,st_
+    if t<=LIFT: P=S0.copy(); P[:NR],v,S,k=(early if t<=M0 else late)(t); vis=np.zeros(N); vis[:NR]=v; st_=np.zeros(N,int); st_[:NR]=S; e[:NR]=k; logged(t,P,vis,st_); return P,e,vis,st_
     u=np.clip((t-go)/dur,0,1); e=sm(u)*.55+.45*(u*u*(3-2*u)); k=e[:,None]; p=(1-k)**2*S0+2*k*(1-k)*MM+k*k*QI; env=np.sin(np.pi*k)**1.2; a=t_[:,None]+5.2*k; p=p+env*rho[:,None]*np.concatenate([np.cos(a),np.sin(a),.8*np.sin(a*1.3+1)],1)+env*.030*np.sin(ph+np.array([1.1,1.4,.9])*t*1.3+p[:,[1,2,0]]*7)
     tt=max(0,t-(BIG-1.0)); tt=tt**1.4*1.1 if tt<1.6 else 1.6**1.4*1.1+(tt-1.6)*1.55*(1-.055*(tt-1.6)); p[loose]+=ld[loose]*tt*e[loose][:,None]; return p,e,np.where(ring,1,np.clip(e/.13,0,1)**1.5),np.full(N,9)
 def linear(id_):
@@ -189,25 +207,27 @@ CK=[(-.6,( .000, .624, .000), .0235, 3,-30),
     ( 9.9,( .000, .015, .000),1.4200,61,  2),
     (11.6,( .000, .030, .000),1.2500,68, -5),
     (12.6,( .000, .330, .000),1.4000,69, -7),
-    (13.5,( .000, .340, .000),1.3500,66, -6),
-    (14.5,( .004, .335, .000),1.2700,60, -2),
-    (15.5,( .012, .350, .010),1.0800,47,  8),
-    (16.6,( .025, .370, .020), .8600,37, 14),
-    (17.6,( .000, .310, .000), .9600,52, -4),
-    (18.6,( .000, .310, .000),1.1600,75, -2),
-    (19.4,( .000, .325, .000),1.1500,76,  0),
-    (20.7,( .000, .260, .050),1.3200,56,-15),
-    (22.1,( .012, .260, .060),1.3300,51, -4),
-    (23.4,( .012, .240, .040),1.3700,55,  5),
-    (24.7,( .004, .080, .015),1.4300,61,  2),
-    (27.4,( .000, .030, .000),1.2800,67, -2),
-    (28.8,( .000, .140, .000),1.4000,70,  0),
-    (30.2,( .000, .170, .000),1.3400,70,  3),
-    (31.9,( .000, .085, .060),1.3000,54, 11),
-    (33.3,( .000, .090, .070),1.2200,51, -3),
-    (34.4,( .000, .110, .080),1.2200,54, -9),(35.5,(0,.14,.09),1.22,56,-9)]
+    (13.4,( .000, .200, .000),1.6200,69, -5),
+    (14.3,( .000, .030, .000),1.9000,71, -2),
+    (15.1,( .000, .090, .030),1.8800,65,  2),
+    (15.8,( .000, .310, .080),1.6600,55,  4),
+    (16.7,( .000, .480, .120),1.3600,50,  2),
+    (18.3,( .000, .460, .090),1.2900,50, -3),
+    (19.4,( .000, .385, .040),1.2600,59, -3),
+    (20.0,( .000, .325, .000),1.1900,71, -1),
+    (20.5,( .000, .325, .000),1.1500,76,  0),
+    (21.8,( .000, .260, .050),1.3200,56,-15),
+    (23.2,( .012, .260, .060),1.3300,51, -4),
+    (24.5,( .012, .240, .040),1.3700,55,  5),
+    (25.8,( .004, .080, .015),1.4300,61,  2),
+    (28.5,( .000, .030, .000),1.2800,67, -2),
+    (29.9,( .000, .140, .000),1.4000,70,  0),
+    (31.3,( .000, .170, .000),1.3400,70,  3),
+    (33,( .000, .085, .060),1.3000,54, 11),
+    (34.4,( .000, .090, .070),1.2200,51, -3),
+    (35.5,( .000, .110, .080),1.2200,54, -9),(36.6,(0,.14,.09),1.22,56,-9)]
 KT=[k[0] for k in CK]; CA=Aki(KT,np.array([k[1] for k in CK]),method='makima'); CD=Aki(KT,np.log([k[2] for k in CK]),method='makima'); CE=Aki(KT,np.array([k[3:] for k in CK],float),method='makima')
-HITS=(LAND,LOG,WHOLE,NUM)
+HITS=(LAND,PRESS,WHOLE,NUM)
 def view(t):
     q=min(t,LIFT+1.0); A=np.array(CA(q)); d=math.exp(float(CD(q))); el,az=np.radians(CE(q)); hw=1-float(ss(1.9,2.6,t)); hz=hero(min(t,LAND)); A=hz*hw+(A+np.array([0,0,GZ]))*(1-hw); P=A+d*np.array([math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)]); F=A.copy()
     if t<LAND+.5: F=F*(1-hw)+hz*hw
@@ -228,41 +248,41 @@ def pose(t,f):
     dt=1/30; was=None
     for fr_,tt in ((0,t-dt),(2,t+dt)):
         P,A,_,_=view(tt); q=rotq(P,A); q=-q if was is not None and was.dot(q)<0 else q; was=q.copy(); cam.location=P; cam.rotation_quaternion=q; cam.keyframe_insert('location',frame=fr_); cam.keyframe_insert('rotation_quaternion',frame=fr_); ho.location=hero(tt); ho.rotation_axis_angle=(.50*tt+2.0+(3.2*(min(tt,LAND+.9)-LAND) if tt>LAND else 0),.25,.9,.2); ho.keyframe_insert('location',frame=fr_); ho.keyframe_insert('rotation_axis_angle',frame=fr_)
-    linear(cam); linear(ho); P,A,F,d_=view(t); ax=(A-P)/np.linalg.norm(A-P); d=max(.02,float(np.dot(F-P,ax))); read_=ss(8.4,9.0,t)*(1-ss(15.0,15.5,t))+ss(20.0,20.7,t)*(1-ss(30.5,31.1,t)); c.dof.focus_distance=d; c.dof.aperture_fstop=c.lens/1000/min(.0135-.006*float(read_),.030*d)
+    linear(cam); linear(ho); P,A,F,d_=view(t); ax=(A-P)/np.linalg.norm(A-P); d=max(.02,float(np.dot(F-P,ax))); read_=ss(8.4,9.0,t)*(1-ss(15.9,16.5,t))+ss(21.1,21.8,t)*(1-ss(31.6,32.2,t)); c.dof.focus_distance=d; c.dof.aperture_fstop=c.lens/1000/min(.0135-.006*float(read_),.030*d)
     ho.hide_render=t>LAND+1.15; ho.scale=(HS*(1-.98*float(ss(LAND+.75,LAND+1.12,t))),)*3
     p,e,vis,sn=where(t); sp=e.copy(); sp[:NR]=SPV[0] if M0<t<=LIFT else e[:NR]; a_,_,_,sa_=where(t-dt); b_,_,_,sb_=where(t+dt); bad=(sa_!=sb_)|(sa_==0); a_=np.where(bad[:,None],p,a_); b_=np.where(bad[:,None],p,b_); dc=np.linalg.norm(p-P,axis=1)
     if t<=LIFT: sz=szR*vis*(1+.55*np.sin(np.pi*np.clip(e,0,1)))*(1+.30*float(ss(K0,K0+.4,t)))
     else: k=np.where(ring,np.clip(e/.55,0,1),1); sz=(szR*1.30*(1-k)+szI*k)*vis*np.where(ring&(e<.05),1,np.clip((dc-.28)/.50,0,1))
     if t>BIG+.42: sz=szI*np.where(loose,1.15,0)
-    kc=(np.clip((e-.55)/.45,0,1)**2.2)[:,None]; hot=float(ss(BIG-.9,BIG,t)); pu=math.exp(-max(0,t-WHOLE)*2.4)*float(ss(WHOLE-.1,WHOLE+.05,t)); base=np.where(ring,.012+.07*pu+.20*np.sin(np.pi*np.clip(e*1.6,0,1))*(t>LIFT)+GLOW(t,e),.07+.30*np.clip(1-e*5,0,1)); fl=np.zeros(N); fl[:NR]=(sn[:NR]==1)*.12; heat=np.where(isM,.10,.55)*hot*(e>.999)+(base+fl)*(1-hot)
+    kc=(np.clip((e-.55)/.45,0,1)**2.2)[:,None]; hot=float(ss(BIG-.9,BIG,t)); pu=math.exp(-max(0,t-WHOLE)*2.4)*float(ss(WHOLE-.1,WHOLE+.05,t)); base=np.where(ring|(t<=LIFT),.012+.07*pu+.20*np.sin(np.pi*np.clip(e*1.6,0,1))*(t>LIFT)+GLOW(t,e),.07+.30*np.clip(1-e*5,0,1)); fl=np.zeros(N); fl[:NR]=(sn[:NR]==1)*.12; heat=np.where(isM,.10,.55)*hot*(e>.999)+(base+fl)*(1-hot)
     C=OWN*(1-kc)+CI*kc
     if M0<t<=LIFT: C=OWN.copy(); w=(.80*fb**1.5*np.clip((np.clip(sp[:NR]-1,0,1)-.6)/.4,0,1)*(1-np.clip(np.clip(sp[:NR]-2,0,1)*2.5,0,1)))[:,None]; C[:NR]=OWN[:NR]*(1-w)+np.array([1,.36,.11])*(.55+.65*kd[:NR])*w      # the bars go to ember at their tops, as the app's do
     if t<LOG: C=OWN.copy(); w=(np.clip(e[:NR],0,1)**2*SK)[:,None]; C[:NR]=OWN[:NR]*(1-w)+np.array([1,.42,.15])*(.6+.6*kd[:NR])*w
     if A0<t<K0-.05: w=(np.clip(e[:NR],0,1)**2*SK2)[:,None]; C[:NR]=C[:NR]*(1-w)+np.array([1,.42,.15])*(.6+.6*kd[:NR])*w
-    SAND.hide_render=bool(t<RUN1[0]-FT-.2 or BALL+1.2<t<BACK-.05 or BALL2+1.2<t<K0-.02); sand(a_,b_,sz,col=np.column_stack([C,np.ones(N)]),heat=heat,rot=rot+spin*(np.where(ring,np.clip(t-LIFT,0,None)+(sp*1.5 if t<LIFT else 1.5*(1-np.clip((t-LIFT)*2,0,1))),t))[:,None])
+    SAND.hide_render=bool(t<RUN1[0]-FT-.2 or BALL+1.2<t<PRESS or BALL2+1.2<t<K0-.02); sand(a_,b_,sz,col=np.column_stack([C,np.ones(N)]),heat=heat,rot=rot+spin*(np.where(ring|(t<=LIFT),np.clip(t-LIFT,0,None)+(sp*1.5 if t<LIFT else 1.5*(1-np.clip((t-LIFT)*2,0,1))),t))[:,None])
     FO.hide_render=bool(t>TT.max()+.3 or t<.3)
     if not FO.hide_render: q=falling(t); dc=np.linalg.norm(q-P,axis=1); fall(falling(t-dt),falling(t+dt),FS*np.clip((dc-.05)/.12,0,1)*(1-np.clip((t-TT)/.10,0,1))*float(ss(.4,1.5,t)),heat=np.full(NF,.05)+.07*np.exp(-((q[:,2]-GZ)/.02)**2))
     q=MP+MV*t; air(MP+MV*(t-dt),MP+MV*(t+dt),MS*np.clip((np.linalg.norm(q-P,axis=1)-.010)/.02,0,1)*np.where(np.arange(len(MS))<NM,float(ss(1.2,2.4,t)),1-float(ss(2.7,4.0,t))),heat=np.full(len(MS),.03))
     # ---- what is on the glass
-    i=int(np.clip(math.floor((t-CLIP)*30+1e-6),0,CLAST)); on_off=lambda a,b,c,d:float(ss(a,b,t))*(1-float(ss(c,d,t))); lit=on_off(LAND,LAND+.30,SWEEP-.05,SWEEP+.40) if t<ASKED else on_off(BALL-.10,BALL+.60,M0+.05,M0+.50) if t<19.83 else on_off(20.05,20.8,23.25,23.7) if t<23.73 else on_off(24.55,25.2,30.3,30.8) if t<30.83 else on_off(31.3,32.1,LIFT+.4,LIFT+1.6); ft=-9; mid=(0,0); woke=9
+    i=int(np.clip(math.floor((t-CLIP)*30+1e-6),0,CLAST)); on_off=lambda a,b,c,d:float(ss(a,b,t))*(1-float(ss(c,d,t))); lit=on_off(LAND,LAND+.30,SWEEP-.05,SWEEP+.40) if t<ASKED else on_off(BALL-.10,BALL+.60,LOG-.22,LOG+.03) if t<LOG+.04 else on_off(LOG+.12,LOG+.70,M0+.05,M0+.50) if t<20.93 else on_off(21.15,21.9,24.35,24.8) if t<24.83 else on_off(25.65,26.3,31.4,31.9) if t<31.93 else on_off(32.4,33.2,LIFT+.4,LIFT+1.6); ft=-9; mid=(0,0); woke=9
     if t<ASKED: mid=tuple(TOP); woke=float(np.interp(t,[LAND,LAND+.5,LAND+1.6,LAND+2.9],[.04,.30,.85,2.6])); a,e_,so,fo,ga=90,.60+.36*float(ss(5.2,6.4,t)),.42,.06,1.45; ft=-1.3+1.33*(1-float(ss(5.0,6.3,t)))      # the ring, as far as today has got
     elif t<SAID+.10: a,e_,so,fo,ga=78,2.4,.6,.10,1.55; woke=float(np.interp(t,[BALL-.1,BALL+.5,BALL+1.1],[.12,.50,2.2]))      # the ball
-    elif t<LOG: a,e_,so,fo,ga=78,-.95+1.65*float(ss(SAID+.15,SAID+1.55,t)),.60,.10,1.45                                          # the list
-    elif t>=19.83:      # the month, the ball and its answer, and the streak: each lit where there is something to read
-        a,e_,so,fo,ga=90,1.8,.4,.10,1.45; ft=-.11 if t<23.73 else -.62 if t<30.83 else -.36
-        if 23.73<=t<30.83: a,ga=78,1.55; e_=2.4; so=.6; woke=float(np.interp(t,[BALL2-.1,BALL2+.5,BALL2+1.1],[.12,.50,2.2]))
-        if t>=30.83: e_,so,ga=.66,.22,1.30
-    else: k=float(ss(LOG,LOG+.7,t)); a,e_,so,fo,ga=78+12*k,.70-.10*k+.40*float(ss(17.3,18.8,t)),.60-.18*k,.10-.04*k,1.45; ft=-1.3+1.33*float(ss(14.6,15.25,t))*(1-float(ss(17.0,18.4,t)))      # the shadow comes round, it never jumps
+    elif t<LOG+.04: mid=(0,(.5-755/870)*2.163); a,e_,so,fo,ga=78,-.95+1.65*float(ss(SAID+.15,SAID+1.55,t)),.60,.10,1.45                                          # the list
+    elif t>=20.93:      # the month, the ball and its answer, and the streak: each lit where there is something to read
+        a,e_,so,fo,ga=90,1.8,.4,.10,1.45; ft=-.11 if t<24.83 else -.62 if t<31.93 else -.36
+        if 24.83<=t<31.93: a,ga=78,1.55; e_=2.4; so=.6; woke=float(np.interp(t,[BALL2-.1,BALL2+.5,BALL2+1.1],[.12,.50,2.2]))
+        if t>=31.93: e_,so,ga=.66,.22,1.30
+    else: k=float(ss(LOG,LOG+.7,t)); a,e_,so,fo,ga=78+12*k,.70-.10*k+.40*float(ss(18.2,19.7,t)),.60-.18*k,.10-.04*k,1.45; ft=-1.3+1.33*float(ss(16.1,16.9,t))*(1-float(ss(18.9,19.9,t)))      # the shadow comes round, it never jumps
     screen(i,ga*lit,a,e_,so,fo,woke,ft,mid)
-    u=max(0,t-LAND); VAL['rr'].default_value=.02+.62*(1-math.exp(-u*1.9)); VAL['rw'].default_value=.0035+.017*u; VAL['rk'].default_value=.40*math.exp(-u*4.2)*float(ss(LAND-.02,LAND+.03,t))
+    u=max(0,t-LAND) if t<PRESS else t-PRESS; VAL['rr'].default_value=.02+.62*(1-math.exp(-u*1.9)); VAL['rw'].default_value=.0035+.017*u; VAL['rk'].default_value=.40*math.exp(-u*4.2)*float(ss(LAND-.02,LAND+.03,t))*(1 if t<PRESS else 1.3*float(ss(-.01,.04,u))*(t<LOG+.04))
     # ---- lamps: on the first grain, on the phone, on the ring, on the icon
     hz=hero(t); u=float(ss(-.6,3.1,t)); X=(-9+17*u)*kh; on=float(ss(.10,1.2,t)); out=1-float(ss(2.3,LAND+.08,t)); hh=math.exp(-((t-1.3)/.42)**2); y0=10*kh
     for l_,p_,w_ in ((back,(X,y0,(3.2-2.4*u)*kh),(90+3000*on+2400*hh)*out),(halo,(X*.8,.75*y0,(3-2.2*u)*kh),(60+520*on+760*hh)*out),(rim,(X*.35+4.2*kh,3.2*kh,5.2*kh),(110+170*on)*out),(key,(-8*kh,-7*kh,6*kh),(6+70*float(ss(.9,2.1,t)))*out)): l_.location=hz+np.array(p_); aim(l_,tuple(hz)); l_.data.energy=w_*kh*kh*1.25; l_.hide_render=out<=0
     rim.visible_glossy=key.visible_glossy=bool(t<1.8)
     hit_.location=(TOP[0],TOP[1],GZ+.055); aim(hit_,(TOP[0],TOP[1],0)); hit_.data.energy=.16*math.exp(-max(0,t-LAND)*5.5)*float(ss(LAND-.03,LAND+.02,t))
-    k1=float(ss(5.5,6.6,t)); glos=bool(5.5<=t<15.3 or 23.8<=t<31.0); k3=float(ss(23.8,24.7,t))*(1-float(ss(30.3,30.9,t))); strip.visible_glossy=emb.visible_glossy=glos
+    k1=float(ss(5.5,6.6,t)); glos=bool(5.5<=t<15.3 or 24.9<=t<32.1); k3=float(ss(24.9,25.8,t))*(1-float(ss(31.4,32,t))); strip.visible_glossy=emb.visible_glossy=glos
     strip.location=(-2.9+1.5*k1,1.5-1.0*k1,.9); aim(strip,(-.3,0,-.05)); strip.data.energy=(k1*(1-.35*float(ss(10.9,12.4,t)))*(1-float(ss(LOG,LOG+.7,t)))+.8*k3)*95; emb.location=(2.2,1.1-.7*k1,-1.6); aim(emb,(.2,0,0)); emb.data.energy=(k1*(1-.35*float(ss(10.9,12.4,t)))*(1-float(ss(LOG,LOG+.7,t)))+.8*k3)*150
-    d1=float(ss(1.3,2.7,t))*(1-float(ss(BALL-.3,BALL+.6,t))) if t<11 else float(ss(BACK-.1,BACK+.6,t))*(1-float(ss(LIFT+.4,LIFT+2.0,t)))*(1-.6*float(ss(BALL2,BALL2+.8,t))*(1-float(ss(K0,K0+.6,t)))); side.location=(-.95,1.55,.85); aim(side,(0,.42,.04)); side.data.energy=d1*(56+34*pu); low.location=(1.0,-.15,.38); aim(low,(0,.33,.04)); up_=float(ss(20.4,21.4,t))*(1-float(ss(23.3,24.0,t)))+float(ss(31.1,31.9,t))*(1-float(ss(LIFT+.3,LIFT+1.6,t))); low.location=(1.0-.75*up_,-.15-.75*up_,.38+.42*up_); aim(low,(0,.33-.18*up_,.04+.05*up_)); low.data.energy=d1*(2.2+17*up_)
+    d1=float(ss(1.3,2.7,t))*(1-float(ss(BALL-.3,BALL+.6,t))) if t<11 else float(ss(PRESS,PRESS+.6,t))*(1-float(ss(LIFT+.4,LIFT+2.0,t)))*(1-.6*float(ss(BALL2,BALL2+.8,t))*(1-float(ss(K0,K0+.6,t)))); side.location=(-.95,1.55,.85); aim(side,(0,.42,.04)); side.data.energy=d1*(56+34*pu); low.location=(1.0,-.15,.38); aim(low,(0,.33,.04)); up_=.75*float(ss(14.6,15.4,t))*(1-float(ss(18.9,19.7,t)))+float(ss(21.5,22.5,t))*(1-float(ss(24.4,25.1,t)))+float(ss(32.2,33,t))*(1-float(ss(LIFT+.3,LIFT+1.6,t))); low.location=(1.0-.75*up_,-.15-.75*up_,.38+.42*up_); aim(low,(0,.33-.18*up_,.04+.05*up_)); low.data.energy=d1*(2.2+17*up_)
     fill.data.energy=0; w=float(ss(LIFT+.3,LIFT+2.0,t)); fin=float(ss(BIG-2.2,BIG+.2,t))
     if w>0: strip.location=(-1.9+.5*fin,1.7,2.9); aim(strip,(0,.3,1.6)); strip.data.energy=w*(150-93*fin); emb.location=(1.5-.3*fin,-1.1,1.0+.9*fin); aim(emb,(0,.3,1.7)); emb.data.energy=w*(62+63*fin); fill.location=(.9,1.3,3.6); aim(fill,tuple(IC)); fill.data.energy=w*(24-9*fin)
     s.frame_set(1)
