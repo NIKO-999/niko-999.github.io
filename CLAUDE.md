@@ -462,6 +462,10 @@ Single-file apps that share a design system:
   flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
   shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
   still, and its words must not wait on an animation: the page stops them all.
+  THE GLOW BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at
+  the medal's edge and gone before the next one's. As strong as the colour itself, or wide enough to meet its neighbour, it ran
+  together into one flat colour and the medals were lost in it. One plain patch each, never a blur, all of them behind all the
+  medals; `lfDrawer` cuts a shelf by a shape that lets the light out, and `.lf-bfade` fades it out under the way back.
   THE UPDATE SCREEN (`lfForceUpdate`, `.lf-upd`, for an app below `min.json`) is a dark glass card
   with the ember light running round its edge, picked by the owner off nine and then three: the
   website's colours whatever the app wears, no picture to load, one slim Update. It is built into

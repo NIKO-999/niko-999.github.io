@@ -3712,7 +3712,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfColBody .lf-skn { display: flex; justify-content: center; gap: 0; margin: 0 0 26px; } #lfColBody .lf-skn button { display: grid; place-items: center; width: 34px; height: 44px; padding: 0; } #lfColBody .lf-skn i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); transition: transform .3s var(--ease); } #lfColBody .lf-skn [aria-checked="true"] i { transform: scale(1.8); }
 #lfColBody .lf-skn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Badges and medals */
-.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 34px); mask: linear-gradient(transparent, #000 34px); } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; } .bh .lf-coin[class*="rar-"]::before { inset: -4%; opacity: .5; }
+.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 34px); mask: linear-gradient(transparent, #000 34px); } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; } .bh .lf-coin[class*="rar-"]::before { inset: -4%; opacity: .75; }
 .bh em { position: absolute; right: 26px; top: 14px; font-style: normal; font-size: 13.5px; color: var(--dim); } .bh > b { position: relative; display: block; margin-top: 12px; font-size: 22px; font-weight: 650; letter-spacing: -.032em; } .bh > span { position: relative; display: block; margin-top: 5px; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
 .lf-sheet.is-page .lf-bdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; } .lf-sheet.is-page .lf-bdi > b, .lf-sheet.is-page .lf-bdi > span:not(.lf-nkp), .lf-sheet.is-page .lf-bdi > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; }
@@ -3843,7 +3843,12 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfCal #lfSk { min-height: 52px; padding: 0; border-top: 1px solid var(--line); display: grid; align-items: center; } #lfCal .lf-sk-h { width: 100%; } #lfCal .lf-sk-h .lf-sk-w { margin-left: auto; }
 /* EVERY MEDAL ON FRIENDS STANDS IN ITS OWN TIER'S LIGHT, on request, on the list and on a profile. One still patch each: no blur and nothing that moves, so a long list stays smooth */
 #lfFr .fr-bg .lf-coin img, .lf-sheet.fr-prof .lf-coin img { filter: none; } #lfFr #frBoard .fr-bg .lf-coin[class*="rar-"]::before, .lf-sheet.fr-prof .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; inset: -26%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 58%, transparent), color-mix(in srgb, var(--gc) 34%, transparent) 34%, color-mix(in srgb, var(--gc) 11%, transparent) 66%, transparent); -webkit-mask: none; mask: none; filter: none; opacity: 1; animation: none; } #lfFr #frBoard .fr-bg .lf-coin { margin-left: 0; }
-.lf-sheet.is-page .lf-bdg .lf-coin::before { opacity: .72; } .lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
+/* THE LIGHT BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at the medal's own edge and gone before the next one's, or a shelf runs together into one flat colour. Still one plain patch each, with no blur, and all of them behind all of the medals */
+.lf-sheet.is-page .lf-bdg { isolation: isolate; } .lf-sheet.is-page .lf-bcol { position: relative; z-index: 1; }
+.lf-sheet.is-page .lf-bdg .lf-coin[class*="rar-"]::before { z-index: -1; inset: -38%; opacity: 1; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 74%, transparent) 40%, color-mix(in srgb, var(--gc) 62%, transparent) 52%, color-mix(in srgb, var(--gc) 26%, transparent) 68%, color-mix(in srgb, var(--gc) 9%, transparent) 84%, transparent); }
+/* and it fades out under the way back, where it was cut off in a straight line. It comes in as the page's own light leaves (lfBadgeCard) */
+.lf-bfade { display: block; position: sticky; top: 0; z-index: 3; height: 0; opacity: 0; pointer-events: none; } .lf-bfade::before { content: ''; position: absolute; left: -26px; right: -26px; top: -14px; height: 50px; background: linear-gradient(var(--bg) 14px, transparent); }
+.lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
 #lfCal .lf-calf > * { width: 100%; min-width: 0; } #lfCal .lf-calf .lf-calz { display: flex; } #lfCal .lf-calf .lf-rd-key:first-child, #lfCal .lf-calf .lf-rd-key svg { display: none; } #lfCal .lf-calf .lf-rd-key, #lfCal .lf-calf .lf-rd-key b { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); }
 /* your profile, from Friends */
 .fr-hd-b { display: flex; gap: 2px; } #lfFr .fr-hd-b .fr-plus { margin-top: 6px; } #frMeEd { position: relative; margin-right: 0; } #frMeEd .lf-ic { width: 22px; height: 22px; } #frMeEd.is-nk::after { content: ''; position: absolute; right: 7px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--log); }
@@ -6258,7 +6263,9 @@ function lfReduced() { return !!(window.matchMedia && matchMedia('(prefers-reduc
 function lfDrawer(el, open, instant) {
   open = !!open;
   if (el._dr && el._dr.to === open) return;
-  var K = ['height', 'opacity', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom'], z = { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px' }, now = null, full, a;
+  var K = ['height', 'opacity', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom'], z = { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px' }, now = null, full, a, lit = el.classList.contains('lf-bdg');
+  /* a shelf of medals is cut by a shape that lets their light out at the sides: cut square, the glow was gone while it folded and back in one frame */
+  if (lit) { K.push('clipPath'); z.clipPath = 'inset(-32px -32px 0px -32px)'; }
   function look() { var cs = getComputedStyle(el), o = {}; K.forEach(function (k) { o[k] = cs[k]; }); return o; }
   /* turned round half way it goes on from where it is, and never from one end */
   if (el._dr) { now = look(); try { el._dr.a.cancel(); } catch (e) {} el._dr = null; }
@@ -6266,7 +6273,7 @@ function lfDrawer(el, open, instant) {
   if (instant || !el.isConnected || !el.animate || lfReduced()) { el.style.overflow = ''; el.hidden = !open; return; }
   lfRedoN++; if (open) el.hidden = false;
   /* MEASURED WITH THE CLIP ALREADY ON: a clipped box keeps its first child's margin inside it and an open one lets it out, so measured without it everything under a list jumped by that margin on the last frame of opening and again on the first of closing (Weekly set targets, reported as glitchy) */
-  el.style.overflow = 'hidden'; full = look(); full.opacity = 1;
+  if (!lit) el.style.overflow = 'hidden'; full = look(); full.opacity = 1; if (lit) full.clipPath = 'inset(-32px -32px -32px -32px)';
   a = el.animate([now || (open ? z : full), open ? full : z], { duration: open ? 440 : 360, easing: 'cubic-bezier(.32, .72, .1, 1)', fill: open ? 'none' : 'forwards' });
   el._dr = { a: a, to: open };
   a.onfinish = function () { el._dr = null; el.style.overflow = ''; if (!open) { el.hidden = true; try { a.cancel(); } catch (e) {} } };
@@ -24677,6 +24684,8 @@ function lfOnlyBtn() {
 function lfBadgeCard() {
   var all = lfBadges().concat(lfXmAll()), got = all.filter(function (x) { return x.d; }).length;
   return lfRow('lfBadges', 'Badges', got + ' of ' + all.length, function (bd) {
+    var fd = el('<i class="lf-bfade" aria-hidden="true"></i>'), fv = 0; bd.appendChild(fd);
+    setTimeout(function () { var sc = bd.closest('.lf-sh-bd'); if (sc) sc.addEventListener('scroll', function () { var v = Math.max(0, Math.min(1, (sc.scrollTop - 70) / 70)); if (v !== fv) fd.style.opacity = fv = v; }, { passive: true }); }, 0);
     var RO = 'mxlheruc', best = all.filter(function (x) { return x.d && RO.indexOf(x.b.r) >= 0; }).sort(function (a, b) { return RO.indexOf(a.b.r) - RO.indexOf(b.b.r) || (a.d < b.d ? 1 : -1); })[0];
     if (best) {
       /* THE BEST ONE YOU HAVE, on the way in, as the mock-up had it. It is the same medal: a press turns it in your hand */
