@@ -110,10 +110,12 @@ def closing(t):
     k=float(sm((t-SHUTUP)/(MET-SHUTUP))); k=k*k*(1.6-.6*k); w=.88+(Z-.88)*k; h=.142+(Z/7-.142)*k; c=RY[DY]+((IC[1]+(3-DY)*Z/7)-RY[DY])*k; z=(GZ+.0012+PILE)*(1-k)+QI[:,2]*k; p=np.column_stack([IU*w,c+(.5-LV)*h,z+.020*math.sin(math.pi*k)]); a=max(0,t-MET+.04); p[:,2]+=hop_*np.exp(-a*3.2)*np.abs(np.sin(hf*a))*(a>0); return p,k
 hop_=g4.random(N)**4*.055+.0012
 SPV=[0]
+# the app's line is under all three, so the lowest goes first and nothing ever passes over anything
+_l=np.array([k[5] for k in KEY])[LK]; _i=LK-np.array([LK[_l==q].min() for q in range(3)])[_l]; _g=(_l==2)&(_i>=4); GOES=np.where(_g,.006*(_i-4),np.array([.40,.24,.14])[_l]+.007*_i)      # growth goes under full, and full after it
 def where(t):
     one=np.ones(N); z0=np.zeros(N); SPV[0]=z0
     if t<SINK: P,v=typed(t); return P,z0,v,np.where(t<LT-FT,0,1)
-    if t<SINK+1.7: a=.012*LK; k=sm((t-SINK-a)/.95)[:,None]; P=LET*(1-k)+TX0*k+np.array([0,0,.10])*np.sin(np.pi*k); SPV[0]=k[:,0]; return P,k[:,0],1-ss(.90,1.12,t-SINK-a),np.full(N,2)      # each letter goes to its own place in the app's line, whole
+    if t<SINK+1.7: k=sm((t-SINK-GOES)/.82)[:,None]; k2=np.where(_g[:,None],sm((t-SINK-GOES-.22)/.60)[:,None],k); P=LET*(1-k)+TX0*k+np.array([0,0,.045])*np.sin(np.pi*k); P[:,0]=(LET*(1-k2)+TX0*k2)[:,0]; SPV[0]=k[:,0]; return P,k[:,0],np.full(N,1-float(ss(1.28,1.62,t-SINK))),np.full(N,2)      # each letter goes to its own place in the app's line, whole
     if t<RISE: return TX0,z0,z0,np.zeros(N)
     if t<OPEN+.2:
         P,e=leg(TX1,BAND,t,s1,l1-s1,m1,0,(0,0),nz*.8); SPV[0]=e; v=ss(-.02,.18,t-s1); Q,e2=leg(BAND,BR,t,s2,d2,m2); k=e2>0; P=np.where(k[:,None],Q,P); v=v*np.where(keep,1,1-ss(.70,1.,e2))*(1-ss(.35,.9,t-s2-d2)); SPV[0]=e+e2; return P,np.where(k,e2,e),v,np.full(N,3)
@@ -233,7 +235,7 @@ def pose(t,f):
     q=MP+MV*t; ov=(1-ss(.62,.85,np.abs(q[:,0])))*(1-ss(1.1,1.4,np.abs(q[:,1]))); air(MP+MV*(t-dt),MP+MV*(t+dt),MS*(1-ov*float(ss(8.0,8.8,t))*(1-float(ss(22.2,23,t))))*np.clip((np.linalg.norm(q-P,axis=1)-.34)/.30,0,1)*float(ss(3,5,t)),heat=np.full(NM,.03))
     # ---- what is on the glass
     i=int(np.clip(math.floor((t-CLIP)*30+1e-6),0,CLAST)); oo=lambda a,b,c,d:float(ss(a,b,t))*(1-float(ss(c,d,t))); woke=9; mid=(0,0); a,e_,so,fo,ga=90,3.,.4,.05,1.45; ft=-9
-    if t<11.88: lit_=.62*oo(8.85,9.6,11.05,11.6); e_,so=.165,.06
+    if t<11.88: lit_=.62*oo(9.12,9.7,11.05,11.6); e_,so=.165,.06
     else: lit_=oo(12.0,12.5,GROW+.1,GROW+1.0); e_,so=.86,.05; a=90
     if ROW0<=t<ROW0+7*ROWS+1.6: e_=.86; ft=float(np.interp(t,[ROW0+.7,ROW0+7*ROWS+1.0],[.50,-1.2]))      # each day is lit as its sand leaves it
     screen(i,ga*lit_,a,e_,so,fo,woke,ft,mid)
