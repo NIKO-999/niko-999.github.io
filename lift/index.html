@@ -9497,7 +9497,7 @@ function lfUnlock(pk, done) {
     if (gone) return; gone = true;
     pk.fresh.forEach(function (o) { if (!o.b.sk) S.bseen[o.b.id] = 1; }); lfSave();
     document.removeEventListener('keydown', key, true);
-    v.classList.add('is-out'); setTimeout(function () { if (show) show.end(); v.remove(); if (!stack.length && !lfCvOpen) document.body.classList.remove('lf-lock'); if (then) then(); if (done) done(); }, 260);
+    v.classList.add('is-out'); setTimeout(function () { if (show) show.end(); v.remove(); if (!stack.length && !lfCvOpen) document.body.classList.remove('lf-lock'); if (then) then(); if (done) done(); lfRtMd = 1; lfRateSoon(); }, 260);
   }
   function key(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
   $('.lf-ul-ok', v).addEventListener('click', function () { close(); });
@@ -9696,7 +9696,7 @@ function lfSummary(w, prs, review) {
   var shr = el('<button type="button" class="lf-btn is-full" id="lfFinShare">Share to story</button>');
   shr.addEventListener('click', function () { lfShareSheet(w, prs); });
   if (review) b.appendChild(shr);
-  var s = lfSheet({ title: review ? w.n : '', body: b, foot: review ? null : [shr, done], full: !review, onClose: review ? null : function () { setTimeout(function () { /* the Christmas medals first, then whatever else is waiting */ if (!skNew.length || document.querySelector('.lf-cv, .lf-ul')) { lfBadgeNew(); return; } var mds = skNew.map(function (id) { return lfXmX(id, w.d); }); lfUnlock({ x: mds[mds.length - 1], fresh: mds }, function () { setTimeout(lfBadgeNew, 200); }); }, 380); setTimeout(lfLvCheck, 900); lfWkHold = 0; setTimeout(lfWeekDoneSoon, 900); if (today().getDay() === 0 || wkDays(monday(today())) >= 7) setTimeout(function () { lfWeekSumSoon(ymd(monday(today()))); }, 1400); } });
+  var s = lfSheet({ title: review ? w.n : '', body: b, foot: review ? null : [shr, done], full: !review, onClose: review ? null : function () { setTimeout(function () { /* the Christmas medals first, then whatever else is waiting */ if (!skNew.length || document.querySelector('.lf-cv, .lf-ul')) { lfBadgeNew(); return; } var mds = skNew.map(function (id) { return lfXmX(id, w.d); }); lfUnlock({ x: mds[mds.length - 1], fresh: mds }, function () { setTimeout(lfBadgeNew, 200); }); }, 380); setTimeout(lfLvCheck, 900); if (S.wo.length >= 5 || lfRtMd) lfRateSoon(); lfRtMd = 0; lfWkHold = 0; setTimeout(lfWeekDoneSoon, 900); if (today().getDay() === 0 || wkDays(monday(today())) >= 7) setTimeout(function () { lfWeekSumSoon(ymd(monday(today()))); }, 1400); } });
   done.addEventListener('click', function () { s.close(); });
   /* the count, eased so it lands rather than stops */
   var n = $('.lf-fin-vol span', b), t0 = 0, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13417,6 +13417,27 @@ function lfNtOff() {
 document.addEventListener('visibilitychange', function () { if (document.hidden || !lfNtGone) return; lfNtGone = 0; lfNtSync(function (ok) { if (ok) { lfToast('Notifications are on'); if (lfSetSub) lfSetSub.draw(); } else lfNtNo(); }); });
 /* the three of them as Settings draws a switch, on the card that asks and in Settings alike */
 function lfNtTiles(g, id, on, press) { [['r', 'clock', 'Rest over', 'When your rest is over'], ['d', 'day', 'Workout days', 'Before you usually train'], ['w', 'bars', 'Your week', 'When your week closes']].forEach(function (x) { g.appendChild(lfSetTile(id + x[0], x[1], x[2], x[3], on[x[0]] ? 'On' : 'Off', !!on[x[0]], function () { press(x[0]); })); }); }
+/* ── A RATING, on request ("a pop up for rating ... maybe when getting a medal"): Apple's own star box, once a medal has been closed, or after a workout from the fifth on for somebody no medal has come to.
+   It is Apple's and never one of ours: a box of our own, or a question first that sends only the pleased ones on, is against its rules. Apple shows it three times a year at most and never says whether it did, so what is kept here is only when it was asked for: once a version, four months apart, never before the third workout. TestFlight never shows it. Nothing is kept with the record: it is about this phone (lift.rate.v1). ── */
+var LF_RT = 'lift.rate.v1', lfRtT = 0, lfRtN = 0, lfRtOk = 0, /* a medal was closed over the summary, which can stay up for as long as anybody likes */ lfRtMd = 0;
+function lfRtDue() {
+  if (!LF_WGT || !LF_WGT.askRate || S.wo.length < 3) return false;
+  var q = null; try { q = JSON.parse(localStorage.getItem(LF_RT)); } catch (e) {}
+  if (!q || typeof q !== 'object' || !(+q.t > 0)) return true;
+  return Math.abs(Date.now() - q.t) > 120 * 864e5 && !(q.v && q.v === lfCaps.version);
+}
+function lfRtQuiet() { return !(document.hidden || sessSheet || stack.length || lfStkOn || lfMsBusy || lfCvOpen || lfNtOn || document.querySelector('#lfOb, #lfHello:not(.is-out), .lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, .lf-xmenu')); }
+/* it waits for everything a finished workout can bring up, and for the screen to have been still for a moment after. A workout begun in the meantime is the end of it */
+function lfRateSoon() {
+  if (!lfRtDue()) return; clearTimeout(lfRtT); lfRtN = lfRtOk = 0;
+  (function go() { lfRtT = setTimeout(function () {
+    if (act || ++lfRtN > 60) return;
+    lfRtOk = lfRtQuiet() ? lfRtOk + 1 : 0;
+    if (lfRtOk < 4) { go(); return; }
+    if (!lfRtDue()) return;
+    LF_WGT.askRate({}).then(function (x) { if (x && x.ok) try { localStorage.setItem(LF_RT, JSON.stringify({ t: Date.now(), v: lfCaps.version || '' })); } catch (e) {} }, function () {});
+  }, 400); })();
+}
 /* once, over Home with nothing else on it, after the start or on the next open */
 function lfNtAsk() {
   if (!lfNtOk() || lfNt.s || lfNtOn || window.__lfNoIntro && !window.__lfNote || !S.setup && !S.wo.length || document.hidden || view !== 'home' || act || sessSheet || stack.length || lfStkOn || $('#lfOb, #lfHello:not(.is-out), .lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, .lf-xmenu')) return false;
@@ -15327,6 +15348,7 @@ var lfSetSub = null, LF_SETI = {
   pals: '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c.5-3.400 2.800-5.200 6-5.200s5.500 1.800 6 5.200M15.500 5.600a3.100 3.100 0 010 5.800M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/>',
   user: '<circle cx="12" cy="8.200" r="3.700"/><path d="M4.800 19.500c.9-3.700 3.700-5.600 7.200-5.600s6.300 1.900 7.200 5.600"/>',
   cloud: '<path d="M7.500 18.500a4.300 4.300 0 01-.5-8.570 5.500 5.500 0 0110.600 1.100 3.750 3.750 0 01-.6 7.470z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>',
+  star: '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>',
   heart: '<path d="M12 19.500S4.500 15 4.500 9.700A3.900 3.900 0 0112 8a3.900 3.900 0 017.500 1.700C19.500 15 12 19.500 12 19.500z"/>'
 };
 function lfSetTile(id, ic, name, full, state, on, press) {
@@ -15599,6 +15621,8 @@ function lfSetFill(bd) {
       S.hk = true; redo('lfHealth'); lfToast('Workouts will be saved to Health');
     }, function () { lfToast('Health is not available here'); });
   }));
+  /* the App Store's own page for writing one, any day */
+  if (LF_WGT && LF_WGT.askRate) g.appendChild(lfSetTile('lfRate', 'star', 'Rate Solva', 'Rate Solva', 'App Store', null, function () { LF_WGT.askRate({ page: true }).then(function (x) { if (!x || !x.ok) lfToast('The App Store did not open'); }, function () { lfToast('The App Store did not open'); }); }));
   /* the makers of the body on the training plans ask to be named, and for the pictures made from it to be shared the same way. One quiet word at the very end, and the line under it when it is pressed */
   var cr = el('<div class="lf-crd"><button type="button" id="lfCredits" aria-expanded="false" aria-controls="lfCredit">Credits</button><p id="lfCredit" hidden>Body pictures made from BodyParts3D, \u00a9 The Database Center for Life Science. Both are shared under <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" target="_blank" rel="noopener">CC Attribution-Share Alike 2.1 Japan</a>.</p></div>');
   $('#lfCredits', cr).addEventListener('click', function (e) { var p = $('#lfCredit', cr), on = p.hidden; p.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (on) p.scrollIntoView({ block: 'nearest' }); });

@@ -478,6 +478,66 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const bad = await openEz({ ez: ['nope', 7, '2026-12-20'], ft: {} }), bz = await bad.pg.evaluate(() => window.__ez.S.ez); await bad.c.close();
     ok('a damaged entry costs itself', bz.join() === '2026-12-20', bz);
   }
+  /* ── A RATING: Apple's own box, asked for once a medal is closed or from the fifth workout on, and never over anything, in a workout, before the third or twice in four months ── */
+  {
+    const D = '2026-12-22', plug = `window.__rate = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => k === 'then' ? undefined : (q) => { if (k === 'askRate') window.__rate.push({ q, open: document.querySelectorAll('.lf-sheet, .lf-ul, .lf-gol').length }); return Promise.resolve(k === 'askRate' ? { ok: window.__rateNo ? false : true } : k === 'caps' ? { health: false, group: false, version: window.__ver || '9.9' } : {}); } }) } };`;
+    const open = async (n, o) => {
+      o = o || {}; const c = await browser.newContext(PHONE); await c.addInitScript(freeze(D + 'T09:00:00')); if (!o.web) await c.addInitScript(plug); if (o.pre) await c.addInitScript(o.pre);
+      const wo = Array.from({ length: n }, (_, i) => { const d = new Date(Date.parse('2026-12-20T12:00:00Z') - (n - 1 - i) * 2 * 864e5).toISOString().slice(0, 10); return { id: 'w' + i, d, n: 'Upper', s: Date.parse(d + 'T18:00:00'), e: Date.parse(d + 'T19:00:00'), x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; });
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.stk.v1', '99'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 6, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }))}); ${o.kept ? `localStorage.setItem('lift.rate.v1', ${JSON.stringify(o.kept)});` : ''} } catch (e) {}`);
+      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route('**/lift/', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('function lfRtDue() {', 'window.__rt = function (s) { return eval(s); };\nfunction lfRtDue() {') }); });
+      const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(1800);
+      /* every medal there already is has been seen, so what comes up is what the test brings up */
+      await pg.evaluate(() => __rt('lfBadges().concat(lfMedals()).forEach(function (x) { if (x.d) S.bseen[x.b.id] = 1; }); lfMsList(); lfSave();'));
+      return { c, pg, asked: () => pg.evaluate(() => window.__rate || []), kept: () => pg.evaluate(() => localStorage.getItem('lift.rate.v1')) };
+    };
+    const medal = (pg) => pg.evaluate(() => { __rt("lfUnlock({ x: { b: BADGE.wo50, d: '2026-12-22' }, fresh: [] })"); }), nice = async (pg) => { await pg.waitForTimeout(500); await pg.click('.lf-ul-ok'); };
+    /* each on a phone of its own, so four go at once */
+    const jobs = [];
+    jobs.push(async () => {
+      const a = await open(3); await medal(a.pg); await a.pg.waitForTimeout(2600); const a0 = (await a.asked()).length; await nice(a.pg); await a.pg.waitForTimeout(700); const a1 = (await a.asked()).length; await a.pg.waitForTimeout(2600); const a2 = await a.asked(), ak = JSON.parse(await a.kept() || '{}');
+      ok('A RATING: not while the medal is up nor as it goes, and once, with nothing else on the screen, when it has gone', a0 === 0 && a1 === 0 && a2.length === 1 && a2[0].open === 0 && !a2[0].q.page && ak.v === '9.9' && ak.t > 0, { a0, a1, a2, ak });
+      await medal(a.pg); await nice(a.pg); await a.pg.waitForTimeout(3000); ok('the next medal does not ask again', (await a.asked()).length === 1, await a.asked()); await a.c.close();
+    });
+    const quiet = async (name, n, o, run) => { const q = await open(n, o); await medal(q.pg); if (run) await run(q.pg); else await nice(q.pg); await q.pg.waitForTimeout(3200); const z = await q.asked(); ok(name, z.length === 0, z); return q; };
+    const t0 = Date.parse(D + 'T09:00:00'), kept = (days, v) => JSON.stringify({ t: t0 - days * 864e5, v });
+    jobs.push(async () => {
+      await (await quiet('two workouts is too soon', 2)).c.close();
+    });
+    jobs.push(async () => {
+      await (await quiet('asked three months ago, on an older version: not yet', 9, { kept: kept(90, '9.8') })).c.close();
+    });
+    jobs.push(async () => {
+      await (await quiet('asked half a year ago on this very version: not again', 9, { kept: kept(180, '9.9') })).c.close();
+    });
+    jobs.push(async () => {
+      await (await quiet('the website has no such box and asks for none', 9, { web: 1 })).c.close();
+    });
+    jobs.push(async () => {
+      const st = await quiet('a workout begun straight after the medal is never interrupted', 9, {}, async (pg) => { await nice(pg); await pg.waitForTimeout(400); await pg.evaluate(() => __rt('lfStart(null)')); }); await st.c.close();
+    });
+    jobs.push(async () => {
+      const sh = await quiet('nor is a card opened after it', 9, {}, async (pg) => { await nice(pg); await pg.waitForTimeout(400); await pg.evaluate(() => { __rt("window.__sh = lfSheet({ title: 'x', body: el('<p>x</p>') })"); }); });
+      await sh.pg.evaluate(() => window.__sh.close()); await sh.pg.waitForTimeout(3000); ok('and it comes once that is shut', (await sh.asked()).length === 1, await sh.asked()); await sh.c.close();
+    });
+    for (const [w, k] of [['a new version, five months on', kept(150, '9.8')], ['a damaged note', '{"t":"x"'], ['a note that is not one', '7']]) jobs.push(async () => { const q = await open(9, { kept: k }); await medal(q.pg); await nice(q.pg); await q.pg.waitForTimeout(3000); const z = await q.asked(); ok(w + ' asks', z.length === 1, z); await q.c.close(); });
+    jobs.push(async () => {
+      const no = await open(9, { pre: 'window.__rateNo = 1' }); await medal(no.pg); await nice(no.pg); await no.pg.waitForTimeout(3000); ok('a phone that could not ask is not counted as asked', (await no.asked()).length === 1 && await no.kept() === null, await no.kept()); await no.c.close();
+    });
+    /* a real workout finished with no medal in it: the fourth asks nothing, the fifth does */
+    for (const [n, want] of [[3, 0], [4, 1]]) jobs.push(async () => {
+      const q = await open(n); await q.pg.evaluate(() => { __rt("lfUlPick = function () { return null; }; lfXmEarnKeys = function () { return []; }; lfBadgeNew = function () {}; lfStart(null); lfAddEx('bench'); act.x.forEach(function (e) { e.sets.forEach(function (s) { s.w = 40; s.r = 5; s.ok = 1; }); }); lfFinish();"); });
+      await q.pg.waitForTimeout(4200); const up = (await q.asked()).length; await q.pg.evaluate(() => { __rt('stack.slice().reverse().forEach(function (x) { x.close(); });'); }); for (let i = 0; i < 6; i++) { await q.pg.waitForTimeout(900); await q.pg.evaluate(() => { const m = document.querySelector('.lf-gol:not(.is-out)'); if (m) m.click(); }); } await q.pg.waitForTimeout(2600);
+      const z = await q.asked(); ok(want ? 'with no medal, the fifth workout asks once its summary is shut' : 'and the fourth does not', up === 0 && z.length === want && z.every((x) => x.open === 0), { up, z, n: await q.pg.evaluate(() => __rt('S.wo.length')) }); await q.c.close();
+    });
+    jobs.push(async () => {
+      const se = await open(4); await se.pg.click('button[data-v="you"]'); await se.pg.waitForTimeout(500); await se.pg.evaluate(() => { [...document.querySelectorAll('button')].filter((b) => b.offsetWidth && /^More/.test(b.textContent.trim())).pop().click(); }); await se.pg.waitForTimeout(700);
+      const box = await se.pg.evaluate(() => { const b = document.querySelector('#lfRate'), r = b.getBoundingClientRect(); return { w: r.width, h: r.height, n: b.getAttribute('aria-label') }; }); await se.pg.click('#lfRate'); await se.pg.waitForTimeout(300); const sz = await se.asked();
+      ok('Rate Solva in Settings opens the page for writing one, any day, and does not use up the asking', box.w >= 44 && box.h >= 44 && /^Rate Solva/.test(box.n) && sz.length === 1 && sz[0].q.page === true && await se.kept() === null, { box, sz }); await se.c.close();
+    });
+    await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
+  }
   /* ── NOTIFICATIONS: one card, once, only where the phone can book them; what it books, and Settings turning each off ── */
   {
     const plug = (ok1) => `window.__lfNote = 1; window.__nt = []; window.__rs = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => k === 'then' ? undefined : (q) => { if (k === 'notesSet') window.__nt.push(q); if (k === 'startRest') window.__rs.push(q); return Promise.resolve(k === 'notesSet' ? { ok: ${ok1} } : k === 'caps' ? { health: false, group: false, version: '9.9' } : {}); } }) } };`;
