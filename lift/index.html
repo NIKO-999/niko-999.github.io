@@ -5738,14 +5738,14 @@ function lfSheet(o) {
   var bd = $('.lf-sh-bd', sh);
   if (o.body) bd.appendChild(o.body);
   /* its first line's margin is kept inside it: let out, it was there while the height was moving and gone at both ends, and the card twitched by it */
-  var b0 = bd.firstElementChild; if (b0 && !b0.style.display) b0.classList.add('lf-sh-in');
+  var b0 = bd.firstElementChild;
   var ft = null;
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
   if (o.over && stack.length) scrim.classList.add('is-on');
   if (!/lf-session|is-tut/.test(o.cls || '')) lfSoft(sh, function () { return [bd.firstElementChild, ft]; });
   var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !pg) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q'); if (o.bad) sh.classList.add('is-rm');
   var sky = pg && !gw ? el('<div class="lf-pgsky" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky._y = Math.max(0, Math.min(560, bd.scrollTop)); sky.style.transform = 'translate3d(0,' + -sky._y + 'px,0)'; }, { passive: true }); }
-  lfStir(420); document.body.appendChild(scrim); document.body.appendChild(sh);
+  lfStir(420); document.body.appendChild(scrim); document.body.appendChild(sh); /* a plain one only: one laid out its own way, the cardio ring's, keeps to it */ if (b0 && getComputedStyle(b0).display === 'block') b0.classList.add('lf-sh-in');
   document.body.classList.add('lf-lock');
   var gone = false;
   var api = {
