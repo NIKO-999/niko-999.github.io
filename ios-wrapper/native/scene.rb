@@ -1,8 +1,10 @@
-# The way an app has to start up when it is built with Xcode 27 (Scene/SceneDelegate.swift says why), added to the project `cap add ios` just made. Both apps use this one: Solva's and Solva Food's add-widgets.rb, and the simulated iPhone's popup-check.rb.
+# What Xcode 27 asks of the project `cap add ios` just made: the way an app has to start up (Scene/SceneDelegate.swift says why), and nothing in it for an iPhone older than iOS 15. Both apps use this one: Solva's and Solva Food's add-widgets.rb, and the simulated iPhone's popup-check.rb.
 require 'xcodeproj'
 require 'fileutils'
 
-def start_with_a_scene(proj, app, ios)
+OLDEST = '15.0'
+
+def ready_for_xcode_27(proj, app, ios)
   FileUtils.cp(File.join(__dir__, 'Scene', 'SceneDelegate.swift'), File.join(ios, 'App', 'SceneDelegate.swift'))
   grp = proj.main_group.find_subpath('App', false) || proj.main_group
   app.add_file_references([grp.new_reference('SceneDelegate.swift')])
@@ -18,4 +20,16 @@ def start_with_a_scene(proj, app, ios)
     }] }
   }
   Xcodeproj::Plist.write_to_path(info, plist)
+
+  # Capacitor's own parts say iOS 14, which Xcode 27 no longer builds for and stops at. Both apps have said 15 all along, so no phone is left out by it.
+  pods = File.join(ios, 'Pods', 'Pods.xcodeproj')
+  abort 'no Pods project: this goes after cap sync' unless File.exist?(pods)
+  parts = Xcodeproj::Project.open(pods)
+  [[parts, true], [proj, false]].each do |p, save|
+    (p.build_configurations + p.targets.flat_map(&:build_configurations)).each do |c|
+      v = c.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = OLDEST if v && Gem::Version.new(v) < Gem::Version.new(OLDEST)
+    end
+    p.save if save
+  end
 end

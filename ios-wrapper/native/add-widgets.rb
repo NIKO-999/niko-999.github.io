@@ -46,7 +46,7 @@ File.write(File.join(ios, 'App', 'App.entitlements'), app_entitlements)
 
 proj = Xcodeproj::Project.open(File.join(ios, 'App.xcodeproj'))
 app = proj.targets.find { |t| t.name == 'App' } or abort 'no App target'
-start_with_a_scene(proj, app, ios)
+ready_for_xcode_27(proj, app, ios)
 
 ext = proj.new_target(:app_extension, name, :ios, '16.2', nil, :swift)
 grp = proj.main_group.new_group(name, name)
