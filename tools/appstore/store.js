@@ -1,83 +1,89 @@
-/* THE TEN APP STORE PHOTOS, in one look (SKIN=ember, the default, or gold). One long strip, cut into ten, so the glowing line and the pills run off one photo onto the next.
-     node store.js phones   the gold standard iPhone (tools/iphone) with each screen on it, at its angle
-     node store.js          the photos, at every size in SIZES
-   It wants raw/ from screens.js and faces.js, bar-dark.png from ../ads/bar.js, and watch-front.png and watch-back.png from ../watch/watch.py: see make.sh */
+/* THE TEN APP STORE PHOTOS. Redone on 30 December 2026 off a film of somebody else's being fixed: few words and large, ONE REAL THING
+   coming out of each photo, two grounds turn about, and the last one answering the first. README.md has what each is and why.
+     node store.js phones   the gold standard iPhone (tools/iphone) with the screens on it that need one
+     node store.js          the photos, at every size in SIZES. SIZE=6.9 for one, ONLY=0,1 for some, FAST=1 for a small quick look
+   It wants raw/ from screens.js, faces.js and stickers.js, bar-dark.png from ../ads/bar.js, sand.png and icon.png from sand.py and watch-front.png from ../watch/watch.py: see make.sh.
+   Everything off the app is a piece of the app's own screen (cut), never drawn again. It is black, so it is laid on by its light (screen). */
 const fs = require('fs'), path = require('path'), { execFile } = require('child_process'), { chromium } = require('playwright');
 const DIR = process.env.DIR || '.', RAW = DIR + '/raw', PH = DIR + '/phones', OUT = DIR + '/out', ROOT = path.join(__dirname, '../..');
-const W = 393, H = 854, SIZES = { '6.9': [1320, 2868], '6.3': [1179, 2556] };
-/* THE LOOK: light, the colour, deep, what is written on it, a flat pill's ground and edge, and the page from top to foot. The colours are LF_SKN's own */
-const LOOKS = {
-  ember: { hi: '#ffc09f', ac: '#ff6b35', lo: '#e04a1c', p1: '#ff9466', p3: '#ee5522', on: '#1c0704', pg: '#180d09', pe: '#96401f', bg: '#08080a,#0b0807 50%,#190c07' },
-  gold: { hi: '#f3d6a2', ac: '#d3a566', lo: '#b98645', p1: '#efcd94', p3: '#c79550', on: '#1a1207', pg: '#17130e', pe: '#8a6636', bg: '#08080a,#0a0908 50%,#15100a' }
-};
-const C = LOOKS[process.env.SKIN || 'ember'], A = (o) => 'rgba(' + [1, 3, 5].map((i) => parseInt(C.ac.slice(i, i + 2), 16)) + ',' + o + ')';
-/* white, the colour, the screen, and how the phone stands: tilt, turn, lean */
+const W = 393, H = 854, SIZES = { '6.9': [1320, 2868], '6.3': [1179, 2556] }, AC = '#ff6b35';
+const uri = (f) => (process.argv[2] === 'phones' && !fs.existsSync(f)) ? '' : 'data:image/' + (f.endsWith('jpg') ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64');
+const USED = {}, im = (n, f) => { USED[n] = f; return `class="i-${n}"`; };
+/* a piece of a screen: which, where it is on it (points, 402 wide), where it goes and how much larger. solid: on a black card of its own; else only its light is laid on */
+const cut = (n, [x, y, w, h], [L, T, k], o = {}) => `<div class="cut ${o.solid ? 'solid' : 'lit'} ${o.c || ''}" style="left:${L}px;top:${T}px;width:${w * k}px;height:${h * k}px;${o.r ? `border-radius:${o.r}px;` : ''}${o.s || ''}"><b ${im(n, RAW + '/' + n + '.png')} style="width:${402 * k}px;height:${874 * k}px;left:${-x * k}px;top:${-y * k}px"></b></div>`;
+const pic = (n, f, s) => `<b ${im(n, f)} style="${s}"></b>`;
+const phone = (n, s) => `<img class="ph" style="${s}" src="${uri(PH + '/' + n + '/iphone-0.png')}">`;
+/* what has come out of a phone is no longer on it: from and to down the screen, and the ground there */
+const OUTOF = { coach: [222, 334, '#000'], split: [184, 416, 'rgb(5,5,6)'] };
+const PHONES = { coach: '4,-20,5', split: '3,17,-3', friends: '3,-17,3' };
+const STARS = `<svg viewBox="0 0 170 30" width="200">${[0, 1, 2, 3, 4].map((i) => `<path transform="translate(${i * 34 + 2} 1)" d="M15 1.500l4.200 8.700 9.500 1.300-6.900 6.700 1.700 9.500L15 23.100l-8.500 4.600 1.700-9.500L1.300 11.500l9.500-1.300z" fill="${AC}"/>`).join('')}</svg>`;
+/* the app's own sand: what the coach says to lift, two photos wide, blowing over into the second */
+const sand = (x) => pic('sand', DIR + '/sand.png', `left:${x}px;top:166px;width:786px;height:580px`);
+/* one of the app's own symptom tiles */
+const tile = (x, y, L, T, k = 1.300) => cut('symptoms', [x + 1.500, y + 1.500, 53.500, 53.500], [L, T, k], { solid: 1, r: 16.500 * k, c: 'tile' });
+/* the first line, the word that matters and its size, the ground, and what comes out of it */
 const SHOTS = [
-  { n: '01-today', a: 'Know exactly<br>what to train.', b: 'Every day.', s: 'home', at: '4,-18,6' },
-  { n: '02-coach', a: 'A coach during', b: 'your workout', s: 'coach', at: '3,16,-2' },
-  { n: '03-describe', a: 'Describe your split.', b: 'Solva builds it.', s: 'split', at: '3,-16,2', fs: 39 },
-  { n: '04-plans', a: 'Or pick a plan,', b: 'ready to go', s: 'plans', at: '3,17,-2' },
-  { n: '05-progress', a: 'Progressive<br>overload,', b: 'tracked', s: 'trend', at: '3,-16,2' },
-  { n: '06-watch', a: 'Log every set', b: 'from your wrist', watch: true },
-  { n: '07-streak', a: 'Build a streak', b: 'you won’t break', s: 'cal', at: '3,16,-2' },
-  { n: '08-cycle', a: 'Train with', b: 'your cycle', s: 'cycle', at: '3,-16,2' },
-  { n: '09-friends', a: 'Compete with', b: 'friends', s: 'friends', at: '3,16,-2' },
-  { n: '10-stickers', a: 'Workout stickers', b: 'for your socials', fs: 43, stk: [['lock-screen', 99, 262, 180, -6], ['receipt', 286, 330, 172, 5], ['low-battery', 106, 500, 186, 4], ['tear-off-day', 290, 568, 156, -5], ['fire', 196, 752, 290, -3]] }
+  { n: '01-next', g: 'a', h: 'Know what to', b: 'lift next.', fs: 86, d: sand(0)
+      + `<div class="card" style="left:30px;top:704px"><u>Hack squat</u><s>Last time 150 × 8</s><p><i>Coach</i>Try 150 × 9</p></div>` },
+  { n: '02-log', g: 'b', h: 'Log a set', b: 'in one tap.', fs: 72, d: sand(-W) + phone('coach', 'left:53%;top:216px;height:800px') + cut('coach', [146, 281, 240, 54], [12, 446, 1.540], { solid: 1, r: 30, c: 'up' }) },
+  { n: '03-split', g: 'a', h: 'Describe your split.', hs: 40, b: 'Solva builds it.', fs: 53, d: `<div class="say">push pull legs, 6 days<br>a week, full growth<i></i></div>` + phone('split', 'left:47%;top:304px;height:800px')
+      + cut('split', [26, 226, 351, 56.500], [42, 508, .970], { solid: 1, r: 17, c: 'up' }) + cut('split', [26, 292, 351, 56.500], [10, 572, .970], { solid: 1, r: 17, c: 'up' }) + cut('split', [26, 358, 351, 56.500], [42, 636, .970], { solid: 1, r: 17, c: 'up' }) },
+  { n: '04-cycle', g: 'b', h: 'Train with', b: 'your cycle.', fs: 76, d: cut('cycle', [71, 137, 260, 260], [-13, 223, 1.610], { c: 'soft' }) + tile(39.500, 455.500, 14, 276) + tile(306, 455.500, 308, 258) + tile(306, 570.500, 304, 528)
+      + cut('symptoms', [8, 696, 386, 108], [5, 668, .992], { solid: 1, r: 26, c: 'up' }) },
+  { n: '05-progress', g: 'a', h: 'Watch your lifts', b: 'climb.', fs: 118, d: cut('trend', [8, 262, 394, 156], [-262, 254, 1.660]) + cut('trend', [13, 503, 376, 194], [6, 602, 1.010], { solid: 1, r: 26, c: 'up' }) },
+  { n: '06-friends', g: 'b', h: 'Race your', b: 'friends.', fs: 102, d: cut('friends', [10, 146, 206, 206], [3, 210, 1.880], { c: 'soft' }) + cut('friends', [13, 372, 376, 178], [6, 624, 1.010], { solid: 1, r: 26, c: 'up' }) },
+  { n: '07-watch', g: 'a', h: 'Log it from', b: 'your wrist.', fs: 78, d: `<img class="w" src="${uri(DIR + '/watch-front.png')}">` },
+  { n: '08-streak', g: 'b', h: 'Keep your', b: 'streak.', fs: 112, d: cut('streak', [96, 150, 210, 300], [-26, 186, 2.130], { c: 'fade' }) },
+  { n: '09-share', g: 'a', h: 'Show off your', b: 'workout.', fs: 96, d: [['receipt', 284, 372, 214, 9], ['tear-off-day', 112, 420, 206, -7]].map(([f, x, y, w, r]) => `<img class="st" style="left:${x}px;top:${y}px;width:${w}px;transform:translate(-50%,-50%) rotate(${r}deg)" src="${uri(RAW + '/stk/' + f + '.png')}">`).join('')
+      + `<img class="st" style="left:196px;top:672px;width:326px;transform:translate(-50%,-50%) rotate(-2deg);z-index:4" src="${uri(RAW + '/card.png')}">` },
+  /* THE REVIEW IS A REAL ONE, off the Australian App Store, word for word. Never write one */
+  { n: '10-review', g: 'b', h: '“Best gym', hs: 62, b: 'tracking app!”', fs: 62, d: `<div class="stars">${STARS}<span>A review on the App Store</span></div>` + pic('icon', DIR + '/icon.png', 'left:0;top:292px;width:393px;height:460px') }
 ];
-/* THE PILLS: something off the screen, magnified, on the line between two photos, flat as they were on the violet set.
-   [after photo i, what it says, 1 when it is filled, y, lean, how far off the line so it covers no words] */
-const PILLS = [
-  [0, '7 exercises · ~55 min', 0, 366, 3, -28], [1, 'COACH · try 150 × 9', 1, 478, -3, -20], [2, '6x day split · PPL', 0, 640, -4, 0],
-  [3, 'Chest &amp; Delts · 5 days', 1, 572, 3, -24], [4, 'Hack squat +8.1%', 1, 456, -3, 12], [5, 'Rest 1:24', 0, 690, -3, 0],
-  [6, '79 weeks in a row', 1, 712, 3, -20], [7, 'Maya is training now', 0, 472, -3, -24], [8, '52 min · 18 sets', 1, 380, 3, 0]
-];
-const uri = (f) => 'data:image/' + (f.endsWith('jpg') ? 'jpeg' : 'png') + ';base64,' + fs.readFileSync(f).toString('base64');
 async function phones() {
-  fs.mkdirSync(PH, { recursive: true }); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 402, height: 870 }, deviceScaleFactor: 3 });
-  const L = SHOTS.filter((s) => s.s);
-  for (const s of L) { await p.setContent(`<style>body{margin:0;background:#000;width:402px;height:870px;overflow:hidden;position:relative}img{position:absolute;left:0;top:0;width:402px}</style><img src="${uri(RAW + '/' + s.s + '.png')}"><img src="${uri(RAW + '/bar-dark.png')}">`); await p.waitForTimeout(60); await p.screenshot({ path: PH + '/' + s.s + '-screen.png' }); }
+  fs.mkdirSync(PH, { recursive: true }); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 402, height: 870 }, deviceScaleFactor: 4 });
+  for (const s in PHONES) { await p.setContent(`<style>body{margin:0;background:#000;width:402px;height:870px;overflow:hidden;position:relative}img{position:absolute;left:0;top:0;width:402px}</style><img src="${uri(RAW + '/' + s + '.png')}">${OUTOF[s] ? `<div style="position:absolute;left:0;right:0;top:${OUTOF[s][0]}px;height:${OUTOF[s][1] - OUTOF[s][0]}px;background:${OUTOF[s][2]}"></div>` : ''}<img src="${uri(RAW + '/bar-dark.png')}">`); await p.waitForTimeout(100); await p.screenshot({ path: PH + '/' + s + '-screen.png' }); }
   await b.close();
-  const one = (s) => new Promise((ok, no) => execFile('node', [ROOT + '/tools/iphone/shot.js', PH + '/' + s.s + '-screen.png', PH + '/' + s.s, s.at], { env: { ...process.env, SIZE: '1500x2400', PH: '.9', ACCENT: C.ac } }, (e, o, r) => (e ? no(new Error(r)) : ok())));
-  for (let i = 0; i < L.length; i += 3) await Promise.all(L.slice(i, i + 3).map(one)); console.log('phones', L.length);
+  const one = (s) => new Promise((ok, no) => execFile('node', [ROOT + '/tools/iphone/shot.js', PH + '/' + s + '-screen.png', PH + '/' + s, PHONES[s]], { env: { ...process.env, SIZE: '1700x2800', PH: '.9', ACCENT: AC } }, (e, o, r) => (e ? no(new Error(r)) : ok())));
+  await Promise.all(Object.keys(PHONES).map(one)); console.log('phones', Object.keys(PHONES).length);
 }
-function strip() {
-  const N = SHOTS.length; let d = '';
-  for (let i = 0; i <= N; i++) { const x = i * W, y = 600 + (i % 2 ? -62 : 46); d += i ? ` S ${x - W / 2} ${y + (i % 2 ? 58 : -58)} ${x} ${y}` : `M 0 ${y}`; }
-  const slides = SHOTS.map((s, i) => { const three = s.a.includes('<br>');
-    return `<section style="left:${i * W}px"><h1${s.fs ? ` style="font-size:${s.fs}px;letter-spacing:-1.7px;top:66px"` : ''}>${s.a}<br><em>${s.b}</em></h1>`
-      + (s.stk ? s.stk.map(([f, x, y, w, r]) => `<img class="st" style="left:${x}px;top:${y}px;width:${w}px;transform:translate(-50%,-50%) rotate(${r}deg)" src="${uri(RAW + '/stk/' + f + '.png')}">`).join('') : s.watch ? `<img class="w1" src="${uri(DIR + '/watch-back.png')}"><img class="w2" src="${uri(DIR + '/watch-front.png')}">` : `<img class="ph" style="top:${three ? 176 : 150}px;height:${three ? 690 : 712}px" src="${uri(PH + '/' + s.s + '/iphone-0.png')}">`) + '</section>'; }).join('');
-  const pills = PILLS.map(([i, t, on, y, a, dx]) => `<div class="pill${on ? ' on' : ''}" style="left:${(i + 1) * W + dx}px;top:${y}px;transform:translate(-50%,-50%) rotate(${a}deg)"><i></i>${t}</div>`).join('');
+function strip(L) {
+  const slides = L.map((s, i) => `<section class="${s.g}" style="left:${i * W}px"><h1><span style="font-size:${s.hs || 46}px">${s.h}</span><em style="font-size:${s.fs}px">${s.b}</em></h1>${s.d}</section>`).join('');
   const font = 'data:font/woff2;base64,' + fs.readFileSync(path.join(ROOT, 'arc/fonts/Inter.woff2')).toString('base64');
   return `<!doctype html><html><head><style>
   @font-face{font-family:Inter;src:url(${font});font-weight:100 900}
   *{margin:0;box-sizing:border-box}
-  html{overflow:hidden;background:#08080a}body{width:${N * W}px;height:${H}px;overflow:hidden;background:#08080a;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
-  .bg{position:absolute;inset:0;background:linear-gradient(${C.bg})}
-  section{position:absolute;top:0;width:${W}px;height:${H}px}
-  section::before{content:'';position:absolute;inset:0;background:radial-gradient(75% 46% at 50% 62%,${A(.17)},transparent 72%)}
-  h1{position:absolute;z-index:3;top:62px;left:0;right:0;text-align:center;color:#fff;font-size:46px;line-height:.98;font-weight:800;letter-spacing:-2px;white-space:nowrap}
-  h1 em{font-style:normal;display:inline-block;padding:0 .06em .14em;margin-bottom:-.14em;background:linear-gradient(${C.hi},${C.ac} 48%,${C.lo});-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px ${A(.42)})}
-  .ph{position:absolute;left:50%;height:712px;transform:translateX(-50%);filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
-  .w1,.w2{position:absolute;filter:drop-shadow(0 24px 34px rgba(0,0,0,.65))}
-  .w1{width:430px;left:28px;top:120px}.w2{width:540px;left:-98px;top:330px}.st{position:absolute;z-index:2}
-  svg.line{position:absolute;left:0;top:0}
-  .pill{position:absolute;z-index:6;display:flex;align-items:center;gap:8px;white-space:nowrap;height:34px;padding:0 17px 0 14px;border-radius:17px;color:#fff;font-size:15px;font-weight:800;letter-spacing:-.3px;background:${C.pg};border:1px solid ${C.pe};box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px ${A(.12)}}
-  .pill i{width:7px;height:7px;border-radius:50%;background:${C.ac};box-shadow:0 0 7px ${C.ac}}
-  .pill.on{color:${C.on};border:0;background:linear-gradient(100deg,${C.p1},${C.ac} 60%,${C.p3});box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 26px ${A(.42)}}
-  .pill.on i{width:12px;height:12px;background:${C.on};box-shadow:none}
-  </style></head><body><div class="bg"></div>
-  <svg class="line" width="${N * W}" height="${H}"><defs><filter id="b" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs><path d="${d}" fill="none" stroke="${C.ac}" stroke-width="12" opacity=".6" filter="url(#b)"/><path d="${d}" fill="none" stroke="${C.hi}" stroke-width="2.600"/></svg>
-  ${slides}${pills}</body></html>`;
+  html{overflow:hidden;background:#000}body{width:${L.length * W}px;height:${H}px;overflow:hidden;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+  section{position:absolute;top:0;width:${W}px;height:${H}px;overflow:hidden;isolation:isolate}
+  .a{background:radial-gradient(120% 44% at 50% 104%,#ff6b35,rgba(232,62,18,.72) 26%,rgba(150,34,8,.42) 52%,transparent 78%),#050404}
+  .b{background:radial-gradient(86% 42% at 50% 58%,rgba(255,92,34,.40),rgba(190,48,12,.20) 46%,transparent 76%),#050404}
+  h1{position:absolute;z-index:5;top:58px;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-.05em;white-space:nowrap}
+  h1 span,h1 em{display:block;font-style:normal;line-height:1.02}h1 em{line-height:.98;color:${AC};text-shadow:0 0 34px rgba(255,107,53,.42)}
+  b,img,.cut,.card,.say,.stars{position:absolute;display:block}b{background-size:100% 100%}
+  .cut{overflow:hidden}.lit{mix-blend-mode:screen}.solid{background:#000;z-index:4}
+  .up{border:1px solid rgba(255,140,90,.38);box-shadow:0 26px 60px rgba(0,0,0,.75),0 0 60px rgba(255,107,53,.34)}
+  .soft{-webkit-mask:radial-gradient(closest-side,#000 90%,transparent)}.fade{-webkit-mask:linear-gradient(transparent,#000 24%)}
+  .say i{display:inline-block;width:2px;height:26px;margin:0 0 -5px 4px;border-radius:1px;background:${AC};box-shadow:0 0 12px ${AC}}
+  .tile{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(255,107,53,.22)}
+  .ph{transform:translateX(-50%);filter:drop-shadow(0 30px 44px rgba(0,0,0,.7))}
+  .card{z-index:4;width:333px;padding:16px 20px 19px;border-radius:26px;background:rgba(6,5,5,.94);border:1px solid rgba(255,140,90,.36);box-shadow:0 26px 60px rgba(0,0,0,.75),0 0 56px rgba(255,107,53,.30)}
+  .card u,.card s{display:block;text-decoration:none}.card u{font-size:25px;font-weight:650;letter-spacing:-.03em}.card s{margin-top:3px;font-size:14px;color:#9c9793;font-weight:500}
+  .card p{margin-top:13px;font-size:27px;font-weight:680;letter-spacing:-.03em;color:${AC};text-shadow:0 0 22px rgba(255,107,53,.55)}.card i{font-style:normal;font-size:14px;letter-spacing:0;font-weight:500;color:#b9b2ad;margin-right:9px;text-shadow:none}
+  .say{z-index:4;left:0;right:0;top:206px;text-align:center;font-size:25px;line-height:1.2;font-weight:500;letter-spacing:-.025em;color:#f3ece8}
+  .w{width:640px;left:-150px;top:196px;filter:drop-shadow(0 26px 40px rgba(0,0,0,.65))}
+  .st{filter:drop-shadow(0 20px 26px rgba(0,0,0,.55))}
+  .stars{z-index:4;left:0;right:0;top:204px;text-align:center}.stars span{display:block;margin-top:8px;font-size:15px;font-weight:500;color:#a8a09b}
+  ${Object.entries(USED).map(([n, f]) => `.i-${n}{background-image:url(${uri(f)})}`).join('')}
+  </style></head><body>${slides}</body></html>`;
 }
 (async () => {
   if (process.argv[2] === 'phones') return phones();
-  const b = await chromium.launch(), only = process.env.SIZE ? [process.env.SIZE] : Object.keys(SIZES), html = strip();
+  const L = process.env.ONLY ? process.env.ONLY.split(',').map((i) => SHOTS[i]) : SHOTS, b = await chromium.launch(), only = process.env.SIZE ? [process.env.SIZE] : Object.keys(SIZES), html = strip(L);
   for (const k of only) {
     /* three pixels a point at every size and the strip zoomed to it, so each photo comes out at exactly the size Apple asks for */
-    const [w, h] = SIZES[k], cw = w / 3, ch = h / 3, p = await b.newPage({ viewport: { width: SHOTS.length * cw, height: ch }, deviceScaleFactor: 3 }); fs.mkdirSync(OUT + '/' + k, { recursive: true });
-    await p.setContent(html.replace('<body>', `<body style="zoom:${cw / W}">`), { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
-    for (let i = 0; i < SHOTS.length; i++) await p.screenshot({ path: OUT + '/' + k + '/' + SHOTS[i].n + '.png', clip: { x: i * cw, y: 0, width: cw, height: ch } });
-    await p.close(); console.log(k, SHOTS.length);
+    const [w, h] = SIZES[k], d = +process.env.FAST || 3, cw = w / 3, ch = h / 3, p = await b.newPage({ viewport: { width: Math.ceil(L.length * cw), height: Math.ceil(ch) }, deviceScaleFactor: d }); fs.mkdirSync(OUT + '/' + k, { recursive: true });
+    await p.setContent(html.replace('<body>', `<body style="zoom:${cw / W}">`), { waitUntil: 'load' }); await p.evaluate(async (z) => { await document.fonts.ready; document.querySelectorAll('h1 span, h1 em').forEach((e) => { e.style.display = 'inline-block'; const w = e.getBoundingClientRect().width / z, s = parseFloat(e.style.fontSize); e.style.display = ''; if (w > 345) e.style.fontSize = s * 345 / w + 'px'; }); }, cw / W); await p.waitForTimeout(400);
+    for (let i = 0; i < L.length; i++) await p.screenshot({ path: OUT + '/' + k + '/' + L[i].n + '.png', clip: { x: i * cw, y: 0, width: cw, height: ch }, timeout: 60000 });
+    await p.close(); console.log(k, L.length);
   }
   await b.close();
 })();

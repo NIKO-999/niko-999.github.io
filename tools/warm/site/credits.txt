@@ -1,0 +1,6 @@
+The body on this site is made from BodyParts3D, (c) The Database Center for Life Science,
+licensed under CC Attribution-Share Alike 2.1 Japan
+https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+
+The meshes were simplified, grouped by muscle, smoothed and given fibres (tools/warm/mesh.py).
+The 3D files of the body on this site are shared under the same licence. The rest of the site is not part of them.

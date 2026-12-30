@@ -151,10 +151,8 @@ const freeze = (at) => `(() => {
   await page.click('.lf-bar [data-v="home"]');
   const legs2 = await page.$$eval('#lfLegs .lf-vr', (r) => r.map((x) => x.dataset.m));
   ok('an added muscle joins the week, among the rest', legs2.join() === 'Quads,Hamstrings,Calves,Glutes,Chest,Back,Shoulders,Triceps,Biceps,Abs,Rear delts,Core', legs2);
-  { const see = () => page.evaluate(() => { const l = document.querySelector('#lfLegO'), d = document.querySelector('#lfLegD'); return { t: l.textContent, x: l.getAttribute('aria-expanded'), h: d.offsetHeight, up: l.offsetHeight }; });
-    await page.evaluate(() => { window.__lfLegs = 0; }); await page.click('.lf-bar [data-v="cal"]'); await settle(page); await page.click('.lf-bar [data-v="home"]'); await settle(page); const shut = await see();
-    await page.click('#lfLegO'); await page.waitForTimeout(900); const out = await see(); await page.click('#lfLegO'); await page.waitForTimeout(900); const back = await see(); await page.evaluate(() => { window.__lfLegs = 1; }); await page.click('.lf-bar [data-v="cal"]'); await settle(page); await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    ok('the muscles are one line on Home, with the sets so far; a press opens the list under it and another shuts it', /^Weekly set targets[\d½¼¾]+ of \d+$/.test(shut.t) && shut.x === 'false' && shut.h === 0 && shut.up >= 44 && out.x === 'true' && out.h > 200 && back.x === 'false' && back.h === 0, { shut, out, back }); }
+  { const t = await page.evaluate(() => { const l = document.querySelector('#lfLegO'), d = document.querySelector('#lfLegD'), was = d.offsetHeight; l.click(); return { t: l.textContent, btn: l.matches('button') || !!l.querySelector('button, svg'), was, h: d.offsetHeight }; });
+    ok('weekly set targets are always open on Home, with the sets so far, and nothing folds them', /^Weekly set targets[\d½¼¾]+ of \d+$/.test(t.t) && !t.btn && t.h > 200 && t.h === t.was, t); }
   ok('a separator still splits priorities from the rest', await page.$$eval('#lfLegs .lf-vol > *', (k) => k[4].classList.contains('lf-vsep')));
   /* Remove it, and Undo puts it back where it was. */
   await page.click('.lf-bar [data-v="you"]');
@@ -1164,8 +1162,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfUnit'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     await page.click('.lf-bar [data-v="home"]'); await settle(page);
-    /* the muscles are one line until it is pressed, and Edit targets is under it */
-    await page.click('#lfLegO'); await page.waitForTimeout(700); await page.click('#lfTgEdit'); await settle(page);
+    await page.click('#lfTgEdit'); await settle(page);
     ok('Edit targets on Home opens the targets, a track for every muscle in focus', await page.locator('.lf-sheet #lfZn .lf-zr').count() > 0 && await page.locator('.lf-sheet #lfLsSeg button').count() === 3);
     await c.close();
   }

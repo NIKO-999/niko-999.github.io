@@ -450,7 +450,7 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 /* goal hit: the screen goes dark, the ring closes, the sky lights up */
 .lf-gol { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; overflow: hidden; cursor: pointer;
   background: rgba(0,0,0,.94); animation: lf-ghin .35s var(--ease) backwards; }
-.lf-gol.is-out { opacity: 0; transition: opacity .4s; }
+.lf-gol.is-out { animation: lf-cdout .4s ease forwards; }
 @keyframes lf-ghin { from { opacity: 0; } }
 .lf-gol-c { position: relative; text-align: center; color: #fff; z-index: 1; }
 .lf-gol-ring { position: relative; width: 190px; height: 190px; margin: 0 auto 18px; }
@@ -794,7 +794,7 @@ body.is-end .lf-bar::before { opacity: 0; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 560px; margin: 0 auto;
   max-height: calc(100dvh - var(--safe-t) - 40px); display: flex; flex-direction: column;
   background-color: var(--sheet); background-repeat: no-repeat; border-radius: 28px 28px 0 0; box-shadow: 0 -10px 40px var(--shade), inset 0 1px 0 var(--edge);
-  transform: translateY(100%); transition: transform .34s var(--ease); will-change: transform;
+  transform: translateY(100%); transition: transform .36s cubic-bezier(.36, .16, .12, 1); /* it sets off gently: at its quickest from the first frame, a page went a fifth of the screen before you saw it move */ will-change: transform;
 }
 .lf-sheet.is-up { transform: translateY(0); transition: transform .5s cubic-bezier(.26, 1.16, .44, 1); }
 /* the spring carries a sheet a few pixels past its rest, so it runs on
@@ -805,10 +805,10 @@ body.is-end .lf-bar::before { opacity: 0; }
 #lfMain > section.lf-in-r { animation: lf-in-r .46s cubic-bezier(.22, .8, .24, 1) .13s both; } /* WHAT WAS THERE GOES, THEN WHAT IS NEW COMES, on request ("transition into the next cleanly"): the two lay over each other for a moment and could be read at once */
 #lfMain > section.lf-in-l { animation: lf-in-l .46s cubic-bezier(.22, .8, .24, 1) .13s both; }
 #lfMain > section.lf-out { position: fixed; z-index: 0; margin: 0; pointer-events: none; animation: lf-gone-by .17s cubic-bezier(.4, 0, .7, .6) both; } @keyframes lf-gone-by { to { opacity: 0; transform: translateX(calc(var(--od, 1) * -18px)); } }
-.lf-ghost { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; animation: lf-gone-by .17s cubic-bezier(.4, 0, .7, .6) both; } .lf-xin > :not(.lf-ghost) { animation: lf-cross-in .42s cubic-bezier(.22, .8, .24, 1) .13s both; } @keyframes lf-cross-in { from { opacity: 0; transform: translateX(calc(var(--od, 1) * 18px)); } }
+/* what never changes, the name of the page and its tabs, stays put while the rest is swapped */ .lf-sh-bd > .lf-sh-in { display: flow-root; } .lf-held * { animation: none !important; transition: none !important; } .lf-held > :is(.lf-h1, .lf-seg) { visibility: hidden; } .lf-xin > :not(.lf-h1):not(.lf-seg) { animation: lf-cross-in .42s cubic-bezier(.22, .8, .24, 1) .13s both; } @keyframes lf-cross-in { from { opacity: 0; transform: translateX(calc(var(--od, 1) * 18px)); } }
 @keyframes lf-in-r { from { opacity: 0; transform: translateX(22px); } }
 @keyframes lf-in-l { from { opacity: 0; transform: translateX(-22px); } }
-@media (prefers-reduced-motion: reduce) { #lfMain > section.lf-in-r, #lfMain > section.lf-in-l, #lfMain > section.lf-out, .lf-ghost, .lf-xin > :not(.lf-ghost) { animation: none; } .lf-sheet.is-up { transition-timing-function: var(--ease); } }
+@media (prefers-reduced-motion: reduce) { #lfMain > section.lf-in-r, #lfMain > section.lf-in-l, #lfMain > section.lf-out, .lf-xin > * { animation: none !important; } .lf-sheet.is-up { transition-timing-function: var(--ease); } }
 .lf-sheet.is-drag { transition: none; }
 .lf-sheet.is-full { height: calc(100dvh - var(--safe-t) - 10px); max-height: none; }
 .lf-grab { height: 26px; flex: none; display: grid; place-items: center; touch-action: none; cursor: grab; }
@@ -1031,7 +1031,8 @@ body.is-end .lf-bar::before { opacity: 0; }
 .lf-fz-why .lf-fzi { width: 16px; height: 16px; opacity: .7; }
 .lf-fz-cy { margin-top: 8px; }
 .lf-gq { position: fixed; inset: 0; z-index: 97; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.62); animation: lf-gq-in .25s ease both; }
-.lf-gq.is-out { opacity: 0; transition: opacity .2s ease; }
+/* IT GOES BY AN ANIMATION AND NEVER A TRANSITION: what came in by one keeps hold of its opacity, so told to fade by a transition a card went in a single frame */
+.lf-gq.is-out { pointer-events: none; animation: lf-cdout .2s ease forwards; } .lf-gq.is-out .lf-gq-c { animation: lf-gq-dn .2s ease forwards; } @keyframes lf-gq-dn { to { transform: scale(.96); } }
 .lf-gq-c { position: relative; isolation: isolate; width: 100%; max-width: 380px; background: color-mix(in srgb, var(--card) 45%, var(--bg)); border-radius: 30px; padding: 28px 24px 12px; box-sizing: border-box; text-align: left; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.1); animation: lf-gq-up .38s cubic-bezier(.2,.8,.2,1) both; }
 .lf-gq-c:focus { outline: none; }
 .lf-gq-c h2 { margin: 0 0 10px; font-size: 30px; font-weight: 650; line-height: 1.08; letter-spacing: -.042em; text-wrap: balance; }
@@ -2085,7 +2086,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-menu.is-ic .lf-nkp.is-row { position: absolute; top: -4px; left: calc(50% + 6px); margin: 0; box-shadow: 0 0 0 2px var(--card); }
 .lf-menu.is-ic .lf-rowl:active .st-i { transform: scale(.95); }
 /* the exercise menu, in the middle */
-.lf-xscr { position: fixed; inset: 0; z-index: 94; background: rgba(0,0,0,.66); animation: lf-dim .2s ease both; } @keyframes lf-dim { from { opacity: 0; } } body:has(.lf-xmenu.is-card) .lf-toast { z-index: 96; } .lf-xscr.is-out { opacity: 0; animation: none; transition: opacity .17s; }
+.lf-xscr { position: fixed; inset: 0; z-index: 94; background: rgba(0,0,0,.66); animation: lf-dim .2s ease both; } @keyframes lf-dim { from { opacity: 0; } } body:has(.lf-xmenu.is-card) .lf-toast { z-index: 96; } .lf-xscr.is-out { animation: lf-cdout .17s ease forwards; }
 .lf-xmenu.is-card { isolation: isolate; left: 16px; right: 16px; top: 0; bottom: 0; margin: auto; width: auto; max-width: 400px; height: fit-content; box-sizing: border-box; padding: 26px 16px 20px; overflow: hidden; border-radius: 30px; background: color-mix(in srgb, var(--card) 45%, var(--bg)); transform-origin: 50% 50%; box-shadow: 0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.1); }
 .lf-xmenu .lf-xm-x { position: absolute; top: 18px; right: 18px; z-index: 1; }
 .lf-xmenu.is-card h2 { margin: 0 52px 20px 8px; font-size: 26px; font-weight: 650; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
@@ -3599,7 +3600,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 #lfHome .lf-vr { font-size: 13.5px; min-height: 28px; } #lfHome .lf-vr i { height: 2px; border-radius: 1px; } #lfHome .lf-vr i b { background: var(--log); }
 #lfHome .lf-vr span, #lfHome .lf-vr.is-pri span { color: var(--ink); font-weight: 400; } #lfHome .lf-vr.is-met em { color: var(--ink); } #lfHome .lf-vsep { display: none; }
 .lf-vmore { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--quiet); font-size: 13.5px; } .lf-vmore .lf-ic { width: 16px; height: 16px; transform: rotate(90deg); transition: transform .25s var(--ease); } .lf-vmore[aria-expanded="true"] .lf-ic { transform: rotate(-90deg); }
-#lfHome .lf-cd-wk { border: 0; margin: 0; padding: 0; } #lfHome #lfLegs .lf-cd-wk .lf-lab { font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
+#lfHome .lf-cd-wk { border: 0; margin: 14px 0 0; padding: 0; } #lfHome #lfLegs .lf-cd-wk .lf-lab { font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
 .lf-lift1 .lf-hd { display: flex; align-items: baseline; gap: 12px; } .lf-lift1 .lf-lab { flex: 1; } .lf-lift1 small { font-size: 13px; color: var(--quiet); }
 .lf-l1 { position: relative; height: 96px; margin: 26px 0 6px; } .lf-l1 svg { width: 100%; height: 100%; overflow: visible; } .lf-l1 .is-n { fill: none; stroke: url(#lfL1n); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; } .lf-l1 .is-g { fill: url(#lfL1g); }
 .lf-l1 b { position: absolute; right: 0; margin-top: -30px; font-size: 13px; font-weight: 600; } .lf-l1 em { position: absolute; left: 0; margin-top: -26px; font-style: normal; font-size: 12.5px; color: var(--quiet); }
@@ -3719,7 +3720,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfColBody .lf-skn { display: flex; justify-content: center; gap: 0; margin: 0 0 26px; } #lfColBody .lf-skn button { display: grid; place-items: center; width: 34px; height: 44px; padding: 0; } #lfColBody .lf-skn i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); transition: transform .3s var(--ease); } #lfColBody .lf-skn [aria-checked="true"] i { transform: scale(1.8); }
 #lfColBody .lf-skn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Badges and medals */
-.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 34px); mask: linear-gradient(transparent, #000 34px); } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; } .bh .lf-coin[class*="rar-"]::before { inset: -4%; opacity: .5; }
+.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 34px); mask: linear-gradient(transparent, #000 34px); } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; } .bh .lf-coin[class*="rar-"]::before { inset: -4%; opacity: .75; }
 .bh em { position: absolute; right: 26px; top: 14px; font-style: normal; font-size: 13.5px; color: var(--dim); } .bh > b { position: relative; display: block; margin-top: 12px; font-size: 22px; font-weight: 650; letter-spacing: -.032em; } .bh > span { position: relative; display: block; margin-top: 5px; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
 .lf-sheet.is-page .lf-bdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; } .lf-sheet.is-page .lf-bdi > b, .lf-sheet.is-page .lf-bdi > span:not(.lf-nkp), .lf-sheet.is-page .lf-bdi > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; }
@@ -3848,9 +3849,20 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-wk-ok { width: 17px; height: 17px; grid-column: 4; fill: none; stroke: var(--log-i); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #lfCal .lf-calf { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 0; padding: 0; border: 0; } #lfCal .lf-calf .lf-calf-l, #lfCal .lf-calf > :first-child { min-height: 52px; display: flex; align-items: center; font-size: 15px; color: var(--ink); } #lfCal .lf-calf-z { border-top: 1px solid var(--line); } #lfCal .lf-calz { width: 100%; min-height: 52px; padding: 0; justify-content: flex-start; } #lfCal .lf-calz > i { display: none; } #lfCal .lf-calz b { flex: 1; display: flex; justify-content: space-between; font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); } #lfCal .lf-calz em { font-style: normal; font-weight: 600; margin-right: 8px; }
 #lfCal #lfSk { min-height: 52px; padding: 0; border-top: 1px solid var(--line); display: grid; align-items: center; } #lfCal .lf-sk-h { width: 100%; } #lfCal .lf-sk-h .lf-sk-w { margin-left: auto; }
-/* EVERY MEDAL ON FRIENDS STANDS IN ITS OWN TIER'S LIGHT, on request, on the list and on a profile. One still patch each: no blur and nothing that moves, so a long list stays smooth */
-#lfFr .fr-bg .lf-coin img, .lf-sheet.fr-prof .lf-coin img { filter: none; } #lfFr #frBoard .fr-bg .lf-coin[class*="rar-"]::before, .lf-sheet.fr-prof .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; inset: -26%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 58%, transparent), color-mix(in srgb, var(--gc) 34%, transparent) 34%, color-mix(in srgb, var(--gc) 11%, transparent) 66%, transparent); -webkit-mask: none; mask: none; filter: none; opacity: 1; animation: none; } #lfFr #frBoard .fr-bg .lf-coin { margin-left: 0; }
-.lf-sheet.is-page .lf-bdg .lf-coin::before { opacity: .72; } .lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
+/* the light behind a medal, said once: the Badges page and Friends have the same */
+.lf-coin[class*="rar-"] { --bgl: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 74%, transparent) 40%, color-mix(in srgb, var(--gc) 62%, transparent) 52%, color-mix(in srgb, var(--gc) 26%, transparent) 68%, color-mix(in srgb, var(--gc) 9%, transparent) 84%, transparent); }
+/* EVERY MEDAL ON FRIENDS STANDS IN ITS OWN TIER'S LIGHT, on request, on the list and on a profile, as strong as on the Badges page, on request too. One still patch each: no blur and nothing that moves, so a long list stays smooth */
+#lfFr .fr-bg .lf-coin img, .lf-sheet.fr-prof .lf-coin img { filter: none; } #lfFr #frBoard .fr-bg .lf-coin[class*="rar-"]::before, .lf-sheet.fr-prof .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; z-index: -1; inset: -38%; border-radius: 50%; pointer-events: none; background: var(--bgl); -webkit-mask: none; mask: none; filter: none; opacity: 1; animation: none; } #lfFr #frBoard .fr-bg .lf-coin { margin-left: 0; } #lfFr #frBoard .fr-bg, .fr-ban-sc { isolation: isolate; }
+/* on a friend's page a medal has its name under it, so the light stops short and the name is brighter */
+.lf-sheet.fr-prof .lf-coin[class*="rar-"]::before { inset: -30%; } .lf-sheet.fr-prof .fr-ban-c b { color: color-mix(in srgb, var(--ink) 88%, transparent); }
+/* on the list a medal is 36 points wide and most of them are a figure with room round it, so its own light swallowed it: half as strong in the middle, and still more than twice what it was at the edge */
+#lfFr #frBoard .fr-bg .lf-coin[class*="rar-"] { --bgl: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 42%, transparent) 30%, color-mix(in srgb, var(--gc) 46%, transparent) 50%, color-mix(in srgb, var(--gc) 24%, transparent) 68%, color-mix(in srgb, var(--gc) 8%, transparent) 84%, transparent); }
+/* THE LIGHT BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at the medal's own edge and gone before the next one's, or a shelf runs together into one flat colour. Still one plain patch each, with no blur, and all of them behind all of the medals */
+.lf-sheet.is-page .lf-bdg { isolation: isolate; } .lf-sheet.is-page .lf-bcol { position: relative; z-index: 1; }
+.lf-sheet.is-page .lf-bdg .lf-coin[class*="rar-"]::before { z-index: -1; inset: -38%; opacity: 1; background: var(--bgl); }
+/* and it fades out under the way back, where it was cut off in a straight line. It comes in as the page's own light leaves (lfBadgeCard) */
+.lf-bfade { display: block; position: sticky; top: 0; z-index: 3; height: 0; opacity: 0; pointer-events: none; } .lf-bfade::before { content: ''; position: absolute; left: -26px; right: -26px; top: -14px; height: 50px; background: linear-gradient(var(--bg) 14px, transparent); }
+.lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
 #lfCal .lf-calf > * { width: 100%; min-width: 0; } #lfCal .lf-calf .lf-calz { display: flex; } #lfCal .lf-calf .lf-rd-key:first-child, #lfCal .lf-calf .lf-rd-key svg { display: none; } #lfCal .lf-calf .lf-rd-key, #lfCal .lf-calf .lf-rd-key b { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); }
 /* your profile, from Friends */
 .fr-hd-b { display: flex; gap: 2px; } #lfFr .fr-hd-b .fr-plus { margin-top: 6px; } #frMeEd { position: relative; margin-right: 0; } #frMeEd .lf-ic { width: 22px; height: 22px; } #frMeEd.is-nk::after { content: ''; position: absolute; right: 7px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--log); }
@@ -4062,12 +4074,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-sheet.lf-fks .lf-sh-bd { overflow: visible; -webkit-mask: none !important; mask: none !important; } .lf-sheet.lf-fks .lf-sh-hd { position: relative; z-index: 1; } .lf-sheet.lf-fks .lf-sh-bd { padding-bottom: 6px !important; } .lf-sheet.lf-fks .lf-sh-ft { padding-top: 4px; padding-bottom: 14px !important; } .lf-sheet.lf-fks .lf-sh-ft .lf-btn.lf-fk-h { background: none; box-shadow: none; font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--ink) 82%, transparent); }
 @media (max-width: 359px) { .lf-fk > b { font-size: 64px; } .lf-fk-f { width: 90px; height: 107px; } }
 @media (prefers-reduced-motion: reduce) { .lf-fk *, .lf-fk *::before, .lf-fk *::after { animation: none !important; transition: none !important; } }
-/* the muscles on one line, and the list it opens */
-.lf-lgl { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; text-align: left; color: var(--ink); } .lf-lgl b { flex: 1; font-size: 15.5px; font-weight: 600; letter-spacing: -.018em; } .lf-lgl span { font-size: 13.5px; color: var(--dim); } .lf-lgl .lf-ic { width: 15px; height: 15px; margin-right: -2px; color: var(--quiet); transform: rotate(90deg); transition: transform .45s var(--ease); } .lf-lgl[aria-expanded="true"] .lf-ic { transform: rotate(270deg); }
+/* weekly set targets: its line, and the list under it, always there */
+.lf-lgl { display: flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ink); } .lf-lgl b { flex: 1; font-size: 15.5px; font-weight: 600; letter-spacing: -.018em; } .lf-lgl span { font-size: 13.5px; color: var(--dim); }
 .lf-lgd > .lf-vol { margin-top: 8px; } .lf-lgd > .lf-vr-ed { display: block; margin: 6px 0 0; padding: 0; color: var(--quiet); font-size: 13.5px; font-weight: 450; }
-.lf-lgd.is-in .lf-vr, .lf-lgd.is-in > .lf-cd-wk, .lf-lgd.is-in > .lf-vr-ed { animation: lf-lgI .55s calc(60ms + var(--k, 11) * 38ms) var(--ease) backwards; } .lf-lgd.is-in .lf-vr i b { transform-origin: 0 50%; animation: lf-lgB .8s calc(160ms + var(--k, 11) * 38ms) var(--ease) backwards; }
-@keyframes lf-lgI { from { opacity: 0; transform: translate3d(0, 10px, 0); } } @keyframes lf-lgB { from { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .lf-lgd.is-in * { animation: none !important; } }
 /* words on the light are whiter than words on black */
 #lfHome .has-stk > span, #lfHome .lf-stk > span { color: rgba(255, 255, 255, .8) !important; }
 .lf-cyc-band { fill: url(#lfCcB); opacity: .1; } .lf-cyc-line { stroke: url(#lfCcL); stroke-width: 1.6; } .lf-cyc-dot { fill: url(#lfCcD); }
@@ -5630,7 +5639,7 @@ var LF_SKY = { home: [1, 1, 1, 0, .17, .4, .02, 1], cal: [-.75, .64, .95, 0, -.1
   page: [[-.85, .54, .95, .2, .16, .7, .03, 1], [.9, .58, .95, 0, -.17, .5, .025, .95], [0, .54, .95, .4, -.2, .7, .05, 1.05]] };
 /* THE LIGHT THAT FLOWS, on request ("it's not breathing, but it's like kind of just like moving and flowing, but still looks exactly the same. But like looks different throughout"). It breathed first, coming down and drawing back, and rays, curtains, layered waves and one that follows the finger were shown and turned down: the light is the same soft burning edge it always was, and only its shape moves. IT NEVER GETS BIGGER, SMALLER, BRIGHTER OR DIMMER: every wave in it goes a whole number of times across the page, so what goes down in one place comes up in another, and the suite holds the total. EVERY TAB AND EVERY BIG PAGE HAS IT, on request ("background improvements ... in general across the app"), off a film of it, where for a day only Home did: one light that changes shape as you go from tab to tab (`LF_SKY`), never the same one put everywhere. It flowed four times as fast for a day and ran quicker still between tabs: SLOW is what was asked for, and an easy glide from one shape to the next. Whatever discards or removes something has it in red, the few pop-ups that are an occasion (`LF_LAMP`) keep a light of their own, and the other pop-ups and the workout are black. One small picture drawn by the graphics chip thirty times a second, held still while it cannot be seen. A phone without the chip gets the plain light behind it. */
 function lfFlow() {
-  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, pr = 0, tall = 0, last = 0, raf = 0, wait = 0, C = null, cw = 1, ch = 0, look = 0, odd = 0, sure = 0, miss = 0, no = 0, lost = 0, Zn = LF_SKY.home.slice(), Zt = LF_SKY.home, Zv = [0, 0, 0, 0, 0, 0, 0, 0], mv = 0, off = 0, offV = 0, W0 = [-.31, 1.9, 4, .5, 2.4, .6], W = W0.slice();
+  var c = null, g = null, U = {}, H = null, bad = 0, run = 0, tm = 0, up = 0, pr = 0, tall = 0, last = 0, raf = 0, wait = 0, C = null, Cn = null, cw = 1, ch = 0, look = 0, odd = 0, sure = 0, miss = 0, no = 0, lost = 0, Zn = LF_SKY.home.slice(), Zt = LF_SKY.home, Zv = [0, 0, 0, 0, 0, 0, 0, 0], mv = 0, off = 0, offV = 0, W0 = [-.31, 1.9, 4, .5, 2.4, .6], W = W0.slice();
   /* where each wave has got to. Added up a step at a time, never the clock times a speed: a page with another speed would throw them all somewhere else at once */
   function flow(dt) { var v = dt * Zn[7] * .26 /* slow, on request, asked for twice */, d = Math.max(-1, Math.min(1, Zn[4] / .08)); [d, 1.42 * d, -1.06 * d, .56, .72, .85].forEach(function (k, j) { W[j] = (W[j] + v * k) % 6.283185307; }); }
   /* FROM ONE SCREEN TO THE NEXT IT SETS OFF GENTLY AND SETTLES GENTLY, on request ("have it transition into the next cleanly"): a spring that never overshoots and keeps its speed, so a second press half way through turns it instead of starting it again. `off` is how far up it is held, for a page that was scrolled when it was left */
@@ -5639,6 +5648,8 @@ function lfFlow() {
     for (var j = 0; j < 8; j++) { var a = to(Zn[j], Zv[j], Zt[j], 2.4); Zn[j] = a[0]; Zv[j] = a[1]; if (Math.abs(a[0] - Zt[j]) > .002 || Math.abs(a[1]) > .004) more = 1; } var b = to(off, offV, 0, 3.6); off = b[0]; offV = b[1]; if (Math.abs(off) > .3) more = 1;
     if (!more) { mv = 0; Zn = Zt.slice(); Zv = Zv.map(function () { return 0; }); off = offV = 0; } hold();
   }
+  /* ITS COLOUR CHANGES THE SAME WAY, a step at a time: picking another icon, or opening a friend's page, turned the whole top of the screen in one frame */
+  function tint(dt) { if (!Cn || !C) { Cn = C; return; } var e = 1 - Math.exp(-dt * 6.5); if (Cn === C) return; var far = 0, o = {}; ['A', 'D', 'P'].forEach(function (k) { o[k] = Cn[k].map(function (v, i) { var d = C[k][i] - v; far = Math.max(far, Math.abs(d)); return v + d * e; }); }); Cn = far < .004 ? C : o; }
   /* never lower than the top of the screen: a page that closed over one scrolled down held it there, and going straight to the top showed its cut edge with black over it */
   function hold() { if (!c) return; var lo = !H ? 0 : H.className.indexOf('lf-glow') >= 0 ? lfPgY : H._y || 0, q = Math.max(off, -lo); c.style.transform = q ? 'translate3d(0,' + (-q).toFixed(1) + 'px,0)' : ''; }
   function still() { return lfReduced() || !!window.__lfCalm; }
@@ -5669,13 +5680,13 @@ function lfFlow() {
   function act_() { return !!sessSheet || stack.some(function (x) { return x.el.classList.contains('is-page') || x.el.classList.contains('is-full'); }) || !!document.querySelector('#lfOb:not(.is-pour), #lfCount'); }
   function lean() { if (H.className.indexOf('lf-glow') >= 0) return [parseFloat(H.style.getPropertyValue('--gx')) || 0, parseFloat(H.style.getPropertyValue('--gy')) || 0]; var i = $('i', H), q = i && i.style.translate ? i.style.translate.split(' ') : []; return [parseFloat(q[0]) || 0, parseFloat(q[1]) || 0]; }
   function draw() {
-    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), ow = cw, sl, k1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / ow, m[1] / ow); g.uniform4f(U.Z, Zn[0], Zn[1], Zn[2], Zn[3]); sl = Math.max(-1.25, Math.min(1.25, Zn[0] + Zn[5] * Math.sin(W[3]))); k1 = Math.max(-1, Math.min(1, sl * 2)); g.uniform3f(U.M, Math.abs(Zn[4]), sl, Zn[6]); g.uniform4f(U.T, W[0], W[1], W[2], W[3]); /* the pale patch goes along it as well */ g.uniform2f(U.Q, .5 + k1 * (.27 + .27 * Math.sin(W[4])) + (1 - Math.abs(k1)) * .34 * Math.sin(W[4]), -.05 + .05 * Math.sin(W[5])); ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], C[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
+    if (!g || !H) return; var w = c.width, h = c.height, m = lean(), ow = cw, sl, k1; g.viewport(0, 0, w, h); g.uniform1f(U.t, tm); g.uniform1f(U.r, h / w); g.uniform1f(U.up, 1 - Math.pow(1 - up, 3)); g.uniform2f(U.m, m[0] / ow, m[1] / ow); g.uniform4f(U.Z, Zn[0], Zn[1], Zn[2], Zn[3]); sl = Math.max(-1.25, Math.min(1.25, Zn[0] + Zn[5] * Math.sin(W[3]))); k1 = Math.max(-1, Math.min(1, sl * 2)); g.uniform3f(U.M, Math.abs(Zn[4]), sl, Zn[6]); g.uniform4f(U.T, W[0], W[1], W[2], W[3]); /* the pale patch goes along it as well */ g.uniform2f(U.Q, .5 + k1 * (.27 + .27 * Math.sin(W[4])) + (1 - Math.abs(k1)) * .34 * Math.sin(W[4]), -.05 + .05 * Math.sin(W[5])); if (!Cn) Cn = C; ['A', 'D', 'P'].forEach(function (k) { g.uniform3fv(U[k], Cn[k]); }); g.drawArrays(g.TRIANGLES, 0, 3);
     /* A CHIP CAN TAKE THE JOB AND DRAW NOTHING (an iPhone did, with the ash), and here that is a black Home: the first whole frame is looked at in its brightest corner, and nothing there twice over means the plain light from then on */
     if (!sure && up >= 1 && !m[0] && !m[1]) { var q = new Uint8Array(4); g.readPixels(2, h - 3, 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); if (q[3] > 8) { sure = 1; miss = 0; } else { if (++miss > 1) no = 1; var a = H; drop(); if (!no && a.className.indexOf('lf-glow') >= 0) setTimeout(lfHomeLight, 60); } }
   }
   function loop(T) {
     raf = 0; if (!run || !c) return; if (!H || !H.isConnected) { run = 0; return; } if (!seen()) { last = 0; clearTimeout(wait); wait = setTimeout(function () { if (run && !raf) raf = requestAnimationFrame(loop); }, 260); return; }
-    if (++look > 90) { look = 0; if (g && g.isContextLost()) { again(); return; } } odd = !odd; if (odd || up < 1 || mv) { var dt = last ? Math.min(.1, (T - last) / 1000) : .016; last = T; tm = (tm + dt) % 64; if (pr) sink(dt); ease(dt); flow(dt); if (tall && !pr && !mv) { short(); fit(lfSkyH()); } up = Math.min(1, up + dt / .9); draw(); } raf = requestAnimationFrame(loop);
+    if (++look > 90) { look = 0; if (g && g.isContextLost()) { again(); return; } } odd = !odd; if (odd || up < 1 || mv) { var dt = last ? Math.min(.1, (T - last) / 1000) : .016; last = T; tm = (tm + dt) % 64; if (pr) sink(dt); ease(dt); tint(dt); flow(dt); if (tall && !pr && !mv) { short(); fit(lfSkyH()); } up = Math.min(1, up + dt / .9); draw(); } raf = requestAnimationFrame(loop);
   }
   function fit(h) { var w = H.offsetWidth || innerWidth, a = Math.max(2, Math.round(w / 2)), b = Math.max(2, Math.round(h / 2)); cw = w || 1; ch = h; c.style.height = h + 'px'; if (c.width !== a) c.width = a; if (c.height !== b) c.height = b; }
   return {
@@ -5683,8 +5694,8 @@ function lfFlow() {
       if (!make()) return; var again = H === host && c.isConnected, k;
       /* the page it is leaving keeps a picture of it, so nothing goes dark under the one that is coming in */
       if (on && !again && H && H !== host && H.isConnected && c.isConnected && up > 0) { draw(); k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); k.className = 'lf-br'; k.style.cssText = c.style.cssText; H.appendChild(k); H._st = k; }
-      if (host._st) { host._st.remove(); host._st = null; } if (H !== host) short(); H = host; bad = red; ink(); if (!again) { host.appendChild(c); tm = 1.2; if (!on) up = 0; last = 0; } hold(); host.classList.add('is-gl'); fit(tall ? innerHeight : h);
-      if (still()) { tm = 2.6; W = W0.slice(); Zn = Zt.slice(); mv = off = 0; hold(); up = 1; run = 0; draw(); return; } run = 1; if (!raf) raf = requestAnimationFrame(loop); if (again) draw();
+      if (host._st) { host._st.remove(); host._st = null; } if (H !== host) short(); H = host; bad = red; ink(); if (!again) { host.appendChild(c); tm = 1.2; if (!on) { up = 0; Cn = C; } last = 0; } hold(); host.classList.add('is-gl'); fit(tall ? innerHeight : h);
+      if (still()) { tm = 2.6; W = W0.slice(); Zn = Zt.slice(); mv = off = 0; Cn = C; hold(); up = 1; run = 0; draw(); return; } run = 1; if (!raf) raf = requestAnimationFrame(loop); if (again) draw();
     },
     pour: function () { if (!c || !g || still()) return 0; pr = .0001; tall = 1; up = 1; mv = 0; off = offV = 0; H.style.height = innerHeight + 'px'; hold(); fit(innerHeight); sink(0); draw(); last = 0; clearTimeout(wait); if (!raf) raf = requestAnimationFrame(loop); return 1; },
     /* where the light is going; `now` for one that is not on the screen yet */
@@ -5692,12 +5703,12 @@ function lfFlow() {
     /* held `y` further up than where it belongs, and let down from there */
     slip: function (y) { if (!c || !y || still()) return; off = Math.max(-ch, Math.min(ch, off + y)); mv = 1; hold(); },
     /* ONE LIGHT, HANDED ON: a page that opens over a tab starts from the very light the tab had, and gives it back when it closes, so it never goes out and comes on again */
-    get now() { return { Z: Zn.slice(), V: Zv.slice(), W: W.slice(), up: up, off: off }; },
-    take: function (o, y) { if (still() || !o || !o.el) return 0; var q = o.now; if (!q.up) return 0; Zn = q.Z; Zv = q.V; W = q.W; up = Math.max(up, q.up); off = q.off; offV = 0; mv = 1; if (c) { c.style.height = o.el.style.height; } off += y || 0; var m = o.el.offsetHeight || 600; off = Math.max(-m, Math.min(m, off)); hold(); return 1; },
-    ink: function () { if (c && H) { ink(); if (!run) draw(); } },
+    get now() { return { Z: Zn.slice(), V: Zv.slice(), W: W.slice(), up: up, off: off, C: Cn }; },
+    take: function (o, y) { if (still() || !o || !o.el) return 0; var q = o.now; if (!q.up) return 0; Zn = q.Z; Zv = q.V; W = q.W; up = Math.max(up, q.up); off = q.off; offV = 0; mv = 1; if (q.C) Cn = q.C; if (c) { c.style.height = o.el.style.height; } off += y || 0; var m = o.el.offsetHeight || 600; off = Math.max(-m, Math.min(m, off)); hold(); return 1; },
+    ink: function () { if (c && H) { ink(); if (!run) { Cn = C; draw(); } } },
     /* an iPhone throws the chip's pictures away while the app sleeps and does not always say so */
     wake: function () { if (c) drop(); },
-    get el() { return c; }, step: function (dt) { ease(dt); flow(dt); draw(); }
+    get el() { return c; }, step: function (dt) { ease(dt); tint(dt); flow(dt); draw(); }
   };
 }
 /* how far down the page is, as the page itself says it when it moves */
@@ -5741,12 +5752,15 @@ function lfSheet(o) {
   }
   var bd = $('.lf-sh-bd', sh);
   if (o.body) bd.appendChild(o.body);
+  /* its first line's margin is kept inside it: let out, it was there while the height was moving and gone at both ends, and the card twitched by it */
+  var b0 = bd.firstElementChild;
   var ft = null;
   if (o.foot) { ft = el('<div class="lf-sh-ft"></div>'); o.foot.forEach(function (n) { ft.appendChild(n); }); sh.appendChild(ft); }
   if (o.over && stack.length) scrim.classList.add('is-on');
+  if (!/lf-session|is-tut/.test(o.cls || '')) lfSoft(sh, function () { return [bd.firstElementChild, ft]; });
   var gw = lfGlowOf(sh, o); if (gw) sh.insertBefore(el('<div class="lf-lt is-beam d' + lfLampN++ % 3 + '" aria-hidden="true"><i></i></div>'), sh.firstChild); else if (!sh.classList.contains('lf-session') && !pg) lfLamp(sh, o.key || (o.title ? '' : o.cls), o.title, o.bad); if (o.q) sh.classList.add('is-q'); if (o.bad) sh.classList.add('is-rm');
   var sky = pg && !gw ? el('<div class="lf-pgsky" aria-hidden="true"><i></i></div>') : null; if (sky) { sky._n = String(o.title || o.cls || '').length % 3; sh.insertBefore(sky, sh.firstChild); bd.addEventListener('scroll', function () { sky._y = Math.max(0, Math.min(560, bd.scrollTop)); sky.style.transform = 'translate3d(0,' + -sky._y + 'px,0)'; }, { passive: true }); }
-  lfStir(420); document.body.appendChild(scrim); document.body.appendChild(sh);
+  lfStir(420); document.body.appendChild(scrim); document.body.appendChild(sh); /* a plain one only: one laid out its own way, the cardio ring's, keeps to it */ if (b0 && getComputedStyle(b0).display === 'block') b0.classList.add('lf-sh-in');
   document.body.classList.add('lf-lock');
   var gone = false;
   var api = {
@@ -5757,7 +5771,7 @@ function lfSheet(o) {
       sh.classList.remove('is-up'); scrim.classList.remove('is-up');
       var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
       if (!stack.length) document.body.classList.remove('lf-lock'); if (sky) lfPageLight(sky);
-      setTimeout(function () { sh.remove(); scrim.remove(); }, 340);
+      setTimeout(function () { sh.remove(); scrim.remove(); }, 370);
     }
   };
   stack.push(api); if (sky) setTimeout(function () { lfPageLight(); }, 0);
@@ -6254,25 +6268,100 @@ function lfEzCard() {
   $('#lfEzCard', c).addEventListener('click', lfEzAsk); $('#lfEzCardX', c).addEventListener('click', lfEzNo); return c;
 }
 var toastT = null;
-/* NOTHING OPENS OR CLOSES INSTANTLY. Two helpers carry every fold, panel and small control that used to flip with the hidden attribute. lfDrawer is the shutter for a block: its height, padding and margins run to nothing (or back) over half a second on one slow ease, and it is hidden only once it has finished closing, so it is never cut off. lfFadeTo is the same for a small thing, a quick fade with a little scale. Both do nothing at all when the element is not on the page yet, which is how a screen is first drawn already open or shut, and both stand still for Reduce Motion. Asking for the state an element is already heading for is a no-op, so a repaint in the middle of a move does not restart it. */
+/* NOTHING OPENS OR CLOSES INSTANTLY. Two helpers carry every fold, panel and small control that used to flip with the hidden attribute. lfDrawer is the shutter for a block: its height, padding and margins run to nothing (or back) on one ease, and it is hidden only once it has finished closing, so it is never cut off. lfFadeTo is the same for a small thing, a quick fade with a little scale. Both do nothing at all when the element is not on the page yet, which is how a screen is first drawn already open or shut, and both stand still for Reduce Motion. Asking for the state an element is already heading for is a no-op, so a repaint in the middle of a move does not restart it. */
 function lfReduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function lfDrawer(el, open, instant) {
   open = !!open;
   if (el._dr && el._dr.to === open) return;
-  var from = el.hidden ? 0 : el.offsetHeight;
-  if (el._dr) { try { el._dr.a.cancel(); } catch (e) {} el._dr = null; el.style.overflow = ''; }
-  if (open === !el.hidden) return;
-  if (instant || !el.isConnected || !el.animate || lfReduced()) { el.hidden = !open; return; }
-  var ease = 'cubic-bezier(.45, .05, .25, 1)', ms = 500, z = { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px' };
-  var cs, full;
-  if (open) el.hidden = false;
-  cs = getComputedStyle(el); full = { height: cs.height, opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom };
-  el.style.overflow = 'hidden';
-  var start = open ? z : (from ? { height: from + 'px', opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom } : full), a;
-  if (open) a = el.animate([start, full], { duration: ms, easing: ease });
-  else a = el.animate([start, z], { duration: ms, easing: ease, fill: 'forwards' });
+  var K = ['height', 'opacity', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom'], z = { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px' }, now = null, full, a, lit = el.classList.contains('lf-bdg');
+  /* a shelf of medals is cut by a shape that lets their light out at the sides: cut square, the glow was gone while it folded and back in one frame */
+  if (lit) { K.push('clipPath'); z.clipPath = 'inset(-32px -32px 0px -32px)'; }
+  function look() { var cs = getComputedStyle(el), o = {}; K.forEach(function (k) { o[k] = cs[k]; }); return o; }
+  /* turned round half way it goes on from where it is, and never from one end */
+  if (el._dr) { now = look(); try { el._dr.a.cancel(); } catch (e) {} el._dr = null; }
+  else if (open === !el.hidden) return;
+  if (instant || !el.isConnected || !el.animate || lfReduced()) { el.style.overflow = ''; el.hidden = !open; return; }
+  lfRedoN++; if (open) el.hidden = false;
+  /* MEASURED WITH THE CLIP ALREADY ON: a clipped box keeps its first child's margin inside it and an open one lets it out, so measured without it everything under a list jumped by that margin on the last frame of opening and again on the first of closing (Weekly set targets, reported as glitchy) */
+  if (!lit) el.style.overflow = 'hidden'; full = look(); full.opacity = 1; if (lit) full.clipPath = 'inset(-32px -32px -32px -32px)';
+  a = el.animate([now || (open ? z : full), open ? full : z], { duration: open ? 440 : 360, easing: 'cubic-bezier(.32, .72, .1, 1)', fill: open ? 'none' : 'forwards' });
   el._dr = { a: a, to: open };
   a.onfinish = function () { el._dr = null; el.style.overflow = ''; if (!open) { el.hidden = true; try { a.cancel(); } catch (e) {} } };
+}
+/* A PART THAT IS DRAWN AGAIN WHERE IT STANDS, on request ("everything to have smooth transitions"): go() draws it, and what was there is laid over it for a moment and let go of. The two are gone through side by side: what is the SAME is never faded, it glides from where it was to where it is; what is DIFFERENT fades from the one to the other; and what got taller opens downwards. So a list with one row changed does not blink. It all runs on translate, clip and opacity, which a phone does without laying the page out again; only the height of the part itself is not, and `o.flat` leaves that out. Called again before it has finished, the first is put away at once */
+var LF_GL = 'cubic-bezier(.32, .72, .1, 1)', lfRedoN = 0;
+function lfRedo(h, go, o) { lfRedoN++; if (h._sw) h._sw(); var f = lfSnap(h, o || {}); go(); if (f) f(); }
+/* what is there now, kept: what it gives back is called once the new is drawn. `o.deep` keeps a copy, for a press that shows and hides instead of drawing again */
+function lfSnap(h, o) {
+  var p = h.parentNode, w = h.offsetWidth, deep = !!o.deep; if (!p || !h.isConnected || !w || !h.animate || document.hidden || lfReduced() || window.__lfCalm && !window.__lfMove /* the suites count what is on a page, and for a moment there are two of it */) return null;
+  var r0 = h.getBoundingClientRect(), c0 = h.firstElementChild, was = deep ? [] : Array.prototype.slice.call(h.childNodes), g = h.cloneNode(deep), sl = h.scrollLeft; o.in = c0 && c0.getClientRects().length ? c0.getBoundingClientRect().top - r0.top : null;
+  if (deep) {
+    var fi = $$('input, textarea', h), cv = $$('canvas', h); $$('input, textarea', g).forEach(function (x, k) { x.value = fi[k].value; }); $$('[name]', g).forEach(function (x) { x.removeAttribute('name'); });
+    /* only the pictures in sight, and not more of them than a phone can copy without being felt */
+    var px = 0; $$('canvas', g).forEach(function (x, k) { var q = cv[k], b = q.getBoundingClientRect(); if (q === lfSand.c || !q.width || !b.width || b.right < 0 || b.left > innerWidth || b.bottom < 0 || b.top > innerHeight || (px += q.width * q.height) > 8e6) return; try { x.getContext('2d').drawImage(q, 0, 0); x._px = 1; } catch (e) {} });
+    var all = h.getElementsByTagName('*'), cp = g.getElementsByTagName('*'), sc = []; for (var i = 0; i < all.length; i++) if (all[i].scrollLeft || all[i].scrollTop) sc.push([cp[i], all[i].scrollLeft, all[i].scrollTop]); o.sc = sc;
+  }
+  return function () { if (h.isConnected) { was.forEach(function (n) { if (n.parentNode !== h) g.appendChild(n); }); if (g.childNodes.length) lfTurnOver(h, g, r0, w, sl, o); } };
+}
+/* the same to look at: what only a screen reader hears may differ, and what is typed in a box is not in its markup */
+function lfFlat(x, own) { return (own ? x.innerHTML : x.outerHTML).replace(/ (?:aria-label|id|for|name|data-ex)="[^"]*"/g, ''); }
+function lfSaid(x) { return (x.matches('input, textarea') ? [x] : $$('input, textarea', x)).map(function (q) { return q.value; }).join('|'); }
+function lfTurnOver(h, g, r0, w, sl, o) {
+  if (o.deep && lfFlat(g) === lfFlat(h) && lfSaid(g) === lfSaid(h)) return;
+  /* read before it is laid over: a page that has got shorter has let its scroll go by now, and everything is told from where it was on the screen */
+  var p = h.parentNode, r1 = h.getBoundingClientRect(), an = [], J = [], S = p, sr; if (!r1.width) return;
+  /* the height sets off first, so everything after is measured on the page as it is in the first frame: a card that stands on the bottom of the screen has its top somewhere else once it is taller */
+  if (!o.flat && Math.abs(r1.height - r0.height) > 1) an.push(h.animate([{ height: r0.height + 'px', clipPath: 'inset(-30px -30px 0 -30px)' }, { height: r1.height + 'px', clipPath: 'inset(-30px -30px 0 -30px)' }], { duration: 400, easing: LF_GL }));
+  g.inert = true; g.setAttribute('aria-hidden', 'true'); g.classList.add('lf-held'); g.style.cssText += ';position:absolute;margin:0;pointer-events:none;top:0;left:0;width:' + w + 'px;height:' + r0.height + 'px'; p.insertBefore(g, h.nextSibling);
+  /* put where it was by measuring, and cut to what scrolls by hand: making its parent the one it is placed by would move anything else on the page placed by a box further out */
+  sr = g.getBoundingClientRect(); /* laid over, its first line's own margin counts inside it and not outside */ var in1 = o.in === null || !g.firstElementChild ? 0 : g.firstElementChild.getBoundingClientRect().top - sr.top - o.in; g.style.top = r0.top - sr.top - in1 + 'px'; g.style.left = r0.left - sr.left + 'px'; while (S && S !== document.body && getComputedStyle(S).overflowY === 'visible') S = S.parentElement;
+  if (S && S !== document.body) { sr = S.getBoundingClientRect(); g.style.clipPath = 'inset(' + Math.max(-30, sr.top - r0.top) + 'px -30px ' + Math.max(-30, r0.bottom - sr.bottom) + 'px -30px)'; } g.scrollLeft = sl; (o.sc || []).forEach(function (q) { q[0].scrollLeft = q[1]; q[0].scrollTop = q[2]; });
+  /* a button that only lit up or went out answers for itself and at once: it is what is in it that has to be the same */
+  function same(a, b) { return a.tagName === b.tagName && a.children.length === b.children.length && !(!o.deep && (a.tagName === 'CANVAS' || a.querySelector('canvas'))) && lfFlat(a, 1) === lfFlat(b, 1) && a.getAttribute('src') === b.getAttribute('src') && lfSaid(a) === lfSaid(b); }
+  function key(x) { return x.getAttribute('data-ex') || x.id || ''; }
+  function pairs(a, b) {
+    var x = Array.prototype.slice.call(a.children), y = Array.prototype.slice.call(b.children), P = [], i;
+    x.slice().forEach(function (q) { var k = key(q), m = k && y.filter(function (z) { return key(z) === k; })[0]; if (m) { P.push([q, m]); x.splice(x.indexOf(q), 1); y.splice(y.indexOf(m), 1); } });
+    if (x.length !== y.length) { while (x.length && y.length && same(x[0], y[0])) P.push([x.shift(), y.shift()]); while (x.length && y.length && same(x[x.length - 1], y[y.length - 1])) P.push([x.pop(), y.pop()]); }
+    for (i = 0; i < Math.max(x.length, y.length); i++) P.push([x[i], y[i]]); return P;
+  }
+  function seen(x) { return x && x.getClientRects().length; }
+  /* D is how far its parent is already being carried. What a shutter or a fade is already moving is left to it */
+  (function look(a, b, D) {
+    if (b && (b._dr || b._fd || b._sd || b._sw)) return; if (!seen(a) || !seen(b)) { if (seen(a)) J.push([a]); if (seen(b)) J.push([0, b]); return; }
+    if (o.deep && a.tagName === 'CANVAS') { if (a._px) J.push([a]); return; }
+    var A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), top = b === h, d = top ? 0 : A.top - B.top - D, eq = !top && Math.abs(A.height - B.height) < 3 /* folded by its class alone it says the same and is not */ && same(a, b), leaf = !top && (a.tagName !== b.tagName || !eq && String(a.className) !== String(b.className) || !a.children.length || !b.children.length || /^(svg|p|h\d|button|label)$/i.test(a.tagName) && !b.querySelector('canvas'));
+    d = Math.abs(d) > .8 ? d : 0; if (!top) J.push([leaf && !eq ? a : 0, leaf && !eq ? b : 0, b, d, !eq && B.height - A.height > 2 ? B.height - A.height : 0]);
+    if (!eq && !leaf || eq && o.deep && a.querySelector('canvas')) pairs(a, b).forEach(function (q) { look(q[0], q[1], D + d); });
+  })(g, h, 0);
+  if (!J.some(function (q) { return q[0] || q[1] || q[3] || q[4]; })) { g.remove(); an.forEach(function (a) { a.cancel(); }); return; }
+  g.style.visibility = 'hidden';
+  J.forEach(function (q) {
+    if (q[0]) q[0].style.visibility = 'visible';
+    if (q[1]) an.push(q[1].animate([{ opacity: 0 }, { opacity: getComputedStyle(q[1]).opacity }], { duration: 280, delay: 60, easing: 'ease', fill: 'backwards' }));
+    if (q[3]) an.push(q[2].animate([{ translate: '0 ' + q[3].toFixed(1) + 'px' }, { translate: '0 0' }], { duration: 400, easing: LF_GL }));
+    if (q[4]) an.push(q[2].animate([{ clipPath: 'inset(-30px -30px ' + q[4].toFixed(1) + 'px -30px)' }, { clipPath: 'inset(-30px -30px 0 -30px)' }], { duration: 400, easing: LF_GL }));
+  });
+  g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease', fill: 'forwards' });
+  var tm = setTimeout(function () { g.remove(); h._sw = null; }, 190); h._sw = function () { clearTimeout(tm); g.remove(); an.forEach(function (a) { a.cancel(); }); h._sw = null; };
+}
+/* a page too big to have two of, the badges: it goes, and comes back changed */
+function lfThrough(x, go) {
+  var h = x.closest('.lf-sh-bd'), a; h = h && h.firstElementChild; if (!h || !h.animate || document.hidden || lfReduced() || window.__lfCalm && !window.__lfMove) { go(); return; }
+  lfRedoN++; h.style.pointerEvents = 'none'; a = h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease', fill: 'forwards' });
+  setTimeout(function () { h.style.pointerEvents = ''; go(); a.cancel(); if (h.isConnected) h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' }); }, 155);
+}
+/* EVERY PRESS THAT CHANGES WHAT IS IN FRONT OF YOU GOES THROUGH IT, asked for in one place and never control by control: what is there is kept as the press lands and gone through in the very next frame, before it is ever drawn. A press that opened a page, changed the tab or already moves what it changed is left alone, and so is anything too big to copy without being felt */
+function lfSoft(root, of, flat) {
+  root.addEventListener('click', function (e) {
+    /* a fold that opens by its own shutter has nothing for this to do, and copying the page first is felt */
+    if (e.target.closest && e.target.closest('[data-own]')) return; var n = lfRedoN, k = stack.length, v = view, F = of().filter(function (h) { return h && h.offsetWidth; }).map(function (h) {
+      if (h._sw) h._sw(); if (h.getElementsByTagName('*').length < 900) return lfSnap(h, { deep: 1, flat: flat });
+      /* the badges, and anything else as big: not copied, but what comes in its place still comes up */
+      var z = h.offsetHeight; return function () { if (h.isConnected && h.animate && !lfReduced() && Math.abs(h.offsetHeight - z) > 4) h.animate([{ opacity: .05 }, { opacity: 1 }], { duration: 340, easing: 'ease' }); };
+    }).filter(Boolean);
+    if (F.length) requestAnimationFrame(function () { if (n === lfRedoN && k === stack.length && v === view && !lfTurning) F.forEach(function (f) { f(); }); });
+  }, true);
 }
 function lfFadeTo(el, show, instant) {
   show = !!show;
@@ -6280,7 +6369,8 @@ function lfFadeTo(el, show, instant) {
   if (el._fd) { try { el._fd.a.cancel(); } catch (e) {} el._fd = null; }
   if (show === !el.hidden) return;
   if (instant || !el.isConnected || !el.animate || lfReduced()) { el.hidden = !show; return; }
-  var on = { opacity: 1, transform: 'none' }, off = { opacity: 0, transform: 'scale(.9)' }, a;
+  /* by scale alone and never transform: the workout's pill is put in the middle by a transform of its own, and jumped half its width to the right each time it came or went */
+  var on = { opacity: 1, scale: '1' }, off = { opacity: 0, scale: '.9' }, a;
   if (show) { el.hidden = false; a = el.animate([off, on], { duration: 260, easing: 'cubic-bezier(.2, .9, .25, 1)' }); }
   else a = el.animate([on, off], { duration: 220, easing: 'ease', fill: 'forwards' });
   el._fd = { a: a, to: show };
@@ -6293,7 +6383,7 @@ function lfShowTo(el, show, instant) {
   if (el._sd) { try { el._sd.a.cancel(); } catch (e) {} el._sd = null; }
   if ((el.style.display !== 'none') === show) return;
   if (instant || !el.isConnected || !el.animate || lfReduced()) { el.style.display = show ? '' : 'none'; return; }
-  var on = { opacity: 1, transform: 'none' }, off = { opacity: 0, transform: 'scale(.96)' }, a;
+  var on = { opacity: 1, scale: '1' }, off = { opacity: 0, scale: '.96' }, a;
   if (show) { el.style.display = ''; a = el.animate([off, on], { duration: 280, easing: 'cubic-bezier(.2, .9, .25, 1)' }); }
   else a = el.animate([on, off], { duration: 200, easing: 'ease', fill: 'forwards' });
   el._sd = { a: a, to: show };
@@ -6308,7 +6398,7 @@ function lfToast(msg, undo, label, ms) {
   $('span', t).textContent = msg;
   if (undo) {
     var u = el('<button type="button">Undo</button>'); if (label) u.textContent = label;
-    u.addEventListener('click', function () { undo(); t.remove(); });
+    u.addEventListener('click', function () { undo(); clearTimeout(toastT); t.classList.remove('is-up'); u.disabled = true; setTimeout(function () { t.remove(); }, 220); });
     t.appendChild(u);
   } else t.classList.add('is-bare');
   document.body.appendChild(t);
@@ -6500,6 +6590,8 @@ var lfSand = {
     g.globalAlpha = 1;
   },
   drop: function () { var gl = this.gl, x; this.gl = this.o = null; this.bx = ''; this.sure = 0; this.L.forEach(function (p) { p.gb = p.gd = p.gk = null; }); if (this.c && this.c.parentNode) this.c.parentNode.removeChild(this.c); if (gl && (x = gl.getExtension('WEBGL_lose_context'))) x.loseContext(); },
+  /* A NUMBER ON A PAGE THAT IS LEAVING stays with it as a picture: there is one canvas for all of them, and the next page's number took it in the frame the page was left */
+  keep: function (root) { var c = this.c, cv = c && c.previousSibling, g; if (!c || !this.o || !cv || cv.tagName !== 'CANVAS' || !root.contains(c)) return; this.ink(); if (!c.isConnected) return; try { cv.width = c.width; cv.height = c.height; g = cv.getContext('2d'); g.drawImage(c, 0, 0); } catch (e) { return; } c.remove(); this.bx = ''; },
   /* off the page first, or the first number drawn is the slow one */
   warm: function () { var gl = this.up(); if (!gl || this.c.isConnected) return; var P = this.fig('3', 134); this.c.width = this.c.height = 32; P.on = gl; if (!P.gb) P.gb = [this.buf(P.a), this.buf(P.b), this.buf(P.c)]; this.at.forEach(function (q, i) { gl.bindBuffer(gl.ARRAY_BUFFER, P.gb[i] || P.gb[0]); gl.vertexAttribPointer(q, 4, gl.FLOAT, false, 0, 0); }); gl.viewport(0, 0, 32, 32); gl.drawArrays(gl.POINTS, 0, 64); gl.flush(); }
 };
@@ -6508,7 +6600,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 function lfSandLoop(cv, say) {
   var DP = Math.min(3, window.devicePixelRatio || 1), last = -9999, n = 0;
   function go(T) {
-    if (!document.contains(cv)) return; if (T !== undefined && !lfReduced()) requestAnimationFrame(go); T = T === undefined ? performance.now() : T; var gap = window.__lfCalm ? n < 3 ? 60 : 1500 : lfSand.no ? 30 : 12; if (T - last < gap || !cv.offsetParent || lfStkOn || lfTurning || n && stack.length && !cv.closest('.lf-sheet')) return;
+    if (!document.contains(cv)) return; if (T !== undefined && !lfReduced()) requestAnimationFrame(go); T = T === undefined ? performance.now() : T; var gap = window.__lfCalm ? n < 3 ? 60 : 1500 : lfSand.no ? 30 : 12; if (T - last < gap || !cv.offsetParent || lfStkOn || lfTurning || cv.closest('.lf-out') || n && stack.length && !cv.closest('.lf-sheet')) return;
     var b = cv.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) { say(null); return; } var dt = Math.min(.05, (T - last) / 1000), W = cv.clientWidth, H = cv.clientHeight, o = say(T / 1000, dt, W, H, b); last = T; n++; if (o) lfSand.draw(cv, W, H, DP, T / 1000, o);
   }
   go(); if (!lfReduced()) requestAnimationFrame(go); return go;
@@ -7531,20 +7623,17 @@ function lfSubSets(from, to) {
   if (act && ymd(new Date(act.s)) >= a) act.x.forEach(function (e) { add(e.id, e.sets.filter(function (s) { return s.ok; }).length); });
   return out;
 }
-/* YOUR MUSCLES ARE ONE LINE ON HOME, on request ("Muscles on one line"): the name and the sets so far. A press opens the list under it, every muscle with its bar growing in after the one above, the cardio, and Edit targets at its foot. It stays open until you leave the app. Lower back, the order and the targets are as they were */
-var lfVAll = false;
+/* WEEKLY SET TARGETS ARE ALWAYS OPEN ON HOME, on request ("make weekly targets not collapsible"): the name and the sets so far, and under it every muscle with its bar, the cardio, and Edit targets at its foot. For two days it was one line that a press opened. Nothing about it folds now */
 function lfLegCard() {
   var nBefore = S.focus.length, aBefore = S.aux; lfAuxMig(); if (S.focus.length !== nBefore || aBefore) lfSave();
   var m = monday(today()), got = lfMuscleSets(m, addDays(m, 6));
-  var c = el('<div class="lf-card" id="lfLegs"><button type="button" class="lf-lgl" id="lfLegO" aria-controls="lfLegD"><b>Weekly set targets</b><span class="lf-num"></span>' + IC.chev + '</button><div class="lf-lgd" id="lfLegD"><div class="lf-vol"></div><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div></div>'), line = $('#lfLegO', c), draw = $('#lfLegD', c), open = function () { return lfVAll || !!window.__lfLegs; };
-  draw.hidden = !open(); line.setAttribute('aria-expanded', open() ? 'true' : 'false');
-  line.addEventListener('click', function () { lfVAll = !open(); line.setAttribute('aria-expanded', lfVAll ? 'true' : 'false'); draw.classList.toggle('is-in', lfVAll); lfDrawer(draw, lfVAll); });
+  var c = el('<div class="lf-card" id="lfLegs"><div class="lf-lgl" id="lfLegO"><b role="heading" aria-level="2">Weekly set targets</b><span class="lf-num"></span></div><div class="lf-lgd" id="lfLegD"><div class="lf-vol"></div><button type="button" class="lf-vr-ed" id="lfTgEdit">Edit targets</button></div></div>'), line = $('#lfLegO', c), draw = $('#lfLegD', c);
   /* THE TARGETS ARE YOURS: a row opens its own, Edit targets the list. */
   $('#lfTgEdit', c).addEventListener('click', lfZonesSheet);
   var ts = lfTargets(), cdm = 0, a0 = ymd(m), a1 = ymd(addDays(m, 6));
   S.wo.forEach(function (w) { if (w.cd && w.d >= a0 && w.d <= a1) cdm += w.cd.m; });
   if (act && act.cd && ymd(new Date(act.s)) >= a0) cdm += act.cd.m;
-  var sd = 0, sg = 0; ts.forEach(function (t) { sd += Math.min(got[t[0]] || 0, t[2]); sg += t[2]; }); if (sg) $('.lf-num', line).textContent = lfSetsN(sd) + ' of ' + sg; line.setAttribute('aria-label', 'Weekly set targets' + (sg ? ', ' + lfSetsN(sd) + ' of ' + sg + ' sets this week' : ''));
+  var sd = 0, sg = 0; ts.forEach(function (t) { sd += Math.min(got[t[0]] || 0, t[2]); sg += t[2]; }); if (sg) $('.lf-num', line).textContent = lfSetsN(sd) + ' of ' + sg;
   if (!ts.length) $('.lf-vol', c).appendChild(el('<div class="lf-lab">No muscles picked yet. Tap Edit targets to add one.</div>'));
   /* LOWER BACK IS A PART OF BACK on this list: it keeps its own target and its own bar, and you see both on Back's page, but it is not a line of its own here */
   ts.filter(function (t) { return t[0] !== 'Lower back'; }).forEach(function (t, i) {
@@ -8476,11 +8565,12 @@ function lfScrollCur(smooth, stay) {
   for (var i = 0; i < cards.length && !cur; i++) if (openSet(cards[i])) cur = cards[i];
   if (!cur) return;
   /* after a tick: nothing moves while the next set can be seen (and, on an exercise just reached, its name), and if it cannot the list comes up just far enough */
-  if (stay) { var nr = openSet(cur), bb = bd.getBoundingClientRect(), nb = nr.getBoundingClientRect(), by = nb.bottom > bb.bottom - 8 ? nb.bottom - bb.bottom + 28 : nb.top < bb.top ? nb.top - bb.top - 60 : 0; if (!$('.is-done', cur)) { var hd = cur.getBoundingClientRect().top - bb.top; if (hd < 0) by = hd - 8; } if (by) { lfStillTo = performance.now() + 450; try { bd.scrollBy({ top: by, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { bd.scrollTop += by; } } return; }
+  /* where it will lie, not where it is drawn: when one is finished the next is still on its way up, and measured there it was brought up with its name cut off, or past the top altogether. A card is carried by `translate`, which `transform` says nothing about */
+  var cs = getComputedStyle(cur), way = cur.style.transform || cs.transform !== 'none' || cs.translate && cs.translate !== 'none' ? cur.getBoundingClientRect().top - (list.getBoundingClientRect().top + (cur.offsetParent === list ? cur.offsetTop : cur.offsetTop - list.offsetTop)) : 0;
+  if (stay) { var nr = openSet(cur), bb = bd.getBoundingClientRect(), nb = nr.getBoundingClientRect(), nt = nb.top - way, nz = nb.bottom - way, by = nz > bb.bottom - 8 ? nz - bb.bottom + 28 : nt < bb.top ? nt - bb.top - 60 : 0; if (!$('.is-done', cur)) { var hd = cur.getBoundingClientRect().top - way - bb.top; if (hd < 0) by = hd - 8; } if (by) { lfStillTo = performance.now() + 450; try { bd.scrollBy({ top: by, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { bd.scrollTop += by; } } return; }
   /* on the first exercise, the line asking how you feel stays in view above it */
   var cyL = cur.previousElementSibling; if (cyL && cyL.classList.contains('lf-cy-top') && !$('.is-done', cur)) { bd.scrollTop = 0; return; }
-  /* where it will lie, not where it is drawn: when one is finished the next is still on its way up, and measured there it was brought up with its name cut off */
-  var way = cur.style.transform || getComputedStyle(cur).transform !== 'none' ? cur.getBoundingClientRect().top - (list.getBoundingClientRect().top + (cur.offsetParent === list ? cur.offsetTop : cur.offsetTop - list.offsetTop)) : 0;
+
   var to = Math.max(0, bd.scrollTop + cur.getBoundingClientRect().top - way - bd.getBoundingClientRect().top - 8);
   /* THE SET YOU ARE ON, NOT ONLY ITS EXERCISE: on a long card the card's top
      can leave the set itself off the screen, so the set is what is placed. */
@@ -8732,7 +8822,10 @@ function lfLight(list) {
 }
 /* AN EXERCISE ONLY FOLDS WHEN IT IS FINISHED, or when you press its name again. Opening another never closes the one you are on, so a mis-tap costs nothing: the one you left stays open, unfinished, until you finish it or fold it yourself. */
 function lfUnshut(e) { lfSsGroup(e).forEach(function (m) { lfShut = lfShut.filter(function (id) { return id !== m.id; }); }); }
+/* its name is inside the row, and both answer the press: heard twice, the second drew it again and threw away the movement of the first, so an exercise opened in a single frame */
+var lfOpenT = [0, 0];
 function lfOpenAt(e) {
+  var now = performance.now(); if (lfOpenT[0] === e && now - lfOpenT[1] < 60) return; lfOpenT = [e, now];
   var cur = lfOpenId(), curE = act.x.filter(function (q) { return q.id === cur; })[0];
   if (curE && lfSsGroup(curE).indexOf(e) < 0 && lfShut.indexOf(curE.id) < 0) lfSsGroup(curE).forEach(function (q) { if (lfKeep.indexOf(q.id) < 0) lfKeep.push(q.id); });
   lfKeep = lfKeep.filter(function (id) { return id !== e.id; });
@@ -8744,8 +8837,8 @@ function lfFoldAt(e) {
 }
 function lfExRemove(e) {
   var go = function () {
-    var i = act.x.indexOf(e), a = act; if (i < 0) return; act.x.splice(i, 1); lfSaveAct(); lfPaintSession();
-    lfToast(e.n + ' removed', function () { if (act !== a || act.x.indexOf(e) >= 0) return; act.x.splice(Math.min(i, act.x.length), 0, e); lfOrd = null; lfSaveAct(); lfPaintSession(); });
+    var i = act.x.indexOf(e), a = act; if (i < 0) return; act.x.splice(i, 1); lfSaveAct(); lfMorphNext = 1; lfPaintSession();
+    lfToast(e.n + ' removed', function () { if (act !== a || act.x.indexOf(e) >= 0) return; act.x.splice(Math.min(i, act.x.length), 0, e); lfOrd = null; lfSaveAct(); lfMorphNext = 1; lfPaintSession(); });
   };
   lfAsk('Remove ' + e.n + '?', e.sets.some(function (s) { return s.ok; }) ? 'The sets you logged for it in this workout go with it.' : 'It comes out of this workout. Your split keeps it.', 'Remove', go);
 }
@@ -8936,24 +9029,9 @@ function lfTgWatch() {
   card._t = setTimeout(away, 4600); card.addEventListener('click', away);
   buzz([18, 40, 18]);
 }
-/* AN EXERCISE OPENS AND FOLDS ON THE SAME SHUTTER. The list is rebuilt on every change, so a card that grows or shrinks would jump; what moved is measured before and after the rebuild and each card whose height changed runs from the old height to the new one, clipped while it goes. Only a change of which exercise you are on, or an exercise folded by hand, does this: a tick, which changes nothing about the heights, paints plainly. */
+/* AN EXERCISE OPENS AND FOLDS ON THE SAME SHUTTER. The list is rebuilt on every change, so a card that grows or shrinks would jump: it goes through `lfRedo`, the cards gliding to where they are and what grew opening downwards. A change of which exercise you are on, one folded by hand, and a set, a warm-up or a drop set added all do this: a tick, which changes nothing about the heights, paints plainly. */
 var lfMorphNext = 0;
-function lfMorph(fn, sank) {
-  var list = $('#lfExList'), was = {};
-  if (!list || lfReduced() || !list.animate) { fn(); return; }
-  var tops = {}, k0 = $$('.lf-ex[data-ex]', list).map(function (c) { was[c.dataset.ex] = c.offsetHeight; tops[c.dataset.ex] = c.getBoundingClientRect().top; return c.dataset.ex; }).join();
-  fn();
-  $$('.lf-ex[data-ex]', list).forEach(function (c) {
-    var h0 = was[c.dataset.ex], h1 = c.offsetHeight; if (!h0 || Math.abs(h0 - h1) < 8) return;
-    c.style.overflow = 'hidden';
-    var a = c.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 500, easing: 'cubic-bezier(.45, .05, .25, 1)' });
-    a.onfinish = a.oncancel = function () { c.style.overflow = ''; };
-  });
-  /* one went to the bottom in the same paint: every card runs from where it was, on the same curve as the heights */
-  var cs = $$('.lf-ex[data-ex]', list); if (!sank || cs.map(function (c) { return c.dataset.ex; }).join() === k0) return;
-  var ds = cs.map(function (c) { return tops[c.dataset.ex] == null ? 0 : tops[c.dataset.ex] - c.getBoundingClientRect().top; });
-  cs.forEach(function (c, i) { if (Math.abs(ds[i]) > 1) c.animate([{ transform: 'translateY(' + ds[i] + 'px)' }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.45, .05, .25, 1)' }); });
-}
+function lfMorph(fn) { var l = $('#lfExList'); if (l) lfRedo(l, fn, { flat: 1 }); else fn(); }
 function lfPaintSession() {
   /* one is in the air: drawn again as it lands */
   if (lfDg) return;
@@ -8964,7 +9042,7 @@ function lfPaintSession() {
     var ord = lfSunk(); sank = ord.some(function (e, i) { return e !== lfOrd[i]; });
     if (sank) { lfOrd = ord; list.style.pointerEvents = 'none'; setTimeout(function () { list.style.pointerEvents = ''; }, 480); }
   }
-  if (mo) lfMorph(lfPaintSessionNow, sank); else lfPaintSessionNow();
+  if (mo) lfMorph(lfPaintSessionNow); else lfPaintSessionNow();
 }
 function lfPaintSessionNow() {
   var list = $('#lfExList'); if (!list) return;
@@ -9169,12 +9247,12 @@ function lfPaintSessionNow() {
       var q = e.sets[li]; q.ds = q.ds || [];
       if (q.ds.length >= 6) return;
       var base = q.ds.length ? q.ds[q.ds.length - 1].w : q.w, dst = S.unit === 'lb' ? 5 : 2.5, ash = lfAst(e.id, e.n) ? 1.2 : .8, bw = +base > 0 ? capW(lfShareW(e.id, +base, ash) || fromDisp(Math.round(toDisp(+base * ash) / dst) * dst)) : '';
-      q.ds.push({ w: bw, r: '', ok: 0 }); lfSaveAct(); lfPaintSession(); lfTick();
+      q.ds.push({ w: bw, r: '', ok: 0 }); lfSaveAct(); lfMorphNext = 1; lfPaintSession(); lfTick();
     });
     /* a warm-up goes in above the first set, starting from the last one's weight */
     bs[2].disabled = (e.wu || []).length >= 10;
-    bs[2].addEventListener('click', function () { e.wu = e.wu || []; var l = e.wu[e.wu.length - 1]; e.wu.push({ w: l && l.w !== '' ? l.w : '', r: '', ok: 0 }); lfSaveAct(); lfPaintSession(); lfTick(); });
-    bs[0].addEventListener('click', function () { var l = e.sets[e.sets.length - 1]; e.sets.push({ w: l && l.w !== '' ? l.w : '', r: '', ok: 0 }); lfSaveAct(); lfPaintSession(); lfTick(); });
+    bs[2].addEventListener('click', function () { e.wu = e.wu || []; var l = e.wu[e.wu.length - 1]; e.wu.push({ w: l && l.w !== '' ? l.w : '', r: '', ok: 0 }); lfSaveAct(); lfMorphNext = 1; lfPaintSession(); lfTick(); });
+    bs[0].addEventListener('click', function () { var l = e.sets[e.sets.length - 1]; e.sets.push({ w: l && l.w !== '' ? l.w : '', r: '', ok: 0 }); lfSaveAct(); lfMorphNext = 1; lfPaintSession(); lfTick(); });
     card.appendChild(ft);
     /* ONE EXERCISE IS OPEN, with its superset partners; every other folds to its name, its dots and, once it has sets in, the best of them */
     if (openG.indexOf(e) < 0 && !window.__lfNoFold) {
@@ -13082,8 +13160,8 @@ function lfSplitBuild(root, again) {
 }
 function lfSplitSheet() {
   var host = el('<div></div>');
-  function paint() { host.textContent = ''; lfSplitBuild(host, paint); }
-  paint();
+  function draw() { host.textContent = ''; lfSplitBuild(host, paint); } function paint() { lfRedo(host, draw); }
+  draw();
   lfSheet({ title: 'Your split', body: host, key: 'split' });
 }
 function lfLibSheet() {
@@ -13393,7 +13471,7 @@ function lfCyLegend() {
   return k;
 }
 /* THE CYCLE IS THE CALENDAR'S THIRD VIEW, Week | Month | Cycle, and everything about it is in there: where you are, the bar of the whole cycle, logging a day, what each phase can mean for training, and your past cycles. Anything on the calendar that is about the cycle (the line under the month, the key, a marked day with no workout) opens it. */
-var calCy = '', calCyScroll = 0, calCyPage = '', calCyF = 'six', calCyT = 'len', calCyIn = 0, calCyPop = 0, calCyWk = 0, calCyFresh = 0, calCyTop = {};
+var calCy = '', calCyScroll = 0, calCyPage = '', calCyF = 'six', calCyT = 'len', calCyIn = 0, calCyPop = 0, calCyFresh = 0, calCyTop = {};
 /* A PAGE LEAVES BEFORE THE NEXT ONE ARRIVES: going deeper, this one goes left and the next comes in from the right; going back, the other way round, to the place in the list you left. An instant swap reads as something having gone wrong. */
 function lfCyTurn(dir, go) {
   var b = $('#lfCyBody'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13833,8 +13911,8 @@ function lfCyWeek(k) {
   var first = lfCyDn(ymd(mon)), last = first + 6;
   $('.lf-cywk-h b', w).textContent = mon.getDate() + ' ' + MON[mon.getMonth()].slice(0, 3) + ' – ' + addDays(mon, 6).getDate() + ' ' + MON[addDays(mon, 6).getMonth()].slice(0, 3);
   nb[0].disabled = first <= lo; nb[1].disabled = last >= hi;
-  nb[0].addEventListener('click', function () { calCy = lfCyDk(Math.max(lo, first - 7)); calCyWk = -1; calCyPop = 1; lfRenderCal(); });
-  nb[1].addEventListener('click', function () { calCy = lfCyDk(Math.min(hi, first + 7)); calCyWk = 1; calCyPop = 1; lfRenderCal(); });
+  nb[0].addEventListener('click', function () { calCy = lfCyDk(Math.max(lo, first - 7)); lfTrade(['.lf-cywk-h b', '.lf-cywk-d', '.lf-cyday-c'], -1, lfRenderCal); });
+  nb[1].addEventListener('click', function () { calCy = lfCyDk(Math.min(hi, first + 7)); lfTrade(['.lf-cywk-h b', '.lf-cywk-d', '.lf-cyday-c'], 1, lfRenderCal); });
   for (var i = 0; i < 7; i++) (function (dn) {
     var kk = lfCyDk(dn), inf = lfCyInfo(kk), b = el('<button type="button" class="lf-cywk-b"><span></span><b></b><em><i></i><i class="is-s"></i></em></button>');
     $('span', b).textContent = 'MTWTFSS'.charAt(i); $('b', b).textContent = parseYmd(kk).getDate();
@@ -13845,13 +13923,12 @@ function lfCyWeek(k) {
     b.setAttribute('aria-pressed', kk === k ? 'true' : 'false');
     b.setAttribute('aria-label', fmtDay(kk) + (inf && inf.logged ? ', period day' : inf && inf.win ? ', period could start' : inf && inf.predicted ? ', predicted period' : '') + (lfCySpot(kk) ? ', spotting' : '') + ((S.cy.sx[kk] || []).length ? ', symptoms' : '') + (woOn(kk).length ? ', workout' : ''));
     b.disabled = dn < lo || dn > hi;
-    b.addEventListener('click', function () { calCy = kk; calCyPop = 1; lfRenderCal(); });
+    b.addEventListener('click', function () { calCy = kk; lfTrade(['.lf-cyday-c'], 0, lfRenderCal); });
     row.appendChild(b);
   })(first + i);
   /* and what the marks are, only when there are some */
   var mk = [['.is-w', '', 'Workout'], ['.is-x', 'is-m', 'Symptoms'], ['.is-pr', 'is-pr', st.vary ? 'Could start' : 'Predicted']].filter(function (q) { return $(q[0], row); });
   if (mk.length) { var kb = el('<div class="lf-cykey is-w"></div>'); mk.forEach(function (q) { var sp = el('<span><i></i></span>'); sp.firstChild.className = q[1]; sp.appendChild(document.createTextNode(q[2])); kb.appendChild(sp); }); w.appendChild(kb); }
-  if (calCyWk) { row.classList.add(calCyWk > 0 ? 'lf-cyin-r' : 'lf-cyin-l'); calCyWk = 0; }
   return w;
 }
 /* THE DAY YOU PICKED: only what was logged, as chips, and Edit. A day still ahead only says what is predicted. */
@@ -14536,7 +14613,7 @@ function lfAshInk(sec, W, H, n) {
 var lfTurning = 0;
 function lfAshTurn(go) {
   var sec = $('#lfCal'); if (lfReduced() || lfTurning || document.hidden) { go(); return; }
-  var W = Math.round(innerWidth), H = Math.round(innerHeight), N = 15000, A = lfAshInk(sec, W, H, N); lfTurning = 1; /* out of sight before it is drawn, or it is seen for a moment; and read standing still, where its words end up and not where they come in from */ sec.classList.add('is-turn', 'is-ink'); go(); window.scrollTo(0, 0); var B = lfAshInk(sec, W, H, N); sec.classList.remove('is-ink'); if (!A.length || !B.length) { lfTurning = 0; sec.classList.remove('is-turn'); return; }
+  var W = Math.round(innerWidth), H = Math.round(innerHeight), N = 15000, A = lfAshInk(sec, W, H, N); lfTurning = 1; /* out of sight before it is drawn, or it is seen for a moment; and read standing still, where its words end up and not where they come in from */ var gone = lfHeld(sec, 0); sec.classList.add('is-turn', 'is-ink'); go(); gone(); window.scrollTo(0, 0); var B = lfAshInk(sec, W, H, N); sec.classList.remove('is-ink'); if (!A.length || !B.length) { lfTurning = 0; sec.classList.remove('is-turn'); return; }
   var P = lfSand.pts(N, function (i, r) { var a = A[i], b = B[i]; return [[b[0] - W / 2, b[1] - H / 2, 0, 1.6], [a[0] - W / 2, a[1] - H / 2, 0, 0], .2 + r() * .8, r() < .012]; }), cv = el('<div class="lf-turn" aria-hidden="true"><canvas></canvas></div>'), g = cv.firstChild, DP = Math.min(3, window.devicePixelRatio || 1), t = 0, last = 0, n = 0, end = function () { lfSand.free(P); cv.remove(); lfTurning = 0; };
   document.body.appendChild(cv); setTimeout(function () { sec.classList.remove('is-turn'); }, 700);
   requestAnimationFrame(function f(T) {
@@ -14559,7 +14636,7 @@ function lfRenderCal() {
       var to = b.dataset.m, go = function () { calMode = to; calAt = today(); calCyPage = ''; lfRenderCal(); };
       if (to === calMode && calMode === 'cycle' && !calCyPage) return;
       $$('button', seg).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      if (calMode === 'cycle' || to === 'cycle') lfCyTurn(to === 'cycle' && calMode !== 'cycle' ? 1 : -1, function () { go(); calCyIn = 0; }); else if (to !== calMode) lfAshTurn(go); else go();
+      if (calMode === 'cycle' || to === 'cycle') { calCyIn = 0; lfCross(root, to === 'cycle' && calMode !== 'cycle' ? 1 : -1, go); window.scrollTo(0, 0); } else if (to !== calMode) lfAshTurn(go); else go();
     });
   });
   root.appendChild(seg);
@@ -24692,12 +24769,14 @@ function lfOnlyGet() { try { return localStorage.getItem('lift.bonly.v1') === '1
 function lfOnlyBtn() {
   var row = el('<div class="lf-bshow"><span>Unlocked only</span><button type="button" class="lf-tgl rk-show" role="switch" aria-label="Show only the badges you have unlocked"><i></i></button></div>'), sb = $('button', row);
   sb.dataset.k = 'only'; sb.setAttribute('aria-checked', lfOnlyGet() ? 'true' : 'false');
-  sb.addEventListener('click', function () { try { localStorage.setItem('lift.bonly.v1', lfOnlyGet() ? '0' : '1'); } catch (e) {} lfRowRefresh(); lfRender(); });
+  sb.addEventListener('click', function () { try { localStorage.setItem('lift.bonly.v1', lfOnlyGet() ? '0' : '1'); } catch (e) {} sb.setAttribute('aria-checked', lfOnlyGet() ? 'true' : 'false'); lfThrough(sb, function () { lfRowRefresh(); lfRender(); }); });
   return row;
 }
 function lfBadgeCard() {
   var all = lfBadges().concat(lfXmAll()), got = all.filter(function (x) { return x.d; }).length;
   return lfRow('lfBadges', 'Badges', got + ' of ' + all.length, function (bd) {
+    var fd = el('<i class="lf-bfade" aria-hidden="true"></i>'), fv = 0; bd.appendChild(fd);
+    setTimeout(function () { var sc = bd.closest('.lf-sh-bd'); if (sc) sc.addEventListener('scroll', function () { var v = Math.max(0, Math.min(1, (sc.scrollTop - 70) / 70)); if (v !== fv) fd.style.opacity = fv = v; }, { passive: true }); }, 0);
     var RO = 'mxlheruc', best = all.filter(function (x) { return x.d && RO.indexOf(x.b.r) >= 0; }).sort(function (a, b) { return RO.indexOf(a.b.r) - RO.indexOf(b.b.r) || (a.d < b.d ? 1 : -1); })[0];
     if (best) {
       /* THE BEST ONE YOU HAVE, on the way in, as the mock-up had it. It is the same medal: a press turns it in your hand */
@@ -25011,7 +25090,15 @@ function lfAccOn(node, h) {
   }
   lfAccTok(h, true, st);
 }
+/* THE LIGHT OVER APPEARANCE GOES FROM ONE COLOUR TO THE NEXT: the last one stays for a moment, at the very place it had drifted to, and fades as the new one comes up. Several passed in a row share the one that was there first */
+function lfLitKeep() {
+  var l = $('.lf-lt.is-beam:not(.is-old)'), o = $$('.lf-lt.is-old'), now = performance.now(), q, a, b, op; if (!l || !l.animate || !l.isConnected || lfReduced() || o.some(function (x) { return now - x._t < 120; })) return;
+  op = getComputedStyle(l).opacity; q = l.cloneNode(true); q._t = now; q.classList.add('is-old'); q.style.setProperty('--beam', getComputedStyle(l).getPropertyValue('--beam')); l.parentNode.insertBefore(q, l.nextSibling);
+  a = l.getAnimations({ subtree: true }).filter(function (x) { return x.effect.target !== l; }); b = q.getAnimations({ subtree: true }); a.forEach(function (x, i) { if (b[i]) b[i].currentTime = x.currentTime; });
+  q.animate([{ opacity: op }, { opacity: 0 }], { duration: 460, easing: 'ease', fill: 'forwards' }).onfinish = function () { q.remove(); }; if (l._lk) l._lk.cancel(); l._lk = l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 460, easing: 'ease' });
+}
 function lfApplyAccent() {
+  lfLitKeep();
   var st = document.documentElement.style;
   /* Solvas brings its own colour, so the one you chose is kept for when it is turned off; the cycle goes by whichever is worn */
   if (lfBali.on) { ACC_KEYS.forEach(function (k) { st.removeProperty(k); }); lfCyTok({ d: '#7ba649', l: '#4c7430', di: '#a9cc78', li: '#3f6a2c' }, st); return; }
@@ -25114,18 +25201,37 @@ var view = 'home';
 try { var sv = localStorage.getItem(VIEWK); if (VIEWS.indexOf(sv) >= 0) view = sv; } catch (e) {}
 if (view === 'fr') frArrive = 1;
 var IDS = { home: 'lfHome', cal: 'lfCal', lib: 'lfLib', fr: 'lfFr', you: 'lfYou' };
+lfSoft($('#lfMain'), function () { var s = $('#' + IDS[view]); return [s.classList.contains('lf-xin') || s._hg ? null : s]; }, 1);
 /* the page being left, held where it was on the screen until it has gone */
-var lfOutEnd = null;
+var lfOutEnd = null, lfOutHeld = null;
+/* IT IS TAKEN OUT OF THE PAGE BEFORE THE NEXT ONE IS DRAWN AND IS NEVER HIDDEN FIRST: hidden and shown again, everything on it that had come in came in a second time, so the bars on Friends dropped to nothing as you left */
 function lfOutGo(old, at, dir) {
-  old.hidden = false; old.inert = true; old.style.cssText += ';top:' + at.top + 'px;left:' + at.left + 'px;width:' + at.width + 'px;--od:' + dir; old.classList.add('lf-out');
+  lfSand.keep(old); lfOutHeld = old; old.classList.remove('lf-in-l', 'lf-in-r'); old.inert = true; old.style.cssText += ';top:' + at.top + 'px;left:' + at.left + 'px;width:' + at.width + 'px;--od:' + dir; old.classList.add('lf-out');
   var tm = setTimeout(function () { lfOutEnd(); }, 250);
-  lfOutEnd = function () { clearTimeout(tm); lfOutEnd = null; old.classList.remove('lf-out'); old.inert = false; ['top', 'left', 'width', '--od'].forEach(function (k) { old.style.removeProperty(k); }); old.hidden = old.id !== IDS[view]; };
+  lfOutEnd = function () { clearTimeout(tm); lfOutEnd = lfOutHeld = null; old.classList.remove('lf-out'); old.inert = false; ['top', 'left', 'width', '--od'].forEach(function (k) { old.style.removeProperty(k); }); old.hidden = old.id !== IDS[view]; };
 }
 /* the same inside a page that draws itself again, a month to the next: what was there goes as what is new comes */
+/* what is on a page now, held where it is while the page is drawn again: call it, draw, then call what it gives back. IT KEEPS THE PAGE'S OWN NAME, since half its look hangs off that: in a plain box the month being left showed for a moment in the design from before */
+function lfHeld(root, dir) {
+  lfRedoN++;
+  var at = root.getBoundingClientRect(), was = Array.prototype.slice.call(root.childNodes), g = root.cloneNode(false), old = root._hg; if (old) old.remove(); lfSand.keep(root);
+  g.classList.remove('lf-xin', 'lf-in-l', 'lf-in-r', 'is-turn', 'is-ink'); g.classList.add('lf-out', 'lf-held'); g.inert = true; g.setAttribute('aria-hidden', 'true'); g.style.cssText = 'top:' + at.top + 'px;left:' + at.left + 'px;width:' + at.width + 'px;--od:' + dir;
+  return function () { was.forEach(function (n) { if (!n.isConnected) g.appendChild(n); }); root.parentNode.insertBefore(g, root.nextSibling); root._hg = g; setTimeout(function () { g.remove(); if (root._hg === g) root._hg = null; }, 250); };
+}
+/* the same for a part of a page: what matches is held where it is as the new one comes in, slid the way it is going. Only the first of each */
+function lfTrade(q, dir, go) {
+  lfRedoN++;
+  var rd = lfReduced() || document.hidden, was = rd ? [] : q.map(function (s) { var n = $(s); return n && n.offsetWidth ? [s, n, n.offsetWidth, n.offsetHeight] : null; }).filter(Boolean); go();
+  was.forEach(function (w) {
+    var n = $(w[0]), g = w[1], p = n && n.parentNode; if (!n || n === g || !p) return; if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
+    g.removeAttribute('id'); g.inert = true; g.setAttribute('aria-hidden', 'true'); g.style.cssText = 'position:absolute;margin:0;pointer-events:none;top:' + n.offsetTop + 'px;left:' + n.offsetLeft + 'px;width:' + w[2] + 'px;height:' + w[3] + 'px';
+    g.className = String(g.className).replace(/\blf-cyin-\w\b/g, '') + ' lf-held'; p.appendChild(g); g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + dir * -14 + 'px)' }], { duration: 170, easing: 'cubic-bezier(.4, 0, .7, .6)', fill: 'forwards' });
+    n.animate([{ opacity: 0, transform: 'translateX(' + dir * 14 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 90, easing: 'cubic-bezier(.22, .8, .24, 1)', fill: 'backwards' }); setTimeout(function () { g.remove(); }, 180);
+  });
+}
 function lfCross(root, dir, go) {
   if (lfReduced() || document.hidden || !root.offsetHeight) { go(); return; }
-  var g = el('<div class="lf-ghost" aria-hidden="true" inert></div>'), was = Array.prototype.slice.call(root.childNodes), top = root.getBoundingClientRect().top; go(); was.forEach(function (n) { if (!n.isConnected) g.appendChild(n); });
-  g.style.cssText = 'top:' + (top - root.getBoundingClientRect().top) + 'px'; root.style.position = 'relative'; root.style.setProperty('--od', dir); root.classList.add('lf-xin'); root.appendChild(g); setTimeout(function () { g.remove(); }, 250); clearTimeout(root._xi); root._xi = setTimeout(function () { root.classList.remove('lf-xin'); root.style.removeProperty('--od'); root.style.removeProperty('position'); }, 600);
+  var gone = lfHeld(root, dir); go(); gone(); root.style.setProperty('--od', dir); root.classList.remove('lf-xin'); void root.offsetWidth; root.classList.add('lf-xin'); clearTimeout(root._xi); root._xi = setTimeout(function () { root.classList.remove('lf-xin'); root.style.removeProperty('--od'); }, 600);
 }
 function lfGo(v) {
   if (VIEWS.indexOf(v) < 0) v = 'home';
@@ -25136,8 +25242,7 @@ function lfGo(v) {
   view = v;
   try { localStorage.setItem(VIEWK, v); } catch (e) {}
   if (lfOutEnd) lfOutEnd(); var old = was !== v && !lfReduced() && !document.hidden && $('#' + IDS[was]), at = old && old.getBoundingClientRect();
-  lfStir(500); var y0 = window.pageYOffset; lfRender(); window.scrollTo(0, 0); lfPgY = window.pageYOffset; if (was !== v) lfBrHome.slip(y0 - window.pageYOffset);
-  if (old && at.width) lfOutGo(old, at, VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 1 : -1);
+  lfStir(500); var y0 = window.pageYOffset; if (old && at.width) lfOutGo(old, at, VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 1 : -1); lfRender(); window.scrollTo(0, 0); lfPgY = window.pageYOffset; if (was !== v) lfBrHome.slip(y0 - window.pageYOffset);
   if (was !== v) {
     var sec = $('#' + IDS[v]); sec.classList.remove('lf-in-l', 'lf-in-r'); void sec.offsetWidth;
     sec.classList.add(VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 'lf-in-r' : 'lf-in-l');
@@ -25161,7 +25266,7 @@ function lfRender() {
   var dt = ymd(today()); if (lfDayOn && lfDayOn !== dt && calCy === lfDayOn) calCy = dt; lfDayOn = dt;
   lfXmasMount();
   lfFillRest();
-  VIEWS.forEach(function (v) { $('#' + IDS[v]).hidden = v !== view; });
+  VIEWS.forEach(function (v) { var x = $('#' + IDS[v]); if (x !== lfOutHeld) x.hidden = v !== view; });
   document.body.classList.toggle('lf-v-home', view === 'home'); document.body.dataset.v = view; if (view !== 'you') { lfSandAt.sa = null; lfSaK = 'vol'; } lfThemeCol();
   $$('.lf-bar button').forEach(function (b, i) { if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   frBadge(); lfHomeLight();

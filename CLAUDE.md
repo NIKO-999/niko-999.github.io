@@ -341,10 +341,17 @@ Single-file apps that share a design system:
   number, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
   expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
+  NOTHING SWITCHES IN ONE FRAME, on request ("I want everything to have smooth transitions from page to page or opening or closing something"),
+  asked of Weekly set targets first, held by `tests/smooth.js` at the first frame of each. A fold is `lfDrawer`, measured with its clip on, or what is under it
+  jumps by a margin at both ends. A part drawn again is `lfRedo(host, draw)`: what is the same glides, what differs fades, what grew opens downwards.
+  Every press in a tab or a card that changes it already goes through that (`lfSoft`), so nothing new has to ask; `data-own` on a button leaves it out.
+  A tick is left alone, and so is anything over 900 elements. A tab being left is never hidden first (`lfOutHeld`) or all on it starts again. What came in by
+  an animation goes by one: a transition cannot move an opacity an animation is holding, and the card went in a frame. `lfFadeTo` moves `scale`, never `transform`.
+  The suites have it off (`__lfCalm`), since for a moment there are two of everything; `__lfMove` puts it on.
   START COUNTS YOU IN (`lfCount`), on request: one tap, never a hold ("without holding"), 3, 2, 1 in sand with the light climbing, over the workout
   that is already open. A tap skips it; the Watch and Reduce Motion have none. Each number shakes the whole phone (`lfBig`, `count` and `go` in the
   plugin, Core Haptics held at full strength), asked for as "not a small buzz". It is for starting a workout and nothing else.
-  THE MUSCLES ARE ONE LINE ON HOME, on request (`lfLegCard`): Weekly set targets and the sets so far. A press opens the list under it, bars growing in one after the other, with the cardio and Edit targets at its foot. A test sets `__lfLegs` to find it open.
+  WEEKLY SET TARGETS ARE ALWAYS OPEN ON HOME, on request ("make weekly targets not collapsible", `lfLegCard`), where for two days they were one line that a press opened: every muscle and its bar, the cardio, and Edit targets at the foot. Nothing folds them.
   EACH AREA USES THE LIGHT ITS OWN WAY, on request ("different variations of the same language ... to match the area"), after one oval had ended up behind
   everything. Home's week stands up, a thin line a day as tall as what you moved (`#lfWkS`, `--h`); a set done lights its row, the last one brightest, and nothing else
   on that page is lit but the rest; a set count is words ("3 sets", "1 of 3", `.lf-ex-dots`); an icon that is on is THE ICON ITSELF IN THE APP'S COLOUR with a soft light round it on the same grey square, on request, after a filled block and then a glowing edge (in the cycle what is not picked is grey, mild is plain and strong is lit); Progress is every lift
@@ -467,6 +474,11 @@ Single-file apps that share a design system:
   flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
   shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
   still, and its words must not wait on an animation: the page stops them all.
+  THE GLOW BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at
+  the medal's edge and gone before the next one's. As strong as the colour itself, or wide enough to meet its neighbour, it ran
+  together into one flat colour and the medals were lost in it. One plain patch each, never a blur, all of them behind all the
+  medals; `lfDrawer` cuts a shelf by a shape that lets the light out, and `.lf-bfade` fades it out under the way back.
+  FRIENDS HAS IT TOO, on request (`--bgl`, one light for both): softer on the list, where a medal is 36 points wide and was lost in it.
   THE UPDATE SCREEN (`lfForceUpdate`, `.lf-upd`, for an app below `min.json`) is a dark glass card
   with the ember light running round its edge, picked by the owner off nine and then three: the
   website's colours whatever the app wears, no picture to load, one slim Update. It is built into
@@ -619,9 +631,11 @@ Single-file apps that share a design system:
   standard one. THE TYPE IS THE WEBSITE'S, on request, never a gradient, a tag
   or a thick button. "Coming soon" and
   Download today are ONLY ON THE LAST ONE, never on the way through.
-  The App Store photos are ten in ember, or gold with `SKIN=gold` (`tools/appstore/make.sh`, its README has the
-  choices): the violet set's layout, its flat pills in gold (never glass) and no badges, on request, one of stickers, one of the Watch. The 3D Watch is `tools/watch/watch.py`,
-  silver on request.
+  The App Store photos are ten in ember (`tools/appstore/make.sh`, its README has the choices),
+  redone on 30 December 2026 off a film of another app's being fixed: one real thing comes out of
+  each, the coach's number in the app's sand on the first and the icon coming out of it on the last (never a weight plate, on request), and the last is a real review, word
+  for word, never a made up one. No badges, on request. They show the new look, so they go up
+  with the update that has it. The 3D Watch is `tools/watch/watch.py`, silver on request.
   The maker's page (`/v1/owner`) is totals from KV key metadata, opened by
   the key behind friend code `OWNER` and nothing else; never a name.
 - `doors/index.html` — Encounters: a log of the people you meet. One
