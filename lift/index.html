@@ -3365,7 +3365,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sol-w.is-now { font-size: 20px; font-weight: 600; color: var(--ink); letter-spacing: -.02em; transform: translateY(calc(-100% - 13px)); }
 .lf-sol-t { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0 2.5px, color-mix(in srgb, var(--log) 80%, transparent) 4px, color-mix(in srgb, var(--log) 22%, transparent) 14px, transparent 28px); animation: lf-sol-in .7s ease-out both; animation-delay: calc(var(--i) * 90ms + 200ms); }
 .lf-sol-d { display: flex; justify-content: space-between; margin-top: 8px; padding-right: 3%; font-size: 12px; color: var(--dim); }
-.lf-sol-s { margin: 16px 0 4px; font-size: 15px; line-height: 1.4; color: var(--dim); text-wrap: balance; } .lf-sol-s b { font-weight: 600; color: var(--ink); }
+.lf-sol-s { margin: 16px 0 4px; font-size: 15px; line-height: 1.4; color: var(--dim); text-wrap: balance; } .lf-sol-s b { font-weight: 600; color: var(--ink); } .lf-sol-s b, .lf-sol-s span { display: inline-block; }
 @keyframes lf-sol-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lf-sol-b, .lf-sol-w, .lf-sol-t, .lf-sol-k { animation: none; } }
 .lf-mc .lf-li { display: flex; align-items: center; gap: 14px; }
@@ -14780,10 +14780,9 @@ function lfProgressSheet() {
       $('b', li).textContent = exName(r.id);
       var setTxt = function (q) { return q ? fmtWS(+q.w || 0) + ' × ' + lfRepTxt(q) : ''; };
       var vs = r.ps ? (Math.abs(r.last - r.prev) < 1e-9 ? ' · same as before' : (r.last > r.prev ? ' \u00b7 up from ' : ' \u00b7 down from ') + setTxt(r.ps)) : '', sub = 'Last ' + setTxt(r.ls) + vs;
-      /* a lift that is going up and had one lower day says its best, not that it is down */
-      if (r.st === 'up' && r.last < r.prev && r.bs) sub = 'Last ' + setTxt(r.ls) + ' \u00b7 best ' + setTxt(r.bs);
+      /* a lift that is going up and had one lower day says its best, not that it is down, and one that is stuck says what it is stuck under */
+      if ((r.st === 'stall' || r.st === 'up' && r.last < r.prev) && r.bs) sub = 'Last ' + setTxt(r.ls) + ' \u00b7 best ' + setTxt(r.bs);
       if (r.sg) sub = r.sg.n + ' sessions at ' + fmtW(r.sg.from) + ' \u00b7 next time ' + fmtW(r.sg.w) + ' \u00d7 ' + r.sg.r;
-      else if (r.st === 'stall') sub += ' \u00b7 no new best in ' + r.since + ' sessions';
       $('span', li).textContent = sub;
       $('.lf-pv-s', li).innerHTML = lfPvSpark(r.pts);
       $('.lf-pv-t', li).textContent = r.st === 'new' ? 'New' : r.st === 'stall' ? r.wks + (r.wks === 1 ? ' week' : ' weeks') : (r.chg >= 0 ? '+' : '\u2212') + Math.abs(Math.round(r.chg * 1000) / 10) + '%';
