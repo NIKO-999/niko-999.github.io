@@ -24,6 +24,10 @@ The ten squat badges are the pattern for a lift: a figure doing the lift, under 
 
 ![The squat ladder](squat-standard.webp)
 
+The crystals are every other badge and the monthly medals, made on 30 December 2026: "I absolutely love this design". Dark crystal with its light inside, on a black stand with the number lit on it. The thing says how it is won and the colour is the rarity:
+
+![Some of the crystals](crystal-standard.webp)
+
 ## What the owner turned down, and why
 
 | Turned down | In their words | What it means |

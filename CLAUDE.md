@@ -465,6 +465,13 @@ Single-file apps that share a design system:
   look like the two million one: it is a lion hauling a loaded ship up a beach. Nothing that is only a
   sign, a chart or a stack. `plate210` is still a flat badge on
   purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
+  EVERY OTHER BADGE AND THE MONTHLY MEDALS ARE CRYSTALS, on request ("I absolutely love this design", "I want them all on
+  the app"), picked off six looks drawn for the old flat ones: a thing in dark crystal on a black lacquer stand, its number
+  lit on the front, the light inside it rising from its foot as the app's own light does. THE THING SAYS HOW IT IS WON
+  (`CR_OF`, by id), THE COLOUR IS THE TIER, and a rarer one has more light in it, stones round the stand, sparks, gold.
+  One engine (`crKit`, `CR_IT`, `CR_DO`), a few plain draws each, the room worked out in its own shader; a new badge is a
+  row in `CR_OF`. A month (`crMonth`) is its calendar, a square lit for every week on goal. Outlines come from
+  `tools/crystal/outlines.py`. The solid 3D ones (festive, Mythic, Hidden, the figures, the rebuilt Legendaries) stay as they are, on request.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one says One of one there). The gold plates
