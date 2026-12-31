@@ -58,16 +58,18 @@ up() {
   sips -Z 400 -s format bmp "$OUT/$WHO-$1.png" --out "$DD/s.bmp" >/dev/null
   if python3 "$LIT" "$DD/s.bmp"; then echo "✓ $1: open"; else echo "✗ $1: running, and nothing on the screen"; BAD=1; fi
 }
-xcrun simctl launch "$D" $ID; up 1-cold 14
-xcrun simctl launch "$D" com.apple.Preferences >/dev/null; sleep 4
-xcrun simctl launch "$D" $ID >/dev/null; up 2-come-back 5
-xcrun simctl terminate "$D" $ID; sleep 2
-xcrun simctl openurl "$D" "$LINK://hello"; up 3-link-cold 14
-xcrun simctl openurl "$D" "$LINK://again"; up 4-link-warm 8
-xcrun simctl terminate "$D" $ID; sleep 2
-xcrun simctl launch "$D" $ID; up 5-cold-again 14
-xcrun simctl terminate "$D" $ID; sleep 2
-xcrun simctl openurl "$D" "$LINK://hello"; up 6-link-cold-again 20
+# the Mac's own simulator service falls over now and then ("server died", "Connection interrupted"), and that is not the app: the phone is switched on again and asked again. Closing an app that is not open is no fault either
+sim() { local i; for i in 1 2 3 4; do xcrun simctl "$@" && return 0; [ "$1" = terminate ] && ! xcrun simctl spawn "$D" launchctl list 2>/dev/null | grep -q "UIKitApplication:$ID" && return 0; echo "the simulator went away, and is asked again: $1 ($i)"; sleep 20; xcrun simctl boot "$D" 2>/dev/null || true; xcrun simctl bootstatus "$D" -b >/dev/null 2>&1 || true; done; return 1; }
+sim launch "$D" $ID; up 1-cold 14
+sim launch "$D" com.apple.Preferences >/dev/null; sleep 4
+sim launch "$D" $ID >/dev/null; up 2-come-back 5
+sim terminate "$D" $ID || true; sleep 2
+sim openurl "$D" "$LINK://hello"; up 3-link-cold 14
+sim openurl "$D" "$LINK://again"; up 4-link-warm 8
+sim terminate "$D" $ID || true; sleep 2
+sim launch "$D" $ID; up 5-cold-again 14
+sim terminate "$D" $ID || true; sleep 2
+sim openurl "$D" "$LINK://hello"; up 6-link-cold-again 20
 xcrun simctl spawn "$D" log show --last 4m --style compact --predicate 'process == "App" AND (eventMessage CONTAINS "life cycle" OR messageType == fault)' 2>/dev/null | cut -c1-300 | head -30 || true
 ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep "^App" | head -3 | while read -r c; do echo "CRASH $c"; head -c 6000 ~/Library/Logs/DiagnosticReports/"$c"; done || true
 exit $BAD
