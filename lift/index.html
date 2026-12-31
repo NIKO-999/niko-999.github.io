@@ -511,15 +511,16 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-li.is-off { opacity: .5; }
 .lf-orig-h { color: var(--log-i); }
 .lf-orig b { color: var(--log-i); }
-.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; color: var(--quiet); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
-/* THE COACH IS WORDS IN THE APP'S COLOUR and nothing behind them, on request: the bloom was behind it and behind everything else too. A quiet word, then what to lift. With nothing to press it is grey */
-.lf-aim::before { content: 'Coach'; order: -1; font-weight: 450; color: var(--quiet); }
-.lf-aim-t { font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
-.lf-aim:not(.is-info) .lf-aim-t, .lf-rcm-b { padding: 9px 0; color: color-mix(in srgb, var(--log) 78%, #fff); background: none; }
+.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 10.5px; color: var(--quiet); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
+/* THE COACH IS WORDS IN THE APP'S COLOUR and nothing behind them, on request: the bloom was behind it and behind everything else too. COACH IS THE LARGER WORD, in the app's colour with a slight glow of its own, and what to lift is the smaller one after it in a lighter shade of it, on request: it was a quiet grey word the same size. The glow is the letters' own, never a patch behind them, and an open exercise lets it out at the side, or it was cut in a straight line down the left of the C. Advice with nothing to press is grey */
+.lf-aim::before, .lf-aim-k { font-size: 1.16em; font-weight: 600; letter-spacing: -.015em; color: color-mix(in srgb, var(--log) 78%, #fff); text-shadow: 0 0 10px color-mix(in srgb, var(--log) 70%, transparent); }
+.lf-aim::before { content: 'Coach'; order: -1; }
+.lf-aim-t { position: relative; top: .08em; font-size: .94em; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.lf-aim:not(.is-info) .lf-aim-t, .lf-rcm-b { padding: 9px 0; color: color-mix(in srgb, var(--log) 78%, #fff); background: none; } .lf-aim:not(.is-info) .lf-aim-t { color: color-mix(in srgb, var(--log) 42%, #fff); }
 .lf-aim.is-stall::before { display: none; }
 .lf-aim.is-info { cursor: default; } .lf-aim.is-info .lf-aim-t { color: var(--dim); font-weight: 500; }
-/* A STALLED LIFT is a tag and the figure, never a sentence: the tag says what, the figure says what to do. Neutral, because a stall is not a failure. */
-.lf-aim-k { font-style: normal; font-weight: 450; color: var(--quiet); }
+/* A STALLED LIFT is a tag and the figure, never a sentence: the tag says what, the figure says what to do. It stands where Coach does and is lit the same, never red, because a stall is not a failure. */
+.lf-aim-k { font-style: normal; }
 .lf-ss-rest.is-ready { color: var(--good); }
 
 /* ── the day: steps, food, water ── */
@@ -1473,10 +1474,14 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyday-i { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-cyday-n { margin: 0; font-size: 14px; color: var(--dim); }
 .lf-cytr { padding: 16px; }
-.lf-cytr b { display: block; margin: 6px 0 4px; font-size: 17px; font-weight: 600; }
-.lf-cytr p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--dim); }
+/* the heading is the largest thing here, on request: the title of the day was the same size as it, so it is a step under and what it says a step under that */
+.lf-cytr b { display: block; margin: 0 0 3px; font-size: 14px; line-height: 20px; font-weight: 550; }
+.lf-cytr p, .lf-cytr .lf-cyx p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
+.lf-cyti { display: flex; gap: 12px; margin-top: 12px; } .lf-cyti > div { flex: 1; min-width: 0; }
+.lf-cyti > i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; position: relative; } .lf-cyti > i::before { content: ''; position: absolute; inset: -12px; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 30%, transparent), transparent); } .lf-cyti > i svg { position: relative; }
+.lf-cyti svg { width: 20px; height: 20px; fill: none; stroke: var(--log); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .lf-cy-l.is-sx { display: flex; justify-content: space-between; gap: 12px; } .lf-cy-l.is-sx span { font-weight: 500; }
-.lf-cyx { margin-top: 10px; display: grid; gap: 6px; } .lf-cyx[hidden] { display: none; } .lf-cyx p, .lf-cytr .lf-cyx p, .lf-cy-re .lf-cyx p { margin: 0; font-size: 14px; line-height: 1.4; } .lf-cyx strong { font-weight: 650; color: var(--ink); }
+.lf-cyx { margin-top: 10px; display: grid; gap: 6px; } .lf-cyx[hidden] { display: none; } .lf-cyx p, .lf-cy-re .lf-cyx p { margin: 0; font-size: 14px; line-height: 1.4; } .lf-cyx strong { font-weight: 650; color: var(--ink); }
 .lf-cytr-b { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
 .lf-cytr-b em { font-style: normal; font-weight: 600; color: color-mix(in srgb, var(--cyo) 62%, var(--ink)); text-align: right; }
 .lf-cy-tip { margin: 12px 16px 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
@@ -1866,8 +1871,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-vs-v.is-r.is-u { transform: translate(-100%, 60%); }
 .lf-vs-x span:first-child { text-align: left; }
 .lf-coin { position: relative; width: var(--cs); height: var(--cs); padding: 0; border-radius: 50%; flex: none; -webkit-tap-highlight-color: transparent;
-  /* a flat coin that stands in until the 3D still is struck, and stays where there is no WebGL */
-  background: radial-gradient(120% 120% at 30% 22%, var(--ca, #ececf0) 0%, var(--cb, #8d919c) 72%); box-shadow: inset 0 0 0 calc(var(--cs) * .07) rgba(255,255,255,.22); }
+  /* a soft dark place that stands in until the picture is drawn, and stays where there is no WebGL. It was a silver coin, which is what the medals were: now they are things on a stand, and a silver disc before one was a flash of the old look */
+  background: radial-gradient(closest-side, rgba(255,255,255,.07), rgba(255,255,255,.03) 60%, transparent); }
 .lf-coin[data-m="start"], .lf-cv-stage[data-m="start"] { --ca: #7fb0ff; --cb: #1d55c4; }
 .lf-coin[data-m="streak"], .lf-cv-stage[data-m="streak"] { --ca: #b9a0ff; --cb: #5b34c9; }
 .lf-coin[data-m="target"], .lf-cv-stage[data-m="target"] { --ca: #6ee0b8; --cb: #087a55; }
@@ -1896,7 +1901,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* ON A ROLL, on the friends board only: two or more weeks in a row ahead of your friends and your XP boost is written beside your emblem, as 3x, with a light pulsing behind it. Gold at two and three weeks, pink from four, the top tier's colour. The light is a ring that breathes in opacity and size and nothing else. The figure is the ink, so it reads on its own glow in both faces. */
 .fr-roll { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 3px; font-size: 13px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; } .fr-roll.is-gold { --roll: var(--rt-l); } .fr-roll.is-pink { --roll: var(--rt-m); }
 .fr-roll::before { content: ''; position: absolute; inset: -9px -11px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--roll) 72%, transparent), transparent 80%); animation: lfRoll 1.8s ease-in-out infinite; } .fr-roll > i { position: relative; font-style: normal; color: var(--ink); }
-.lf-hidq { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--dim); font-size: 30px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+/* A QUESTION MARK AND NOTHING ROUND IT, on request: in its tier's colour with a subtle glow of its own, where it was a small one in a filled circle. The press is as big as it was */
+.lf-hidq { --qc: var(--rt-h); display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: none; color: var(--qc); font-size: 42px; font-weight: 650; line-height: 1; text-shadow: 0 0 18px color-mix(in srgb, var(--qc) 55%, transparent); -webkit-tap-highlight-color: transparent; }
 @keyframes lfRoll { 0%, 100% { opacity: .4; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .fr-roll::before { animation: none; opacity: .75; } }
 .lf-lvs-tl { padding: 4px 16px; } .lf-lvs-t { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; } .lf-lvs-t > span { flex: none; display: block; width: 30px; height: 30px; } .lf-lvs-t b { flex: 1; font-size: 15px; font-weight: 500; color: var(--dim); } .lf-lvs-t i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; } .lf-lvs-t.is-cur b { font-weight: 650; color: var(--ink); } .lf-lvs-t.is-cur i { color: var(--ink); }
@@ -1967,7 +1973,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 
 /* FESTIVE: one soft gold light, the tier's own colour, as every other tier has. */
 .lf-coin.rar-x.is-scene:not(.is-fx)::before { display: block; inset: -26%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 45%, transparent), transparent); }
-.is-fest .lf-hidq { background: color-mix(in srgb, #f2b94a 22%, transparent); color: var(--rt-x); }
+.is-fest .lf-hidq { --qc: var(--rt-x); }
 @keyframes lf-mythspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .lf-coin.is-fx::before, .lf-coin.is-fx.is-t3::before, .lf-coin.is-fx.is-t4::before, .lf-coin.is-fx.is-t4 img, .lf-myth s, .lf-cv-stage.is-fx.is-t4::before { animation: none; } }
 .lf-coin:has(img[src]) { background: none; box-shadow: none; }
@@ -2230,7 +2236,7 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; position: relati
 .fr-lv-tk svg { width: 14px; height: 14px; }
 .fr-lv-x.is-sel { background: color-mix(in srgb, var(--log) 12%, var(--card2)); }
 .fr-lv-x.is-sel .fr-lv-tk { background: var(--log); color: var(--on-log, #000); box-shadow: none; }
-.fr-lv-n { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fr-lv-n { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .fr-lv-n b { flex: 1; min-width: 0; }
 .fr-lv-n b { font-size: 15px; font-weight: 600; }
 .fr-lv-n span { font-size: 10.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--today-ink); }
 .fr-lv-n span:empty { display: none; }
@@ -3457,8 +3463,7 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 @keyframes lf-xm-fall { 0% { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(16px, 34vh, 0); } 66% { transform: translate3d(-14px, 68vh, 0); } 100% { transform: translate3d(8px, 108vh, 0); } }
 /* THE CHRISTMAS MEDALS' SHELF: three across, the ones you hold in colour and the rest in grey with how to earn them. */
 .lf-bdi.is-xm { align-content: start; } .lf-bdi.is-xm span { line-height: 1.25; text-wrap: balance; } .lf-bdi.is-xm em { font-style: normal; font-size: 11px; font-weight: 600; margin-top: -3px; color: var(--dim); font-variant-numeric: tabular-nums; }
-/* eleven of them to a shelf: each is its own colour already, and a glow behind every one was a smudge */
-.lf-coin.rar-x.is-scene.is-xm:not(.is-fx)::before { display: none; }
+/* each has the festive light behind it, as every other medal on the shelf has its tier's, on request: they were the only ones left without */
 .lf-coin.is-xm > img { filter: drop-shadow(0 3px 5px rgba(0,0,0,.22)) !important; }
 .lf-fin-stk { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .lf-fin-stk .lf-stkn { display: grid; justify-items: center; gap: 4px; font-size: 12px; font-weight: 600; text-align: center; width: 92px; }
@@ -3726,10 +3731,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfColBody .lf-skn { display: flex; justify-content: center; gap: 0; margin: 0 0 26px; } #lfColBody .lf-skn button { display: grid; place-items: center; width: 34px; height: 44px; padding: 0; } #lfColBody .lf-skn i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); transition: transform .3s var(--ease); } #lfColBody .lf-skn [aria-checked="true"] i { transform: scale(1.8); }
 #lfColBody .lf-skn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Badges and medals */
-.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 34px); mask: linear-gradient(transparent, #000 34px); } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; } .bh .lf-coin[class*="rar-"]::before { inset: -4%; opacity: .75; }
-.bh em { position: absolute; right: 26px; top: 14px; font-style: normal; font-size: 13.5px; color: var(--dim); } .bh > b { position: relative; display: block; margin-top: 12px; font-size: 22px; font-weight: 650; letter-spacing: -.032em; } .bh > span { position: relative; display: block; margin-top: 5px; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
-.lf-sheet.is-page .lf-bdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; } .lf-sheet.is-page .lf-bdi > b, .lf-sheet.is-page .lf-bdi > span:not(.lf-nkp), .lf-sheet.is-page .lf-bdi > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; }
+.lf-sheet.is-page .lf-bdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 6px; } .lf-sheet.is-page .lf-bdi > b, .lf-sheet.is-page .lf-bdi > span:not(.lf-nkp), .lf-sheet.is-page .lf-bdi > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lf-bds { display: none; } .lf-sheet.is-page .lf-bdi { align-content: start; } .lf-sheet.is-page .lf-bds { display: block; position: relative; z-index: 1; margin-top: -1px; padding: 0 4px; font-size: 11px; line-height: 1.25; font-weight: 550; letter-spacing: -.01em; text-wrap: balance; color: var(--dim); } .lf-sheet.is-page .lf-bds.is-w { color: var(--tn); text-shadow: 0 0 7px color-mix(in srgb, var(--tn) 85%, transparent), 0 0 16px color-mix(in srgb, var(--tn) 70%, transparent), 0 0 28px color-mix(in srgb, var(--tn) 45%, transparent); }
+.lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; } .lf-sheet.is-page .lf-bdg .lf-coin.is-cl img { opacity: .62; } /* dark glass is darker than grey stone: as faint as each other to look at */
 .lf-sheet.is-page .lf-bcol { margin: 40px 0 6px; } .lf-sheet.is-page .lf-bcol > i { display: none; } .lf-sheet.is-page .lf-bcol h4 { font-size: 16px; font-weight: 600; letter-spacing: -.022em; text-transform: none; color: var(--ink); } .lf-sheet.is-page .lf-bcol-t span { font-size: 13px; }
 /* Settings */
 #lfYou .lf-h1 { margin-top: 66px; } #lfYou .lf-menu.is-ic { gap: 22px 10px; padding: 10px 0; } #lfYou .st-i { width: 54px; height: 54px; border-radius: 18px; background: var(--card3) linear-gradient(var(--tile), var(--tile)); } #lfYou .st-i .lf-ic { width: 20px; height: 20px; stroke-width: 1.8; }
@@ -3833,7 +3837,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 25px; line-height: 1.12; padding-bottom: 2px; font-weight: 650; letter-spacing: -.042em; } .lf-session .lf-ex:not(.is-fold) .lf-ex-hd { align-items: flex-start; } .lf-session .lf-ex:not(.is-fold) .lf-tg { margin: 2px 0 8px; font-size: 12px; }
 @media (max-width: 359px) { .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 22px; line-height: 1.14; } } /* two lines hold the longest name there is */
 /* A SIZE DOWN, on request ("not like it feels so zoomed in"): the name, the two lines under it, the row of adds and the rest clock. The press on each is as big as it was, and the figures you type stay over 16, or an iPhone zooms in on them */
-.lf-session .lf-ex:not(.is-fold) .lf-aim { min-height: 40px; margin: -8px 0 0; font-size: 12px; }
+.lf-session .lf-ex:not(.is-fold) .lf-aim { min-height: 40px; margin: -8px 0 0; font-size: 12px; } .lf-session .lf-ex:not(.is-fold):not(.is-lift) { overflow-x: visible; overflow-y: clip; }
 .lf-session .lf-frlive { padding: 0 4px; border-radius: 0; background: none; border-top: 1px solid var(--line); }
 #frOff .lf-field { padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
 .lf-session .lf-ex.is-fold { min-height: 50px; } .lf-session .lf-ex.is-fold .lf-ex-hd button.lf-ex-n { font-size: 14.5px; font-weight: 450; min-height: 42px; display: flex; align-items: center; } .lf-session .lf-more { background: color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -3863,6 +3867,11 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-sheet.fr-prof .lf-coin[class*="rar-"]::before { inset: -30%; } .lf-sheet.fr-prof .fr-ban-c b { color: color-mix(in srgb, var(--ink) 88%, transparent); }
 /* on the list a medal is 36 points wide and most of them are a figure with room round it, so its own light swallowed it: half as strong in the middle, and still more than twice what it was at the edge */
 #lfFr #frBoard .fr-bg .lf-coin[class*="rar-"] { --bgl: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 42%, transparent) 30%, color-mix(in srgb, var(--gc) 46%, transparent) 50%, color-mix(in srgb, var(--gc) 24%, transparent) 68%, color-mix(in srgb, var(--gc) 8%, transparent) 84%, transparent); }
+/* beside them the full disc of light behind the solid ones was all there was to see: as strong round the edge, and standing back from the middle, so what is in front of it shows */
+.lf-sheet.is-page .lf-bdg .lf-coin.is-scene:not(.is-cr)[class*="rar-"] { --bgl: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 12%, transparent), color-mix(in srgb, var(--gc) 18%, transparent) 30%, color-mix(in srgb, var(--gc) 34%, transparent) 50%, color-mix(in srgb, var(--gc) 36%, transparent) 58%, color-mix(in srgb, var(--gc) 20%, transparent) 72%, color-mix(in srgb, var(--gc) 7%, transparent) 86%, transparent); }
+/* A CRYSTAL GIVES ITS OWN LIGHT, on request ("I want it to look more like these", of the first pictures of them on plain black): its picture has the glow in it, so what stands behind it is only a breath of the same colour. The strong light under this is for the others */
+.lf-coin.is-cr[class*="rar-"], #lfFr #frBoard .fr-bg .lf-coin.is-cr[class*="rar-"] { --bgl: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 13%, transparent), color-mix(in srgb, var(--gc) 6%, transparent) 55%, transparent); }
+.lf-coin.is-cr.rar-u { --gc: #1fdc7c; } .lf-coin.is-cr.rar-r { --gc: #3b9dff; } .lf-coin.is-cr.rar-e { --gc: #8f6bff; } .lf-coin.is-cr.rar-l { --gc: #ffb52e; } /* its own colour exactly, or an epic stood blue in a pink light */
 /* THE LIGHT BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at the medal's own edge and gone before the next one's, or a shelf runs together into one flat colour. Still one plain patch each, with no blur, and all of them behind all of the medals */
 .lf-sheet.is-page .lf-bdg { isolation: isolate; } .lf-sheet.is-page .lf-bcol { position: relative; z-index: 1; }
 .lf-sheet.is-page .lf-bdg .lf-coin[class*="rar-"]::before { z-index: -1; inset: -38%; opacity: 1; background: var(--bgl); }
@@ -5433,16 +5442,26 @@ function lfAwakeSync() {
     }
   } catch (e) {}
 }
+/* THE SET YOU ARE ON, and what it would log: what is typed in it, else the set before it, else the coach's figures. The Watch and the Lock Screen both ask here, so they cannot say two things. */
+/* every exercise once in the order of the page, and any the page has not drawn yet */
+function lfInOrd() { var a = (lfOrd || []).filter(function (q) { return act.x.indexOf(q) >= 0; }); return a.concat(act.x.filter(function (q) { return a.indexOf(q) < 0; })); }
+function lfSetNow() {
+  var cur = null, lv = lfLive()[0];
+  (lv ? lfSsGroup(lv) : []).concat(lfInOrd()).forEach(function (e) { if (cur) return; for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].ok) { cur = { e: e, i: i }; return; } });
+  if (!cur) return null;
+  var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s = cur.e.sets[cur.i], b = cur.i ? cur.e.sets[cur.i - 1] : null;
+  cur.w = s.w !== '' && s.w != null ? +s.w : b && b.ok ? +b.w : g ? +g.w : 0;
+  cur.r = s.r !== '' && s.r != null ? +s.r : b && b.ok ? +b.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
+  return cur;
+}
 /* THE WATCH sees the set you are on: which exercise, which set, and the weight and reps it would log. It is sent a moment after the last change, and only when it is different. */
 function lfWatchAct() {
   if (!LF_WGT || !LF_WGT.watchAct) return;
   var o = null;
   if (act) {
-    var cur = null;
-    var lvW = lfLive()[0]; (lvW ? lfSsGroup(lvW) : []).concat(lfOrd || act.x).forEach(function (e) { if (cur) return; for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].ok) { cur = { e: e, i: i }; return; } });
+    var cur = lfSetNow();
     if (cur) {
-      var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s0 = cur.e.sets[cur.i], prevS = cur.i ? cur.e.sets[cur.i - 1] : null;
-      var w = s0.w !== '' && s0.w != null ? +s0.w : prevS && prevS.ok ? +prevS.w : g ? +g.w : 0, r = s0.r !== '' && s0.r != null ? +s0.r : prevS && prevS.ok ? +prevS.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
+      var w = cur.w, r = cur.r;
       /* the same set last time, as the row on the screen has it */
       var lwS = (lastFor(cur.e.id) || [])[cur.i], lw = lwS && lwS.r > 0 ? fmtWS(lwS.w) + ' \u00d7 ' + lwS.r : '';
       o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, ok: cur.e.sets.map(function (z) { return z.ok ? 1 : 0; }), last: lw, w: toDisp(w), r: r, h: lfHold(cur.e) ? 1 : 0, mx: lfMx(cur.e), u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
@@ -5477,7 +5496,46 @@ function lfWatchMsg(m) {
     var k = $('.lf-chk', row); if (k && row.className.indexOf('is-done') < 0) k.click();
   }, 80);
 }
-function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); }
+function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); lfLiveSoon(); }
+/* ── THE WORKOUT ON THE LOCK SCREEN, on request, off a recording of another app's: one card from the first set to the last, in place of the rest timer alone. The exercise, with no next one named, on request, since everybody trains in their own order; a line of light a set, as tall as its weight (the app colour, a record the nearly white one that glows), the rest or the time you have been going, and at the end "Finished." or "Cut short." with the logo in sand, in your colour or in red and blowing away. Worded here, drawn by ios-wrapper/native/LiftWidgets/WorkoutCard.swift, sent nowhere.
+   It goes a moment after the last change and only when it says something new. The phone may be locked within a second of a tick, and a page that is hidden is stopped, so what is waiting goes at once then. */
+var lfLiveT = 0, lfLiveSig = '', lfLiveFin = null, lfLiveNo = 0;
+/* HOW TALL EACH SET STANDS: by its weight, or by its reps where none of them has one. Four times the difference, since a set 2.5 kg up is three hundredths taller and nobody could see it; never under a third. What is not done yet stands at what is typed in it, or at the set you are on. On an assisted lift the figure is help, so less of it is taller. */
+function lfLiveTall(e, c) {
+  var of = function (k, z) { var v = z[k]; return v !== '' && v != null ? +v || 0 : c ? +c[k] || 0 : 0; }, w = e.sets.map(function (z) { return of('w', z); }), k = w.some(function (v) { return v > 0; }), v = k ? w : e.sets.map(function (z) { return of('r', z); });
+  if (k && lfAst(e.id, e.n)) { var lo = Math.min.apply(null, v.filter(function (x) { return x > 0; })); v = v.map(function (x) { return x > 0 ? lo / x : 1; }); }
+  var hi = Math.max.apply(null, v.concat(0)); return v.map(function (x) { return hi > 0 ? Math.max(34, Math.round(100 - (1 - x / hi) * 400)) : 100; });
+}
+function lfLiveNow() {
+  if (!act) return lfLiveFin || { k: '' };
+  if (!act.x.length) return { k: '' };
+  var c = lfSetNow(), e = c ? c.e : act.x[act.x.length - 1];
+  var rs = act.rest && act.restEx && c ? act.rest : 0, re = rs ? rs + lfRestOf(act.restEx).lo * 1000 : 0, n = 0, of = 0;
+  act.x.forEach(function (q) { q.sets.forEach(function (z) { of++; if (z.ok) n++; }); });
+  var r = !c || !(c.r > 0) ? '' : lfHold(e) ? c.r + ' s' : c.r, bw = !(c && c.w > 0);
+  return { k: 'set', began: act.s, name: e.n, hs: lfLiveTall(e, c), sets: e.sets.map(function (z) { return !z.ok ? 0 : z.pr ? 2 : 1; }), at: c ? c.i : null,
+    now: !c ? '' : r === '' ? (bw ? 'Next set' : fmtWS(c.w) + ' ' + S.unit) : bw ? r + (lfHold(e) ? '' : r === 1 ? ' rep' : ' reps') : fmtWS(c.w) + ' ' + S.unit + ' \u00d7 ' + r,
+    rs: rs, re: re > Date.now() ? re : 0, done: n, of: of };
+}
+/* CUT SHORT is a workout with more than a quarter of its sets left: one exercise skipped because the machine was taken is not that */
+function lfLiveEnd(w, prs, n, of) {
+  var v = woVol(w), s = woSets(w); if (!s) return null;
+  return { k: of > 0 && n < of * .75 ? 'cut' : 'fin', began: w.s, name: w.n, time: fmtClock(w.e - w.s), prs: prs.length,
+    sum: s + (s === 1 ? ' set' : ' sets') + ' \u00b7 ' + (v > 0 ? lfN(toDisp(v)) + ' ' + S.unit : lfN(woReps(w)) + ' reps') };
+}
+function lfLiveSend() {
+  clearTimeout(lfLiveT); lfLiveT = 0; if (!LF_WGT || !LF_WGT.live) return;
+  try {
+    if (act) lfLiveFin = null; var o = lfLiveNow(); if (o.k) o.look = lfBali.on ? 'solvas' : lfSknKey(); if (o.at === null) delete o.at;
+    var j = JSON.stringify(o); if (j === lfLiveSig) return; lfLiveSig = j;
+    /* turned away, as it is while one of Apple's own boxes is over the app: a new workout asks to send notifications just as its first set goes in. Asked again in a few seconds, a dozen times at most */
+    var p = LF_WGT.live(o); if (p && p.then) p.then(function (r) { if (!r || r.up !== false) { lfLiveNo = 0; return; } if (act && ++lfLiveNo <= 12) { lfLiveSig = ''; setTimeout(lfLiveSoon, 4000); } }, function () {});
+  } catch (e) {}
+}
+function lfLiveSoon() { if (LF_WGT && !lfLiveT) lfLiveT = setTimeout(lfLiveSend, 350); }
+/* back in the app: a card that could not be put up while the phone was away, or was swiped off, comes back with the next look at the app */
+document.addEventListener('visibilitychange', function () { if (document.hidden) { if (lfLiveT) lfLiveSend(); } else if (act) { lfLiveSig = ''; lfLiveNo = 0; lfLiveSoon(); } });
+setTimeout(lfLiveSoon, 1800);
 function lfSaveAct() {
   /* THE LAST TICK IS KEPT ON THE WORKOUT: every set ticked or un-ticked goes through here, so the count of ticked sets changing IS a tick. It is what a forgotten workout is finished at. */
   if (act) { var okn = lfOkCount(); if (okn !== act.on) { act.la = Date.now(); act.on = okn; } }
@@ -5501,7 +5559,7 @@ if (act) (function () {
   var to = {};
   act.x.forEach(function (e) { if (exById(e.id)) return; var q = lfMarkOf(e.n), v = q && lfMachFind(q[0], q[1]); if (v) to[e.id] = v; });
   if (!Object.keys(to).length) return;
-  if (to[act.cur]) act.cur = to[act.cur].id;
+  ['cur', 'lt'].forEach(function (k) { if (to[act[k]]) act[k] = to[act[k]].id; });
   ['co', 'sq', 'dn'].forEach(function (k) { if (Array.isArray(act[k])) act[k] = act[k].map(function (v) { return to[v] ? to[v].id : v; }); });
   lfMachMove(act.x, to); try { localStorage.setItem(ACTK, JSON.stringify(act)); } catch (e) {} /* written plainly: this early, what lfSaveAct touches is not there yet */
 })();
@@ -5638,7 +5696,7 @@ function lfFromPage() {
   return !!(lfDown && Date.now() - lfDownAt < 2000 && lfDown.isConnected && !(lfDown.closest && lfDown.closest('.lf-sheet, .lf-scrim, .lf-cv, .lf-toast, .lf-xmenu')));
 }
 /* which light a pop-up has. The same one opens the same way every time: it goes by what is on it, and only the ones with nothing to go by are shared out by their name */
-var LF_PAGE = { Appearance: 2, Badges: 2, 'Monthly medals': 1, 'Exercise library': 1, 'Previous workouts': 1, Progress: 1, 'Muscle targets': 1, 'Your splits': 1, 'Your split': 1 };
+var LF_PAGE = { Appearance: 2, Badges: 1, 'Monthly medals': 1, 'Exercise library': 1, 'Previous workouts': 1, Progress: 1, 'Muscle targets': 1, 'Your splits': 1, 'Your split': 1 };
 function lfGlowOf(sh, o) { return o.title === 'Appearance'; }
 /* THE LIGHT IN A POP-UP. A pop-up is black, on request ("not on every single page"), and only the ones that are an occasion have a light: its colour, the one it turns to, and the side it comes from. '' is the app's own; where a name here is the app's already the next that suits it stands in; `log` keeps to the colour of whoever it is about. */
 var LF_LAMP = { sum: ['', 'gold', 't'], goal: ['', 'gold', 'b'], streak: ['', 'gold', 'r'], 'lf-vsh': ['log', 'log', 'tl'], frw: ['log', 'log', 'tr'], 'lf-wrap': ['', 'gold', 'b'], 'lf-wsh': ['log', 'log', 't'] };
@@ -8628,7 +8686,7 @@ function lfSsToggle(e) {
 /* SWAP: put another exercise in this one's place. Said once, kept: next time the day starts with it, and the original is one press away. */
 /* an exercise changed for another keeps its place as the current one, and stays open */
 function lfReId(was, id) {
-  if (act.cur === was) act.cur = id;
+  if (act.cur === was) act.cur = id; if (act.lt === was) act.lt = id;
   ['co', 'sq', 'dn'].forEach(function (k) { if (act[k]) act[k] = act[k].map(function (q) { return q === was ? id : q; }); });
   if (lfOpenEx === was) lfOpenEx = id; if (lfCurExId === was) lfCurExId = id;
   lfKeep = lfKeep.map(function (q) { return q === was ? id : q; });
@@ -8787,7 +8845,7 @@ function lfIsLive(g) { return lfLive().some(function (e) { return g.indexOf(e) >
 function lfGoLive(e, work) {
   var g = lfSsGroup(e), k = e.ss || e.id, sq = act.sq || [];
   act.co = lfLive().filter(function (q) { return g.indexOf(q) < 0 && lfSsGroup(q).some(function (m) { return m.sets.some(function (z) { return z.ok; }); }); }).map(function (q) { return q.id; });
-  act.cur = e.id;
+  act.cur = act.lt = e.id;
   if (!work) return null;
   sq = act.sq = sq.concat(k).slice(-3);
   if (act.cal || e.ss || sq.length < 3 || sq[0] !== k || sq[1] === k || !lfUndone(e.id)) return null;
@@ -9241,7 +9299,7 @@ function lfPaintSessionNow() {
         dk.addEventListener('click', function () {
           if (d.ok) { d.ok = 0; lfSaveAct(); lfPaintSession(); return; }
           if (d.w === '' || d.w == null || d.r === '' || d.r == null || !(d.r > 0)) { lfToast('Put in the weight and reps first'); (d.w === '' || d.w == null ? dw : drp).focus(); return; }
-          d.ok = 1; buzz(12); if (lfUndone(e.id)) lfGoLive(e); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
+          d.ok = 1; buzz(12); act.lt = e.id; if (lfUndone(e.id)) lfGoLive(e); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
         });
         card.appendChild(dr);
       });
@@ -9554,6 +9612,8 @@ function lfFinish(endAt, auto) {
   }
   lfHealthSave(w);
   lfXmFresh = lfXmEarnKeys().filter(function (k) { return skBefore.indexOf(k) < 0; });
+  /* finished by itself, hours after the last set, is not news for a Lock Screen */
+  var nOk = 0, nOf = 0; act.x.forEach(function (e) { e.sets.forEach(function (z) { nOf++; if (z.ok) nOk++; }); }); lfLiveFin = auto ? null : lfLiveEnd(w, prs, nOk, nOf);
   act = null; lfLockStop(); lfSaveAct();
   clearInterval(tick);
   if (sessSheet) sessSheet.close(true); sessSheet = null;
@@ -13641,14 +13701,14 @@ var CY_OFF = {
   back: ['change position often and take a short walk.', 'keep moving gently. Lying still all day can make it stiffer.'], energy: ['enjoy it. A walk is plenty today.', 'enjoy it. A walk is plenty today.'],
   f3: 'drink plenty, and eat something with iron, like beef, beans or greens.', f2: 'keep drinking, and eat as normal.', f1: 'nothing special to do.', fs: 'nothing special to do. It does not count as a period.'
 };
-/* nothing logged: a few for each part of the cycle, one a day, so a fortnight is not the same sentence fourteen times */
+/* nothing logged: a few for each part of the cycle, one a day, so a fortnight is not the same sentence fourteen times. One line each on a phone, on request */
 var CY_CALM = {
-  mens: [['See how you feel', 'If you are still bleeding, log it, and your coach will take it into account.']],
-  fol: [['Good days to build', 'Some people feel stronger after a period. If the warm-up feels easy, take your next step.'], ['Put the iron back', 'You lose some on your period. Beef, eggs, beans and greens all help.'], ['One more rep', 'If your sets felt easy last time, try one more rep before more weight.'], ['Eat enough', 'Training harder needs more food. Get some protein into every meal.'], ['Follow your plan', 'No symptoms to work around today. Do what your plan says and enjoy it.'], ['Rest between hard days', 'Feeling good makes it easy to skip days off. Keep one between hard sessions.'], ['Tidy up your form', 'When lifting feels easy is a good time to slow down and do it well.'], ['Log the good days too', 'It shows you what a good week looks like, not only the hard ones.'], ['Drink before you go', 'Have a glass of water an hour before, and sip as you go.'], ['Halfway there', 'You are near the middle of your cycle. If there is a lift you have been putting off, today is a good day.']],
-  ovu: [['Warm up well', 'Some people feel strong around now. Do an extra easy set before the heavy ones.'], ['Keep your form tight', 'You release an egg around now. Many people notice nothing, so train as planned.'], ['A small ache can be normal', 'Some people get a dull ache on one side around now. It usually goes in a day or two.']],
-  lut: [['Nothing to change', 'Your body is settling after ovulation. Train as planned.'], ['Stay cool', 'You can run a little warmer from here until your period. Drink more than usual.'], ['Hungrier is normal', 'Many people want more food in these weeks. Eat it, and train on it.'], ['Same days, same lifts', 'Turning up matters more than a record this week.'], ['Guard your sleep', 'Sleep can get lighter before a period. An earlier night now helps.'], ['Go by the warm-up', 'If it feels good, carry on. If it feels hard, keep last time\u2019s weights.'], ['Keep moving', 'A short walk on your days off can keep your energy steady before a period.']],
-  pre: [['Stop one rep early', 'Lifting can feel harder in the days before a period. You have not lost anything.'], ['Rest a bit longer', 'If sets feel hard, add a minute between them before you drop anything.'], ['Nearly time', 'Your period could come in the next few days. Get your harder sessions in while you feel good.'], ['Eat before you train', 'Being hungry is common now. A proper meal first will make today easier.'], ['Do not judge today', 'A hard session just before a period says little about your strength.']],
-  no: [['Train as planned', 'Nothing logged today. If something feels off, log it and your coach will adjust.'], ['Snack and water first', 'Something small to eat an hour before makes most sessions better.'], ['Go by the warm-up', 'If it feels good, carry on. If it feels hard, keep last time\u2019s weights.'], ['After a bad night', 'If you slept badly, keep your weights and do fewer sets. You will not lose anything.']],
+  mens: [['See how you feel', 'If you are still bleeding, log it.']],
+  fol: [['Good days to build', 'If the warm-up feels easy, take your next step.'], ['Put the iron back', 'Beef, eggs, beans and greens all help.'], ['One more rep', 'If it felt easy last time, add a rep first.'], ['Eat enough', 'Get some protein into every meal.'], ['Follow your plan', 'No symptoms to work around today.'], ['Rest between hard days', 'Keep a day off between hard sessions.'], ['Tidy up your form', 'Slow down and do every rep well.'], ['Log the good days too', 'They show you what a good week looks like.'], ['Drink before you go', 'Have a glass of water an hour before.'], ['Halfway there', 'Good day for a lift you have been putting off.']],
+  ovu: [['Warm up well', 'Do an extra easy set before the heavy ones.'], ['Keep your form tight', 'Many people notice nothing. Train as planned.'], ['A small ache can be normal', 'It usually goes in a day or two.']],
+  lut: [['Nothing to change', 'Your body is settling. Train as planned.'], ['Stay cool', 'You can run warmer now, so drink more.'], ['Hungrier is normal', 'Eat a bit more, and train on it.'], ['Same days, same lifts', 'Turning up matters more than a record.'], ['Guard your sleep', 'An earlier night helps before a period.'], ['Go by the warm-up', 'If it feels hard, keep last time\u2019s weights.'], ['Keep moving', 'A short walk on days off keeps your energy up.']],
+  pre: [['Stop one rep early', 'Lifting can feel harder now. Nothing is lost.'], ['Rest a bit longer', 'Add a minute between sets that feel hard.'], ['Nearly time', 'Your period could come in the next few days.'], ['Eat before you train', 'A proper meal first makes today easier.'], ['Do not judge today', 'One hard session says little about your strength.']],
+  no: [['Train as planned', 'If something feels off, log it.'], ['Snack and water first', 'Something small an hour before helps.'], ['Go by the warm-up', 'If it feels hard, keep last time\u2019s weights.'], ['After a bad night', 'Keep your weights and do fewer sets.']],
   done: ['Eat something with protein in the next few hours, and drink plenty.', 'Nice one. An early night is the best thing you can do for it now.', 'If anything changes tonight, log it. It helps your patterns show up.'],
   off: ['Your muscles do their growing on days like this. Eat well and sleep.', 'A walk or a stretch is plenty today.', 'Log how you feel on days off too. It is how your patterns show up.']
 };
@@ -13972,11 +14032,32 @@ function lfCyDayCard(k) {
   if (!chips.length) { var p = el('<p class="lf-cyday-n"></p>'); p.textContent = !past ? (inf ? (inf.win ? 'Period could start' : inf.predicted ? 'Predicted period' : inf.ovu ? 'Estimated ovulation' : inf.phase ? CY_PH[inf.phase].s : '') + (inf.win || inf.predicted || inf.ovu || inf.phase ? ' · c' : 'C') + 'ycle day ' + inf.day : '') : 'Nothing logged'; box.appendChild(p); }
   return c;
 }
+/* A SMALL ICON FOR WHAT THE ADVICE IS ABOUT, on request: read off its title, then its sentence, so a line added later gets one without being listed. The first that fits wins; with nothing to go on it is a tick, for a day to train as planned. */
+var CY_TIP = '<circle cx="12" cy="12" r="8.500"/><path d="M8.200 12.300l2.600 2.600 5-5.600"/>';
+var CY_TI = [
+  ['food', /\b(eat|eats|food|fuel|snack|meal|hungrier|hungry|iron|protein)\b/i, '<path d="M8 3.500v17M5 3.500V8a3 3 0 006 0V3.500M16.500 20.500V14M16.500 14H14V8.500c0-3 1-5 2.500-5z"/>'],
+  ['water', /\b(water|drink|sip|sips|cool)\b/i, '<path d="M6 4h12l-1.500 16h-9zM6.700 11c1.800-1.300 3.500-1.300 5.300 0s3.500 1.300 5.300 0"/>'],
+  ['sleep', /\b(sleep|bed|night|rest day|resting)\b/i, '<path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/>'],
+  ['warm', /\bwarm/i, '<path d="M14 13.500V6a2.500 2.500 0 00-5 0v7.500a4.500 4.500 0 105 0zM11.500 9v7M17.500 6H20M17.500 9.500H20"/>'],
+  ['clothes', /\b(clothes|waistband|wear|comfy)\b/i, '<path d="M8.500 4L3.500 7l2 4L8 10v10h8V10l2.500 1 2-4-5-3a3.500 3.500 0 01-7 0z"/>'],
+  ['walk', /\b(walk|move|moving|air)\b/i, 'run'],
+  ['time', /\b(short|quick|stop|finish|home|minutes|rest|rests|extras|enough|plenty|little)\b/i, '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'],
+  ['drop', /\b(spotting|period|flow|bleeding|heavier|tail)\b/i, 'drop'],
+  ['push', /\b(push|energy|build|rep|strong|go for it|halfway|use it|step up|holding you back|in your way)\b/i, 'zap'],
+  ['back', /\bback\b|\bbend/i, 'back'],
+  ['heart', /\b(yourself|enjoy|judge|feel|feels|gentle|gently|easy|easier)\b/i, 'heart'],
+  ['plan', /\b(plan|planned|form)\b/i, CY_TIP]
+];
+function lfCyTi(ln) {
+  var q = CY_TI.filter(function (c) { return c[1].test(ln.t); })[0] || CY_TI.filter(function (c) { return c[1].test(ln.h || ln.s); })[0];
+  return q || ['plan', 0, CY_TIP];
+}
 /* TRAINING TODAY: the one card that joins the cycle to the gym. What today means, and your own best phase once there are three cycles to read it from. */
 function lfCyTrainCard() {
   var ln = lfCyTrainLine(ymd(today())); if (!ln) return null;
-  var c = el('<div class="lf-card lf-cytr" id="lfCyTr"><div class="lf-lab">Training today</div><b></b><p></p></div>');
-  $('b', c).textContent = ln.t; $('p', c).textContent = ln.s; c.appendChild(lfCyMore(ln));
+  var c = el('<div class="lf-card lf-cytr" id="lfCyTr"><div class="lf-lab">Training today</div><div class="lf-cyti"><i aria-hidden="true"></i><div><b></b><p></p></div></div></div>'), ti = lfCyTi(ln);
+  $('i', c).innerHTML = '<svg viewBox="0 0 24 24">' + (LF_II[ti[2]] || ti[2]) + '</svg>'; $('i', c).dataset.i = ti[0];
+  $('b', c).textContent = ln.t; $('p', c).textContent = ln.s; $('b', c).parentNode.appendChild(lfCyMore(ln));
   var bt = lfCyBest();
   if (bt) { var r = el('<div class="lf-cytr-b"><span>You lift strongest</span><em></em></div>'); $('em', r).textContent = CY_PN[bt.k].toLowerCase() + ' · +' + bt.v + '%'; c.appendChild(r); }
   return c;
@@ -16113,7 +16194,7 @@ function lfFoodPill(c) {
 }
 var LF_APP_LIVE = true, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
 var LF_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-/* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. ── */
+/* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. The one thing that does show a weight is the card of the workout you are in (`lfLiveNow`), on request, and it is drawn on this phone. ── */
 /* THE PLUGIN HAS TO BE ASKED FOR. Capacitor puts a plugin under Capacitor.Plugins only once something calls registerPlugin for it, and this page is not built with a bundler, so nothing ever did: on a real iPhone LF_WGT was null, and every native thing (the widgets' data, the rest timer, haptics, Health, the Watch, reading a routine from a photo or PDF, a story into Instagram) quietly did nothing while the page looked fine. registerPlugin is what makes it exist. The tests' stand-in is found first, under Plugins. */
 function lfPlugin() {
   var C = window.Capacitor; if (!LF_NATIVE || !C) return null;
@@ -16648,7 +16729,7 @@ function lfWidgetSnap() {
 }
 function lfWidgetPush() {
   if (!LF_WGT) return;
-  try { var j = JSON.stringify(lfWidgetSnap()); if (j === lfWgLast) return; lfWgLast = j; LF_WGT.setSnapshot({ json: j }); } catch (e) {}
+  try { var j = JSON.stringify(lfWidgetSnap()); if (j === lfWgLast) return; lfWgLast = j; LF_WGT.setSnapshot({ json: j }); if (act) lfLiveSoon(); } catch (e) {}
 }
 function lfWidgetSoon() { if (!LF_WGT) return; clearTimeout(lfWgT); lfWgT = setTimeout(lfWidgetPush, 900); }
 function lfWidgetRestStart(end, nx) {
@@ -16831,8 +16912,17 @@ var frBeatDue = false;
    the sets done so far. Never the whole record. With sharing off in the
    friends settings it carries the start and the expiry and no sets */
 var frLvT = 0, frLvSig = '', frLvRetryN = 0, frLvRetryT = 0;
-/* the exercise you are on: the first with a set still to do */
-function frCurEx() { var c = null; if (act) act.x.forEach(function (e) { if (!c && e.sets.some(function (q) { return !q.ok; })) c = e; }); return c; }
+/* NOW IS THE EXERCISE YOU LAST LOGGED A SET IN, on report: a friend on her second exercise read as on the first, because this was the first in the list with a set still to do, and everybody trains in their own order. `act.lt` is written with every tick; finished, it is still the one until a set goes in somewhere else. Nothing logged yet is nothing now. */
+function frCurEx() {
+  if (!act) return null;
+  var got = act.x.filter(function (e) { return e.sets.some(function (q) { return q.ok; }); }), by = function (id) { return id && got.filter(function (e) { return e.id === id; })[0]; };
+  return by(act.lt) || by(act.cur) || got[got.length - 1] || null;
+}
+/* and read off a friend's record. A phone that has not updated still marks the first one unfinished, so a mark on an exercise with nothing in it is not believed: the one part way through is it, or else the last with a set in it. */
+function frNowOf(x) {
+  var got = (x || []).filter(function (e) { return e.d && e.d.length; }), pick = function (a) { return a[a.length - 1]; };
+  return got.filter(function (e) { return e.c; })[0] || pick(got.filter(function (e) { return e.l; })) || pick(got) || null;
+}
 function frCurSets() {
   if (!act || FRS.live === false) return null;
   var curEx = frCurEx();
@@ -16976,9 +17066,11 @@ function frLiveSheet(f) {
     if (canJoin) sel = sel.filter(function (n) { return cur.x.some(function (e) { return e.n === n; }); });
     lfFadeTo(jn, canJoin); jn.textContent = joinTxt(sel.length);
     list.textContent = '';
+    /* NOW and nothing else, on request: Up next was a guess, since nobody trains in the order of a list */
+    var now = live && cur ? frNowOf(cur.x) : null;
     if (live && cur) cur.x.forEach(function (e) {
       var row = el('<div class="fr-lv-x"><div class="fr-lv-n"><b></b><span></span></div><div class="fr-lv-s"></div></div>');
-      $('b', row).textContent = e.n; row.classList.toggle('is-cur', !!e.c);
+      $('b', row).textContent = e.n; row.classList.toggle('is-cur', e === now);
       if (!j.ld) {
         var on = sel.indexOf(e.n) >= 0, tk = el('<i class="fr-lv-tk" aria-hidden="true">' + IC.check + '</i>');
         $('.fr-lv-n', row).appendChild(tk);
@@ -16988,11 +17080,11 @@ function frLiveSheet(f) {
         row.addEventListener('click', tog);
         row.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tog(); } });
       }
-      $('.fr-lv-n span', row).textContent = e.c ? 'Now' : (e.d.length ? '' : 'Up next');
+      $('.fr-lv-n span', row).textContent = e === now ? 'Now' : '';
       var ss = $('.fr-lv-s', row);
       e.d.forEach(function (q) { var p = el('<i class="fr-lv-q"></i>'); p.textContent = (q[2] ? '↳ ' : '') + (q[0] ? fmtW(q[0]) + ' × ' : 'BW × ') + q[1]; if (q[2]) p.classList.add('is-drop'); ss.appendChild(p); });
       for (var k = 0; k < e.l && k < 12; k++) ss.appendChild(el('<i class="fr-lv-q is-left" aria-hidden="true"></i>'));
-      row.setAttribute('aria-label', e.n + ', ' + e.d.length + ' sets done' + (e.l ? ', ' + e.l + ' to go' : ''));
+      row.setAttribute('aria-label', e.n + (e === now ? ', now' : '') + ', ' + e.d.length + ' sets done' + (e.l ? ', ' + e.l + ' to go' : ''));
       list.appendChild(row);
     });
     tick();
@@ -17155,8 +17247,8 @@ function lfTwChip() {
   var c = document.getElementById('lfTwBar'), tw = lfTwOf(), old = document.getElementById('lfFrLive'); if (!c || !tw) return;
   if (old) lfDrawer(old, false); lfDrawer(c, true);
   var nm = tw.n || 'them', me = tw.t === 'me', th = tw.t === 'them', sp = $$('span', c);
-  var e = frCurEx() || act.x[act.x.length - 1], d = e ? e.sets.filter(function (q) { return q && q.ok; }).length : 0, n = e ? e.sets.length : 0;
-  var x = lfTwSeen && lfTwSeen.c === tw.c ? lfTwSeen.x : [], h = x.filter(function (q) { return q.c; })[0] || x[x.length - 1], hd = h ? (h.d || []).filter(function (q) { return !q[2]; }).length : 0, hn = h ? hd + (+h.l || 0) : 0;
+  var e = frCurEx() || act.x[0], d = e ? e.sets.filter(function (q) { return q && q.ok; }).length : 0, n = e ? e.sets.length : 0;
+  var x = lfTwSeen && lfTwSeen.c === tw.c ? lfTwSeen.x : [], h = frNowOf(x) || x[0], hd = h ? (h.d || []).filter(function (q) { return !q[2]; }).length : 0, hn = h ? hd + (+h.l || 0) : 0;
   if ($('b', sp[1]).textContent !== nm) $('b', sp[1]).textContent = nm;
   lfTwDots($('i', sp[0]), d, n); lfTwDots($('i', sp[1]), hd, hn);
   sp[0].classList.toggle('on', me); sp[1].classList.toggle('on', th); c.classList.toggle('is-me', me); c.classList.toggle('is-th', th);
@@ -19639,7 +19731,7 @@ function lfLockWav() {
 }
 function lfLockStart() {
   lfAudioWake();
-  /* in the iPhone app the rest is a Live Activity, which draws its own countdown on the Lock Screen; the silent-sound trick below is only for the website */
+  /* in the iPhone app the whole workout is a Live Activity (`lfLiveNow`), and this hands the rest to its widget, the Watch and its alert; the silent-sound trick below is only for the website */
   if (LF_WGT && act && act.rest && act.restEx) { var wrs = lfRestOf(act.restEx); lfWidgetRestStart(act.rest + wrs.lo * 1000, ''); return; }
   if (!S.rl || !act || !act.rest || !('mediaSession' in navigator)) return;
   try {
@@ -24110,6 +24202,364 @@ LG_SCENE.v1m = function (A, b) { var K = lgKit(A, b), T = K.T, E = K.E, C = K.C,
     /* from the ring on her bow to where it goes over him */
     SH.updateMatrix(); J.updateMatrix(); LN.updateMatrix(); a1.set(BR[0] + .05, BR[1], 0).applyMatrix4(SH.matrix); a2.set(SHR[0], SHR[1], SHR[2]).applyMatrix4(J.matrix).applyMatrix4(LN.matrix); hpv.copy(a2).sub(a1); RP.position.copy(a1); RP.scale.set(1, hpv.length() / .5, 1); RP.quaternion.setFromUnitVectors(uy, hpv.normalize()); }); };
 Object.keys(LG_SCENE).forEach(function (k) { BD_SCENE[k] = function (A, b) { LG_SCENE[k](A, b); bdWeld(A.g); if (b.lock) bpGrey(A.g); }; });
+/* ═══ THE CRYSTAL MEDALS, on request ("I love these but how can we translate that over to all medals besides the new ones", "I want them all on the app"): every medal that was a flat coin, hexagon, shield, octagon or cross, and the monthly ones. ONE FAMILY: black lacquer with its number lit on the front, a thing in dark crystal on it, and the light inside it rising from its foot as the app's own light does. THE THING SAYS HOW IT IS WON (`CR_OF`): a flame for a streak, a heart for cardio, a crown for a week in front. THE TIER IS THE COLOUR AND HOW MUCH THERE IS OF IT: plain steel, then stones round the stand, a second ring, sparks, and gold on a wider stand. A medal here is a row in `CR_OF`, and its figure in `CR_N` where it had only an icon. ═══
+   CR_P: each outline twice, the glass and the light in it, worked out ahead (tools/crystal/outlines.py) because an outline cannot be drawn in from its edge on the phone without tearing at the tips. Four hundred to a unit. */
+var CR_P = { flame: '-252 523 -279 484 -301 445 -311 423 -326 382 -332 358 -339 313 -340 289 -338 255 -332 221 -320 186 -306 156 -288 128 -266 103 -242 80 -214 60 -183 42 -150 27 -115 15 -77 7 -37 2 3 0 43 2 82 7 118 15 153 26 186 40 215 57 243 77 267 99 288 123 306 150 320 178 331 208 337 240 340 277 337 315 333 336 323 371 315 391 299 425 265 476 238 511 152 612 126 649 103 688 93 711 83 736 71 780 65 789 57 793 40 797 32 797 25 793 5 777 -18 755 -41 731 -61 706 -78 680 -94 650 -106 622 -116 593 -123 564 -128 537 -131 486 -134 479 -138 475 -144 471 -152 470 -160 473 -166 478 -175 490 -185 508 -199 544 -205 551 -212 555 -220 556 -227 553 -234 548|-167 352 -187 314 -199 274 -204 231 -203 210 -199 189 -192 167 -174 133 -161 117 -147 103 -112 79 -70 62 -24 53 3 52 49 56 92 68 129 88 147 101 162 115 174 130 185 147 193 165 199 184 203 203 204 224 202 249 197 272 185 304 166 337 143 369 91 431 69 466 55 493 43 535 40 541 24 546 15 544 -11 520 -24 505 -47 473 -56 455 -69 420 -77 385 -78 354 -83 346 -91 344 -99 348 -111 367 -120 389 -123 394 -132 396 -140 391',
+  star: '-226 30 -225 22 -222 14 -217 8 -211 3 -198 0 -187 2 -13 94 0 97 13 94 187 2 198 0 208 2 215 6 221 12 225 19 226 30 193 224 194 237 201 249 342 386 348 398 348 406 346 414 339 425 327 432 132 460 120 465 111 475 24 652 19 658 9 664 1 665 -9 664 -16 660 -24 652 -111 475 -120 465 -132 460 -327 432 -339 425 -346 414 -348 401 -346 393 -342 386 -199 247 -194 237 -193 224|-149 293 -138 278 -130 261 -125 237 -125 219 -140 128 -138 120 -134 115 -128 113 -121 114 -33 159 -15 164 3 165 22 162 39 156 120 114 126 113 136 117 140 126 125 219 125 243 130 262 145 288 214 357 218 366 216 374 209 380 116 394 93 402 77 412 64 425 53 440 12 522 6 528 -1 529 -7 527 -12 522 -53 440 -62 427 -75 414 -93 402 -110 395 -210 379 -215 375 -218 369 -218 362 -214 357',
+  bolt: '-112 24 -112 16 -109 9 -103 3 -96 0 -86 1 -77 7 257 373 262 382 262 391 259 398 254 404 246 406 67 407 58 409 51 416 47 425 48 433 111 631 111 639 109 645 105 650 99 654 87 655 82 653 77 649 -255 305 -260 296 -261 287 -257 280 -252 274 -243 271 -63 270 -56 267 -49 260 -47 253 -47 245|-57 314 -35 306 -19 293 -7 273 -4 261 -3 249 -5 235 -24 165 -19 156 -8 153 0 157 167 339 170 345 170 351 166 359 158 363 67 363 53 364 39 370 24 380 10 399 4 417 3 430 5 442 20 492 16 502 10 506 5 506 -4 502 -163 337 -166 330 -164 322 -159 317 -152 315',
+  hour: '-253 570 -251 562 -246 550 -74 377 -69 369 -67 360 -69 351 -74 343 -241 176 -248 166 -251 158 -253 150 -258 59 -255 44 -249 34 -240 26 -233 23 -218 20 218 20 230 22 243 29 249 34 255 44 258 59 253 150 251 158 248 166 241 176 74 343 69 351 67 360 69 369 74 377 241 544 248 554 251 562 253 570 258 661 255 676 249 686 243 691 233 697 218 700 -222 700 -237 695 -249 686 -256 673 -258 657|211 60 216 63 218 68 213 145 210 150 63 297 -2 312 -63 297 -211 149 -213 144 -218 68 -215 62 -209 60',
+  hour2: '-253 570 -251 562 -246 550 -74 377 -69 369 -67 360 -69 351 -74 343 -241 176 -248 166 -251 158 -253 150 -258 59 -255 44 -249 34 -240 26 -233 23 -218 20 218 20 230 22 243 29 249 34 255 44 258 59 253 150 251 158 248 166 241 176 74 343 69 351 67 360 69 369 74 377 241 544 248 554 251 562 253 570 258 661 255 676 249 686 243 691 233 697 218 700 -222 700 -237 695 -249 686 -256 673 -258 657|-34 396 34 396 38 397 171 530 173 535 172 540 165 544 -165 544 -171 542 -173 536 -171 530 -40 399',
+  weight: '286 0 302 2 312 6 320 12 327 20 335 33 338 43 338 58 258 414 254 425 246 438 235 448 226 452 216 455 205 456 -205 456 -221 454 -231 450 -239 445 -246 438 -252 429 -258 414 -338 58 -339 48 -337 38 -333 28 -324 16 -316 9 -307 4 -297 1 -286 0|272 58 277 65 278 73 204 394 199 398 192 400 -192 400 -201 397 -206 389 -278 73 -278 68 -275 61 -270 57 264 56',
+  heart: '-39 579 -61 604 -89 626 -107 636 -124 643 -142 648 -175 653 -199 652 -233 645 -255 637 -273 628 -290 617 -318 593 -334 575 -353 543 -362 521 -366 505 -370 485 -371 461 -370 440 -366 420 -354 382 -345 362 -333 342 -305 303 -288 283 -253 246 -123 128 -90 97 -50 53 -16 6 -8 1 1 0 8 1 16 6 50 53 90 97 123 129 253 246 288 283 305 303 333 342 345 362 354 382 362 403 367 424 370 444 371 465 370 481 367 501 360 524 353 543 345 558 331 578 306 605 287 619 255 637 237 644 218 649 199 652 175 653 142 648 121 642 92 627 63 606 40 582 20 551 13 544 5 540 -5 540 -13 544 -21 553|-289 439 -285 426 -273 398 -255 368 -229 337 -180 287 -68 187 -9 128 1 125 9 128 68 187 181 288 229 337 255 368 273 398 285 426 290 450 291 464 289 485 285 497 276 517 268 528 253 545 242 553 223 564 201 571 189 573 170 572 159 570 140 563 125 553 110 540 97 524 83 502 62 480 34 465 14 461 -4 460 -27 463 -55 475 -77 494 -103 532 -123 552 -151 567 -180 573 -201 571 -223 564 -243 552 -260 537 -269 527 -281 507 -289 485 -291 462',
+  peak: '383 0 393 2 401 7 405 13 407 19 408 26 406 34 182 567 177 575 171 579 164 581 157 582 151 580 142 574 97 530 86 526 75 528 69 532 64 537 -28 680 -35 685 -44 687 -53 686 -63 680 -67 673 -383 35 -385 23 -382 12 -378 7 -373 3 -361 0|303 64 313 68 317 78 152 473 145 478 137 479 112 467 86 462 63 465 45 472 30 481 19 491 -28 562 -33 566 -40 568 -48 565 -52 560 -287 84 -288 78 -287 71 -281 66 -274 64',
+  peak2: '150 0 160 2 168 11 171 20 168 30 18 311 14 316 9 319 4 321 -4 321 -11 318 -17 313 -168 30 -171 20 -167 9 -160 2 -150 0|87 44 95 46 100 51 101 58 100 65 12 228 7 233 -4 234 -12 229 -100 65 -101 58 -100 51 -94 46 -87 44',
+  ray: '43 3 47 9 47 16 12 131 8 136 3 139 -1 139 -6 138 -11 132 -47 16 -47 10 -45 4 -40 1 37 0|14 19 19 23 22 29 22 36 13 65 9 71 3 74 -5 73 -12 68 -22 35 -22 29 -19 23 -15 20 -9 18',
+  lung: '49 371 48 249 51 221 55 197 60 176 72 150 82 138 94 129 136 111 164 96 192 78 248 37 291 11 321 -3 343 -12 362 -14 379 -9 392 3 399 15 407 39 412 69 414 91 413 127 410 167 404 211 394 258 383 305 371 350 352 405 337 444 316 491 298 525 274 565 241 611 220 636 207 649 193 659 172 668 159 669 146 666 126 656 113 645 95 625 81 600 73 582 64 552 60 530 56 494|110 384 108 265 112 218 115 201 121 185 127 179 162 165 202 143 275 91 307 71 333 57 344 58 349 62 351 67 354 93 353 136 349 173 332 261 305 359 277 432 246 496 206 558 182 589 168 602 160 604 153 600 144 589 135 574 122 538 115 489',
+  ret: '-255 627 -261 630 -267 630 -273 627 -277 623 -280 617 -331 397 -331 388 -325 380 -319 378 -314 377 -84 391 -79 394 -75 399 -73 404 -74 410 -77 416 -112 458 -114 464 -113 469 -109 477 -80 494 -48 506 -17 511 -1 512 32 509 65 500 95 486 121 467 144 444 162 418 170 404 181 373 187 341 187 308 182 276 171 245 154 217 133 192 108 170 80 154 49 143 17 137 -1 136 -32 139 -49 143 -79 153 -107 170 -132 191 -154 216 -169 239 -177 247 -187 255 -202 261 -219 264 -235 263 -247 259 -265 249 -278 234 -287 216 -290 196 -287 179 -282 164 -267 140 -250 118 -227 93 -206 74 -184 57 -159 42 -139 31 -114 21 -87 12 -59 5 -31 1 2 0 31 1 59 5 87 12 113 20 134 29 159 42 184 57 206 74 227 93 250 118 267 140 282 165 293 185 303 210 312 237 319 265 322 293 324 326 322 355 319 383 312 411 305 432 295 458 282 483 267 508 250 530 227 555 206 574 184 591 159 606 135 619 108 630 86 636 60 642 32 646 2 648 -26 647 -54 643 -81 637 -108 629 -139 616 -165 603 -200 579 -209 579 -218 584|-142 427 -140 434 -147 457 -146 477 -141 491 -130 503 -109 517 -74 533 -38 543 -1 546 36 543 58 538 92 526 113 515 142 494 169 468 183 449 201 418 215 381 221 341 221 307 219 288 208 247 191 211 180 195 158 169 128 143 93 122 57 109 19 103 -20 103 -58 110 -96 124 -125 141 -141 153 -169 181 -195 217 -204 225 -215 229 -227 229 -238 226 -248 218 -252 210 -255 201 -254 184 -239 159 -220 136 -188 103 -165 85 -125 62 -97 51 -48 38 -23 35 23 35 73 43 101 52 124 62 168 88 188 103 220 136 250 177 264 203 273 227 286 276 289 301 289 347 281 397 272 425 262 448 236 492 220 512 188 544 147 574 121 588 97 597 73 605 28 613 -2 614 -28 613 -73 605 -102 596 -143 576 -181 551 -194 546 -215 545 -228 549 -243 559 -254 558 -258 555 -261 549 -289 429 -288 424 -285 418 -279 414 -148 421',
+  moon: '-50 749 -86 742 -121 732 -156 718 -188 701 -219 681 -248 658 -275 633 -299 604 -320 574 -337 542 -352 508 -363 473 -371 437 -375 400 -376 363 -373 326 -366 290 -356 255 -342 220 -325 188 -305 157 -282 128 -257 101 -228 77 -198 56 -166 39 -132 24 -97 13 -61 5 -24 1 13 0 62 5 109 16 155 33 198 56 238 85 274 119 291 138 312 167 319 178 320 186 319 191 315 198 309 203 302 205 294 204 263 192 236 184 216 180 187 177 158 176 129 179 101 184 73 192 54 199 28 211 4 226 -20 243 -35 256 -55 277 -72 299 -88 324 -98 341 -109 367 -115 386 -122 415 -127 443 -128 472 -127 501 -124 521 -118 549 -109 577 -97 603 -83 629 -67 652 -48 675 -27 695 1 717 6 723 8 728 8 734 4 743 -3 750 -13 752|-180 645 -206 626 -229 605 -251 581 -270 556 -286 528 -299 500 -310 470 -318 439 -322 407 -324 376 -322 344 -318 312 -310 282 -299 252 -286 223 -269 196 -250 170 -229 147 -205 125 -180 106 -152 90 -124 77 -94 66 -63 58 -31 54 0 52 32 54 63 58 94 66 124 77 153 90 168 99 172 104 173 114 167 122 161 124 111 129 67 139 25 155 -15 176 -53 203 -86 234 -115 269 -139 308 -154 340 -168 382 -176 417 -180 459 -178 506 -171 552 -158 595 -134 647 -136 655 -140 660 -148 662 -155 660',
+  spark: '-7 5 -3 1 2 0 7 5 33 81 35 84 113 111 116 113 118 117 118 122 114 126 38 151 34 154 8 232 5 235 2 237 -3 236 -7 233 -33 156 -35 153 -113 126 -116 124 -118 121 -118 115 -114 111 -38 86 -33 81|-8 79 -2 77 3 77 11 81 21 99 39 109 42 115 42 122 38 129 20 140 10 157 3 160 -3 160 -11 156 -21 139 -36 130 -41 125 -41 114 -38 108 -20 98',
+  compass: '-349 374 -354 370 -357 367 -359 361 -359 356 -354 348 -347 344 -99 271 -92 267 -88 260 -15 12 -11 5 -3 0 2 0 8 2 12 6 15 10 88 260 92 267 99 271 347 344 354 348 359 356 359 361 357 367 354 370 349 374 99 447 92 451 88 458 15 706 11 713 3 718 -2 718 -8 716 -11 713 -15 708 -88 458 -92 451 -99 447|-80 320 -68 314 -57 305 -48 295 -40 279 -13 189 -8 183 0 180 8 183 13 189 40 279 45 291 57 305 68 314 80 320 170 346 176 351 179 359 176 367 170 372 80 399 68 404 54 416 45 427 39 439 13 529 8 535 0 538 -8 535 -13 529 -39 439 -45 427 -53 417 -64 407 -80 399 -173 371 -178 364 -179 356 -175 349 -169 346',
+  burst: '-266 127 -267 119 -264 110 -257 105 -252 104 -246 105 -95 172 -89 174 -82 172 -77 168 -74 163 -14 9 -11 4 -5 1 1 0 7 1 12 5 14 9 74 163 77 168 83 173 89 174 95 172 246 105 254 104 261 107 266 115 267 121 266 125 199 276 198 282 199 290 203 294 208 298 362 357 369 363 371 370 369 379 362 386 208 445 203 448 199 454 198 460 199 466 266 617 267 625 264 632 257 637 252 638 246 638 95 570 89 569 82 570 77 574 74 579 14 734 9 739 1 742 -8 740 -14 734 -74 579 -77 574 -83 570 -89 569 -95 570 -246 638 -254 638 -261 635 -266 628 -267 622 -266 617 -199 466 -198 460 -199 453 -203 448 -208 445 -362 386 -369 379 -371 374 -371 369 -367 361 -361 356 -207 297 -202 293 -199 288 -198 282 -199 276|-165 351 -153 341 -143 329 -136 314 -130 291 -130 275 -135 250 -134 244 -131 239 -121 236 -103 240 -87 242 -71 240 -57 235 -35 222 -24 211 -10 190 -6 187 1 186 10 190 20 206 30 218 43 228 56 235 81 241 97 241 121 236 126 237 132 240 135 250 131 268 130 285 131 300 136 314 149 336 160 348 181 361 184 365 186 372 181 381 165 391 153 402 143 414 136 427 130 452 130 468 135 492 135 497 131 503 121 507 103 502 87 501 71 503 57 507 35 520 24 531 10 552 6 556 -1 557 -10 552 -20 537 -30 524 -43 514 -56 508 -81 501 -97 501 -121 507 -126 506 -132 502 -135 494 -130 460 -134 435 -140 420 -153 402 -184 378 -186 372 -185 367 -178 359',
+  crown: '300 0 312 3 320 11 324 20 394 381 394 389 391 398 385 405 377 409 368 410 357 406 220 275 213 271 206 270 195 272 189 276 184 281 21 543 12 551 1 555 -10 552 -19 545 -184 281 -191 274 -197 271 -209 270 -220 275 -355 405 -361 409 -368 410 -375 410 -382 407 -387 403 -392 395 -394 389 -394 381 -324 20 -321 13 -315 6 -307 1 -300 0|-273 71 -269 64 -263 61 259 60 267 62 272 70 305 241 303 248 299 253 294 255 287 254 247 221 232 214 214 210 199 210 183 213 158 224 146 234 135 247 11 445 6 449 -1 450 -7 448 -12 444 -135 247 -146 234 -158 224 -183 213 -199 210 -214 210 -230 214 -247 221 -287 254 -294 255 -300 252 -305 245 -305 238',
+  fe0: '217 452 221 450 226 449 252 460 296 482 352 514 379 531 418 560 457 592 481 615 505 642 528 672 551 697 556 709 554 717 548 722 536 724 446 705 428 700 396 687 364 671 335 654 306 634 279 613 254 590 231 565 208 539 183 505 181 497 184 491|226 481 232 480 238 481 312 519 365 552 416 590 464 632 493 667 494 674 492 681 486 686 479 687 436 677 376 649 334 624 295 594 249 548 215 507 213 500 216 491',
+  fe1: '192 417 195 413 200 410 225 411 271 415 330 425 373 435 402 444 444 461 472 473 500 490 528 510 554 526 562 535 562 543 559 549 548 555 516 559 483 565 451 568 403 564 357 556 326 548 297 538 268 526 240 512 213 497 181 476 176 470 176 462|212 439 223 436 297 444 353 455 407 473 460 495 492 515 496 522 496 529 493 535 486 539 449 543 391 538 347 529 305 515 251 490 211 466 206 459 206 451',
+  fe2: '154 369 156 363 160 360 182 355 222 348 274 341 301 340 340 340 379 344 405 348 433 355 460 365 487 372 496 378 499 385 498 391 491 400 426 435 412 441 385 448 357 453 330 456 302 457 274 455 245 452 218 446 190 438 158 426 152 422 150 414|264 367 301 365 339 365 389 370 413 375 432 382 436 388 437 394 435 401 430 405 405 417 392 421 340 430 288 432 236 424 184 410 177 401 177 390 181 383 188 379',
+  fe3: '110 307 111 302 113 298 152 280 195 263 248 248 281 242 315 239 366 242 391 241 400 245 404 250 405 257 401 266 364 302 345 319 311 338 276 351 252 358 228 362 203 364 178 365 152 363 124 358 117 354 114 348|213 284 274 269 316 263 334 264 343 267 347 276 347 283 343 288 329 299 311 310 269 328 235 336 190 340 146 337 139 331 136 323 139 315 145 310',
+  fe4: '66 238 66 233 68 229 100 202 129 182 169 161 214 145 258 138 279 133 287 135 293 139 295 145 294 153 270 192 257 210 233 233 207 251 189 261 170 268 151 274 131 279 110 281 88 281 82 279 78 273|142 203 187 181 229 167 238 170 243 176 244 182 242 189 225 207 195 230 170 242 136 252 109 255 102 252 98 246 99 237 103 231',
+  arm: '-40 169 -39 159 -37 148 -27 131 -19 122 -11 117 8 109 19 108 31 109 40 111 51 116 66 129 73 139 78 153 87 210 95 239 103 268 120 308 140 344 164 378 191 408 211 427 233 444 280 475 288 484 294 494 300 513 300 522 298 534 291 552 279 565 264 575 247 580 230 579 213 574 178 552 147 529 107 494 81 466 59 439 39 409 20 377 4 343 -9 309 -21 272 -30 233 -37 194|-11 162 -7 151 1 143 12 137 24 136 36 140 45 149 51 161 60 215 72 262 88 305 102 334 133 383 170 427 205 458 259 494 266 501 271 512 272 525 267 536 259 546 247 551 232 551 223 547 193 528 164 507 127 474 103 449 82 422 53 377 37 347 23 316 6 263 -9 190',
+  shield: '-178 714 -327 692 -336 686 -343 675 -345 666 -346 630 -344 575 -339 519 -331 466 -325 438 -311 389 -293 340 -272 293 -260 268 -233 224 -204 182 -187 160 -151 120 -112 82 -70 45 -16 5 -8 1 0 0 8 1 16 5 70 45 112 82 151 120 187 160 204 182 233 224 260 268 272 293 293 340 311 389 325 438 331 466 339 519 344 575 346 632 345 666 343 675 336 686 327 692 182 714 8 760 1 761 -8 760|-264 529 -251 456 -231 389 -214 347 -193 306 -157 246 -128 209 -97 173 -61 138 -22 105 -5 92 1 91 6 92 42 121 79 155 128 209 170 265 204 325 231 389 251 457 260 504 267 553 270 605 268 618 264 623 259 626 163 640 -1 683 -163 640 -259 626 -267 621 -270 612',
+  col: '-108 66 -112 62 -116 55 -116 13 -112 6 -105 1 100 0 109 3 115 10 116 16 116 52 114 60 110 64 106 67 89 68 83 71 78 76 76 84 76 518 79 525 83 529 89 532 106 533 111 537 115 542 116 548 116 587 112 594 106 599 100 600 -100 600 -109 597 -115 590 -116 584 -116 548 -114 540 -110 536 -106 533 -89 532 -83 529 -78 524 -76 516 -76 84 -77 78 -81 73 -86 69 -102 68|-32 84 -37 56 -33 49 -25 44 24 44 33 48 37 58 32 84 32 516 37 544 33 552 25 556 -24 556 -30 554 -35 549 -37 542 -32 516',
+  col2: '-108 66 -112 62 -116 55 -116 13 -112 6 -105 1 100 0 109 3 113 7 115 11 116 52 114 60 110 64 106 67 89 68 83 71 78 76 76 84 76 636 78 644 83 649 89 652 106 653 111 657 115 663 116 707 112 714 105 719 -100 720 -109 717 -113 713 -115 709 -116 668 -114 660 -110 656 -106 653 -89 652 -83 649 -78 644 -76 636 -76 84 -77 78 -81 73 -86 69 -102 68|-32 84 -37 56 -33 49 -25 44 24 44 33 48 37 58 32 84 32 636 37 664 33 672 25 676 -24 676 -30 674 -35 669 -37 662 -32 636',
+  sq: '128 151 127 161 124 170 120 179 114 186 103 194 89 199 79 200 -85 200 -98 196 -107 192 -114 186 -122 175 -127 161 -128 151 -128 43 -126 34 -120 21 -110 11 -103 6 -89 1 -79 0 79 0 89 1 98 4 107 8 117 18 122 25 126 34 128 49|66 48 74 50 78 55 80 62 80 138 78 146 73 150 66 152 -66 152 -74 150 -78 146 -80 139 -80 61 -76 52 -66 48',
+  st1: '112 655 111 665 107 674 100 681 92 686 83 688 -79 688 -89 687 -98 683 -107 674 -111 665 -112 655 -112 33 -111 23 -107 14 -100 7 -92 2 -83 0 79 0 92 2 103 9 110 20 112 33|51 48 59 51 64 59 64 626 61 635 53 640 -51 640 -60 636 -64 629 -64 62 -60 52 -50 48',
+  st2: '112 431 111 438 108 447 103 455 98 459 89 463 83 464 -79 464 -86 463 -95 460 -103 455 -108 447 -111 438 -112 431 -112 33 -111 26 -108 17 -103 9 -98 5 -89 1 -83 0 83 0 95 4 105 12 111 23 112 33|51 48 59 51 63 58 64 402 62 410 54 415 -51 416 -59 413 -63 406 -64 62 -60 52 -50 48',
+  st3: '112 215 110 228 103 239 92 246 83 248 -79 248 -92 246 -103 239 -110 228 -112 215 -112 33 -110 20 -103 9 -95 4 -83 0 83 0 95 4 105 12 111 23 112 33|51 48 57 50 62 54 64 62 64 186 62 193 58 198 50 200 -50 200 -57 198 -62 194 -64 186 -64 61 -60 52 -50 48',
+  rod: '52 564 50 572 45 582 37 591 31 595 16 600 -16 600 -31 595 -40 588 -49 575 -52 564 -52 36 -49 25 -45 18 -40 12 -31 5 -16 0 11 0 27 3 40 12 49 25 52 41|13 31 20 36 22 44 22 556 18 566 8 570 -13 569 -20 564 -22 556 -22 44 -18 34 -8 30',
+  slash: '377 185 371 193 365 198 359 201 349 203 338 202 330 200 -370 -112 -382 -120 -389 -132 -392 -146 -388 -161 -377 -185 -371 -193 -365 -198 -359 -201 -349 -203 -338 -202 -330 -200 370 112 382 120 389 132 392 146 388 161|-351 -170 -345 -173 -337 -172 353 135 361 143 361 154 351 170 345 173 337 172 -353 -135 -361 -143 -361 -154',
+  check: '-96 8 -86 3 -80 1 -69 0 -62 2 -52 7 -46 12 375 469 380 476 384 485 385 496 383 506 379 515 373 521 288 601 279 607 272 608 261 609 254 607 245 602 239 597 -55 276 -63 269 -73 265 -84 264 -95 267 -101 270 -226 393 -235 399 -248 402 -262 399 -271 394 -358 308 -363 299 -364 285 -360 271 -353 262|-84 75 -78 71 -70 72 -64 75 312 483 315 489 315 497 311 503 276 536 269 538 259 536 -13 238 -30 224 -49 214 -67 209 -91 209 -110 213 -129 222 -144 233 -239 328 -245 331 -251 332 -257 329 -291 297 -294 288 -290 278',
+  page: '360 578 359 593 355 606 348 618 335 633 324 640 312 645 290 648 -290 648 -305 647 -318 643 -335 633 -345 623 -352 612 -357 600 -360 578 -360 70 -359 55 -355 42 -348 30 -335 15 -324 8 -312 3 -290 0 299 0 312 3 324 8 335 15 345 25 352 36 357 48 360 70|-160 214 -158 207 -154 202 -146 200 146 200 153 202 158 206 160 214 160 434 158 441 154 446 146 448 -146 448 -156 444 -160 434',
+  hex: '128 206 120 211 112 214 105 215 -105 215 -112 214 -120 211 -128 206 -134 198 -238 17 -242 8 -243 -2 -241 -10 -238 -17 -134 -198 -130 -204 -123 -210 -115 -213 -105 -215 105 -215 112 -214 120 -211 132 -201 238 -17 242 -8 243 2 241 10 134 198|-91 -144 -87 -149 -79 -151 79 -151 87 -149 91 -144 170 -7 172 1 170 7 91 144 87 149 79 151 -79 151 -87 149 -91 144 -170 7 -172 -1 -170 -7' };
+var CR_SLAB = { page: 1, st1: 1, st2: 1, st3: 1, col: 1, col2: 1, hex: 1, rod: 1, slash: 1 }; /* kit and calendars: these are flat things */
+var CR_ID = {}, CR_C = { c: '#aab3c2', u: '#1fdc7c', r: '#3b9dff', e: '#8f6bff', l: '#ffb52e', m: '#ff3d80', h: '#d93cf2', x: '#ff5a2a' };
+function crShp(n) { var q = CR_P[n]; if (typeof q === 'string') q = CR_P[n] = q.split('|').map(function (s) { var a = s.split(' '), o = []; for (var i = 0; i < a.length; i += 2) o.push([a[i] / 400, a[i + 1] / 400]); /* where an outline closed on itself its last step was a short one, and the light along the glass had a nick in it there */ var z = o.length - 1, l = function (a, b) { return Math.hypot(o[a][0] - o[b][0], o[a][1] - o[b][1]); }, w = function (a, b, c) { var d = Math.atan2(o[c][1] - o[b][1], o[c][0] - o[b][0]) - Math.atan2(o[b][1] - o[a][1], o[b][0] - o[a][0]); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }; if (l(z, 0) < .6 * l(0, 1) && w(z - 1, z, 0) < .2 && w(z, 0, 1) < .2) o.pop(); return o; }); return q; }
+function crRound(n, sx, sy, e) { var o = []; for (var i = 0; i < n; i++) { var a = i / n * 6.28319, c = Math.cos(a), s = Math.sin(a), p = 2 / (e || 2); o.push([sx * Math.sign(c) * Math.pow(Math.abs(c), p), sy * Math.sign(s) * Math.pow(Math.abs(s), p)]); } return o; }
+/* A FACE CUT INTO TRIANGLES, the shortest cut first and every point of the edge used. three's own leaves out points that lie on a line, and where the glass swells there was a crack from each of them right across the medal. */
+function crEars(P) {
+  if (P._e) return P._e; var L = P.map(function (q, i) { return i; }), T = [], X = function (a, b, c) { return (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]); }, E = [];
+  function ear(k) { var m = L.length, a = L[(k + m - 1) % m], b = L[k], c = L[(k + 1) % m]; if (X(a, b, c) <= 1e-9) return 9e9; for (var j = 0; j < m; j++) { var v = L[j]; if (v === a || v === b || v === c || X(L[(j + m - 1) % m], v, L[(j + 1) % m]) > 0) continue; if (X(a, b, v) >= 0 && X(b, c, v) >= 0 && X(c, a, v) >= 0) return 9e9; } return Math.hypot(P[a][0] - P[c][0], P[a][1] - P[c][1]); }
+  E = L.map(function (q, k) { return ear(k); });
+  while (L.length > 3) { var k = 0, m = L.length, j; for (j = 1; j < m; j++) if (E[j] < E[k]) k = j; if (E[k] >= 9e9) { E = L.map(function (q, i) { return ear(i); }); for (k = 0, j = 1; j < m; j++) if (E[j] < E[k]) k = j; } T.push([L[(k + m - 1) % m], L[k], L[(k + 1) % m]]); L.splice(k, 1); E.splice(k, 1); m--; E[k % m] = ear(k % m); E[(k + m - 1) % m] = ear((k + m - 1) % m); }
+  T.push([L[0], L[1], L[2]]); return P._e = T;
+}
+/* an outline with a point every so often: a curve is drawn finer the closer it is seen, a corner stays a corner, and a straight side is given points of its own, or the glass over it has nothing to bend */
+/* det: 3 opened and large, 2 opened and small, 1 on the shelf, 0 on the shelf and small. A slab needs hardly any: nothing bends across it */
+function crFine(P0, det, slab) {
+  var key = '_' + det + (slab ? 's' : ''); if (P0[key]) return P0[key]; var hi = det === 3, P = P0;
+  var gap = [.11, .06, .03, 0][det], sharp = [.5, .4, .3, 0][det]; if (gap && P.length > 24) { var ko = [], ac = 0; P.forEach(function (b, i) { var a = P[(i + P.length - 1) % P.length], c = P[(i + 1) % P.length], d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); ac += Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); var k = ko[ko.length - 1]; if (!k || ac > sharp || Math.hypot(b[0] - k[0], b[1] - k[1]) > gap) { ko.push(b); ac = 0; } }); P = ko; }
+  var n = P.length, at = function (i) { return P[(i + n) % n]; }, len = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }, o = [], step = (slab ? [.6, .4, .2, .14] : [.24, .15, .09, .055])[det];
+  var turn = P.map(function (b, i) { var a = at(i - 1), c = at(i + 1), d = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
+  P.forEach(function (b, i) { var c = at(i + 1), a = at(i - 1), d = at(i + 2), l = len(b, c), la = len(a, b), ld = len(c, d), bend = turn[i] < .6 && turn[(i + 1) % n] < .6 && l < 3 * Math.min(la, ld) && l * 3 > Math.max(la, ld), m = Math.max(1, Math.ceil(l / step)); if (hi && bend && m < 2) m = 2; for (var j = 0; j < m; j++) { var u = j / m, v = 1 - u; if (!bend || !j) { o.push([b[0] * v + c[0] * u, b[1] * v + c[1] * u]); continue; } o.push([0, 1].map(function (k) { return .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u); })); } });
+  return P0[key] = o;
+}
+/* A PIECE OF GLASS, BLOWN AND NOT CUT FROM A SHEET, on request ("the quality of the glass"): from its edge it swells the way a pebble does, R in from the edge and v up, so a lamp bends across it and a tip comes to a tip. With R and v small it is a slab with a round edge. Each point of the edge is walked in as far as the middle of the shape there (the largest circle that touches the edge at it) and the two sides meet along that line */
+function crPlate(P, Z, R, hi, v) {
+  var det = hi === true ? 3 : +hi || 0; v = Math.min(Z, v || R); var slab = Z - v > 1e-4; P = crFine(P, det, slab); hi = det > 1; var n = P.length, N = [], M = [], J = (slab ? [2, 2, 3, 4] : [3, 4, 6, 8])[det], p = [], q = [], I = [], i, j, k;
+  for (i = 0; i < n; i++) { var A = P[(i + n - 1) % n], B = P[i], C = P[(i + 1) % n], l1 = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, l2 = Math.hypot(C[0] - B[0], C[1] - B[1]) || 1, x = (B[1] - A[1]) / l1 + (C[1] - B[1]) / l2, y = -(B[0] - A[0]) / l1 - (C[0] - B[0]) / l2, l = Math.hypot(x, y) || 1; N.push([x / l, y / l]); }
+  /* the way out of it runs evenly along a curve and turns at once at a corner: an outline's own small unevenness showed as a ragged highlight */
+  if (hi) for (k = 0; k < 3; k++) N = N.map(function (m, i) { var a = N[(i + n - 1) % n], c = N[(i + 1) % n], x = m[0] * 2, y = m[1] * 2; if (a[0] * m[0] + a[1] * m[1] > .9) { x += a[0]; y += a[1]; } if (c[0] * m[0] + c[1] * m[1] > .9) { x += c[0]; y += c[1]; } var l = Math.hypot(x, y) || 1; return [x / l, y / l]; });
+  for (i = 0; i < n; i++) { var best = 9; for (j = 0; j < n; j++) { if (j === i) continue; var vx = P[j][0] - P[i][0], vy = P[j][1] - P[i][1], dn = -(vx * N[i][0] + vy * N[i][1]); if (dn > 1e-5) best = Math.min(best, (vx * vx + vy * vy) / (2 * dn)); } M.push(best * (hi ? .93 : .88)); } /* not quite all the way: meeting exactly, the two sides lay over each other here and there and the glass was twice as dark along the line */
+  M = M.map(function (d, i) { return Math.min(d, (M[(i + n - 1) % n] + d * 2 + M[(i + 1) % n]) / 4); }); if (slab) M = M.map(function (d) { return Math.min(d, R * 1.02); });
+  function ring(s, f, wall) { for (i = 0; i < n; i++) { var m0 = slab ? M[i] : Math.min(M[i], R * .5), t = f * (m0 + (M[i] - m0) * f) /* near the edge every point goes in by the same, whatever its own way to the middle: a line of light runs along there */, Ri = slab ? Math.min(R, M[i] * .98) : R /* a slab is flat right into its corners */, u = Math.min(1, t / Ri), h = Math.sqrt(1 - (1 - u) * (1 - u)), sl = u < 1 ? v * (1 - u) / (Ri * Math.max(h, 1e-4)) : 0; if (f > .7) sl *= 1 - .75 * (f - .7) / .3; /* the ridge down the middle is eased, not sharp */ if (wall) sl = 1e4; var l = Math.hypot(sl, 1); p.push(P[i][0] - N[i][0] * t, P[i][1] - N[i][1] * t, s * (Z - v + v * h)); q.push(N[i][0] * sl / l, N[i][1] * sl / l, s / l); } }
+  var F = []; for (j = 0; j <= J; j++) F.push(1 - Math.cos(j / J * 1.5708)); for (j = J; j >= 0; j--) ring(1, F[j], !j); for (j = 0; j <= J; j++) ring(-1, F[j], !j);
+  for (k = 0; k < 2 * J + 1; k++) { if (k === J && !slab) continue; for (i = 0; i < n; i++) { var i2 = (i + 1) % n, r0 = k * n, r1 = r0 + n; I.push(r0 + i, r1 + i, r0 + i2, r0 + i2, r1 + i, r1 + i2); } }
+  /* where the two sides meet the way out of the glass is the average of what is round it, so a lamp runs over the middle without a crease */
+  var top = (J + 1) * n, src = q.slice(0, top * 3), G = 2 * Math.pow(Math.min(.09, R * .3), 2); for (j = 0; j < J; j++) { var mix = Math.max(0, Math.min(1, (F[J - j] - .25) / .45)); if (!mix) continue; for (i = 0; i < n; i++) { var c0 = j * n + i, X0 = p[c0 * 3], Y0 = p[c0 * 3 + 1], sx = 0, sy = 0, sz = 0; for (k = 0; k < top; k++) { var ex = p[k * 3] - X0, ey = p[k * 3 + 1] - Y0, d2 = ex * ex + ey * ey; if (d2 > G * 4) continue; var wt = Math.exp(-d2 / G); sx += src[k * 3] * wt; sy += src[k * 3 + 1] * wt; sz += src[k * 3 + 2] * wt; } var ll = Math.hypot(sx, sy, sz) || 1, nx = src[c0 * 3] * (1 - mix) + sx / ll * mix, ny = src[c0 * 3 + 1] * (1 - mix) + sy / ll * mix, nz = src[c0 * 3 + 2] * (1 - mix) + sz / ll * mix; ll = Math.hypot(nx, ny, nz) || 1; var b0 = (2 * J + 1 - j) * n + i; q[c0 * 3] = q[b0 * 3] = nx / ll; q[c0 * 3 + 1] = q[b0 * 3 + 1] = ny / ll; q[c0 * 3 + 2] = nz / ll; q[b0 * 3 + 2] = -nz / ll; } }
+  var last = (2 * J + 1) * n; crEars(P.map(function (q, i) { return [q[0] - N[i][0] * M[i], q[1] - N[i][1] * M[i]]; })).forEach(function (f) { I.push(f[0], f[1], f[2], last + f[2], last + f[1], last + f[0]); });
+  return { p: p, n: q, i: I };
+}
+/* a skin drawn over a square: at(u, v) gives a point and the way out of it */
+function crSkin(U, V, at) { var p = [], q = [], I = []; for (var i = 0; i <= U; i++) for (var j = 0; j <= V; j++) { var r = at(i / U, j / V); p.push(r[0], r[1], r[2]); q.push(r[3], r[4], r[5]); if (i < U && j < V) { var k = i * (V + 1) + j; I.push(k, k + V + 1, k + 1, k + 1, k + V + 1, k + V + 2); } } return { p: p, n: q, i: I }; }
+function crBall(r, hi) { return crSkin(hi === 0 ? 12 : hi ? 40 : 18, hi === 0 ? 8 : hi ? 24 : 12, function (u, v) { var a = u * 6.28319, b = v * 3.14159, x = Math.cos(a) * Math.sin(b), y = -Math.cos(b), z = -Math.sin(a) * Math.sin(b); return [x * r, y * r, z * r, x, y, z]; }); }
+function crHoop(R, r, hi) { return crSkin(hi ? 72 : 32, hi ? 16 : 8, function (u, v) { var a = u * 6.28319, b = v * 6.28319, x = Math.cos(a), y = Math.sin(a), c = Math.cos(b), s = Math.sin(b); return [x * (R + r * c), y * (R + r * c), r * s, x * c, y * c, s]; }); }
+/* a turned thing, its axis up: pts are [radius, height] from the foot */
+function crTurn(P, hi) { var n = hi ? 80 : 32, p = [], q = [], I = [], m = P.length; for (var j = 0; j < m; j++) { var a = P[Math.max(0, j - 1)], c = P[Math.min(m - 1, j + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; for (var i = 0; i <= n; i++) { var w = i / n * 6.28319, s = Math.sin(w), k = Math.cos(w); p.push(P[j][0] * s, P[j][1], P[j][0] * k); q.push(dy / l * s, -dx / l, dy / l * k); if (i < n && j < m - 1) { var o = j * (n + 1) + i; I.push(o, o + 1, o + n + 1, o + 1, o + n + 2, o + n + 1); } } } return { p: p, n: q, i: I }; }
+/* one point of quartz: six flat sides, each lit as itself, and a tip that leans */
+/* a crystal's flat sides are turned so that none of them faces the lamp square on in its picture: one that did was a pale strip from top to bottom */
+function crQuartz(h, r) {
+  var R = [[r * .97, 0], [r, h * .06], [r * .97, h * .7]], V = R.map(function (q) { var o = []; for (var i = 0; i < 6; i++) o.push([q[0] * Math.cos(i * 1.0472 + .13), q[1] + (q[1] > h * .6 ? .05 * h * Math.sin(i * 2.3 + 1) : 0), -q[0] * Math.sin(i * 1.0472 + .13)]); return o; }), tip = [r * .12, h, 0], p = [], q = [], I = [];
+  function tri(a, b, c) { var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1, k = p.length / 3; p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); for (var i = 0; i < 3; i++) q.push(n[0] / l, n[1] / l, n[2] / l); I.push(k, k + 1, k + 2); }
+  for (var j = 0; j < 2; j++) for (var i = 0; i < 6; i++) { var a = V[j][i], b = V[j][(i + 1) % 6], c = V[j + 1][(i + 1) % 6], d = V[j + 1][i]; tri(a, b, c); tri(a, c, d); }
+  for (i = 0; i < 6; i++) tri(V[2][i], V[2][(i + 1) % 6], tip);
+  return { p: p, n: q, i: I };
+}
+/* a boulder: a ball cut flat all over, no two faces the same */
+function crRock(r, k) {
+  var g = 1.618, V = [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]], F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]], p = [], q = [], I = [];
+  function at(v) { var l = Math.hypot(v[0], v[1], v[2]), x = v[0] / l, y = v[1] / l, z = v[2] / l, h = Math.sin(x * 5.1 + k * 2.3) * Math.sin(y * 4.3 + k) * Math.sin(z * 4.7 + k * 1.7), m = r * (.95 + .13 * h); return [x * m, y * m * .94, z * m]; }
+  function mid(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function tri(a, b, c) { a = at(a); b = at(b); c = at(c); var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1; [a, b, c].forEach(function (x) { I.push(p.length / 3); p.push(x[0], x[1], x[2]); q.push(n[0] / l, n[1] / l, n[2] / l); }); }
+  F.forEach(function (f) { var a = V[f[0]], b = V[f[1]], c = V[f[2]], d = mid(a, b), e = mid(b, c), h = mid(c, a); tri(a, d, h); tri(d, b, e); tri(h, e, c); tri(d, e, h); });
+  return { p: p, n: q, i: I };
+}
+/* THE ROOM IS IN THE SHADER: two tall lamps, one overhead and the medal's own colour coming up from below. The metal looks into it, the glass and the stand draw their own light, and none of it is worked out by the engine, so a medal is a few plain draws */
+var CR_V = 'uniform float w; uniform float a; varying vec3 n; varying vec3 v; varying vec3 o; varying vec2 q; varying float l; void main() { q = uv; vec3 p = position; float s = w - uv.x * .075; l = s > 0.0 && s < .5 ? sin(s * 6.28319) : 0.0; p.y += l * a; o = p; vec4 m = modelViewMatrix * vec4(p, 1.0); n = normalize(normalMatrix * normal); v = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
+  CR_F = 'uniform vec3 c; uniform float e; uniform float k; uniform float t; uniform float f; varying vec3 n; varying vec3 v; varying vec3 o; varying vec2 q; varying float l;\n'
+    /* written out, since a step asked for from high to low, or a square of something below nothing, is each phone's own to answer */
+    + 'float step3(float a, float b, float x) { float u = clamp((x - a) / (b - a), 0.0, 1.0); return u * u * (3.0 - 2.0 * u); }\nfloat sq(float x) { return x * x; }\n'
+    + 'vec2 lamps(vec3 r) { float a = step3(.13, .05, abs(r.x + .60)) * step3(.98, .55, abs(r.y - .08)), u = step3(.66, .84, r.y) * step3(.62, .25, abs(r.x + .12)), b = step3(.10, .03, abs(r.x - .70)) * step3(.95, .5, abs(r.y)), d = step3(-.62, -.92, r.y); return vec2(a * .62 + u * .6, b * .9 + d * .6); }\n'
+    + 'float band(float x, float a, float w) { float g = fwidth(x) * 1.6, u = max(w, g); return step3(u, u * .3, abs(x - a)) * min(1.0, w / u * 1.35); }\n'
+    /* too bright goes to white and never to another colour: cut off channel by channel, a flash turned violet pink and gold yellow */
+    + 'vec3 cap(vec3 g) { float m = max(g.r, max(g.g, g.b)); return m > 1.0 ? mix(g / m, vec3(1.0), min(1.0, (m - 1.0) * .6)) : g; }\n';
+/* the lights of a medal, flat on and white on black, for its stand to find: the lowest .9 of them and no more, since a stand is never looked at from high enough to see the rest */
+function crMirror(T, L, body) {
+  var cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = 256; cv.height = 128; x.fillStyle = '#000'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#fff';
+  /* the light stops short of the foot and the glass carries it down, so a piece that stands on the stand is let down to it */
+  L.forEach(function (B) { var g = B.g, dn = [], ox = g === body ? 0 : g.position.x, oy = g === body ? 0 : g.parent === body ? g.position.y : g.position.y + .9; x.beginPath(); (B.at || []).forEach(function (w) { for (var i = w[0] + 1; i < w[1]; i += 3) dn[(i - 1) / 3] = w[2] ? Math.max(0, w[2] + oy) : 0; });
+    for (var i = 0; i < B.i.length; i += 3) { var q = [0, 1, 2].map(function (n) { var j = B.i[i + n] * 3; return [((B.p[j] + ox) / 2.4 + .5) * 256, 128 - (B.p[j + 1] + oy - (dn[j / 3] || 0)) / .9 * 128]; }); if (q[0][1] < 0 && q[1][1] < 0 && q[2][1] < 0) continue;
+      var a = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (q[1][1] - q[0][1]); if (Math.abs(a) < .01) continue; if (a < 0) q.reverse(); x.moveTo(q[0][0], q[0][1]); x.lineTo(q[1][0], q[1][1]); x.lineTo(q[2][0], q[2][1]); }
+    x.fill(); });
+  var tx = new T.CanvasTexture(cv); tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping; return tx;
+}
+function crKit(A, b, col) {
+  var K = myKit(A, b), T = K.T, S = { K: K, T: T, hi: A.hi, lock: !!b.lock, U: { w: { value: 99 }, t: { value: 2 }, f: { value: 0 }, e: { value: 1 } /* how bright the room is let in: a medal comes in out of the dark and flashes as it lands, which these answer to as the others do */ }, box: [], n: 0, J: new T.Vector3(0, 1, 0) /* which way what stands on it is turned, and how far up it is */ };
+  var tier = b.r || 'r', q = 'curel'.indexOf(tier); S.r = tier; S.k = b.lock ? .42 : [.3, .46, .58, .72, .9][q < 0 ? 3 : q]; S.z = [.86, .9, .94, .97, 1][q < 0 ? 3 : q];
+  var C = new T.Color(b.lock ? '#8f95a1' : col || CR_C[tier]); S.col = b.lock ? '#8f95a1' : col || CR_C[tier];
+  S.root = new T.Group(); S.root.scale.setScalar(.765); S.root.position.y = .25; A.g.add(S.root);
+  function mat(body, o, pre) { return new T.ShaderMaterial(Object.assign({ extensions: { derivatives: true }, uniforms: Object.assign({ c: { value: C }, k: { value: S.k }, a: { value: 0 } }, S.U), vertexShader: CR_V, fragmentShader: CR_F + '' + (pre || '') + 'void main() { vec3 N = normalize(n), V = normalize(v); ' + body + ' }' }, o || {})); }
+  var dim = b.lock ? '.8' : '1.0';
+  S.m = {
+    /* the light: near white at the foot and going out as it rises, and nothing shines on it, because it is what shines */
+    core: mat('float F = abs(dot(N, V)), z = .05 * sin(o.x * 2.6 + t * .5) + .035 * sin(o.x * 4.7 - o.y * 2.0 + t * .37), h = clamp(q.y + z, 0.0, 1.0); vec3 pale = c / max(c.r, max(c.g, c.b)), hot = mix(pale, vec3(1.0), .55 + .2 * k), deep = mix(c * c, c, .45) * (.42 + .3 * k); vec3 g = mix(hot * (1.0 + .08 * k), c * (.9 + .24 * k), step3(.0, .46, h)); g = mix(g, deep, step3(.36, 1.04, h) * (1.0 - .2 * k)); g *= mix(1.0, .8 + .2 * F, step3(.0, .35, h)); gl_FragColor = vec4(cap(g * ' + dim + ' * e * (1.0 + .5 * f + .7 * l)), 1.0);', { side: T.DoubleSide /* down the middle, where its two sides meet, a thread of it faces the other way */ }),
+    /* what it gives off into the glass and the air round it: the light again, swollen, and fading to nothing at its own edge */
+    haze: mat('float F = max(0.0, -dot(N, V)), h = clamp(q.y, 0.0, 1.0); vec3 g = c * pow(F, 2.2) * (1.0 - .6 * h) * (.15 + .34 * k) * ' + dim + ' * e * (1.0 + .8 * f + l); gl_FragColor = vec4(g, max(g.r, max(g.g, g.b)) * .8);', { side: T.BackSide /* its far half: it is seen round the light and never over it */, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, vertexShader: CR_V.replace('o = p;', 'p += normal * .13; o = p;') }),
+    /* the far side of the glass, seen through the near one: a little light, and hardly any cover, or whatever is lit behind it went grey */
+    back: mat('if (dot(N, V) > .0) discard; N = -N; float F = max(0.0, 1.0 - abs(dot(N, V))), low = pow(clamp(1.0 - q.y, 0.0, 1.0), 1.5); vec3 g = (c * low * (.05 + .2 * k) * (.3 + .7 * F) + c * pow(F, 3.0) * (.22 + .2 * k)) * .55; gl_FragColor = vec4(cap(g * ' + dim + ' * e * (1.0 + .5 * f)), .1 + .2 * F);', { side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }),
+    /* THE GLASS IS DRAWN ALONG ITS OWN EDGE. A lamp put in the room and looked for in the glass came back broken wherever the shape turned: scratches in the cleft of a heart. So the clean line down the upper left, the thinner one low on the right and the medal's own light caught in the rim are each where the glass turns away by so much, which follows the outline whatever the shape */
+    shell: mat('if (dot(N, V) < .0) discard; float F = max(0.0, 1.0 - abs(dot(N, V))), low = clamp(1.0 - q.y, 0.0, 1.0); vec2 D = N.xy / (length(N.xy) + .02);'
+      + ' float ul = step3(.15, .95, dot(D, vec2(-.74, .67))), lr = step3(.55, 1.0, dot(D, vec2(.95, -.2)));'
+      + ' float one = band(F, .56, .035) * ul, two = band(F, .70, .03) * lr, in1 = band(F, .20, .03) * (.35 + .65 * abs(D.x)), in2 = band(F, .37, .05) * step3(.1, .9, abs(D.x) - D.y * .4), own = step3(.62, .84, F) * step3(1.0, .9, F) * (.25 + .75 * step3(.1, .9, abs(D.x) + max(0.0, -D.y) * .6)) * pow(low, 1.1);'
+      + ' float rim = pow(F, 2.8), fg = fwidth(F), line = step3(.88 - fg, .985, F) / (1.0 + fg * 6.0); vec3 pale = mix(c, vec3(1.0), .42);'
+      + ' vec3 g = c * pow(low, 2.0) * (.03 + .1 * k) + mix(c, pale, low * .5) * (own * (.42 + .7 * k) + in1 * (.05 + .16 * low * low) * (.5 + .5 * k) + in2 * (.04 + .3 * low * low) * (.4 + .6 * k)) + mix(c, pale, F) * rim * (.2 + .2 * k) + pale * line * (.2 + .22 * k) + mix(pale, vec3(1.0), .5) * (one * (.62 + .3 * k) + two * .5); float al = clamp(.03 + .34 * rim + .3 * line, 0.0, 1.0);'
+      + ' gl_FragColor = vec4(cap(g * ' + dim + ' * e * (1.0 + .35 * f + .5 * l)), al);', { side: T.DoubleSide /* which side is which is told by the way out of the glass and not by how a triangle winds: down the middle a thread of them fold over */, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor /* the glass covers a little and its light is only ever added: laid over as paint, a streak of lamp was a grey band */ }),
+    /* the stand: black and polished, and lit only by what stands on it. WHAT IS ON IT IS SEEN AGAIN IN ITS TOP, stretched towards you and softer the higher it goes, as in any polished black: each spot looks up at the flat of the light and finds what is there (`m`, drawn once by S.done). Some of it lies on its top, its two edges catch it, and it shows once more low on either side */
+    jet: mat('float r = length(o.xz), up = step3(.75, .97, q.x), ax = abs(N.x); vec3 pale = mix(c, vec3(1.0), .35);'
+      + ' float pool = exp(-r * r * 1.9) * (.12 + .3 * k) + exp(-r * r * 11.0) * (.08 + .16 * k), see = 0.0, hy = 0.0; vec3 di = normalize(d), P = vec3(o.x * j.y - o.z * j.x, 0.0, o.x * j.x + o.z * j.y), W = vec3(di.x * j.y - di.z * j.x, di.y, di.x * j.x + di.z * j.y); float go = P.z / (abs(W.z) < .02 ? .02 : W.z); if (up > .0 && go > 0.0) { hy = go * W.y - j.z; vec2 at = vec2((P.x - W.x * go) / 2.4 + .5, hy / .9); if (at.x > .0 && at.x < 1.0 && at.y < 1.0) { float s = .008 + .022 * clamp(go, 0.0, 1.0), y0 = max(.004, at.y), lo = 1.0 + 1.6 * clamp(go, 0.0, 1.0); see = (texture2D(m, vec2(at.x, y0), lo).r * 2.0 + texture2D(m, vec2(at.x - s, y0), lo).r + texture2D(m, vec2(at.x + s, y0), lo).r + texture2D(m, vec2(at.x - s * 1.9, y0 + s * 2.0), lo).r * .5 + texture2D(m, vec2(at.x + s * 1.9, y0 + s * 2.0), lo).r * .5) * .2 * exp(-go * .7) * step3(-.06, .0, hy) * step3(.0, .08, go); } } float edge = exp(-sq((o.y + .925) / .017)) * (1.0 - up), foot = exp(-sq((o.y + 1.345) / .016)), side = step3(.84, .915, ax) * (1.0 - step3(.93, .975, ax)) * step3(-1.31, -1.25, o.y) * (1.0 - step3(-1.08, -1.0, o.y));'
+      + ' vec3 g = vec3(.012, .012, .015) + vec3(.02) * (1.0 - up) * step3(-1.25, -.95, o.y) + up * mix(c, pale, exp(-r * r * 7.0)) * pool * (1.0 + .8 * f) + up * c * step3(.7, .98, r) * .1 * k + up * mix(pale, c, step3(.0, .3, hy)) * see * (.6 + .7 * k) * (1.0 + .5 * f); g += mix(c, pale, .6) * edge * (.2 + 1.1 * ax * ax * ax) * (.5 + 1.0 * k) + mix(c, pale, .6) * foot * (.18 + 1.1 * ax * ax * ax) * (.5 + 1.0 * k) + mix(c, pale, .5) * side * (.35 + .85 * k); gl_FragColor = vec4(cap(g * ' + dim + ' * e), 1.0);', { uniforms: { c: { value: C }, k: { value: S.k }, a: { value: 0 }, m: { value: null }, j: { value: S.J }, w: S.U.w, t: S.U.t, f: S.U.f, e: S.U.e }, vertexShader: CR_V.replace('void main', 'varying vec3 d; void main').replace(/}$/, ' d = vec3(dot(modelViewMatrix[0].xyz, v), dot(modelViewMatrix[1].xyz, v), dot(modelViewMatrix[2].xyz, v)); }') }, 'uniform sampler2D m; uniform vec3 j; varying vec3 d; '),
+    metal: mat('vec3 R = reflect(-V, N); vec2 s = lamps(R) * ' + dim + '; vec3 m = ' + (b.lock ? 'vec3(.33, .34, .37)' : tier === 'l' ? 'vec3(1.0, .72, .24)' : tier === 'c' ? 'vec3(.62, .65, .7)' : 'mix(vec3(.72, .74, .8), c, .62)') + '; vec3 g = m * (.16 + .5 * step3(-.5, .75, R.y) + .25 * step3(.2, .9, abs(R.x))) + mix(m, vec3(1.0), .6) * s.x * .95 + m * s.y * .7; gl_FragColor = vec4(cap(g * e * (1.0 + .3 * f)), 1.0);')
+  };
+  S.m.haze.uniforms.a = S.m.back.uniforms.a = S.m.shell.uniforms.a = S.m.core.uniforms.a; S.lift = function (v) { S.m.core.uniforms.a.value = v; };
+  var E3 = new T.Euler(), Q = new T.Quaternion(), M = new T.Matrix4(), NM = new T.Matrix3(), P3 = new T.Vector3(), S3 = new T.Vector3(), vv = new T.Vector3();
+  /* PUT DOWN AND JOINED UP: everything of one stuff in one place that moves together is one piece. o: x y z, s or [sx, sy, sz], r [x, y, z], i which piece it is (they answer a tap one after another), g the group it moves with */
+  S.put = function (kind, G, o) {
+    o = o || {}; var g = o.g || S.body, sc = o.s === undefined ? 1 : o.s, r = o.r || [0, 0, 0]; if (typeof sc === 'number') S3.set(sc, sc, sc); else S3.set(sc[0], sc[1], sc[2]);
+    M.compose(P3.set(o.x || 0, o.y || 0, o.z || 0), Q.setFromEuler(E3.set(r[0], r[1], r[2], 'ZYX')), S3); NM.getNormalMatrix(M);
+    var B = S.box.filter(function (x) { return x.g === g && x.k === kind; })[0]; if (!B) S.box.push(B = { g: g, k: kind, p: [], n: [], u: [], i: [] });
+    var v0 = B.p.length, o0 = v0 / 3, lo = 9, hi = -9, i, c = G.p.length, flip = M.determinant() < 0;
+    for (i = 0; i < c; i += 3) { vv.set(G.p[i], G.p[i + 1], G.p[i + 2]).applyMatrix4(M); B.p.push(vv.x, vv.y, vv.z); lo = Math.min(lo, vv.y); hi = Math.max(hi, vv.y); vv.set(G.n[i], G.n[i + 1], G.n[i + 2]).applyMatrix3(NM).normalize(); B.n.push(vv.x, vv.y, vv.z); }
+    if (kind === 'shell') S.lo = lo + (g === S.body ? 0 : g.position.y); if (kind === 'core') (B.at = B.at || []).push([v0, B.p.length, S.lo < .1 && lo < .45 ? lo : 0]); if (o.h) { lo = o.h[0]; hi = o.h[1]; }
+    for (i = 0; i < c; i += 3) B.u.push(kind === 'jet' ? (B.n[o0 * 3 + i + 1] > .9 ? 1 : 0) : o.i || 0, (B.p[o0 * 3 + i + 1] - lo) / (hi - lo || 1));
+    for (i = 0; i < G.i.length; i += 3) if (flip) B.i.push(o0 + G.i[i], o0 + G.i[i + 2], o0 + G.i[i + 1]); else B.i.push(o0 + G.i[i], o0 + G.i[i + 1], o0 + G.i[i + 2]);
+  };
+  S.group = function (x, y, z, to) { return K.mv(K.group(x, y, z, to || S.root)); };
+  S.body = S.group(0, -.9, 0);
+  /* a shape in crystal with its light in it: d how thick (half of it), b how round its edge if it is a slab, R how far in it goes on swelling if it is not, cd the light's own */
+  S.cut = function (n, o) { o = o || {}; var name = typeof n === 'string', P = name ? crShp(n) : n, slab = !name || CR_SLAB[n], d = o.d || .26, bb = o.b || .1, cd = o.cd || d * .46, sz = Math.max.apply(0, [].concat(o.s === undefined ? 1 : o.s).map(Math.abs)), big = sz > .62, d1 = A.hi ? big ? 3 : 2 : big ? 1 : 0, d2 = A.hi ? sz > .8 ? 3 : 2 : big ? 1 : 0; if (o.many) { d1 = Math.max(0, d1 - o.many); d2 = Math.max(0, d2 - o.many); } S.put('shell', slab ? crPlate(P[0], d, bb, d1) : crPlate(P[0], d, o.R || .46, d1, d), o); if (!o.no) S.put('core', slab ? crPlate(P[1], cd, Math.min(cd, .06), Math.max(0, d2 - 1)) : crPlate(P[1], cd, .3, d2 === 3 ? 2 : d2, cd), o); };
+  S.orb = function (r, o) { var h = o && o.lite ? 0 : A.hi; S.put('shell', crBall(r, h), o); S.put('core', crBall(r * .6, h), o); };
+  S.hoop = function (R, r, o) { var h = A.hi && R > .2; S.put('shell', crHoop(R, r, h), o); S.put('core', crHoop(R, r * .46, h && R > .5), o); };
+  S.quartz = function (h, r, o) { S.put('shell', crQuartz(h, r), o); S.put('core', crQuartz(h * .8, r * .56), o); };
+  /* the stand, and the figure lit on the front of it and on the back */
+  S.stand = function (R, words) {
+    var P = [[0, -1.37], [R - .025, -1.37], [R - .006, -1.36], [R, -1.345], [R - .004, -1.33], [R * .965, -1.05]], i, lip = tier === 'l' ? .035 : 0; if (lip) P.push([R * .965, -1.02], [R * .965 + lip, -1.0]); P.push([R * .955 + lip, -.96], [R * .95 + lip, -.935], [R * .94 + lip, -.915], [R * .92 + lip, -.904], [R * .9, -.9], [0, -.9]);
+    S.put('jet', crTurn(P, A.hi), { g: S.root });
+    var cv = document.createElement('canvas'), H = 160, x = cv.getContext('2d'), F = '800 108px Inter, sans-serif'; x.font = F; var tw = Math.ceil(x.measureText(words).width) + 60; cv.width = tw; cv.height = H; x.font = F; x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (b.lock) { x.fillStyle = '#a4a9b4'; x.fillText(words, tw / 2, H * .53); } else { x.shadowColor = S.col; x.shadowBlur = 16; x.fillStyle = '#ffffff'; x.fillText(words, tw / 2, H * .53); }
+    var tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; var hh = .4, an = Math.min(1.9, hh * tw / H / R), e = crSkin(18, 1, function (u, v) { var w = (u - .5) * an, y = -1.155 + (v - .5) * hh, r = R * (1.0 - (y + 1.35) * .115) + .012; return [r * Math.sin(w), y, r * Math.cos(w), Math.sin(w), .1, Math.cos(w)]; }), ge = new T.BufferGeometry(), uv = [];
+    for (i = 0; i <= 18; i++) uv.push(i / 18, 0, i / 18, 1); ge.setAttribute('position', new T.Float32BufferAttribute(e.p, 3)); ge.setAttribute('normal', new T.Float32BufferAttribute(e.n, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); ge.setIndex(e.i);
+    var nm = new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }); [0, Math.PI].forEach(function (ry) { var m = K.add(ge, nm, 0, 0, 0, S.root); m.rotation.y = ry; m.renderOrder = 2; });
+  };
+  /* the light it throws behind itself, and what floats up through it */
+  S.air = function (y) {
+    if (b.lock) return; /* always the furthest thing back, whichever way round it is */ var sp = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { c: { value: C }, z: { value: .1 + .5 * S.k }, f: S.U.f }, transparent: true, depthWrite: false, vertexShader: 'varying vec2 q; void main() { q = position.xy; vec4 m = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); m.xy += position.xy * vec2(1.16, 1.12); gl_Position = projectionMatrix * m; gl_Position.z = gl_Position.w * .9999; }', fragmentShader: 'uniform vec3 c; uniform float z; uniform float f; varying vec2 q; void main() { float r = 1.0 - min(1.0, length(q)); gl_FragColor = vec4(c, pow(r, 1.8) * z * (1.0 + .5 * f)); }' })); sp.position.y = y === undefined ? -.02 : y; sp.frustumCulled = false; S.root.add(sp);
+  };
+  /* everything joined, and what a press does: do(G, s) is given the seconds since */
+  S.done = function (act) {
+    S.m.jet.bdNorm = S.m.jet.uniforms.m.value = crMirror(T, S.box.filter(function (B) { return B.k === 'core'; }), S.body);
+    S.box.forEach(function (B) { if (B.k === 'core' && !b.lock) B.haze = 1; var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); e.setAttribute('normal', new T.Float32BufferAttribute(B.n, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(B.u, 2)); e.setIndex(B.i); if (B.k === 'shell') { var bk = K.add(e, S.m.back, 0, 0, 0, B.g); bk.renderOrder = 1; } var m = K.add(e, S.m[B.k], 0, 0, 0, B.g); if (B.haze) K.add(e, S.m.haze, 0, 0, 0, B.g).renderOrder = 3; if (B.k === 'shell') m.renderOrder = 2; });
+    var ex = function (r) { S.U.e.value = r.toneMappingExposure / .95; }; A.g.traverse(function (o) { o.userData.asis = 1; if (o.isMesh) o.onBeforeRender = ex; }); var hit = K.hit; /* the kit's own: a second press waits for the first to be done */
+    A.add(function (t) { var s = hit(t); S.U.t.value = t; S.U.w.value = s < 4 ? s : 99; S.U.f.value = s < 1.1 ? Math.sin(Math.min(1, s / 1.1) * Math.PI) : 0; act(S.body, s < 4 ? s : 99, t); S.J.set(Math.sin(S.body.rotation.y), Math.cos(S.body.rotation.y), S.body.position.y + .9); });
+  };
+  return S;
+}
+/* how each answers a tap. Every one ends exactly where it began */
+var CR_DO = {
+  flare: function (g, s) { var e = s < 1.4 ? Math.sin(s * 9) * Math.exp(-s * 2.6) : 0; g.scale.set(1 - e * .08, 1 + e * .2, 1 - e * .08); },
+  flare2: function (g, s) { var e = s < 1.4 ? Math.sin(s * 9) * Math.exp(-s * 2.6) : 0; g.scale.set(1 - e * .05, 1 + e * .1, 1 - e * .05); },
+  back: function (g, s) { var u = s < 1.3 ? fvEase(s / 1.3) * -6.28319 : 0; g.rotation.y = u; },
+  beat: function (g, s) { var e = s < .3 ? Math.sin(s / .3 * 3.1416) : s > .38 && s < .72 ? .75 * Math.sin((s - .38) / .34 * 3.1416) : 0; g.scale.setScalar(1 + e * .13); },
+  spin: function (g, s) { g.rotation.y = s < 1.3 ? fvEase(s / 1.3) * 6.28319 : 0; g.position.y = -.9 + (s < 1.3 ? .16 * Math.sin(s / 1.3 * 3.1416) : 0); },
+  slam: function (g, s) { var u = s / .62; g.position.y = -.9 + (u < 1 ? .5 * 4 * u * (1 - u) * (1 - .2 * u) : s < .8 ? -.02 * Math.sin((s - .62) / .18 * 3.1416) : 0); var e = s > .62 && s < .95 ? Math.sin((s - .62) / .33 * 3.1416) : 0; g.scale.set(1 + e * .06, 1 - e * .09, 1 + e * .06); },
+  strike: function (g, s) { var e = s < .7 ? Math.sin(s * 62) * Math.exp(-s * 5) : 0; g.position.x = e * .05; g.rotation.z = -e * .05; },
+  wave: function () {},
+  rock: function (g, s) { var a = s < 1.8 ? Math.sin(s * 7) * Math.exp(-s * 2.2) * .16 : 0; g.rotation.z = a; g.position.y = -.9 + Math.abs(a) * .95; /* up on its corner, never down through the stand */ },
+  bow: function (g, s) { g.position.y = -.9 + (s < .9 ? .3 * Math.sin(s / .9 * 3.1416) : 0); g.rotation.y = s < .9 ? fvEase(s / .9) * 3.14159 * 2 : 0; },
+  swing: function (g, s) { var u = s < 1.5 ? s / 1.5 : 0, e = Math.sin(u * 6.28319) * Math.sin(u * 3.14159); g.rotation.x = e * -.5; g.position.y = -.9 + Math.abs(e) * .22; }
+};
+/* THE THINGS THEMSELVES: each is given the kit, how big, the medal and its figure as a number, and says how it answers */
+function crMany(n, max) { return Math.max(1, Math.min(max, n)); }
+var CR_IT = {
+  /* a longer run has more of them round it; new bests in three in a row are three */
+  flame: function (S, z, b) { if (b.id === 'onfire') { [[-.62, .1, .6], [.62, .1, -.6], [0, -.1, .86]].forEach(function (q, i) { S.cut('flame', { x: q[0] * z, z: q[1], s: [q[2] * z, Math.abs(q[2]) * z, z * .8], d: .24, b: .12, cd: .11, i: i * 1.2 }); }); S.lift(.06); return 'flare'; } var m = { st4: 1, run21: 1, run30: 2, run60: 4 }[b.id] || 0; S.cut('flame', { s: z * .98, d: .29, b: .13, cd: .12, z: m > 2 ? -.1 : 0 }); (m > 1 ? [[.62, .36, -.38], [-.64, .32, .35], [.26, .66, -.25], [-.3, .64, .23]] : [[.66, .36, -.42]]).slice(0, m).forEach(function (q, i) { S.cut('flame', { x: q[0] * z, z: q[1], s: [z * q[2], z * Math.abs(q[2]), z * .56], r: [0, 0, q[0] * -.18], i: 1.4 + i }); }); S.lift(.05); return 'flare'; },
+  phoenix: function (S, z) { S.cut('flame', { s: z * .84, d: .28, b: .13, cd: .12, y: .06 }); [-1, 1].forEach(function (d) { for (var j = 0; j < 5; j++) S.cut('fe' + j, { x: d * .16 * z, y: .12 * z, z: -.24 - .05 * j, s: [d * z * .78, z * .84, z * .7], i: 1 + j, d: .11, cd: .05, many: 1 }); }); S.lift(.07); return 'flare'; },
+  /* a point of quartz more for every rung, so no two of the counts are the same */
+  cluster: function (S, z, b, n) {
+    var L = [[1.75, .3, 0, 0, 0, 0], [1.36, .24, .44, -.05, -.17, -.04], [1.18, .23, -.44, .05, .2, .03], [.95, .2, .76, .12, -.38, .08], [.86, .2, -.75, .12, .42, .08], [.7, .17, -.2, .44, .12, .3], [.62, .16, .28, .46, -.14, .32], [1.3, .2, .16, -.44, -.1, -.24], [1.2, .2, -.26, -.42, .16, -.24], [.62, .15, 1.0, 0, -.58, 0], [.6, .15, -.99, 0, .6, 0], [.46, .13, .62, .44, -.36, .36], [.46, .13, -.58, .46, .34, .36], [.8, .17, .62, -.42, -.36, -.3], [.8, .17, -.64, -.42, .36, -.3]], m = crMany(2 + [10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 350].filter(function (q) { return q < n; }).length, 15);
+    if (m === 2) L[0][2] = -.2;
+    /* and a star for every hundred */ [[.5, 1.5, .8], [-.56, 1.44, .74], [.86, 1.08, .64]].slice(0, Math.floor(n / 100)).forEach(function (q, i) { S.cut('spark', { x: q[0] * z, y: q[1] * z, s: q[2] * z * .8, d: .13, b: .06, i: 4 + i }); }); L.slice(0, m).forEach(function (q, i) { S.quartz(q[0] * z, q[1] * z * 1.06, { x: q[2] * z, z: q[3] * z, r: [q[5], i, q[4]], i: i }); }); S.lift(.16); return 'wave'; },
+  check: function (S, z) { S.cut('check', { s: z, d: .26, R: .4 }); return 'slam'; },
+  /* the week's own ring, closed */
+  week: function (S, z) { S.hoop(.84 * z, .13 * z, { y: .97 * z }); S.cut('check', { s: z * .58, y: .52 * z, d: .3, R: .4, i: 2 }); return 'spin'; },
+  star: function (S, z, b, n) { /* three bests in one workout are three stars; and the count is said by the small ones round it */ if (b.id === 'pr3') { [[-.6, .3, .62, .1], [.6, .3, .62, .1], [0, .62, .74, -.12]].forEach(function (q, i) { S.cut('star', { x: q[0] * z, y: q[1] * z, z: q[3], s: q[2] * z, d: .24, i: i * 2 }); }); S.lift(.16); return 'wave'; } var m = n >= 100 ? 4 : n >= 50 ? 3 : n >= 25 ? 2 : n >= 10 ? 1 : 0; S.cut('star', { s: z * (m ? .9 : 1), d: .28 }); [[.92, 1.46], [-.95, 1.4], [1.02, .3], [-1.04, .34]].slice(0, m).forEach(function (q, i) { S.cut('star', { x: q[0] * z, y: q[1] * z, s: z * (.24 - .02 * i), d: .3, i: 2 + i }); }); return 'spin'; },
+  burst: function (S, z) { S.cut('burst', { s: z, d: .22, b: .1 }); S.cut('spark', { x: .92 * z, y: 1.35 * z, s: z * .8, d: .1, b: .05, i: 2 }); S.cut('spark', { x: -.98 * z, y: .35 * z, s: z * .62, d: .1, b: .05, i: 4 }); return 'spin'; },
+  bolt: function (S, z, b) { var m = { rep1k: 1, rep2k: 2, rp50k: 1, rp100k: 2 }[b.id] || 0; S.cut('bolt', { s: z * (m ? .96 : 1), d: .22, b: .1 }); [[.72, .3], [-.74, .26]].slice(0, m).forEach(function (q, i) { S.cut('bolt', { x: q[0] * z, z: q[1], s: z * .5, d: .22, b: .1, i: 2 + i }); }); return 'strike'; },
+  layers: function (S, z, b, n) { var m = crMany(Math.round(Math.log(n / 12) / Math.LN2 * .55) + 1, 6), h = Math.min(.4, 1.78 / m); for (var i = 0; i < m; i++) { var w = (.9 - .055 * i) * z, P = [crRound(A6(S), w, w * .72, 5), crRound(A6(S), w * .8, w * .54, 5)]; S.cut(P, { y: h * (i + .5) + .01, r: [-1.5708, 0, .05 * (i % 2 * 2 - 1)], d: h * .45, b: h * .22, cd: h * .24, i: i * 1.5 }); } S.lift(.12); return 'wave'; },
+  hour: function (S, z) { S.cut('hour', { s: z, d: .3, b: .12, cd: .17 }); S.cut([crShp('hour')[0], crShp('hour2')[1]], { s: z, d: .3, b: .12, cd: .17, no: 1 }); S.put('core', crPlate(crShp('hour2')[1], .17, .05, S.hi), { s: z, h: [.2, 2.6] }); S.put('core', crPlate([[-.02, .4], [.02, .4], [.02, 1.05], [-.02, 1.05]], .02, .008, false), { s: z }); [.045, 1.77].forEach(function (y) { S.put('metal', crTurn([[0, -.05], [.7, -.05], [.74, -.03], [.74, .03], [.7, .05], [0, .05]], S.hi), { y: y * z, s: [z, z, z * .62] }); }); return 'turn'; },
+  /* cardio by the hour is a heart in a clock, cardio gone cold is a heart with ice growing up it, and a hundred hours of it lies in still water */
+  clock: function (S, z, b, n) { /* the hours fill it: a hundred is all the way round */ var on = Math.round(n / 100 * 12); S.cut('heart', { s: z * .68, y: .42 * z, d: .3, b: .15, cd: .13 }); S.hoop(.94 * z, .075 * z, { y: 1.02 * z, z: -.05, i: 2 }); for (var i = 0; i < 12; i++) { var a = i * .5236; S.put('core', crPlate([[-.022, -.07], [.022, -.07], [.022, .07], [-.022, .07]], .05, .012, false), { x: Math.sin(a) * .79 * z, y: (1.02 + Math.cos(a) * .79) * z, z: -.05, s: i < on ? [z * 1.35, z * 1.35, z] : [z * .7, z * .6, z], r: [0, 0, -a], i: i * .5 }); } return 'beat'; },
+  frost: function (S, z, b, n) { S.cut('heart', { s: z * .9, y: .12, d: .32, b: .17, cd: .14 }); var m = Math.max(1, +String(b.id).slice(3) || 3) + 1; [[-.5, .34, .78, .3], [.52, .3, .7, -.34], [-.82, .2, .5, .5], [.84, .16, .46, -.52], [.16, .52, .5, -.12], [-.2, .5, .42, .16]].slice(0, m).forEach(function (q, i) { S.quartz(q[2] * z, .13 * z, { x: q[0] * z, z: i > 3 ? .42 : .22, r: [i > 3 ? .3 : .12, i, q[3]], i: i + 1 }); }); S.lift(.05); return 'beat'; },
+  pond: function (S, z) { S.cut('heart', { s: z * .78, y: .34 * z, d: .3, b: .16, cd: .14 }); [.42, .7, .96].forEach(function (R, i) { S.put('core', crHoop(R * z, .022, S.hi), { y: .05, r: [1.5708, 0, 0], i: 1 + i * 2 }); S.put('shell', crHoop(R * z, .05, S.hi), { y: .05, r: [1.5708, 0, 0], i: 1 + i * 2 }); }); S.lift(.1); return 'beat'; },
+  lungs: function (S, z) { [-1, 1].forEach(function (d) { S.cut('lung', { s: [d * z, z, z], y: .04, d: .32, R: .44 }); S.put('metal', crTurn([[0, 0], [.055, 0], [.062, .5], [0, .52]], S.hi), { x: d * .3 * z, y: .92 * z, s: z, r: [0, 0, d * .62] }); }); S.put('metal', crTurn([[0, 1.24], [.07, 1.26], [.08, 1.84], [.06, 1.9], [0, 1.9]], S.hi), { s: z }); [1.44, 1.58, 1.72, 1.86].forEach(function (y) { S.put('metal', crHoop(.08, .026, S.hi), { y: y * z, s: z, r: [1.5708, 0, 0] }); }); return 'beat'; },
+  /* warm-up sets are a fire kept in a bowl; a thousand sets are the sets with the fire on them; and coming back is the way round to where you were */
+  torch: function (S, z, b, n) { S.put('metal', crTurn([[0, 0], [.3, 0], [.32, .05], [.13, .14], [.11, .3], [.2, .4], [.52, .52], [.66, .7], [.62, .72], [.46, .6], [0, .54]], S.hi), { s: z }); S.cut('flame', { s: z * .66, y: .54 * z, d: .26, b: .12, cd: .11, i: 1 }); if (S.r === 'l') [-1, 1].forEach(function (d) { var u = n > 1000 ? .52 : .34; S.cut('flame', { x: d * (n > 1000 ? .42 : .36) * z, y: .58 * z, z: -.1, s: [d * z * -u, z * u, z * u], r: [0, 0, d * -.16], i: 2 }); }); return 'flare2'; },
+  forge: function (S, z) { for (var i = 0; i < 2; i++) S.cut([crRound(A6(S), .84 * z, .56 * z, 5), crRound(A6(S), .68 * z, .42 * z, 5)], { y: .16 + i * .3, r: [-1.5708, 0, 0], d: .14, b: .065, cd: .08, i: i }); S.cut('flame', { s: z * .62, y: .62, d: .26, b: .12, cd: .11, i: 3 }); S.lift(.08); return 'wave'; },
+  ret: function (S, z, b) { S.cut('ret', { s: z * 1.08, d: .26, b: .11 }); S.cut(b.id === 'formback' ? 'star' : 'flame', { s: z * (b.id === 'formback' ? .34 : .36), y: (b.id === 'formback' ? .64 : .56) * z, d: .18, b: .08, i: 3 }); return 'back'; },
+  best: function (S, z) { ['st3', 'st2', 'st1'].forEach(function (k, i) { S.cut(k, { x: (-.62 + i * .62) * z, s: [z, z * .72, z], d: .3, b: .08, i: i * 2 }); }); S.cut('star', { s: z * .36, x: .62 * z, y: 1.26 * z, d: .2, b: .09, i: 6 }); S.lift(.16); return 'wave'; },
+  stuck: function (S, z) { [['st3', -.74, .8], ['st3', -.24, .8], ['st3', .24, .8], ['st1', .76, .84]].forEach(function (q, i) { S.cut(q[0], { x: q[1] * z, s: [z * .78, z * q[2], z], d: .28, b: .07, i: i * 1.6 }); }); S.cut('spark', { x: .76 * z, y: 1.4 * z, s: z * .72, d: .1, b: .05, i: 6 }); S.lift(.16); return 'wave'; },
+  day: function (S, z) { S.orb(.4 * z, { x: -.6 * z, y: .74 * z, i: 0 }); for (var i = 0; i < 9; i++) { var a = i * .69813; S.cut('ray', { x: (-.6 - Math.sin(a) * .54) * z, y: (.74 + Math.cos(a) * .54) * z, s: z * .72, r: [0, 0, a], d: .09, i: 0 }); } S.cut('moon', { s: z * .84, x: .56 * z, y: .3 * z, d: .28, R: .4, i: 4 }); S.lift(.16); return 'wave'; },
+  plan: function (S, z, b, n) { /* a clipboard, its weeks ticked off down it */ S.cut([crShp('page')[0], crShp('page')[0]], { s: [z * .82, z, z], y: .025, d: .17, b: .08, no: 1 }); var m = n >= 26 ? 3 : n >= 4 ? 2 : 1; for (var i = 0; i < m; i++) { var y = (.72 + ((m - 1) / 2 - i) * .44) * z, s = m === 1 ? .78 : .34; S.put('core', crPlate(crShp('check')[1], .15, .2, S.hi, .15), { x: (m === 1 ? 0 : -.36) * z, y: y - s * .8 * z, s: z * s, i: 1 + i }); if (m > 1) S.put('core', crPlate(crRound(24, .26, .045, 4), .09, .04, S.hi), { x: .22 * z, y: y, s: z, i: 1.5 + i }); } S.put('metal', crPlate(crRound(24, .3, .1, 4), .13, .05, S.hi), { y: 1.5 * z, z: .06, s: z }); S.put('metal', crHoop(.09, .03, S.hi), { y: 1.62 * z, z: .06, s: z }); return 'rock'; },
+  weight: function (S, z, b, n) { /* a heavier day has more of them standing in front */ var m = { ton15: 1, ton20: 2, ton25: 3, colossus: 4, wkvol: 2, v500k: 1 }[b.id] || 0; S.cut('weight', { s: z * (m ? .88 : 1), d: .36, R: .3, z: m ? -.12 : 0 }); S.hoop(.33 * z * (m ? .88 : 1), .12 * z * (m ? .88 : 1), { y: 1.32 * z * (m ? .88 : 1), z: m ? -.12 : 0 }); [[.62, .42], [-.62, .42], [.2, .58], [-.24, .56]].slice(0, m).forEach(function (q, i) { S.cut('weight', { x: q[0] * z, z: q[1], s: z * .34, d: .4, R: .3, i: 2 + i }); S.hoop(.33 * z * .34, .12 * z * .36, { x: q[0] * z, z: q[1], y: 1.32 * z * .34, i: 2 + i }); }); return 'slam'; },
+  heart: function (S, z, b, n) { var m = n >= 400 ? 4 : n >= 200 ? 3 : n >= 100 ? 2 : n >= 50 ? 1 : 0; S.cut('heart', { s: z * (m ? .92 : 1), d: .34, R: .5, z: m > 2 ? -.1 : 0 }); [[.82, .2, .36], [-.82, .2, .36], [.36, .6, .24], [-.38, .6, .22]].slice(0, m).forEach(function (q, i) { S.cut('heart', { x: q[0] * z, z: q[1], s: z * q[2], d: .34, R: .5, r: [0, 0, q[0] * -.17], i: 1.5 + i * .6 }); }); return 'beat'; },
+  peak: function (S, z) { S.cut('peak', { s: z, d: .28, b: .1 }); S.cut('peak2', { s: z, x: -.68 * z, z: .3, d: .16, b: .07, i: 2 }); S.cut('peak2', { s: z * .72, x: .74 * z, z: .34, d: .16, b: .07, i: 4 }); S.lift(.1); return 'wave'; },
+  top: function (S, z) { S.cut('peak', { s: z * .86, d: .26, b: .1 }); S.cut('peak2', { s: z * .9, x: -.62 * z, z: .3, d: .16, b: .07, i: 2 }); S.cut('spark', { x: -.1 * z, y: 1.5 * z, s: z * .95, d: .12, b: .05, i: 5 }); S.lift(.14); return 'wave'; },
+  stairs: function (S, z) { ['st3', 'st2', 'st1'].forEach(function (k, i) { S.cut(k, { x: (-.62 + i * .62) * z, s: z, d: .3, b: .08, i: i * 2 }); }); S.lift(.16); return 'wave'; },
+  falls: function (S, z, b, n) { /* a set, and the lighter ones straight after it: a drop more for each rung */ var m = { ds1: 3, ds2: 4, ds3: 4, dsx: 5, dsm: 6 }[b.id] || 3, w = 1.86 / m; for (var i = 0; i < m; i++) { var h = (1.7 - 1.36 * i / (m - 1)) * z; S.cut([crRound(28, w * .47, h / 2, 9), crRound(24, w * .47 - .07, h / 2 - .08, 7)], { x: (-.93 + w * (i + .5)) * z, y: h / 2, z: .1 - .04 * i, s: [z, 1, z], d: .26, b: .08, cd: .14, i: i * 1.5 }); } S.lift(.12); return 'wave'; },
+  sun: function (S, z) { S.orb(.5 * z, { y: 1.0 * z }); var W = S.group(0, 1.0 * z, 0, S.body); S.wheel = W; for (var i = 0; i < 10; i++) { var a = i * .62832; S.cut('ray', { g: W, x: -Math.sin(a) * .66 * z, y: Math.cos(a) * .66 * z, s: z, r: [0, 0, a], d: .1, b: .045, i: i * .5 }); } return 'wheel'; },
+  moon: function (S, z) { S.cut('moon', { s: z, x: -.06 * z, d: .28, b: .13 }); S.cut('spark', { x: .52 * z, y: 1.12 * z, s: z, d: .1, b: .045, i: 2 }); if (S.r !== 'c') S.cut('spark', { x: .2 * z, y: .72 * z, s: z * .52, d: .08, b: .04, i: 4 }); return 'rock'; },
+  crown: function (S, z) { S.cut('crown', { s: z, d: .3, R: .4 }); [[-.99, 1.2], [0, 1.5], [.99, 1.2]].forEach(function (q, i) { S.orb(.13 * z, { x: q[0] * z, y: q[1] * z, i: 1 + i }); }); S.lift(.05); return 'bow'; },
+  links: function (S, z, b, n) { /* linked, and nowhere touching */ S.hoop(.56 * z, .115 * z, { x: -.3 * z, y: .72 * z, r: [0, .35, 0] }); S.hoop(.56 * z, .115 * z, { x: .3 * z, y: .8 * z, r: [.95, -.55, 0], i: 2 }); if (b.id === 'trio' || b.id === 'squad') S.hoop(.34 * z, .085 * z, { x: 0, y: 1.42 * z, r: [0, 1.35, 0], i: 4 }); return 'rock'; },
+  target: function (S, z, b, n) { S.hoop(.88 * z, .12 * z, { y: 1.02 * z, i: 4 }); S.hoop(.52 * z, .12 * z, { y: 1.02 * z, i: 2 }); S.orb(.25 * z, { y: 1.02 * z }); if (n >= 26 || b.id === 'tgtall') { S.put('metal', crTurn([[0, 0], [.03, .02], [.03, .62], [.1, .66], [.1, .9], [0, .92]], S.hi), { x: .16 * z, y: 1.12 * z, z: .2, s: z * .9, r: [.95, 0, -.5], i: 1 }); } return 'wave'; },
+  shield: function (S, z) { S.cut('shield', { s: z * .98, d: .26, b: .12 }); return 'slam'; },
+  wings: function (S, z) { S.flap = [-1, 1].map(function (d) { var g = S.group(d * .05 * z, -.2 * z, 0, S.body); for (var j = 0; j < 5; j++) S.cut('fe' + j, { g: g, z: .02 - .075 * j, s: [d * z * .92, z * .92, z], i: j * .8, d: .12, cd: .05, many: 1, h: [.1, 1.75 * z] }); S.cut('arm', { g: g, z: .1, s: [d * z * .92, z * .92, z], d: .15, cd: .06, h: [.1, 1.75 * z] }); return g; }); return 'flap'; },
+  boulders: function (S, z) { [[.66, -.42, .56, .05], [.56, .56, .47, .12], [.47, .04, 1.36, 0]].forEach(function (q, i) { S.put('shell', crRock(q[0] * z, i), { x: q[1] * z, y: q[2] * z, z: q[3], r: [0, -.17, 0], i: i * 2 }); S.put('core', crRock(q[0] * z * .62, i), { x: q[1] * z, y: q[2] * z, z: q[3], r: [0, -.17, 0], i: i * 2 }); }); S.lift(.14); return 'wave'; },
+  /* a kettlebell: what an arm swings. A flexed arm in crystal came out as a boot */
+  arm: function (S, z) { S.orb(.7 * z, { y: .65 * z, s: [1, .93, .96] }); S.hoop(.43 * z, .135 * z, { y: 1.27 * z, s: [1.12, .92, 1.05], i: 1.5 }); S.lift(.08); return 'swing'; },
+  columns: function (S, z) { [['col', -.66, -.06], ['col2', 0, .08], ['col', .66, -.06]].forEach(function (q, i) { S.cut(q[0], { x: q[1] * z, z: q[2], s: z, d: .24, b: .07, i: i * 2 }); }); S.lift(.12); return 'wave'; },
+  chain: function (S, z) { [.34, .88, 1.42].forEach(function (y, i) { S.hoop(.29 * z, .1 * z, { y: y * z, s: [1, 1.2, 1], r: [0, i % 2 ? 1.5708 : 0, 0], i: i * 2 }); }); return 'rock'; },
+  /* a stomach: three rows a side, wide under the ribs and drawn in to the waist, and the two long muscles that close it in */
+  abs: function (S, z) { [[.27, .3, .25, .3], [.31, .88, .285, .25], [.345, 1.42, .32, .255]].forEach(function (q, i) { [-1, 1].forEach(function (d) { S.cut([crRound(40, q[2], q[3], 3), crRound(32, q[2] * .64, q[3] * .62, 2.8)], { x: d * q[0] * z, y: q[1] * z, s: z, r: [0, 0, d * -.1], d: .24, b: .15, cd: .1, i: i * 2 + (d > 0 ? 1 : 0) }); }); }); [-1, 1].forEach(function (d) { S.cut('arm', { x: d * .52 * z, y: -.2 * z, z: -.1, s: [d * z * .5, z * 1.22, z * .8], d: .16, cd: .07, i: 6 }); }); S.lift(.08); return 'wave'; },
+  twin: function (S, z, b, n) { var L = [[1.5, 0], [1.66, 0], [1.66, 1], [1.72, 2], [1.76, 3]][{ ss1: 0, ss2: 1, ss3: 2, ssx: 3, ssm: 4 }[b.id] || 0]; [-1, 1].forEach(function (d) { S.quartz(L[0] * z, .33 * z, { x: d * .4 * z, r: [0, d, d * -.05], i: d + 1 }); [[.86, .42, .56], [-.42, -.44, .8], [.78, -.36, .9]].slice(0, L[1]).forEach(function (q, i) { S.quartz(q[2] * z, .16 * z, { x: d * Math.abs(q[0]) * z, z: q[1], r: [q[1] * .3, i, d * -.24], i: 2 + i }); }); }); S.hoop(.8 * z, .06, { y: .58 * z, r: [1.5708, 0, 0], s: [1, .6, 1], i: 5, h: [-.9, 1.5] }); if (n >= 25) S.hoop(.8 * z, .06, { y: .84 * z, r: [1.5708, 0, 0], s: [.98, .58, 1], i: 6, h: [-.9, 1.5] }); S.lift(.12); return 'wave'; },
+  compass: function (S, z, b) { S.cut('compass', { s: z, d: .26, R: .3 }); S.cut('compass', { s: z * .6, y: .4 * z, r: [0, 0, 0], x: 0, d: .2, R: .3, i: 2, no: 1 }); S.hoop(.66 * z, .055 * z, { y: 1.0 * z, i: 3 }); /* a light on its ring for every ten or so found */ var m = { ex40: 4, explore: 4, ex80: 8, ex100: 10, wayf: 12 }[b.id] || 0; for (var i = 0; i < m; i++) { var a = (i + .5) / m * 6.28319; S.orb(.095 * z, { x: Math.sin(a) * .66 * z, y: (1.0 + Math.cos(a) * .66) * z, z: .03, i: i * .5, lite: 1 }); } return 'spin'; },
+  gem: function (S, z, me) { var P = [[1.0, 1.18], [.6, 1.62], [.56, 1.64], [0, 1.64]], n = 10, p = [], q = [], I = [], V = function (r, y, i) { var a = i * 6.28319 / n - .17; return [r * Math.sin(a), y, r * Math.cos(a)]; }; function tri(a, b, c) { var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(m[0], m[1], m[2]) || 1; [a, b, c].forEach(function (x) { I.push(p.length / 3); p.push(x[0], x[1], x[2]); q.push(m[0] / l, m[1] / l, m[2] / l); }); }
+    for (var i = 0; i < n; i++) { var a = V(1.0, 1.18, i), b = V(1.0, 1.18, i + 1), c = V(.6, 1.64, i + .5), c2 = V(.6, 1.64, i + 1.5), d = [0, 1.64, 0], e = V(.52, .58, i + .5), e2 = V(.52, .58, i + 1.5), f = [0, .04, 0]; tri(a, b, c); tri(b, c2, c); tri(c, c2, d); tri(b, a, e); tri(e, e2, b); tri(e2, e, f); } var G = { p: p, n: q, i: I }; var m = { allmus2: 1, allmus3: 2, allmus4: 3, fullbody: 5, zodiac: 7 }[me.id] || 0, Z = z * (m ? .92 : 1), wide = m > 4 ? 2.15 : m === 3 ? 1.15 : .95; S.put('shell', G, { s: Z }); S.put('core', G, { s: Z * .58, y: .36 * Z }); for (i = 0; i < m; i++) { var w = m === 1 ? .8 : (i / (m - 1) * 2 - 1) * wide, u = .27 * z, X = Math.sin(w) * .82 * z, Y = Math.cos(w) * .8 * z - .02; S.put('shell', G, { x: X, z: Y, s: u, i: 2 + i * .6 }); S.put('core', G, { x: X, z: Y, y: .3 * u, s: u * .6, i: 2 + i * .6 }); } return 'spin'; },
+  bell: function (S, z, b, n) { var one = function (x, y, zz, s, i) { [-1, 1].forEach(function (d) { S.cut('hex', { x: x + d * .74 * s, y: y + .56 * s, z: zz, s: s, r: [0, 1.5708, 0], d: .25, b: .09, i: i + d + 1 }); }); S.put('metal', crTurn([[0, -.56], [.12, -.56], [.12, -.3], [.145, -.1], [.145, .1], [.12, .3], [.12, .56], [0, .56]], S.hi), { x: x, y: y + .56 * s, z: zz, s: s, r: [0, 0, 1.5708], i: i }); }; if (n < 50) one(0, 0, 0, z, 0); else if (n < 100) { one(0, 0, .3, z * .8, 0); one(0, 0, -.36, z * .8, 1); } else { one(0, 0, .34, z * .72, 0); one(0, 0, -.34, z * .72, 1); one(0, .72 * z, 0, z * .72, 2); } return 'slam'; },
+  /* a lift is its own bar, loaded more for a rarer one, and where it stands says which lift: on a flat pad or a sloping one for a bench, up on a post for a press, on the floor for a deadlift, in front of a pair of wings for a row (it is the back that pulls it), in a rack for a squat */
+  bar: function (S, z, b) {
+    var id = String(b.id), f = id.slice(0, 2), m = f === 'pl' ? (id === 'plate3' ? 3 : 4) : Math.max(1, Math.min(4, +id.slice(2) || 1)), up = { ib: .56, fb: .5, oh: .74, sq: .62 }[f] || 0, k = up ? .52 : f === 'rw' ? .44 : .7, y = (up ? k * .5 + up + .12 : k + .04) * z;
+    [-1, 1].forEach(function (d) { for (var j = 0; j < m; j++) { var R = (k - .085 * j) * z, w = m > 3 ? .115 : .14; S.cut([crRound(S.hi ? m > 2 ? 40 : 56 : m > 2 ? 14 : 22, R, R), crRound(S.hi ? m > 2 ? 32 : 48 : 16, R * .72, R * .72)], { x: d * (.62 + (w + .03) * j + (m === 1 ? .1 : 0)), y: y, r: [0, 1.5708, 0], d: w / 2 + .01, b: w * .36, i: j * 1.5, many: m > 1 ? 1 : 0 }); } S.put('metal', crTurn([[0, -.05], [.11, -.05], [.11, .05], [0, .05]], S.hi), { x: d * .5, y: y, r: [0, 0, 1.5708] }); });
+    S.put('metal', crTurn([[0, -1.22], [.05, -1.22], [.06, -1.2], [.06, 1.2], [.05, 1.22], [0, 1.22]], S.hi), { y: y, r: [0, 0, 1.5708] });
+    var slab = function (w, h, o) { S.cut([crRound(32, w, h, 6), crRound(28, w - .07, h - .07, 5)], Object.assign({ d: .085, b: .06, cd: .05, i: 4 }, o)); }, post = function (o) { S.put('metal', crTurn([[0, 0], [.1, 0], [.1, .04], [.045, .07], [.045, .97], [.07, 1], [0, 1]], S.hi), o); };
+    /* flat on its back under it, or leant back; two posts hold the bar */
+    if (f === 'fb') { slab(.26, .7, { y: .3, z: .12, r: [-1.5708, 0, 0] }); [-1, 1].forEach(function (d) { post({ x: d * .4, z: -.02, s: [1, y, 1] }); }); }
+    if (f === 'ib') { slab(.26, .52, { y: .56, z: -.08, r: [-.72, 0, 0] }); slab(.26, .22, { y: .2, z: .46, r: [-1.42, 0, 0] }); [-1, 1].forEach(function (d) { post({ x: d * .4, z: -.02, s: [1, y, 1] }); }); }
+    /* held up, by two that lean out from one foot as arms do */
+    if (f === 'oh') [-1, 1].forEach(function (d) { S.quartz(y * 1.05, .15, { x: d * .1, r: [0, d, d * -.27], i: 4 }); });
+    if (f === 'sq') [-1, 1].forEach(function (d) { post({ x: d * .4, z: -.1, s: [1.2, y + .34, 1.2] }); S.put('metal', crTurn([[0, 0], [.05, 0], [.05, .2], [0, .2]], S.hi), { x: d * .4, y: y - .07, z: -.1, r: [1.5708, 0, 0] }); });
+    /* the back that pulls it */
+    if (f === 'rw') [-1, 1].forEach(function (d) { for (var j = 0; j < 4; j++) S.cut('fe' + j, { x: d * .04, y: .04, z: -.42 - .06 * j, s: [d * .86, .96, .7], i: 4 + j, d: .11, cd: .05, many: 2 }); S.cut('arm', { x: d * .04, y: .04, z: -.36, s: [d * .86, .96, .7], i: 4, d: .13, cd: .06 }); });
+    return 'slam'; },
+  tally: function (S, z, b, n) { var m = n >= 200 ? 10 : n >= 100 ? 5 : 3, two = m > 5, g = two ? 2 : 1, left = m; for (var k = 0; k < g; k++) { var c = Math.min(5, left), up = Math.min(4, c), x0 = two ? (k ? .56 : -.56) : 0, s = two ? .74 : 1; left -= c; for (var i = 0; i < up; i++) S.cut('rod', { x: x0 + (i - (up - 1) / 2) * .36 * s * z, z: k * -.0, s: [z * s * .95, z, z], d: .13, b: .07, i: k * 4 + i }); if (c === 5) S.cut('slash', { x: x0, y: .76 * z, z: .2, s: [z * s * .92, z, z * .8], d: .1, b: .06, i: k * 4 + 5 }); } S.lift(.1); return 'wave'; },
+  /* a page of the calendar: one lit square for each day or week it took */
+  page: function (S, z, b, n, on) { var P = crShp('page')[0], cols = n < 4 ? n : n === 4 ? 2 : n <= 8 ? 4 : n <= 12 ? 4 : n <= 20 ? 5 : 7, rows = Math.ceil(n / cols); if (n === 5) { cols = 3; rows = 2; } if (n === 6) { cols = 3; rows = 2; } if (n === 7) { cols = 4; rows = 2; } S.cut([P, P], { s: z, y: .025, d: .2, b: .09, no: 1 }); var w = 1.42 / cols, h = Math.min(1.12 / rows, w * 1.5), y0 = .72; for (var i = 0; i < n; i++) { var c = i % cols, r = Math.floor(i / cols), last = r === rows - 1 ? n - r * cols : cols, sx = w * .39, sy = h * .39; if (on === undefined || i < on) S.put('core', crPlate(crRound(n > 9 ? 16 : 24, sx, sy, 4.5), .11, .05, S.hi && n < 13 ? 2 : S.hi && n < 25 ? 1 : 0), { x: (c - (last - 1) / 2) * w * z, y: (y0 + ((rows - 1) / 2 - r) * h) * z, s: z, i: i * .35 }); }
+    S.put('metal', crTurn([[0, -.62], [.045, -.62], [.05, -.6], [.05, .6], [.045, .62], [0, .62]], S.hi), { y: 1.47 * z, z: .0, r: [0, 0, 1.5708], s: z }); [-.45, .45].forEach(function (x) { S.put('metal', crHoop(.15, .032, S.hi), { x: x * z, y: 1.56 * z, r: [0, 1.5708, 0], s: z }); }); return 'rock'; }
+};
+function A6(S) { return S.hi ? 40 : 20; }
+var CR_WIDE = { wings: 1, bell: 1, boulders: 1, bar: 1, peak: 1, phoenix: 1, page: 1, pond: 1, plan: 1, day: 1, best: 1, stuck: 1 };
+/* WHICH THING IS WHICH MEDAL'S, by how it is won */
+var CR_OF = [['page', /^(week|wkend|mon20|year|leap|winter|friday13|mo\d+)$/], ['phoenix', /^phoenix$/], ['check', /^first$/], ['burst', /^(newyear|dec31)$/], ['stuck', /^plateau$/], ['top', /^summit$/], ['flame', /^(st4|run\d+|seven|zero|onfire|lava\d)$/], ['torch', /^wu(\d|x|m)$/], ['forge', /^forge$/], ['ret', /^(back|formback)$/], ['best', /^bestwk$/], ['day', /^twice$/], ['plan', /^plan\d+$/], ['clock', /^cdh\d+$/], ['frost', /^ice\d$/], ['pond', /^koipond$/], ['lungs', /^lungs$/], ['cluster', /^(wo\d+|marb\d)$/], ['star', /^(pr\w*)$/], ['bolt', /^(rep\w+|rp\w+|century)$/], ['layers', /^(sets\w+|setwk100)$/], ['hour', /^(hr\d+|long|ironwk|sands)$/], ['weight', /^(ton\d+|v\d+k|wkvol|colossus)$/], ['heart', /^(cardio\d+|cdwk)$/], ['stairs', /^stair\w+$/], ['peak', /^(incl\w+)$/], ['sun', /^(early\d*|eclipse)$/], ['moon', /^(owl\d*|moonrise)$/], ['crown', /^(lead\d+|landslide|unbeat|pack)$/], ['links', /^(duo\d+|wave|trio|photo|squad)$/], ['week', /^goal$/], ['target', /^(tgt\w+|quad)$/], ['shield', /^chest/], ['wings', /^bk/], ['boulders', /^sh\d/], ['arm', /^arm/], ['columns', /^leg/], ['chain', /^post/], ['abs', /^abs/], ['twin', /^ss/], ['falls', /^ds/], ['compass', /^(explore|ex\d+|wayf)$/], ['gem', /^(allmus\d?|fullbody|zodiac)$/], ['bell', /^sig\d+$/], ['bar', /^((ib|oh|dl|rw|sq|fb)\d+|plate\d+)$/], ['tally', /^d\d+$/]];
+var CR_N = { first: '1', goal: '1', tgtall: 'ALL', quad: '8', pr: '1', v100k: '100k', week: '7', stairhr: '10h', inclhr: '10h', duo1: '1', unbeat: '4', squad: 'ALL', trio: '3', photo: '1', pack: '3', early: '10', owl: '10', back: '2w', wkend: '4', year: '1y', onfire: '3', winter: '12', lungs: '60 min', fullbody: '6', newyear: '1 JAN', allmus: '7', dec31: '31 DEC', wkvol: '50k', forge: '1k', summit: '25h', sands: '150h', wayf: '120', phoenix: '10', bestwk: 'PB', plateau: '6w', formback: '2w', koipond: '100h', eclipse: '100', moonrise: '100', colossus: '40k', zodiac: '8', plan1: '1', long: '90 min', allmus4: '4', friday13: '13' };
+var CR_CELLS = { week: 7, wkend: 8, year: 12, winter: 12, leap: 29, friday13: 13, mon20: 20 };
+function crWords(b) { if (BD_LIFTID[b.id]) return BD_GL[b.id] + ' ' + S.unit; if (b.id === 'plate210') return '210 kg'; var w = CR_N[b.id] || BD_GL[b.id] || (BADGE[b.id] || {}).gl || ''; return /^i:/.test(w) ? '1' : String(w); }
+/* WHAT EACH ONE IS FOR, on request ("alot of them just have like 4 n u dont know what they're for"): first what is lit on its stand, then the line under it on the shelf. # is the figure crWords gives, and the first that fits is the one. A figure with a stand of its own has no words there, so its number is in the line. Two short lines at most: the shelf is four across */
+var BD_SAY = [
+  [/^first$/, '1st', 'Workout ever'], [/^(wo\d+|marb\d)$/, '# done', 'Workouts all time'], [/^goal$/, '1 week', 'Weekly goal hit'],
+  [/^st\d+$/, '# weeks', 'Weekly goal in a row'], [/^ouroboros$/, '', 'Weekly goal, 2 years'],
+  [/^tgt1$/, '1 muscle', 'Hit its set target'], [/^tgtall$/, 'All hit', 'Weekly set targets'], [/^tgt\d+$/, '# weeks', 'On set targets'], [/^quad$/, '# weeks', 'Quads on set target'],
+  [/^pr$/, '1st PR', 'Your first best'], [/^pr3$/, '# PRs', 'In one workout'], [/^pr10$/, '# PRs', 'In a month'], [/^pr\d+$/, '# PRs', 'Set all time'], [/^vein$/, '', '150 PRs all time'], [/^lucky7$/, '', '7 PRs in one workout'], [/^onfire$/, '# PRs', '3 workouts in a row'], [/^plateau$/, '6 weeks', 'Stuck, then a new PR'], [/^climb$/, '', 'Heavier, 4 in a row'],
+  [/^v1m$/, '', '1 million kg lifted'], [/^stormc$/, '', '2 million kg lifted'], [/^v5m$/, '', '5 million kg lifted'], [/^v10m$/, '', '10 million kg lifted'], [/^leviathan$/, '', '25 million kg lifted'], [/^v\d+k$/, '# kg', 'Lifted all time'], [/^(ton\d+|colossus)$/, '# kg', 'Lifted in a workout'], [/^wkvol$/, '# kg', 'Lifted in a week'], [/^bestwk$/, 'PB', 'Most lifted in a week'],
+  [/^plate3$/, '# plates', 'On each side'], [/^plate4$/, '', '4 plates on each side'], [/^plate210$/, '#', 'Barbell lift'], [/^plate200$/, '', '200 kg barbell lift'], [/^atlas$/, '', '225 kg barbell lift'],
+  [/^week$/, '1 week', 'No planned day missed'], [/^dontmiss$/, '', '4 weeks, no day missed'],
+  [/^stair10$/, '# times', 'On the Stairmaster'], [/^stairhr$/, '10 hours', 'On the Stairmaster'], [/^incl10$/, '# times', 'Incline treadmill'], [/^inclhr$/, '10 hours', 'Incline treadmill'], [/^summit$/, '25 hours', 'Incline treadmill'],
+  [/^abs\d/, '# times', 'Trained abs'], [/^leg\d/, '# times', 'Trained legs'], [/^chest\d/, '# times', 'Trained chest'], [/^bk\d/, '# times', 'Trained back'], [/^sh\d/, '# times', 'Trained shoulders'], [/^arm\d/, '# times', 'Trained arms'], [/^post\d/, '# times', 'Glutes or hamstrings'], [/^sig\d/, '# times', 'Trained one exercise'],
+  [/^duo1$/, 'Once', 'In sync with a friend'], [/^duo\d+$/, '# times', 'In sync with a friend'], [/^wave$/, '# days', 'With a friend in a week'], [/^trio$/, '3 of you', 'Trained together'], [/^squad$/, 'All of us', 'Friends all hit goal'], [/^photo$/, 'Level', 'With a friend, on goal'], [/^pack$/, '# friends', 'Beaten in a week'], [/^landslide$/, '2\u00d7', 'The next friend'], [/^slayer$/, '', 'Beat the creator'],
+  [/^lead1$/, '1 week', 'Ahead of friends'], [/^lead3$/, '# weeks', 'Friends beaten in a row'], [/^lead\d+$/, '# weeks', 'Ahead of friends'], [/^unbeat$/, '# weeks', 'Ahead and on goal'],
+  [/^(early\d*|eclipse)$/, '# times', 'Started before 7 am'], [/^(owl\d*|moonrise)$/, '# times', 'Started after 8 pm'], [/^night$/, '', '7 late nights in a row'], [/^dawn$/, '', '7 dawns in a row'], [/^witching$/, '', 'Started at 3 am'], [/^clockwork$/, '', 'Same hour, 4 weeks'],
+  [/^long$/, '#', 'In one workout'], [/^marathon$/, '', 'Over 2\u00bd hours'], [/^rep300$/, '# reps', 'In one workout'], [/^rep\d+k$/, '# reps', 'In one week'], [/^rp100k$/, '', '100k reps all time'], [/^rp500k$/, '', '500k reps all time'], [/^rp\d+k$/, '# reps', 'Done all time'], [/^century$/, '# reps', 'Of one exercise'], [/^five5$/, '', '5 sets of 5, one weight'],
+  [/^(sets30|sets40)$/, '# sets', 'In one workout'], [/^setwk100$/, '# sets', 'In one week'], [/^sets20k$/, '', '20k sets all time'], [/^(sets\d+k?|lava\d|forge)$/, '# sets', 'Done all time'],
+  [/^(back|formback)$/, '2 weeks', function (b) { return b.id === 'back' ? 'Off, then back at it' : 'Off, then at your best'; }], [/^phoenix$/, '# done', 'After a month off'],
+  [/^(seven|zero|run\d+)$/, '# days', 'Trained in a row'], [/^(explore|ex\d+|wayf)$/, '# lifts', 'Different exercises'],
+  [/^wkend$/, '# times', 'Trained all weekend'], [/^mon20$/, '# done', 'Workouts in a month'], [/^winter$/, '# done', 'Workouts in December'], [/^twice$/, '# done', 'Workouts in a day'], [/^year$/, '1 year', 'Still training'],
+  [/^cdwk$/, '# times', 'Cardio in a week'], [/^cardio\d+$/, '# times', 'Did cardio'], [/^lungs$/, '#', 'Cardio in a workout'], [/^(cdh\d+|ice\d|koipond)$/, '# hours', 'Cardio all time'],
+  [/^ironwk$/, '# hours', 'Trained in a week'], [/^hr1000$/, '', '1,000 hours trained'], [/^(hr\d+|sands)$/, '# hours', 'Trained all time'], [/^mo24$/, '', '24 months of training'], [/^mo\d+$/, '# months', '12+ workouts each'],
+  [/^fullbody$/, '# muscles', 'In one workout'], [/^allmus$/, '1 week', 'Every muscle trained'], [/^(allmus\d|zodiac)$/, '# weeks', 'Every muscle trained'],
+  [/^newyear$/, '1 JAN', 'Trained that day'], [/^dec31$/, '31 DEC', 'Trained that day'], [/^leap$/, '29 FEB', 'Trained that day'], [/^friday13$/, 'FRI 13', 'Trained that day'],
+  [/^valentine$/, '', 'Valentine\u2019s Day workout'], [/^lunar$/, '', 'Lunar New Year workout'], [/^easter$/, '', 'Easter workout'], [/^halloween$/, '', 'Halloween workout'], [/^stpat$/, '', 'St Patrick\u2019s Day workout'], [/^piday$/, '', '14 March workout'], [/^eleven$/, '', '11 November workout'], [/^mirror$/, '', 'Your 111th workout'],
+  [/^xmaseve$/, '', 'Christmas Eve workout'], [/^xmas$/, '', 'Christmas Day workout'], [/^boxday$/, '', 'Boxing Day workout'], [/^nyeve$/, '', 'New Year\u2019s Eve workout'], [/^nyday$/, '', 'New Year\u2019s Day workout'], [/^festive$/, '', 'All 5 days in a season'],
+  [/^wo\d+$/, '', '# workouts'], [/^drakefire$/, '', '750 workouts'], [/^ss/, '# done', 'Supersets'], [/^ds/, '# done', 'Drop sets'], [/^wu/, '# done', 'Warm-up sets'],
+  [/^plan1$/, '1 week', 'On a training plan'], [/^plan\d+$/, '# weeks', 'On a training plan'], [/^d\d+$/, '# days', 'Tracked so far'],
+  [/^fb\d/, '#', 'Bench press'], [/^ib\d/, '#', 'Incline bench'], [/^oh\d/, '#', 'Shoulder press'], [/^dl\d/, '#', 'Deadlift'], [/^rw\d/, '#', 'Barbell row'], [/^sq\d/, '#', 'Barbell squat']
+];
+/* a figure's own number, off its name, for the line under it */
+var BD_FIGN = { st12: 12, st26: 26, st52: 52, wo365: 365, wo500: 500 };
+var BD_XSAY = { tree: 'Trained in December', stocking: 'A PR in December', gingerbread: '3 days in a week', candycane: 'Hit your weekly goal', bauble: '5 days in December', wreath: 'Christmas Eve workout', hat: 'Christmas Day workout', gift: '10 days in December', bell: '3 days in a row', star: '100 sets in December', snowflake: 'PRs on 3 days' };
+function bdSay(b) {
+  if (b.id === 'koi' || b.t === 5) return ['', '']; /* a one of one is its name and nothing else, and its shelf says the rest */
+  if (b.sk) return ['', BD_XSAY[b.sk] || '']; if (b.k === 'month') return ['', b.wk ? b.wk[0] + ' of ' + b.wk[1] + ' weeks on goal' : ''];
+  var q = null; BD_SAY.some(function (s) { if (!s[0].test(b.id)) return false; q = s; return true; }); if (!q) return ['', ''];
+  var line = typeof q[2] === 'function' ? q[2](b) : q[2], cr = !!CR_ID[b.id], w = crWords(b).replace(/h$/, '');
+  if (cr) return [q[1].replace('#', w), line];
+  if (BD_LIFTID[b.id]) return ['', line + ' ' + BD_GL[b.id] + ' ' + S.unit];
+  if (/^st\d/.test(b.id)) return ['', 'Weekly goal, ' + BD_FIGN[b.id] + ' in a row']; if (/^wo\d/.test(b.id)) return ['', BD_FIGN[b.id] + ' workouts']; return ['', line];
+}
+function crNum(w) { var m = /([\d.]+)\s*(k)?/.exec(w); return m ? parseFloat(m[1]) * (m[2] ? 1000 : 1) : 1; }
+function crBuild(kind) { return function (A, b) {
+  var X = crKit(A, b), w = crWords(b), n = crNum(w), cells = kind === 'page' ? CR_CELLS[b.id] || n : n; X.stand(X.r === 'l' || CR_WIDE[kind] ? 1.17 : 1.02, bdSay(b)[0] || w);
+  var how = CR_IT[kind](X, X.z * (CR_WIDE[kind] || X.r === 'l' ? .98 : 1), b, cells); X.air(); crAct(X, how); }; }
+/* A MONTH'S MEDAL: its calendar, a square of light for every week that reached the goal, its name on the stand. One session over the goal every week puts a spark over it, and the most ever moved in a month a crown */
+function crMonth(A, b) {
+  var X = crKit(A, b), z = X.z, w = b.wk || [4, 4]; X.stand(1.17, MON[+String(b.id).slice(5) - 1].slice(0, 3).toUpperCase());
+  CR_IT.page(X, z, b, w[1], w[0]); if (b.t === 4) { X.cut('crown', { y: 1.62 * z, s: .42 * z, d: .3, b: .12, i: 3 }); } else if (b.t === 3) X.cut('spark', { y: 1.6 * z, s: .8 * z, d: .16, b: .07, i: 3 }); X.air(); crAct(X, 'rock');
+}
+function crAct(X, how) {
+  var z = X.z, f = how === 'flap' ? function (g, s) { var e = s < 1.5 ? Math.sin(s * 12.566 / 1.5) * (1 - s / 1.5) : 0; if (e > 0) e *= .2; /* out wide, and in only as far as the other one */ X.flap[0].rotation.z = -e * .34; X.flap[1].rotation.z = e * .34; }
+    : how === 'wheel' ? function (g, s) { X.wheel.rotation.z = s < 1.6 ? fvEase(s / 1.6) * -3.14159 : 0; }
+    : how === 'turn' ? function (g, s) { /* over it goes, about its own middle */ var u = s < 1.5 ? fvEase(s / 1.5) * 6.28319 : 0, h = .9 * z; g.rotation.z = u; g.position.set(h * Math.sin(u), -.9 + h * (1 - Math.cos(u)) + (s < 1.5 ? .1 * Math.sin(s / 1.5 * 3.1416) : 0), 0); /* drawn in a little as it goes over, so no corner goes through the stand or out of sight */ var k = 1 - (s < 1.5 ? .26 * Math.pow(Math.sin(s / 1.5 * 3.1416), .7) : 0); g.scale.setScalar(k); g.position.x += h * (1 - k) * -Math.sin(u); g.position.y += h * (1 - k) * Math.cos(u); }
+    : CR_DO[how];
+  X.done(f);
+}
+/* A PICTURE OF ONE GLOWS: what is bright in it is laid over it again, smaller and softer each time, as a lens would. Shrunk and stretched and never `filter`, which an older iPhone does not have on a canvas. Only the pictures: the one you open has its light in it already */
+function crBloom(src, lock) {
+  var n = src.width, mk = function (w, black) { var c = document.createElement('canvas'); c.width = c.height = w; var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; if (black) { x.fillStyle = '#000'; x.fillRect(0, 0, w, w); } return x; }, out = mk(n), was = src, hold = [], w, x, y;
+  out.drawImage(src, 0, 0); if (lock) return out.canvas;
+  /* down by halves, or the bright points are skipped. Times itself first: the dark goes to nothing and the glass stays clear */
+  for (w = n >> 1; w >= n / 40; w >>= 1) { x = mk(w, 1); x.drawImage(was, 0, 0, w, w); if (!hold.length) { y = mk(w, 1); y.drawImage(x.canvas, 0, 0); x.globalCompositeOperation = 'multiply'; x.drawImage(y.canvas, 0, 0); x.globalCompositeOperation = 'source-over'; } was = x.canvas; hold.push(x); }
+  /* back up by halves, each softened by the one below it */
+  for (var i = hold.length - 2; i >= 1; i--) { hold[i].globalAlpha = .55; hold[i].drawImage(hold[i + 1].canvas, 0, 0, hold[i].canvas.width, hold[i].canvas.width); hold[i].globalAlpha = 1; }
+  var g = mk(n >> 2, 1); g.globalCompositeOperation = 'screen'; [[1, .14], [2, .26], [3, .36]].forEach(function (q) { if (hold[q[0]]) { g.globalAlpha = q[1]; g.drawImage(hold[q[0]].canvas, 0, 0, n >> 2, n >> 2); } });
+  /* black in it is nothing at all, so the picture still lies on whatever is behind it */
+  var D = g.getImageData(0, 0, n >> 2, n >> 2), d = D.data; for (i = 0; i < d.length; i += 4) { var a = Math.max(d[i], d[i + 1], d[i + 2]); if (a) { d[i] = d[i] * 255 / a; d[i + 1] = d[i + 1] * 255 / a; d[i + 2] = d[i + 2] * 255 / a; } d[i + 3] = a; } g.putImageData(D, 0, 0);
+  out.globalCompositeOperation = 'screen'; out.drawImage(g.canvas, 0, 0, n, n); return out.canvas;
+}
+BADGES.forEach(function (b) { if (BD_SCENE[b.id]) return; CR_OF.some(function (q) { if (!q[1].test(b.id)) return false; BD_SCENE[b.id] = crBuild(q[0]); CR_ID[b.id] = q[0]; return true; }); });
+/* ═══ END OF THE CRYSTAL MEDALS ═══ */
 function bdMake(b, m, n, pre) {
   if (BD_SCENE[b.id]) return bdScene(b, n, BD_SCENE[b.id]);
   if (b.st === 'medal') return bdMedal(b, n);
@@ -24166,7 +24616,7 @@ function bdSpec(x) {
   /* a hidden badge is not a rung on a tier ladder: whatever a tier gave it is taken back and its own look is put on */
   if (BD_HID[b.id]) { var H = BD_HID[b.id]; delete o.__r; o.sh = H.sh; o.pt = 'h_' + b.id; o.c = H.c; o.fx = H.fx; o.gl = H.gl; o.t = H.t; o.sn = 0; o.st = ''; o.sp = null; o.__h = 1; }
   /* a festive one is not drawn from a shape, a pattern and a figure at all: its name stands for its look */
-  if (BD_SCENE[b.id]) { delete o.__r; o.sh = 'scene'; o.pt = b.id; o.gl = ''; o.fx = ''; if (BD_LIFTID[b.id]) { o.u = S.unit; o.gl = BD_GL[b.id]; } }
+  if (BD_SCENE[b.id]) { delete o.__r; o.sh = 'scene'; o.pt = b.id; o.gl = ''; o.fx = ''; if (BD_LIFTID[b.id]) { o.u = S.unit; o.gl = BD_GL[b.id]; } if (b.wk) o.wk = b.wk; }
   return o;
 }
 /* THE LIVE AWARD'S RENDERER, scene and camera, made once and kept. The
@@ -24254,14 +24704,14 @@ function bdDb() {
 function bdDbGet(k) { return bdDb().then(function (db) { return db ? new Promise(function (res) { try { var q = db.transaction('s').objectStore('s').get(BD_VER + ':' + k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }) : null; }); }
 function bdDbPut(k, v) { bdDb().then(function (db) { if (db) try { db.transaction('s', 'readwrite').objectStore('s').put(v, BD_VER + ':' + k); } catch (e) {} }); }
 /* Don't Miss changed its look after phones had saved a picture of it: the suffix is its look's version, so only it is drawn again */
-function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (bdGold(x.b) ? ':g4' : '') + (x.b.sk || BD_SCENE[x.b.id] ? ':s4' : '') + (x.b.r ? ':' + x.b.r : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
+function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (bdGold(x.b) ? ':g4' : '') + (CR_ID[x.b.id] || x.b.k === 'month' ? ':c3' : x.b.sk || BD_SCENE[x.b.id] ? ':s4' : '') + (x.b.r ? ':' + x.b.r : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
 /* THE SHELF'S PICTURES ARE FILES, made ahead of time with the same code that draws the badge when it is opened (tools/make-badge-stills.py). Drawing 247 of them on each phone, one at a time, left most of the shelf as blank discs for a while, and the blank ones all looked alike until you opened one. A badge with a file shows it at once; one without (a month's medal, which carries its progress) is still drawn live, as it was. */
 var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","boxday","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","creator","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","fb5","fb6","fb7","festive","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koi","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","oh5","oh6","oh7","onfire","ouroboros","owl","owl75","owner","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","slayer","sq1","sq10","sq11","sq2","sq3","sq4","sq5","sq6","sq7","sq8","sq9","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","xmaseve","xmbauble","xmbell","xmcandycane","xmgift","xmgingerbread","xmhat","xmsnowflake","xmstar","xmstocking","xmtree","xmwreath","year","zero","zodiac"]/*END*/, bdStaticSet = null;
 function bdStaticUrl(x) {
   if (!bdStaticSet) { bdStaticSet = {}; BD_STATIC.forEach(function (k) { bdStaticSet[k] = 1; }); }
   /* the lift badges say their number in your unit, and the pictures were made in kg: a lb phone draws its own, but for the figures, which have one in each */
   if (!bdStaticSet[x.b.id] || x.b.k === 'month' || x.b.gl || (x.b.r === 'm' && !BD_SCENE[x.b.id] && (bdIsCoin(x.b) || bdIsSlab(x.b))) || (BD_LIFTID[x.b.id] && S.unit === 'lb' && !BD_SCENE[x.b.id])) return '';
-  return 'bd/' + x.b.id + (BD_LIFTID[x.b.id] && S.unit === 'lb' ? '-lb' : '') + (x.d ? '' : '-l') + '.webp?v=' + BD_VER + (x.b.sk || BD_SCENE[x.b.id] ? 's4' : '');
+  return 'bd/' + x.b.id + (BD_LIFTID[x.b.id] && S.unit === 'lb' ? '-lb' : '') + (x.d ? '' : '-l') + '.webp?v=' + BD_VER + (CR_ID[x.b.id] ? 'c3' : x.b.sk || BD_SCENE[x.b.id] ? 's4' : '');
 }
 function bdStill(x, img) {
   var key = bdKey(x), su = bdStaticUrl(x);
@@ -24279,7 +24729,7 @@ function bdPump() {
   if (bdBusy || !bdQ.length || bdViewOn) return; bdBusy = true;
   bdThree().then(function (T) {
     if (!T) { bdBusy = false; bdQ = []; return; }
-    if (!bd3) { var r = bdRenderer(360, 360, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bd3 = { r: r, s: sc, c: cam }; r.domElement.addEventListener('webglcontextlost', function (e) { e.preventDefault(); bd3 = null; bdBusy = false; setTimeout(bdPump, 500); }, false); }
+    if (!bd3) { var r = bdRenderer(420, 420, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bd3 = { r: r, s: sc, c: cam }; r.domElement.addEventListener('webglcontextlost', function (e) { e.preventDefault(); bd3 = null; bdBusy = false; setTimeout(bdPump, 500); }, false); }
     (function next() {
       if (bdViewOn || !bd3) { bdBusy = false; return; }
       if (!lfQuiet(160)) { setTimeout(next, 100); return; }
@@ -24291,8 +24741,8 @@ function bdPump() {
         var aw = null, sp0 = bdSpec(j[0]), sig = [sp0.sh, sp0.gl, sp0.lock, sp0.fx, sp0.t, sp0.c, sp0.k, sp0.pt].join('|');
         try {
           bd3.s.children.slice().forEach(function (o) { if (o.userData && o.userData.bdAw) { bd3.s.remove(o); bdDrop(o); } });
-          aw = bdMake(sp0, 'silver', 384); aw.userData.bdAw = 1; aw.rotation.set(.32, -.5, .04); bd3.s.add(aw);
-          var shot = function () { bd3.r.clear(); bd3.r.render(bd3.s, bd3.c); var d = bd3.r.domElement.toDataURL('image/webp', .9); if (d.indexOf('data:image/webp') !== 0) d = bd3.r.domElement.toDataURL('image/png'); return d; };
+          aw = bdMake(sp0, 'silver', 384); aw.userData.bdAw = 1; if (CR_ID[sp0.id] || sp0.k === 'month') aw.rotation.set(.2, -.1, 0); /* its words face you */ else aw.rotation.set(.32, -.5, .04); bd3.s.add(aw);
+          var shot = function () { bd3.r.clear(); bd3.r.render(bd3.s, bd3.c); var cv = CR_ID[j[0].b.id] || j[0].b.k === 'month' ? crBloom(bd3.r.domElement, !j[0].d) : bd3.r.domElement, d = cv.toDataURL('image/webp', .9); if (d.indexOf('data:image/webp') !== 0) d = cv.toDataURL('image/png'); return d; };
           var du = shot();
           if (bd3.last && bd3.last.du === du && bd3.last.sig !== sig) du = shot();
           if (bd3.last && bd3.last.du === du && bd3.last.sig !== sig) du = '';
@@ -24375,6 +24825,7 @@ function lfCoinBtn(x, size) {
   b.style.setProperty('--cs', size + 'px'); b.dataset.b = x.b.id; b.dataset.m = x.d ? x.b.k : 'lock';
   if (x.d && x.b.t > 1) b.classList.add('is-t' + x.b.t);
   if (x.d && BD_SCENE[x.b.id]) b.classList.add('is-scene');
+  if (CR_ID[x.b.id] || x.b.k === 'month') b.classList.add(x.d ? 'is-cr' : 'is-cl');
   if (x.d && MY_SCENE[x.b.id]) { b.classList.add('is-my'); b.style.setProperty('--mg', bdGlow(x.b)); }
   if (x.b.sk) b.classList.add('is-xm');
   if (x.d) b.classList.add('rar-' + bdTone(x.b));
@@ -24384,7 +24835,8 @@ function lfCoinBtn(x, size) {
   b.setAttribute('aria-label', x.b.n + (x.b.lv ? ', level ' + x.b.lv : '') + (x.d ? ', earned ' + fmtDay(x.d) : ', not yet earned') + '. Open');
   bdStill(x, $('img', b));
   /* NOT ON THE FRIENDS LIST, where one is 36 points wide: nobody can see it turn at that size, and starting the 3D engine for it held the page. The picture is the same medal in the same pose with the same light behind it, and on a friend's page and the shelf it moves */
-  if (x.d && size > 40 && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
+  /* a crystal stays its picture here: it has a glow in it that the live one has only when it is opened, and a shelf of them would swap one for the other as it was scrolled */
+  if (x.d && size > 40 && !CR_ID[x.b.id] && x.b.k !== 'month' && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
   b.addEventListener('pointerdown', function () { bdBuildLive(x); }, { passive: true });
   b.addEventListener('click', function (e) { e.stopPropagation(); lfCoinView(x); });
   return b;
@@ -24599,7 +25051,7 @@ function bdArrive(K, aw, x) {
         o.rotation.set(p.w[0] * u + p.w[2], p.w[1] * u, p.w[2]); o.scale.setScalar(p.s * end * Math.min(1, u * 9) + .0001); o.updateMatrix(); q.m.setMatrixAt(i, o.matrix); });
       q.m.instanceMatrix.needsUpdate = true; });
   }
-  var rest = scn ? -.4 : -.24, T1 = scn ? Math.max(2.7, LAND + .75 + (aw.userData.len || 0) * .85) /* its own tap is nearly over before it is turned round */ : 1.7, A = { rest: rest, land: LAND, own: LAND + .75, end: T1 + 2.8,
+  var rest = CR_ID[x.b.id] || x.b.k === 'month' ? -.16 /* the words on its stand to you */ : scn ? -.4 : -.24, T1 = scn ? Math.max(2.7, LAND + .75 + (aw.userData.len || 0) * .85) /* its own tap is nearly over before it is turned round */ : 1.7, A = { rest: rest, land: LAND, own: LAND + .75, end: T1 + 2.8,
     /* t is seconds since it set off; what comes back is how it is turned */
     step: function (t) {
       var d = Math.exp(-2.6 * t), u = t - LAND, k = Math.max(0, u);
@@ -24745,6 +25197,7 @@ function lfMedals() {
       d: myth ? 'Every week of ' + nm + ' on goal, and the most you have ever moved in a month.' : exo ? 'Your goal and one more session, every week of ' + nm + '.' : 'Your workouts-a-week goal, met every week of ' + nm + '.',
       bk: [myth ? 'Record month' : exo ? 'Above the goal' : 'Perfect month', nm + ' ' + y] };
     if (tier) { bd.t = tier; bd.fx = MONTH_FX[mo]; }
+    BD_SCENE[bd.id] = crMonth; bd.wk = won ? [weeks.length, weeks.length] : [met, weeks.length];
     out.push({ b: bd, d: won ? last : '', p: won ? null : [met, weeks.length] });
   }
   return out.reverse();
@@ -24758,7 +25211,7 @@ function lfMedalCard() {
       var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = bdTone(x.b);
       if (!x.d) { var f = Math.min(1, x.p[0] / Math.max(1, x.p[1])), C = 2 * Math.PI * 45; btn.insertAdjacentHTML('beforeend', '<svg class="lf-bdr" viewBox="0 0 94 94" aria-hidden="true"><circle class="bg" cx="47" cy="47" r="45"/><circle class="fg" cx="47" cy="47" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '"/></svg>'); }
       it.insertBefore(btn, it.firstChild);
-      $('b', it).textContent = x.b.n; $('span', it).textContent = x.d ? x.b.bk[0] : x.p[0] + ' / ' + x.p[1] + ' weeks';
+      $('b', it).textContent = x.b.n; $('span', it).textContent = x.d ? x.b.bk[0] : x.p[0] + ' / ' + x.p[1] + ' weeks'; lfBdSaid(it, x);
       g.appendChild(it);
     });
   });
@@ -24805,18 +25258,13 @@ function lfBadgeCard() {
   return lfRow('lfBadges', 'Badges', got + ' of ' + all.length, function (bd) {
     var fd = el('<i class="lf-bfade" aria-hidden="true"></i>'), fv = 0; bd.appendChild(fd);
     setTimeout(function () { var sc = bd.closest('.lf-sh-bd'); if (sc) sc.addEventListener('scroll', function () { var v = Math.max(0, Math.min(1, (sc.scrollTop - 70) / 70)); if (v !== fv) fd.style.opacity = fv = v; }, { passive: true }); }, 0);
-    var RO = 'mxlheruc', best = all.filter(function (x) { return x.d && RO.indexOf(x.b.r) >= 0; }).sort(function (a, b) { return RO.indexOf(a.b.r) - RO.indexOf(b.b.r) || (a.d < b.d ? 1 : -1); })[0];
-    if (best) {
-      /* THE BEST ONE YOU HAVE, on the way in, as the mock-up had it. It is the same medal: a press turns it in your hand */
-      var bh = el('<div class="bh"><canvas aria-hidden="true"></canvas><em class="lf-num"></em><b></b><span></span></div>'), bc = lfCoinBtn(best, 208), bdu = lfDust($('canvas', bh), function (W) { return [W / 2, 128]; }, 1.05);
-      $('em', bh).textContent = got + ' of ' + all.length; $('b', bh).textContent = best.b.n; $('span', bh).textContent = best.b.d || ''; bh.insertBefore(bc, $('b', bh)); bd.appendChild(bh); setTimeout(bdu.puff, 60);
-    }
+    /* NO BIG BADGE AT THE TOP, on request: the rarest one you had won stood there whatever you had equipped. The page opens on its name and what you have on */
     var opts = el('<div class="lf-bopts is-one"></div>');
     var nkc = lfNkClearBtn(function () { return all.filter(function (x) { return x.d && !lfNk(lfNkOf(x)); }).map(lfNkOf); }, function () { $$('.lf-bdi > .lf-nkp', bd).forEach(function (n) { n.hidden = true; }); });
     var lft = el('<div class="lf-bl"></div>'); if (nkc) lft.appendChild(nkc); lft.appendChild(lfOnlyBtn()); opts.appendChild(lft); opts.appendChild(lfShowBtn());
     var byId = {}, used = {}; all.forEach(function (x) { byId[x.b.id] = x; });
     /* EQUIPPED: the badges your friends see, at the very top, each with a button that takes it off */
-    var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean); if (!eq.length) eq = lfShowSk().map(function (id) { return byId['xm' + id]; });
+    var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean); if (!eq.length) eq = lfShowSk().map(function (id) { return byId['xm' + id]; }).filter(Boolean);
     if (eq.length) {
       var eh = el('<div class="lf-bcol lf-bq" style="--cc:var(--log)"><div class="lf-bcol-t"><h4>Equipped</h4><span class="lf-num"></span></div></div>');
       $('.lf-num', eh).textContent = eq.length + ' of 3'; bd.appendChild(eh);
@@ -24875,6 +25323,8 @@ function lfCodeSheet() {
 }
 /* a medal's New mark is kept under the name it had as a sticker */
 function lfNkOf(x) { return x.b.sk ? 'sk:' + x.b.sk : 'b:' + x.b.id; }
+/* WHAT IT IS FOR, UNDER IT, on request: in the colour of its rarity and with that colour's own light ("Have it in it's glow colour rarity"), and quiet grey until it is won. bdSay has the words */
+function lfBdSaid(it, x) { var w = bdSay(x.b)[1]; if (!w) return; var s = el('<div class="lf-bds"></div>'); s.textContent = w; if (x.d) { s.classList.add('is-w'); s.style.setProperty('--tn', 'var(--rt-' + bdTone(x.b) + ')'); } it.appendChild(s); }
 function lfBadgeItem(x) {
   if (!x.d && !x.b.sk && (x.b.r === 'h' || x.b.r === 'x')) {
     var fst = x.b.r === 'x';
@@ -24895,6 +25345,7 @@ function lfBadgeItem(x) {
         btn.addEventListener('click', function () { lfNkSet(lfNkOf(x)); nkp.remove(); });
       }
       $('b', it).textContent = x.b.n; $('span', it).textContent = x.d ? fmtDay(x.d).replace(/^\w+ /, '') : x.b.sk ? x.b.d.replace(/\.$/, '') : lfBadgeProg(x);
+      lfBdSaid(it, x);
       if (x.b.sk) { it.classList.add('is-xm'); it.dataset.id = x.b.sk; if (x.p) { var xp = el('<em></em>'); xp.textContent = x.p[0] + ' of ' + x.p[1]; it.appendChild(xp); } }
       return it;
   }

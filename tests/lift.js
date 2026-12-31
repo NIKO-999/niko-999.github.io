@@ -492,7 +492,9 @@ const freeze = (at) => `(() => {
       ok('and it says so in four words', (await ex.locator('.lf-aim').textContent()) === 'Try 80 × 9');
       { const lk = await ex.evaluate((x) => { const t = x.querySelector('.lf-aim-t'), g = (e) => getComputedStyle(e), ink = document.createElement('i'); ink.style.color = 'var(--ink)'; x.appendChild(ink); const c = g(ink).color; ink.remove();
         return { own: g(t).color !== c && g(t).color !== g(x.querySelector('.lf-tg')).color, bare: g(t).backgroundImage === 'none', cnt: x.querySelector('.lf-ex-dots').innerText !== undefined && getComputedStyle(x.querySelector('.lf-ex-dots'), '::after').content, word: g(x.querySelector('.lf-aim'), 0) && getComputedStyle(x.querySelector('.lf-aim'), '::before').content, svg: x.querySelectorAll('.lf-aim svg').length, sets: x.querySelector('.lf-tg b').textContent, bold: g(x.querySelector('.lf-tg b')).color === c, rest: g(x.querySelector('.lf-tg')).color !== c, h: x.querySelector('.lf-aim').getBoundingClientRect().height }; });
-        ok('the coach is words in the app\'s colour with nothing behind them, a quiet word before them and no sparkle, and the sets stand out from the rest of their line', lk.own && lk.bare && /sets/.test(lk.cnt) && lk.word === '"Coach"' && !lk.svg && lk.sets === '4 × 6–10' && lk.bold && lk.rest && lk.h >= 40, JSON.stringify(lk)); }
+        ok('the coach is words in the app\'s colour with nothing behind them, their name before them and no sparkle, and the sets stand out from the rest of their line', lk.own && lk.bare && /sets/.test(lk.cnt) && lk.word === '"Coach"' && !lk.svg && lk.sets === '4 × 6–10' && lk.bold && lk.rest && lk.h >= 40, JSON.stringify(lk)); }
+      { const ck = await ex.evaluate((x) => { const w = getComputedStyle(x.querySelector('.lf-aim'), '::before'), t = getComputedStyle(x.querySelector('.lf-aim-t')), a = x.querySelector('.lf-aim').getBoundingClientRect(); let cut = ''; for (let e = x.querySelector('.lf-aim').parentElement; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).overflowX !== 'visible' && e.getBoundingClientRect().left > a.left - 10) cut = e.className; const px = (c) => { const v = document.createElement('canvas').getContext('2d'); v.fillStyle = c; v.fillRect(0, 0, 1, 1); return [...v.getImageData(0, 0, 1, 1).data].slice(0, 3); }, cw = px(w.color), ct = px(t.color); return { lighter: Math.min(...ct.map((q, i) => q - cw[i])) >= 0 && ct.reduce((a, q) => a + q, 0) - cw.reduce((a, q) => a + q, 0) > 60 && Math.max(...ct) - Math.min(...ct) > 25, big: parseFloat(w.fontSize) - parseFloat(t.fontSize), small: parseFloat(t.fontSize), glow: w.textShadow, plain: t.textShadow, cut }; });
+        ok('Coach is in the app\'s colour with a slight glow of its own that nothing cuts off, and what to try is smaller and a lighter shade of it', ck.lighter && ck.big > 1.5 && ck.small >= 11 && / 10px$/.test(ck.glow) && ck.plain === 'none' && !ck.cut, JSON.stringify(ck)); }
       await ex.locator('.lf-chk').first().click();
       { const lt = await ex.evaluate((x) => { const b = (e) => getComputedStyle(e).backgroundImage, l = [...x.querySelectorAll('.lf-set:not(.is-hd)')]; return { done: /radial-gradient/.test(b(l[0])), next: b(l[1]), said: getComputedStyle(x.querySelector('.lf-ex-dots'), '::after').content }; });
         ok('a ticked set lights its own row and no other, and the count is said in words', lt.done && lt.next === 'none' && / of /.test(lt.said), JSON.stringify(lt)); }
@@ -1113,7 +1115,7 @@ const freeze = (at) => `(() => {
     await page.click('#lfBadges .lf-coin[data-b="wo10"]'); await page.waitForTimeout(60);
     ok('it opens at once, its picture holding the stage while the live award is built', await page.locator('.lf-cv .lf-cv-ph, .lf-cv canvas.is-on').count() >= 1);
     await page.waitForTimeout(1500);
-    ok('a coin opens on its own screen, to spin', await page.locator('.lf-cv').count() === 1 && /10 workouts/.test(await page.textContent('.lf-cv')) && /Earned Mon 26 Oct/.test(await page.textContent('.lf-cv'))
+    ok('a coin opens on its own screen, to spin', await page.locator('.lf-cv').count() === 1 && /10 workouts/.test(await page.textContent('.lf-cv')) && await page.textContent('.lf-cv-d') === 'Earned 26 October 2026' && !/Earned/.test(await page.textContent('.lf-cv p'))
       && await page.locator('.lf-cv-stage canvas, .lf-cv-stage.is-flat').count() >= 1);
     /* EVERY BADGE KEEPS TURNING: long after the opening spin has settled the picture is still moving */
     if (await page.locator('.lf-cv-stage canvas').count()) {
@@ -3070,26 +3072,25 @@ const freeze = (at) => `(() => {
     }
   }
 
-  /* ── THE SHELF: no two badges are the same picture. Each is told apart by its silhouette, its finish, its pattern and its colour, and the number in the middle does not count. ── */
+  /* ── THE SHELF: every badge is a thing on it, and none is a flat coin any more. The older ones are crystals, told apart by what they are, their figure and their tier's colour; the rest are figures of their own. ── */
   {
     const c3 = await browser.newContext(Object.assign({}, PHONE, { serviceWorkers: 'block' }));
     await c3.addInitScript(`localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, wkSum: '9999-12-31', wkDone: '9999-12-31', tour: true }));`);
     await c3.route(/\/lift\/(index\.html)?(\?.*)?$/, async (r) => {
       let h = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8');
       const i = h.lastIndexOf('})();');
-      h = h.slice(0, i) + 'window.__t = {}; ["lfBadges", "bdSpec", "ymd", "today"].forEach(function (k) { try { window.__t[k] = eval(k); } catch (e) {} });' + h.slice(i);
+      h = h.slice(0, i) + 'window.__t = {}; ["lfBadges", "bdSpec", "ymd", "today", "CR_ID", "CR_C", "BD_SCENE", "BD_RT", "crWords"].forEach(function (k) { try { window.__t[k] = eval(k); } catch (e) {} });' + h.slice(i);
       r.fulfill({ body: h, contentType: 'text/html' });
     });
     const pg3 = await c3.newPage();
     await pg3.goto(URL); await pg3.waitForTimeout(600);
-    /* A SHAPE FOR EACH RARITY took over from a picture for each badge: what is told apart now is the tier, by its silhouette and its colour; Mythic and hidden ones keep a look of their own, and so do the lifts that are a figure under a bar */
     const r3 = await pg3.evaluate(() => {
-      const t = {}, own = {}, fig = []; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h' || r === 'x') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else if (s.sh === 'scene') fig.push(x.b.id); else (t[r] = t[r] || new Set()).add(s.sh + ' ' + s.c); });
+      const t = {}, own = {}, fig = [], flat = []; __t.lfBadges().forEach((x) => { x.d = __t.ymd(__t.today()); const s = __t.bdSpec(x), r = x.b.r; if (r === 'm' || r === 'h' || r === 'x') (own[r] = own[r] || new Set()).add([s.sh, s.fx || '', s.pt || '', s.c || '', s.gl].join('|')); else if (__t.CR_ID[x.b.id]) (t[r] = t[r] || []).push(__t.CR_ID[x.b.id] + '|' + __t.crWords(x.b) + '|' + x.b.n); else if (s.sh === 'scene') fig.push(x.b.id); else flat.push(x.b.id); });
       const n = {}; __t.lfBadges().forEach((x) => { n[x.b.r] = (n[x.b.r] || 0) + 1; });
-      return { n, fig: fig.sort().join(), tiers: Object.keys(t).map((k) => [...t[k]]), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
+      return { n, flat, fig: fig.sort().join(), tiers: t, cols: Object.values(__t.CR_C), own: { m: own.m.size, h: own.h.size }, days: __t.lfBadges().filter((x) => /^d\d+$/.test(x.b.id)).map((x) => x.b.id + x.b.r).join() };
     });
-    const flat = r3.tiers.map((q) => q[0].split(' '));
-    ok('each of the five tiers under Mythic is one silhouette in one colour, and no two tiers share either', r3.tiers.length === 5 && r3.tiers.every((q) => q.length === 1) && new Set(flat.map((q) => q[0])).size === 5 && new Set(flat.map((q) => q[1])).size === 5, r3.tiers);
+    ok('not one badge is a flat coin any more, and the crystals are in five tiers, each with a colour of its own', !r3.flat.length && Object.keys(r3.tiers).sort().join('') === 'celru' && new Set(r3.cols).size === r3.cols.length, [r3.flat, Object.keys(r3.tiers)]);
+    { const wh = Object.values(r3.tiers).flat(), noFig = wh.filter((q) => !q.split('|')[1]), kinds = new Set(wh.map((q) => q.split('|')[0])).size; ok('each has a figure on its stand, and there are more than thirty things among them', !noFig.length && kinds > 30, [noFig, kinds]); }
     ok('and the only things of their own among them are the first squat and the Legendaries rebuilt so far', r3.fig === 'atlas,climb,dawn,dontmiss,drakefire,hr1000,mo24,night,plate200,plate4,rp100k,sets20k,sq2,st12,st26,stormc,v1m,vein,wo365,wo500', r3.fig);
     ok('no two hidden badges look alike, and no two Mythics', r3.own.h === r3.n.h && r3.own.m === r3.n.m, [r3.own, r3.n]);
     ok('the day streaks kept are thirty, a hundred and two hundred, a tier up each time', r3.days === 'd30c,d100u,d200r', r3.days);
@@ -3309,7 +3310,7 @@ const freeze = (at) => `(() => {
     await c.close();
   }
 
-  /* ── A MONTH IS A COIN: the five month badges are the SVC coin, drawn live, never a pre-made picture of the old medal ── */
+  /* ── A MONTH BADGE is a calendar in crystal with a square lit for each month, never a pre-made picture of the old medal ── */
   {
     const wo = []; for (let m = 0; m < 3; m++) for (let k = 1; k <= 13; k++) { const d = new Date(2026, 9 - m, k); wo.push({ id: 'm' + m + '_' + k, d: d.toISOString().slice(0, 10), s: d.getTime() + 36e5 * 9, e: d.getTime() + 36e5 * 10, n: 'Q', x: [{ id: 'squat', n: 'Barbell squat', sets: [{ w: 100, r: 5, ok: 1 }] }] }); }
     wo.sort((a, z) => (a.d < z.d ? -1 : 1));
@@ -3321,7 +3322,7 @@ const freeze = (at) => `(() => {
     const src = await co.locator('img').getAttribute('src');
     /* pictures are made once with the coin art and shipped now, under the art's own version: a change of art is a new address, so an old medal can never be the one shown */
     const appS = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'), ver = (appS.match(/var BD_VER = '(\w+)'/) || [])[1];
-    ok('its picture is the one made for this version of the art, or drawn on the phone', !!src && (src === 'bd/mo3.webp?v=' + ver && /BD_STATIC = [^;]*"mo3"/.test(appS) || !/^bd\//.test(src)), String(src).slice(0, 40));
+    ok('its picture is the one made for this version of the art, or drawn on the phone', !!src && (src === 'bd/mo3.webp?v=' + ver + 'c3' && /BD_STATIC = [^;]*"mo3"/.test(appS) || !/^bd\//.test(src)), String(src).slice(0, 40));
     await c.close();
     const two = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-30T18:00:00', true);
     for (let k = 0; k < 8 && await two.page.locator('.lf-cv').count(); k++) { await two.page.locator('.lf-cv-x').first().click(); await two.page.waitForTimeout(500); }

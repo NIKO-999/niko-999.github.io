@@ -33,6 +33,9 @@ Single-file apps that share a design system:
   ITS COLOUR IS THE APP'S, on request (`lfCyTok`), where it was a rose and a teal: the
   period is the app colour gone darker, lighter as it ends, ovulation the lightest. Only
   Friends has colours that are really different. Solvas's is its green.
+  TRAINING TODAY IS A HEADING, THEN A SMALLER TITLE, THEN ONE SHORT LINE, on request, with a small icon
+  lit in the app colour for what it is about (`lfCyTi`: a glass for drink, a moon for sleep). It is read
+  off the words, so a new line gets one by itself; with nothing logged the line has to fit one line.
   On request it never mentions pads, tampons or seeing a doctor. Home logs in
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
@@ -200,6 +203,10 @@ Single-file apps that share a design system:
   that we got, like the dashes") and is not to come back. Tiles that fill up, places written out
   and "1 more passes Maya" were drawn and turned down. TRAINING NOW GLOWS (`.fr-on`), on request:
   a light with a ring going out from it, by transform and opacity alone.
+  NOW, ON A FRIEND'S WORKOUT, IS THE EXERCISE THEY LAST LOGGED A SET IN (`frCurEx`, `act.lt`), on report: it
+  was the first in the list with a set to do, and everybody trains in their own order. Finished, it is still
+  the one until a set goes in elsewhere, and nothing logged is nothing now. No Up next, on request. `frNowOf`
+  reads a phone that has not updated, which still marks the first one.
   IT IS A RACE, on request ("places and passing people", "a winner every week"): passing somebody
   swaps the two rings, the two names and the two rows and says so (`is-sw`, `is-pass`, `is-up`),
   from where you last looked (`lift.lgrk.v1`, `lift.bdrk.v1`). LAST WEEK'S WINNER WEARS A CROWN
@@ -265,6 +272,17 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the first seven once (`lfSknNear`). Solvas hides them all, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  THE WORKOUT IS ON THE LOCK SCREEN FROM THE FIRST SET TO THE LAST, on request, off a recording of another
+  app's card ("copy the exact widgets ... make that our accent color and obviously our logo, and use the sand
+  particles"), where it was the rest timer alone (`lfLiveNow`, `live` on the plugin, `WorkoutCard.swift`). The
+  exercise (no next one, on request: "we have no way to indicate or structure that"), what the set is, the rest or the
+  time so far, and a line of light a set as tall as its weight (`lfLiveTall`), as Home's week is, picked off five where it
+  was a thick bar a set: the app colour, the one you are on white, a record nearly white and glowing. At the end "Finished." with the logo in sand in the app
+  colour, or "Cut short." (more than a quarter of the sets left) with it in red and blowing away, left up an hour.
+  A rest has Home's light along the top, drifting, on request (`RestLight`): iOS moves nothing of ours there but a
+  countdown, so it is two countdown bars blurred until they are light.
+  The grains are pictures with no colour in them (`tools/widget-sand/bake.py`), since iOS draws that card as a still,
+  and never larger than the card or it draws nothing. Seen on a real Lock Screen by `popup-check.yml` with `what=live`.
   THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
   app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
   it, sliding out from behind the icon in one piece where it has an entrance, as the site's
@@ -465,6 +483,26 @@ Single-file apps that share a design system:
   look like the two million one: it is a lion hauling a loaded ship up a beach. Nothing that is only a
   sign, a chart or a stack. `plate210` is still a flat badge on
   purpose: its lifter's face came out a caricature and is not to be shown until it is redone.
+  EVERY OTHER BADGE AND THE MONTHLY MEDALS ARE CRYSTALS, on request ("I absolutely love this design", "I want them all on
+  the app"), picked off six looks drawn for the old flat ones: a thing in dark crystal on a black lacquer stand, its number
+  lit on the front, the light inside it rising from its foot as the app's own light does. THE THING SAYS HOW IT IS WON
+  (`CR_OF`, by id), THE COLOUR IS THE TIER, and a rarer one has more light in it and more on the stand.
+  THEY ARE HELD TO THE FIRST PICTURES OF THEM, on
+  request ("I want it to look more like these"): soft light near white at the foot and nothing shining on it, clear glass that is
+  blown and not cut from a sheet, a plain black stand with two thin lit edges, black all round. Stones, metal rings and a disc of
+  colour behind were each made and taken off. Their pictures have a glow (`crBloom`), so on the shelf they stay pictures.
+  Set beside those pictures again: the light at the foot glows in its own colour and never goes grey, the lines on the glass follow its
+  own edge (`shell`; a lamp looked for in it came back as scratches), WHAT STANDS ON THE STAND IS SEEN AGAIN IN ITS TOP (`crMirror`), and
+  the back medal and the phoenix have real wings, an arm and five feathers, where a fan of them read as a leaf. ONE WON AGAIN HAS MORE IN
+  IT, so no two next to each other are the same picture with another number: small flames for a longer run, a small gem a week,
+  a heart, a star for every hundred workouts, a clock filled by its hours. Shoulders are cut boulders (balls read as bubbles),
+  abs a stomach drawn in to the waist (six squares read as screens), a row its bar with the back's wings whole behind it.
+  One engine (`crKit`, `CR_IT`, `CR_DO`), a few plain draws each, the room worked out in its own shader; a new badge is a
+  row in `CR_OF`. A month (`crMonth`) is its calendar, a square lit for every week on goal. Outlines come from
+  `tools/crystal/outlines.py`. The solid 3D ones (festive, Mythic, Hidden, the figures, the rebuilt Legendaries) stay as they are, on request.
+  EACH SAYS WHAT IT IS FOR, on request ("alot of them just have like 4 n u dont know what they're for"), picked off five: a whole word on its stand (4 weeks,
+  2k reps) and a line under it on the shelf, in the colour of its rarity and glowing, on request, grey until it is won. `BD_SAY` and `bdSay` hold both; a new
+  badge needs a row there, two short lines at most. The three one of ones and anything still hidden have none.
   THE DAY A SPECIAL ONE WAS WON IS NOT ON IT, on request (festive, the Christmas
   medals, the Mythics: anything in `BD_SCENE`): it is a line under the name, glowing
   low in its tier's colour (`.lf-cv-d`; a one of one says One of one there). The gold plates
@@ -475,7 +513,7 @@ Single-file apps that share a design system:
   of one is orange, and is ITS NAME AND THE WORDS One of one IN ITS COLOUR, on request and for every one from now on
   (for a day it was the name alone): no day, no Given, no Earned, on its card or on the one for winning it. The
   record still keeps a day (`LF_BORN`, the day Solva was made). Every medal on the friends board and the shelf has its tier's light
-  behind it, the 3D ones too; only the eleven Christmas ones on the shelf have none.
+  behind it, the 3D ones and the eleven Christmas ones too (those had none until it was asked for).
   A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
   medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
   ends, Christmas, monthly and commoner ones when the summary closes. The live medal out of the dark, lights up as it lands, 3D foil
@@ -483,6 +521,8 @@ Single-file apps that share a design system:
   flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
   shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
   still, and its words must not wait on an animation: the page stops them all.
+  NO BIG BADGE STANDS AT THE TOP OF BADGES, on request: the rarest one won was there whatever was equipped, and a badge taken off a profile looked stuck. The page opens on its
+  name, then Equipped.
   THE GLOW BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at
   the medal's edge and gone before the next one's. As strong as the colour itself, or wide enough to meet its neighbour, it ran
   together into one flat colour and the medals were lost in it. One plain patch each, never a blur, all of them behind all the

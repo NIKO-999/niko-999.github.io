@@ -1,8 +1,5 @@
 import SwiftUI
 import WidgetKit
-#if canImport(ActivityKit)
-import ActivityKit
-#endif
 
 /// One figure in the middle with a word under it: the week and the streak are the same drawing.
 struct NightFigure: View {
@@ -355,92 +352,6 @@ struct RestWidget: Widget {
     }
 }
 
-// MARK: Rest, as a Live Activity
-
-#if canImport(ActivityKit)
-/// The timer on the Lock Screen: a night glow in the app's colour, or in Solvas a strip of terraces.
-@available(iOS 16.1, *)
-struct RestCard: View {
-    @Environment(\.colorScheme) var scheme
-    let end: Date
-    let start: Date
-    let stale: Bool
-
-    /// What shows for a moment before the card is drawn. With Solvas on Auto the phone decides, so it is left clear.
-    static var ground: Color {
-        let s = LiftSnap.load()
-        guard s?.look == "solvas" else { return Night.base }
-        switch s?.mode {
-        case "light": return SvPal(dark: false).page
-        case "dark": return SvPal(dark: true).page
-        default: return .clear
-        }
-    }
-
-    var body: some View {
-        let snap = LiftSnap.load(), on = snap?.look == "solvas", dark = svDark(snap?.mode, scheme), p = SvPal(dark: dark)
-        let accent = on ? p.label : Night.label, ink = on ? p.ink : Color.white
-        let span = start...max(start.addingTimeInterval(1), end)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 12) {
-                Text(stale ? "Ready" : "Rest timer").font(on ? .solvas(14, .medium) : .system(size: 13, weight: .bold)).foregroundColor(accent)
-                Spacer()
-                if stale {
-                    Text(end, style: .timer).font(on ? .solvas(32, .light) : .system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(ink)
-                        .multilineTextAlignment(.trailing).frame(maxWidth: 110, alignment: .trailing)
-                } else {
-                    Text(timerInterval: Date()...max(Date(), end), countsDown: true)
-                        .font(on ? .solvas(36, .light) : .system(size: 34, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(ink)
-                        .multilineTextAlignment(.trailing).frame(maxWidth: 110, alignment: .trailing)
-                }
-            }
-            if !stale {
-                ProgressView(timerInterval: span, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
-                    .progressViewStyle(.linear).tint(on ? p.green : accent)
-            }
-        }
-        // the bar stays above the hills
-        .padding(16).padding(.bottom, on ? 26 : 0)
-        .background { if on { SvPage(dark: dark, scene: SolvasArt.strip(dark)) } else { NightGlow() } }
-    }
-}
-
-@available(iOS 16.1, *)
-struct RestLiveActivity: Widget {
-    var body: some WidgetConfiguration {
-        ActivityConfiguration(for: LiftRestAttributes.self) { context in
-            RestCard(end: context.state.end, start: context.state.start, stale: context.isStale)
-                .activityBackgroundTint(RestCard.ground)
-        } dynamicIsland: { context in
-            let accent = Night.label
-            let st = context.state
-            let span = st.start...max(st.start.addingTimeInterval(1), st.end)
-            return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Text(context.isStale ? "READY" : "REST").font(.system(size: 12, weight: .bold)).foregroundColor(accent)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    if context.isStale { Text(st.end, style: .timer).monospacedDigit().foregroundColor(accent).frame(maxWidth: 80) }
-                    else { Text(timerInterval: Date()...max(Date(), st.end), countsDown: true).monospacedDigit().frame(maxWidth: 80) }
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        if !context.isStale { ProgressView(timerInterval: span, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }.progressViewStyle(.linear).tint(accent) }
-                    }
-                }
-            } compactLeading: {
-                Text("REST").font(.system(size: 10, weight: .bold)).foregroundColor(accent)
-            } compactTrailing: {
-                if context.isStale { Text(st.end, style: .timer).monospacedDigit().foregroundColor(accent).frame(maxWidth: 44) }
-                else { Text(timerInterval: Date()...max(Date(), st.end), countsDown: true).monospacedDigit().frame(maxWidth: 44) }
-            } minimal: {
-                Image(systemName: "timer").foregroundColor(accent)
-            }
-        }
-    }
-}
-#endif
-
 @main
 struct LiftWidgetBundle: WidgetBundle {
     var body: some Widget {
@@ -448,6 +359,6 @@ struct LiftWidgetBundle: WidgetBundle {
         WeekWidget()
         StreakWidget()
         RestWidget()
-        if #available(iOS 16.1, *) { RestLiveActivity() }
+        if #available(iOS 16.1, *) { WorkoutLiveActivity() }
     }
 }

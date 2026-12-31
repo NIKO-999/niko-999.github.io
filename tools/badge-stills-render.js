@@ -12,6 +12,8 @@ const mode = process.argv[2] || 'earned'; // earned | locked
     let t = fs.readFileSync('/home/user/niko-999.github.io/lift/index.html', 'utf8');
     /* draw every badge afresh: with its shipped picture on the list the shelf would load that file and the run would collect the old art back */
     t = t.replace(/\/\*BD_STATIC\*\/\[[^\]]*\]\/\*END\*\//, '/*BD_STATIC*/[]/*END*/');
+    /* BIG=1 draws each at twice the size, to be brought down again: a fine bright edge is stepped otherwise */
+    if (process.env.BIG) t = t.replace('bdRenderer(420, 420, true)', 'bdRenderer(840, 840, true)');
     const i = t.lastIndexOf('})();');
     t = t.slice(0, i) + 'window.__t={};["lfBadges","BADGES","bdStill","bdStills","bdKey","bdQ","bdSpec","ymd","today","LF_STK","lfXmX"].forEach(function(k){try{window.__t[k]=eval(k)}catch(e){window.__t[k]=null}});window.__t.bdQlen=function(){return bdQ.length};window.__t.bdBusy=function(){return bdBusy};' + t.slice(i);
     r.fulfill({ body: t, contentType: 'text/html' });

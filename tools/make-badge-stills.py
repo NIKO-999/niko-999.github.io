@@ -15,6 +15,7 @@ A lift figure (BD_LIFTID in BD_SCENE) says its weight on it, so there is one in 
 UNIT=lb and run this with UNIT=lb, which writes <id>-lb.webp and <id>-lb-l.webp and leaves the list alone.
 """
 import base64, io, json, os, re, sys
+from multiprocessing import Pool
 from PIL import Image
 
 src = sys.argv[1]
@@ -22,15 +23,26 @@ root = os.path.join(os.path.dirname(__file__), '..', 'lift')
 out = os.path.join(root, 'bd')
 os.makedirs(out, exist_ok=True)
 ids = []
+# the crystals are kept larger (SIZE=420 QUALITY=88, drawn with BIG=1): they are all fine edges
+SIZE = int(os.environ.get('SIZE', 300))
 lb = '-lb' if os.environ.get('UNIT') == 'lb' else ''
+def one(q):
+    u, to = q
+    im = Image.open(io.BytesIO(base64.b64decode(u.split(',', 1)[1]))).convert('RGBA').resize((SIZE, SIZE), Image.LANCZOS)
+    im.save(to, 'WEBP', quality=int(os.environ.get('QUALITY', 82)), method=4)
+
+
+todo = []
 for mode, suffix in (('earned', ''), ('locked', '-l')):
     for k, u, *_ in json.load(open(os.path.join(src, mode + '.json'))):
         if not u:
             continue
-        im = Image.open(io.BytesIO(base64.b64decode(u.split(',', 1)[1]))).convert('RGBA').resize((300, 300), Image.LANCZOS)
-        im.save(os.path.join(out, k + lb + suffix + '.webp'), 'WEBP', quality=82, method=6)
+        todo.append((u, os.path.join(out, k + lb + suffix + '.webp')))
         if suffix == '':
             ids.append(k)
+# several at once: a few hundred one after another is a quarter of an hour
+with Pool(4) as pool:
+    pool.map(one, todo)
 if lb:
     print(len(ids), 'in pounds')
     sys.exit()
