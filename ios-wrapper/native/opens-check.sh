@@ -27,9 +27,10 @@ if [ -n "$OLD_START" ]; then /usr/libexec/PlistBuddy -c "Delete :UIApplicationSc
 # IOS=26: an iPhone that has not been updated. A Mac with only the newest one fetches that system first
 if [ -n "$IOS" ] && ! xcrun simctl list runtimes | grep -q "iOS $IOS\."; then
   for v in $IOS.5 $IOS.4 $IOS.3 $IOS.2; do echo "fetching iOS $v"; sudo xcodebuild -downloadPlatform iOS -buildVersion $v -quiet && break; done
-  for i in $(seq 1 60); do R=$(xcrun simctl list runtimes | grep "iOS $IOS\." | grep -v unavailable | tail -1 | grep -o "com.apple.CoreSimulator.SimRuntime[^ ]*"); [ -n "$R" ] && break; sleep 10; done
+  # just after a system is put on, the part of the Mac that answers this can go away for a moment, so it is asked again
+  for i in $(seq 1 60); do R=$(xcrun simctl list runtimes 2>/dev/null | grep "iOS $IOS\." | grep -v unavailable | tail -1 | grep -o "com.apple.CoreSimulator.SimRuntime[^ ]*" || true); [ -n "$R" ] && break; sleep 10; done
   [ -n "$R" ] || { xcrun simctl list runtimes; echo "no iOS $IOS to be had"; exit 1; }
-  xcrun simctl create "iPhone 16 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$R"
+  for i in 1 2 3 4 5; do xcrun simctl create "iPhone 16 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$R" && break; sleep 15; done
 fi
 D=$(xcrun simctl list devices available -j | python3 "$NEWEST"); [ -n "$D" ]
 # iPhone asks "Open in Solva?" the first time a link is used, and nobody is here to press it: the answer is written down before the phone is switched on
