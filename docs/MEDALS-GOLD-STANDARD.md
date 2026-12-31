@@ -26,7 +26,7 @@ The ten squat badges are the pattern for a lift: a figure doing the lift, under 
 
 The crystals are every other badge and the monthly medals, made on 30 December 2026: "I absolutely love this design". Dark crystal with its light inside, on a black stand with the number lit on it. The thing says how it is won and the colour is the rarity, with a second colour near it coming down from the top of the light and smoke curling in it ("1 and 10 and smoke in the light", 31 December 2026). Four things make one look right, and a new one is held to all four: the light glows at its foot in its own colour, the glass is cut like a gem, flat faces with a clean line between them and a few of them alight, the stand is polished black and shows the light again in its top, and the shape is known at a glance (a fan of feathers read as a leaf, so the wings are wings):
 
-A bare figure is never enough: the stand says a whole word ("4 weeks", never "4") and a line under the medal on the shelf says what it was for, in its rarity's colour. Both are a row in `BD_SAY`.
+A bare figure is never enough: the stand says the whole line round it ("4 WEEKS · WEEKLY GOAL IN A ROW", never "4") and a line under the medal on the shelf says what it was for, in its rarity's colour. Both are a row in `BD_SAY`.
 
 ![Some of the crystals](crystal-standard.webp)
 

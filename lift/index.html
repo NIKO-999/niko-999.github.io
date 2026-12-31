@@ -24593,14 +24593,18 @@ function crKit(A, b, col) {
   S.hoop = function (R, r, o) { var h = A.hi && R > .2; S.put('shell', crCut(crHoop0(R, r)), o); S.put('core', crHoop(R, r * .46, h && R > .5), o); };
   S.quartz = function (h, r, o) { S.put('shell', crQuartz(h, r), o); S.put('core', crQuartz(h * .8, r * .56), o); };
   /* the stand, and the figure lit on the front of it and on the back */
-  S.stand = function (R, words) {
+  S.stand = function (R, words, more) {
     var P = [[0, -1.37], [R - .025, -1.37], [R - .006, -1.36], [R, -1.345], [R - .004, -1.33], [R * .965, -1.05]], i, lip = tier === 'l' ? .035 : 0; if (lip) P.push([R * .965, -1.02], [R * .965 + lip, -1.0]); P.push([R * .955 + lip, -.96], [R * .95 + lip, -.935], [R * .94 + lip, -.915], [R * .92 + lip, -.904], [R * .9, -.9], [0, -.9]);
     S.put('jet', crTurn(P, A.hi), { g: S.root });
-    var cv = document.createElement('canvas'), H = 160, x = cv.getContext('2d'), F = '800 108px Inter, sans-serif'; x.font = F; var tw = Math.ceil(x.measureText(words).width) + 60; cv.width = tw; cv.height = H; x.font = F; x.textAlign = 'center'; x.textBaseline = 'middle';
-    if (b.lock) { x.fillStyle = '#a4a9b4'; x.fillText(words, tw / 2, H * .53); } else { x.shadowColor = S.col; x.shadowBlur = 16; x.fillStyle = '#ffffff'; x.fillText(words, tw / 2, H * .53); }
-    var tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; var hh = .4, an = Math.min(1.9, hh * tw / H / R), e = crSkin(18, 1, function (u, v) { var w = (u - .5) * an, y = -1.155 + (v - .5) * hh, r = R * (1.0 - (y + 1.35) * .115) + .012; return [r * Math.sin(w), y, r * Math.cos(w), Math.sin(w), .1, Math.cos(w)]; }), ge = new T.BufferGeometry(), uv = [];
-    for (i = 0; i <= 18; i++) uv.push(i / 18, 0, i / 18, 1); ge.setAttribute('position', new T.Float32BufferAttribute(e.p, 3)); ge.setAttribute('normal', new T.Float32BufferAttribute(e.n, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); ge.setIndex(e.i);
-    var nm = new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }); [0, Math.PI].forEach(function (ry) { var m = K.add(ge, nm, 0, 0, 0, S.root); m.rotation.y = ry; m.renderOrder = 2; });
+    /* THE WHOLE LINE, RUNNING ROUND IT, on request ("Full line", then "Do B"), picked off ten ways of writing on it and three of making a long one fit: what it is and what it was for, the same size on every medal, over a thin line of light. One short enough is in the middle. A longer one starts where its figure faces you and goes on round the side, since in the middle it was the figure that went out of sight. Letter by letter, because an older iPhone cannot space them on a canvas */
+    var head = String(words).toUpperCase(), line = head + (more ? ' \u00b7 ' + String(more).toUpperCase() : ''), H = 240, Z = 59, gap = 10, pad = 46, cv = document.createElement('canvas'), x = cv.getContext('2d'), F = '600 ' + Z + 'px Inter, sans-serif', at = pad, tw; x.font = F;
+    tw = Math.ceil(line.split('').reduce(function (n, ch) { return n + x.measureText(ch).width + gap; }, 0)) + pad * 2; cv.width = tw; cv.height = H; x.font = F; x.textBaseline = 'alphabetic';
+    var ink = new T.Color(S.col).lerp(new T.Color('#ffffff'), .34), soft = b.lock ? '#7d828c' : '#' + ink.getHexString();
+    line.split('').forEach(function (ch, i) { x.fillStyle = i < head.length ? b.lock ? '#a4a9b4' : '#ffffff' : soft; x.fillText(ch, at, H * .49); at += x.measureText(ch).width + gap; });
+    var lg = x.createLinearGradient(0, 0, tw, 0); [[0, 'rgba(0,0,0,0)'], [.18, S.col], [.5, b.lock ? '#a4a9b4' : '#ffffff'], [.82, S.col], [1, 'rgba(0,0,0,0)']].forEach(function (q) { lg.addColorStop(q[0], q[1]); }); x.fillStyle = lg; if (!b.lock) { x.shadowColor = S.col; x.shadowBlur = 20; } x.fillRect(0, H * .66, tw, 3.5);
+    var tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; var hh = .4, an = hh * tw / H / R, from = Math.max(-an / 2, -.80 - hh * pad / H / R), e = crSkin(36, 1, function (u, v) { var w = from + u * an, y = -1.155 + (v - .5) * hh, r = R * (1.0 - (y + 1.35) * .115) + .012; return [r * Math.sin(w), y, r * Math.cos(w), Math.sin(w), .1, Math.cos(w)]; }), ge = new T.BufferGeometry(), uv = [];
+    for (i = 0; i <= 36; i++) uv.push(i / 36, 0, i / 36, 1); ge.setAttribute('position', new T.Float32BufferAttribute(e.p, 3)); ge.setAttribute('normal', new T.Float32BufferAttribute(e.n, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); ge.setIndex(e.i);
+    var nm = new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }); [0, Math.PI].forEach(function (ry) { var m = K.add(ge, nm, 0, 0, 0, S.root); m.rotation.y = ry; m.renderOrder = 2; m.userData.says = [line, from + hh * pad / H / R, an]; });
   };
   /* the light it throws behind itself, and what floats up through it */
   S.air = function (y) {
@@ -24756,11 +24760,11 @@ function bdSay(b) {
 }
 function crNum(w) { var m = /([\d.]+)\s*(k)?/.exec(w); return m ? parseFloat(m[1]) * (m[2] ? 1000 : 1) : 1; }
 function crBuild(kind) { return function (A, b) {
-  var X = crKit(A, b), w = crWords(b), n = crNum(w), cells = kind === 'page' ? CR_CELLS[b.id] || n : n; X.stand(X.r === 'l' || CR_WIDE[kind] ? 1.17 : 1.02, bdSay(b)[0] || w);
+  var X = crKit(A, b), w = crWords(b), n = crNum(w), cells = kind === 'page' ? CR_CELLS[b.id] || n : n; X.stand(X.r === 'l' || CR_WIDE[kind] ? 1.17 : 1.02, bdSay(b)[0] || w, bdSay(b)[1]);
   var how = CR_IT[kind](X, X.z * (CR_WIDE[kind] || X.r === 'l' ? .98 : 1), b, cells); X.air(); crAct(X, how); }; }
 /* A MONTH'S MEDAL: its calendar, a square of light for every week that reached the goal, its name on the stand. One session over the goal every week puts a spark over it, and the most ever moved in a month a crown */
 function crMonth(A, b) {
-  var X = crKit(A, b), z = X.z, w = b.wk || [4, 4]; X.stand(1.17, MON[+String(b.id).slice(5) - 1].slice(0, 3).toUpperCase());
+  var X = crKit(A, b), z = X.z, w = b.wk || [4, 4]; X.stand(1.17, MON[+String(b.id).slice(5) - 1].slice(0, 3).toUpperCase(), bdSay(b)[1]);
   CR_IT.page(X, z, b, w[1], w[0]); if (b.t === 4) { X.cut('crown', { y: 1.62 * z, s: .42 * z, d: .3, b: .12, i: 3 }); } else if (b.t === 3) X.cut('spark', { y: 1.6 * z, s: .8 * z, d: .16, b: .07, i: 3 }); X.air(); crAct(X, 'rock');
 }
 function crAct(X, how) {
