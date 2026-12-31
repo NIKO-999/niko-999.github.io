@@ -16597,6 +16597,8 @@ function spLook() {
       var o, was; try { o = JSON.parse(r.json); was = lfClean(JSON.parse(o.k[KEY])); } catch (e) {}
       if (!was || was.wo.length <= S.wo.length) { look(i + 1); return; }
       if (!S.wo.length && !S.setup) {
+        /* what the iPhone itself had been told yes to went with the app. Saving to Health is asked for again as the next workout is saved (lfHealthSave), and Insights when it is opened */
+        if (i > 2 && (was.hk || was.hkr)) try { var hk = JSON.parse(o.k[KEY]); hk.hkr = false; o.k[KEY] = JSON.stringify(hk); if (hk.hk) o.k['lift.hkre.v1'] = '1'; } catch (e) {}
         try { Object.keys(o.k).forEach(function (q) { if (/^lift\./.test(q) && typeof o.k[q] === 'string' && !(i > 2 && q === LF_NT) && (q === KEY || !spN || localStorage.getItem(q) === null)) localStorage.setItem(q, o.k[q]); }); } catch (e) {}
         /* only once it is really there: a phone with no room for it would open again for ever. Out of the safe it is the app being opened, so it opens with its own name as it does every time */ if (localStorage.getItem(KEY) === o.k[KEY]) { if (i > 2) try { sessionStorage.removeItem('lift.hello.v1'); } catch (e) {} location.reload(); return; } look(i + 1); return;
       }
@@ -16685,7 +16687,10 @@ function acPaint() { var w = $('.ac-w'); if (w && !acBusy) acFill(w); if (lfOb.f
 /* ── APPLE HEALTH, in the iPhone app only: a finished workout is saved to Health as a strength session (its start, its end and its name, never a set or a weight), and your latest body weight can be read back. Both are switched on by you, here, and the first press is when iPhone asks. */
 function lfHealthSave(w) {
   if (!LF_WGT || !lfCaps.health || !S.hk || !w || (S.hkd && S.hkd[w.id])) return;
-  LF_WGT.healthSave({ start: w.s, end: w.e, title: w.n }).then(function (r) { if (r && r.ok) { S.hkd = S.hkd || {}; S.hkd[w.id] = 1; lfSave(); } }, function () {});
+  var re = 0; try { re = localStorage.getItem('lift.hkre.v1'); } catch (e) {}
+  LF_WGT.healthSave({ start: w.s, end: w.e, title: w.n }).then(function (r) { if (r && r.ok) { S.hkd = S.hkd || {}; S.hkd[w.id] = 1; lfSave(); }
+    /* the app was deleted and put back on, and the iPhone has forgotten it was allowed: once, and then this one is saved */
+    if (re) { localStorage.removeItem('lift.hkre.v1'); if (!(r && r.ok)) LF_WGT.healthAuth({}).then(function (q) { if (q && q.ok) lfHealthSave(w); }, function () {}); } }, function () {});
 }
 /* ── GARMIN, THROUGH HEALTH. Garmin Connect writes what your watch recorded into Health and lets no app write back, so this only ever reads. A run or a ride lands on its own day as cardio, the same as one you log yourself. Lifting is left out, because the sets are already here, and so are walks, which a watch records without being asked. Each is looked at once, by the minute it started: Garmin writes a session again when it is edited, and one you deleted stays deleted. */
 var LF_GK = { running: 'run', cycling: 'bike', rowing: 'row', elliptical: 'ellip', swimming: 'swim', hiking: 'hike', stairs: 'stairs' }, LF_GBACK = 14 * 864e5, lfGBusy = false;
