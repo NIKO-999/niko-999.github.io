@@ -164,7 +164,13 @@
   "yeah take a photo",
   "photo for lunch",
   "take a photo for dinner",
-  "open the camera for breakfast"
+  "open the camera for breakfast",
+  "get the camera ready",
+  "take a shot of my food",
+  "point the camera at my food",
+  "scan my food",
+  "scan this meal",
+  "scan my plate"
  ],
  "not": [
   "I already took a photo",
@@ -226,6 +232,11 @@
   "water",
   "undo that",
   "remove everything",
-  "show you"
+  "show you",
+  "log my lunch, I took a picture",
+  "a photo of a pizza made me hungry so I had two slices",
+  "scan this",
+  "scan the barcode on this meal",
+  "a shot of the tequila"
  ]
 }

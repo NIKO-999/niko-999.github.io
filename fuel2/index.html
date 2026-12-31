@@ -680,7 +680,7 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-caml { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: rgba(20, 20, 23, .5); } .fu-caml .fu-ic { width: 24px; height: 24px; }
 .fu-cams { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 4px solid #000; box-shadow: 0 0 0 3px #fff; transition: transform .14s ease, opacity .2s; } .fu-cams:active { transform: scale(.93); } .fu-cams:disabled { opacity: .35; }
 .fu-camm { position: absolute; left: 34px; right: 34px; bottom: calc(var(--safe-b) + 156px); margin: 0; text-align: center; font-size: 15px; font-weight: 500; line-height: 1.4; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); } .fu-camm:empty { display: none; }
-.fu-camm { text-wrap: balance; } .fu-cam.is-off .fu-camm { bottom: calc(50% + 16px); text-shadow: none; } .fu-cam.is-off .fu-cams, .fu-cam.is-off .fu-camf > span { display: none; } .fu-cam.is-off .fu-camf { top: 50%; bottom: auto; padding: 8px 0 0; justify-content: center; background: none; } .fu-cam.is-off .fu-caml { width: 64px; height: 64px; border-radius: 22px; background: rgba(255, 255, 255, .1); } .fu-cam.is-busy .fu-camf { opacity: .4; pointer-events: none; }
+.fu-camm { text-wrap: balance; } .fu-camm:not(:empty) { width: fit-content; margin-inline: auto; padding: 8px 16px; border-radius: 18px; background: rgba(0, 0, 0, .55); } .fu-cam.is-off .fu-camm { background: none; } .fu-cam.is-off .fu-camm { bottom: calc(50% + 16px); text-shadow: none; } .fu-cam.is-off .fu-cams, .fu-cam.is-off .fu-camf > span { display: none; } .fu-cam.is-off .fu-camf { top: 50%; bottom: auto; padding: 8px 0 0; justify-content: center; background: none; } .fu-cam.is-off .fu-caml { width: 64px; height: 64px; border-radius: 22px; background: rgba(255, 255, 255, .1); } .fu-cam.is-busy .fu-camf { opacity: .4; pointer-events: none; }
 #fuFoodOther { display: block; margin: 14px 4px 0; }
 /* THE BOX YOU ARE TYPING IN STAYS ON SCREEN. Scrolled down a long list
    with the caret still in it, the next letter made the browser scroll the
@@ -1860,6 +1860,8 @@ function fuCleanFood(o) {
   if (ek !== null && (ek > 0 || p + c + f === 0)) d.per.k = r2(ek);
   if (typeof o.br === 'string' && o.br) d.br = o.br.slice(0, 40);
   if (typeof o.bc === 'string' && /^\d{8,14}$/.test(o.bc)) d.bc = o.bc;
+  /* its figures were an AI's guess at one photo (fuPhItems), so they are never taken for the next one */
+  if (o.gs === 1) d.gs = 1;
   return d;
 }
 /* A SAVED MEAL is a name and the foods in it, each with the serving and
@@ -4828,11 +4830,11 @@ var GO_W = ('a an the my me us i im we it its this that these some something one
   GO_B = /\b(?:bar|bark|barr|ba|bah|buy|by) ?(?:codes?|coded|coding|coats?|cold|cords?|kode|co)(?: (?:scam|scum|skin|can|stand|span|scan her))?\b|\bbarco(?:de|des|ded)?\b|\bscan(?:s|ner|ners|ning|ned)?(?: her)?\b|\b(?:scammer|skinner)\b|\bqr code\b/g,
   GO_F = /\b(?:search|searches|searched|searching|surge|serge|church|such|sir) (?:bars?|bra|barn|box)\b|\bsearch(?:es|ing|ed)?\b|\blook ?up\b|\b(?:the )?keyboard\b/g,
   GO_P = /\b(?:camera rolls?|photo (?:library|libraries|albums?|rolls?|page|mode|app)|photos?|fotos?|photographs?|photographing|pictures?|pics?|pix|images?|cameras?|cam|camra|gallery|library|snapshots?)\b/g,
-  GO_PV = /\b(?:photo|foto|photograph|picture|pic|snap|snapshot|image)s? of\b|\b(?:take|get|grab|do|have) (?:a |another |one )?(?:quick )?snap\b|\bsnap (?:a|my|this|that|it|the|what)\b|\b(?:photograph|film|capture) (?:my|this|that|it|the|what)\b|\bshow (?:you|u|ya) (?:my|this|what|the|a)\b|\b(?:look|looking) at (?:this|(?:my|the) (?:plate|bowl))\b/,
+  GO_PV = /\b(?:photo|foto|photograph|picture|pic|snap|snapshot|image)s? of\b|\b(?:take|get|grab|do|have) (?:a |another |one )?(?:quick )?snap\b|\bshot of (?:my|this|the) (?:food|meal|plate|bowl|dish|breakfast|brekkie|lunch|dinner|tea|snack|sandwich)\b|\bscan (?:my|this|the) (?:food|meal|plate|bowl|dish|breakfast|brekkie|lunch|dinner)\b|\bsnap (?:a|my|this|that|it|the|what)\b|\b(?:photograph|film|capture) (?:my|this|that|it|the|what)\b|\bshow (?:you|u|ya) (?:my|this|what|the|a)\b|\b(?:look|looking) at (?:this|(?:my|the) (?:plate|bowl))\b/,
   GO_PW = ('heres wheres where took taken earlier already add log upload choose pick select use using attach import share post send snap shoot shot meal plate bowl dish food new another other old saved recent latest last one ones here there eating eat ate having had have got instead at look looking what whats im ive ill id do does doing did shall should may might try maybe need time mode app phone iphone section tab icon album roll ' +
-    'my mine myself your yours real quick straight away right through via count calories calorie estimate guess work figure see read tell how many much is are be been being guys buddy bro dude cheers awesome cool great actually um uh er ah oh well hmm alright right also too again first next access allow taking opening going getting pulling bringing adding uploading choosing picking front selfie click press tap hit pop chuck whip fire kick start starting jump head over inside onto off').split(' ');
+    'my mine myself your yours real quick straight away right through via count calories calorie estimate guess work figure see read tell how many much is are be been being guys buddy bro dude cheers awesome cool great actually um uh er ah oh well hmm alright right also too again first next access allow taking opening going getting pulling bringing adding uploading choosing picking front selfie click press tap hit pop chuck whip fire kick start starting jump head over inside onto off ready point aim').split(' ');
 function fuSayOpen(text) {
-  var t = ' ' + fuStatNorm(text).replace(/\bresearch\b/g, '').replace(/^((?:(?:can|could|would|will) you |please |hey |ok |just |lets |let me |i want to )*)look for\b/, '$1search for') + ' ', scan = t.search(GO_B) >= 0, find = t.search(GO_F) >= 0; if (!scan && !find) return fuSayShot(t);
+  var t = ' ' + fuStatNorm(text).replace(/\bresearch\b/g, '').replace(/^((?:(?:can|could|would|will) you |please |hey |ok |just |lets |let me |i want to )*)look for\b/, '$1search for') + ' ', scan = t.search(GO_B) >= 0, find = t.search(GO_F) >= 0; if (!scan && !find || !/\b(?:bar ?codes?|scanner|label|packet)\b/.test(t) && /\bscan (?:my|this|the) (?:food|meal|plate|bowl|dish|breakfast|brekkie|lunch|dinner)\b/.test(t)) return fuSayShot(t);
   var left = t.replace(GO_B, ' ').replace(GO_F, ' ').split(' ').filter(function (w) { return w && GO_W.indexOf(w) < 0; });
   if (/\b(?:dont|do not|didnt|did not|doesnt|wont|never|stop|close|already|earlier|yesterday|was|were|hate|broken)\b|\b(?:i|we|ive|weve|just) (?:just )?(?:scanned|searched)\b/.test(t)) return null;
   if (!left.length) return { go: scan ? 'scan' : 'find', q: '' };
@@ -4852,6 +4854,8 @@ function fuSayShot(t) {
   var of = GO_PV.test(t); if (!of && t.search(GO_P) < 0) return null;
   if (/\b(?:dont|do not|didnt|did not|never|stop|close|quit|exit|cancel|hate|broken|delete|remove|without|no) /.test(t)) return null;
   if (/\b(?:took|taken|already|earlier)\b/.test(t) && !/\b(?:add|upload|use|choose|pick|select|attach|import|send|log|open|from)\b/.test(t)) return null;
+  /* telling a story with a photo in it: "log my lunch, I took a picture", "a photo of a pizza made me hungry so I had two slices" */
+  if (/\b(?:took|taken) (?:a|an|some|one|the) (?:\w+ )?(?:photo|picture|pic|snap|image)s?\b(?!.*\b(?:add|upload|use|choose|pick|select|attach|import|send|open|from)\b)/.test(t) || /\bmade me\b|\bso i (?:had|ate|got)\b/.test(t)) return null;
   if (of) return { go: 'photo', q: '' };
   return t.replace(GO_P, ' ').split(' ').some(function (w) { return w && GO_W.indexOf(w) < 0 && GO_PW.indexOf(w) < 0; }) ? null : { go: 'photo', q: '' };
 }
@@ -6233,29 +6237,60 @@ function fuPhAllowed(then, no) {
 function fuPhPlain(t) { return fuSayPlain(t).replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim(); }
 /* the food here that it named, or none. What was matched by name alone can be another food (ham and cheese was a
    croissant), so what this much of it comes to is held against what the AI made of it: the first that is anywhere
-   near, and with none near, none */
+   near, and with none near, none. NEAR IS THE MACROS TOO: a bowl of chicken salad was a chicken and salad sandwich, the
+   same calories and 47 g of carbs it never had. A BRAND NOBODY READ is not taken (a plain bagel was Krispy Kreme's), but for
+   one of yours, and nor is an earlier photo's guess. it.any is a food they have just named themselves: the AI put the
+   name right and left the old figures under it, so there the name is what is gone by */
 function fuPhPick(c, it, x) {
-  var ai = +x.kcal, i, r, near = function (fd) {
-    var e = fuSayEnt(fd, it), m = e.ask ? { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 } : e, k = fuEntMac({ fd: fd, sn: m.sn, sm: m.sm, q: m.q }).k;
-    if (e.ask && fd.per.g) return 0;
+  var ai = +x.kcal, i, r, br = fuPhPlain(x.brand || '').split(' ')[0], mac = +x.protein || +x.carbs || +x.fat, near = function (fd) {
+    var e = fuSayEnt(fd, it), m = e.ask ? { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 } : e, t = fuEntMac({ fd: fd, sn: m.sn, sm: m.sm, q: m.q }), k = t.k;
+    if (e.ask && fd.per.g) return 0; if (it.any) return e.ask ? 0 : 1;
+    if (mac && Math.max(Math.abs(t.p - x.protein) * 4, Math.abs(t.c - x.carbs) * 4, Math.abs(t.f - x.fat) * 9) > Math.max(50, Math.max(k, ai) * .35)) return 0;
     /* next to nothing either way is the same thing: a coffee, a few leaves */
-    return Math.abs(k - ai) < 25 ? 1 : k > 0 && ai > 0 ? Math.min(k / ai, ai / k) * (e.ask ? .7 : 1) : 0;
+    if (Math.abs(k - ai) < 25) return 1;
+    return k > 0 && ai > 0 ? Math.min(k / ai, ai / k) * (e.ask ? .7 : 1) : 0;
   };
+  c = c.filter(function (fd) { return !fd.gs && (!fd.br || br && fuPhPlain(fd.br).split(' ')[0] === br || fd.src === 'mine' || S.recent.some(function (y) { return y.id === fd.id; })); });
   for (i = 0; i < c.length && i < 6; i++) { r = near(c[i]); if (r >= .6) return c[i]; }
   return null;
 }
-function fuPhItems(f) {
-  return (f.foods || []).slice(0, 10).map(function (x) {
-    var nm = fuPhPlain(x.name), br = fuPhPlain(x.brand || ''), g = Math.min(3000, +x.grams || 0); if (!nm || !g) return null;
-    var w = !br && fuSayWater({ w: nm, g: g }); if (w) return w;
-    var it = { said: (br && nm.indexOf(br) < 0 ? br + ' ' : '') + nm, g: g, n: null, u: null, on: true, ex: x.extra === true, unsure: x.sure === false };
-    it.cands = fuSayFind(it.said); it.fd = fuPhPick(it.cands, it, x);
-    if (!it.fd && it.said !== nm) { it.cands = fuSayFind(nm); it.fd = fuPhPick(it.cands, it, x); }
-    if (!it.fd) { it.fd = fuSayNewFood(fuSayCap(nm), x.brand, g, +x.kcal || 0, x.protein, x.carbs, x.fat); it.gs = true; }
-    if (!it.fd) return null;
+var PH_EX = /\b(?:oil|butter|margarine|ghee|mayo|mayonnaise|aioli|dressing|vinaigrette|sauce|gravy|ketchup|mustard|spread|syrup|sour cream)\b/;
+function fuPhItems(f, any) {
+  return [].concat.apply([], (f.foods || []).slice(0, 10).map(function (x, i, all) {
+    var nm = fuPhPlain(x.name).replace(/^(?:cooking|vegetable|canola|frying) oil$|^oil$/, 'olive oil'), br = fuPhPlain(x.brand || ''), g = Math.min(3000, +x.grams || 0), raw = String(x.name || '').trim(); if (!raw || !g) return [];
+    var w = nm && !br && fuSayWater({ w: nm, g: g }); if (w) return [w];
+    var it = { said: (br && nm.indexOf(br) < 0 ? br + ' ' : '') + (nm || raw), g: g, n: null, u: null, on: true, ex: x.extra === true && PH_EX.test(nm), unsure: x.sure === false, any: !!any }, more = [];
+    var look = function (q, y) { if (!q) return; it.cands = fuSayFind(q); it.fd = fuPhPick(it.cands, it, y || x); };
+    if (nm) look(it.said); if (!it.fd && it.said !== nm) look(nm);
+    /* "ham and cheese sandwich with mayonnaise" is that sandwich, and the mayonnaise a row of its own */
+    var cut = !it.fd && nm.match(/^(.{3,}?) (?:with|and) (?:extra |some |a little )?(mayo|mayonnaise|butter|aioli|gravy|(?:[a-z]+ )?(?:sauce|dressing))$/);
+    if (cut) {
+      var ad = fuPhExtra(cut[2]), am = ad.length ? fuEntMac({ fd: ad[0].fd, sn: ad[0].ent.sn, sm: ad[0].ent.sm, q: ad[0].ent.q }) : { k: 0, p: 0, c: 0, f: 0 }, less = function (a, b) { return Math.max(0, (+a || 0) - b); };
+      look(cut[1], { brand: x.brand, kcal: less(x.kcal, am.k), protein: less(x.protein, am.p), carbs: less(x.carbs, am.c), fat: less(x.fat, am.f) });
+      if (it.fd) { it.said = cut[1]; if (!all.some(function (y) { return y !== x && PH_EX.test(fuPhPlain(y.name)); })) more = ad; }
+    }
+    if (!it.fd) { it.cands = it.cands || []; it.fd = fuSayNewFood(fuSayCap(nm ? raw.toLowerCase() : raw), x.brand, g, +x.kcal || 0, x.protein, x.carbs, x.fat); it.gs = true; if (it.fd) it.fd.gs = 1; }
+    if (!it.fd) return [];
     it.ent = fuSayEnt(it.fd, it); if (it.ent.ask) it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 };
-    fuSayBig(it); return it;
-  }).filter(Boolean);
+    it.any = false; fuSayBig(it); return [it].concat(more);
+  }));
+}
+/* a usual amount of what nobody can see: a tablespoon of a sauce, a third of one of oil or butter */
+function fuPhExtra(nm) {
+  var oil = /oil|butter/.test(nm), it = { said: nm === 'mayo' ? 'mayonnaise' : nm, g: oil ? 7 : 15, n: null, u: null, on: true, ex: true };
+  it.cands = fuSayFind(it.said); it.fd = it.cands.filter(function (fd) { return !fd.br && !fd.gs && fd.per.g; })[0]; if (!it.fd) return [];
+  it.ent = fuSayEnt(it.fd, it); return it.ent.ask ? [] : [it];
+}
+/* THE OIL IT WAS COOKED IN, on request, by the phone: asked to, the AI all but never adds it. Only for what it calls
+   fried or roasted, only where this app's own food has clearly less fat in it than the AI saw, and once for the photo */
+function fuPhOil(items, f) {
+  if (items.some(function (it) { return it.ex && /oil|butter/i.test(it.said); })) return items;
+  var want = items.some(function (it) {
+    if (!it.fd || it.gs || it.ex || !/\b(?:pan |stir |deep |air )?(?:fried|fry)\b|\broast(?:ed)?\b|\bsauteed\b|\bscrambled\b/.test(it.said)) return false;
+    var x = (f.foods || []).filter(function (y) { return fuPhPlain(y.name) === it.said; })[0], t = fuEntMac({ fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q });
+    return !!x && +x.fat - t.f >= 4;
+  });
+  return want ? items.concat(fuPhExtra('olive oil')) : items;
 }
 /* THE PACKET'S OWN CALORIES, printed with no macros beside them: one food at exactly that, its protein, carbs and fat
    in the shares the foods in it come in */
@@ -6263,7 +6298,8 @@ function fuPhPrinted(items, k) {
   var p = items.filter(function (it) { return it.fd && !it.ex; }); if (!p.length) return items;
   var t = fuSum(p.map(function (it) { return { fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }; })), z = t.k > 0 ? k / t.k : 0, g = p.reduce(function (a, it) { return a + (it.g || 0); }, 0);
   var fd = fuSayNewFood(p.slice(0, 2).map(function (it, i) { return i ? it.fd.n.charAt(0).toLowerCase() + it.fd.n.slice(1) : it.fd.n; }).join(' and ').slice(0, 80), p[0].fd.br, g, k, t.p * z, t.c * z, t.f * z);
-  return fd ? [{ said: p[0].said, g: g, n: null, u: null, on: true, pr: true, fd: fd, ent: { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 }, cands: [] }] : items;
+  if (!fd) return items; fd.gs = 1;
+  return [{ said: p[0].said, g: g, n: null, u: null, on: true, pr: true, fd: fd, ent: { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 }, cands: [] }].concat(items.filter(function (it) { return it.water != null; }));
 }
 /* What was said about the list, done here where it can be: 'part' and how much of it, or 'out' and the rows it names.
    Null is for the AI, and so is anything half understood: "no mayo, and it was chicken" is not only no mayo */
@@ -6286,8 +6322,8 @@ function fuPhotoTake(f, meal, k, o) {
   var paste = !fuLabelCan(), own = function (r, bk) { return o.own ? o.own(r, bk) : fuOwnSheet(meal, k, null, { read: r, back: bk || undefined }); }, find = function () { return fuAddSheet(meal, k); };
   function text() { return fuPhotoPaste(own, o.back || find); }
   function look(r, lines) {
-    fuPhAllowed(function () { if (o.live()) fuPhGo(o.swap, f, meal, k, { r: r, w: lines, back: o.back || null, find: o.back || find, done: o.done, own: fuPhotoHas(r) ? function () { return own(r); } : null, paste: paste ? text : null }); },
-      function () { if (!o.live()) return; if (paste) o.swap(text); else if (fuPhotoHas(r)) o.swap(function () { return own(r); }); else o.said('Could not find calories or macros in that photo'); });
+    fuPhAllowed(function () { if (o.live()) fuPhGo(o.swap, f, meal, k, { r: r, w: lines, back: o.back || null, find: o.back || find, done: o.done, own: fuPhotoHas(r) ? function () { return own(r); } : null, mk: own, paste: paste ? text : null }); },
+      function () { if (!o.live()) return; if (paste) o.swap(text); else if (fuPhotoHas(r)) o.swap(function () { return own(r); }); else o.said('No calories or macros in that photo'); });
   }
   if (paste) { look(null, []); return; }
   o.busy(true);
@@ -6295,9 +6331,13 @@ function fuPhotoTake(f, meal, k, o) {
     var r = fuPhotoParse(lines); o.busy(false);
     if (!o.live()) return;
     if (!o.pick && r.p === null && r.c === null && r.f === null) { look(r, lines); return; }
-    if (!fuPhotoHas(r)) { o.said('Could not find calories or macros in that photo'); return; }
+    if (!fuPhotoHas(r)) { o.said('No calories or macros in that photo'); return; }
     o.swap(function () { return own(r); });
-  }).catch(function () { o.busy(false); if (o.live()) o.said('Could not read that photo'); });
+  }).catch(function (e) {
+    o.busy(false); if (!o.live()) return;
+    /* a photo that will not open is one thing. A reader that fell over is another: what the food is can still be asked */
+    if (o.pick || e && e.message === 'image') o.said('Could not read that photo'); else look(null, []);
+  });
 }
 /* THE CAMERA, on request: "take me to photos" said to the microphone is this page, a shutter and beside it a small icon for the
    library. The page's own camera, so it is the same on the website and in the app, up the moment it is asked for: a phone
@@ -6333,17 +6373,18 @@ function fuCam(meal, k, co) {
   /* left, it is back to the page it was asked for on, which is still there or is put back under it */
   api.cancel = function () { if (api.from && stack.indexOf(api.from) >= 0) api.stayed = true; else if (co.back) { fuSwapNext = true; try { co.back(); } finally { fuSwapNext = false; } } api.close(); };
   scanApi = api; $('.fu-x', ov).addEventListener('click', function () { api.cancel(); }); ov.focus({ preventScroll: true });
-  function none() { ov.classList.add('is-off'); msg.textContent = 'No camera here. Choose a photo from your library'; }
+  function none(e) { ov.classList.add('is-off'); msg.textContent = e && /NotAllowed|Security/.test(e.name) ? 'Allow the camera for Solva Food in Settings, or choose a photo from your library' : 'No camera here. Choose a photo from your library'; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { none(); return api; }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }).then(function (s) {
     if (gone) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
     stream = s; video.addEventListener('loadedmetadata', function () { if (!gone && !ov.classList.contains('is-busy')) go.disabled = false; }); video.srcObject = s; var pl = video.play(); if (pl && pl.catch) pl.catch(function () {});
-  }).catch(function () { if (!gone) none(); });
+  }).catch(function (e) { if (!gone) none(e); });
   return api;
 }
-/* P is one photo and all that has become of it, handed from page to page: { b64, r, w, st, items, part } */
+function fuPhWords(l) { return (l || []).map(function (x) { return String(x && x.t || ''); }).filter(Boolean).join(', ').slice(0, 300); }
+/* P is one photo and all that has become of it, handed from page to page: { b64, r, w, st, items, part, pk: the calories printed on it } */
 function fuPhGo(swap, file, meal, k, o) {
-  var P = { b64: '', r: o.r, w: (o.w || []).map(function (l) { return String(l && l.t || ''); }).filter(Boolean).join(', ').slice(0, 300), st: 'busy', items: [], part: 1, n: 0 };
+  var P = { b64: '', r: o.r, w: fuPhWords(o.w), st: 'busy', items: [], part: 1, n: 0 };
   swap(function () { return fuPhSheet(meal, k, P, o); });
   fuPhLook(P, file);
   return P;
@@ -6355,14 +6396,24 @@ function fuPhLook(P, file) {
     /* the food lists that come with the app are what its names are looked up in */
     return Promise.all([fuAiPost('/v1/ai/photo', { i: d, w: P.w || undefined }, 45000), fuBkLoad('eat').then(function () { return fuBkLoad('shop'); }).catch(function () {})]);
   }).then(function (z) {
-    if (n !== P.n) return; var f = z[0], its = f.kind === 'menu' ? [] : fuPhItems(f), pr = P.r && P.r.e > 0 && P.r.per !== '100' ? P.r.e : +f.printed || 0;
-    P.items = pr > 0 ? fuPhPrinted(its, pr) : its; P.part = 1; on(f.kind === 'menu' ? 'menu' : P.items.length ? 'ok' : 'none');
+    if (n !== P.n) return; var f = z[0], its = f.kind === 'menu' ? [] : fuPhItems(f), pr = P.r && P.r.e > 0 ? P.r.e : +f.printed || 0;
+    /* printed for 100 g, it is worked up to the weight the packet prints, or the weight it looks */
+    if (P.r && P.r.e > 0 && P.r.per === '100') pr = P.r.e / 100 * (P.r.w > 0 && P.r.w !== 100 ? P.r.w : its.reduce(function (a, it) { return a + (it.fd && !it.ex ? it.g || 0 : 0); }, 0));
+    P.pk = pr > 0 ? pr : 0; P.items = pr > 0 ? fuPhPrinted(its, pr) : fuPhOil(its, f); P.part = 1; on(f.kind === 'menu' ? 'menu' : P.items.length ? 'ok' : 'none');
   }).catch(function (e) { on(e && (e.why === 'day' || e.why === 'you' || e.why === 'off') ? e.why : e && e.message === 'image' ? 'bad' : 'fail'); });
 }
 function fuPhSheet(meal, k, P, o) {
   var b = el('<div id="fuPhBody"><div class="fu-pht"><div class="fu-phi"><img alt="Your photo"></div><div class="fu-phn fu-num" id="fuPhSum" role="status"></div></div></div>'), sh, top = $('.fu-pht', b), img = $('img', b), say = $('#fuPhSum', b), gone = false, hear = null;
   var go = el('<button type="button" class="fu-btn is-log" id="fuPhGo"></button>'), pin = el('<input type="file" accept="image/*" id="fuPhIn" hidden>');
-  pin.addEventListener('change', function () { var f = pin.files && pin.files[0]; if (!f) return; P.r = null; P.w = ''; P.items = []; fuPhLook(P, f); });
+  /* ANOTHER PHOTO IS A NEW ONE: the phone reads it first as it read the last, so a panel goes nowhere, and nothing of the last one is left */
+  pin.addEventListener('change', function () {
+    var f = pin.files && pin.files[0], n = ++P.n; if (!f) return; P.r = null; P.w = ''; P.items = []; P.b64 = ''; P.pk = 0; o.own = null; P.st = 'busy'; pic(); paint();
+    (fuLabelCan() ? fuReadLines(f).catch(function () { return []; }) : Promise.resolve([])).then(function (l) {
+      if (n !== P.n || !b.isConnected) return; var r = fuPhotoParse(l || []);
+      if (r.p !== null || r.c !== null || r.f !== null) { fuSwap(sh, function () { return o.mk(r); }); return; }
+      P.r = r; P.w = fuPhWords(l); o.own = fuPhotoHas(r) ? function () { return o.mk(r); } : null; fuPhLook(P, f);
+    });
+  });
   function again() { return fuPhSheet(meal, k, P, o); }
   function ent(it) { return { fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }; }
   function picked() { return P.items.filter(function (it) { return it.fd && it.on; }); }
@@ -6371,7 +6422,8 @@ function fuPhSheet(meal, k, P, o) {
   function sums() {
     var p = picked(), t = fuSum(p.map(ent)), ml = wet();
     $('b', say).textContent = fuE(t.k) + ' ' + fuEU(); $('.fu-pfc', say).outerHTML = fuPfc(t.p, t.c, t.f, '');
-    go.disabled = !p.length && !ml;
+    /* and while it is being changed there is nothing settled to log yet */
+    go.disabled = !p.length && !ml || !!P.fx;
     go.textContent = !p.length && !ml ? 'Nothing to log' : 'Log ' + (p.length ? (p.length === 1 ? '1 food' : p.length + ' foods') : '') + (p.length && ml ? ' and ' : '') + (ml ? fuWaterSay(ml) + (p.length ? '' : ' of water') : '') + (p.length ? ' \u00b7 ' + fuE(t.k) + ' ' + fuEU() : '');
     go.setAttribute('aria-label', !p.length && !ml ? 'Nothing to log' : go.textContent.replace(' \u00b7 ', ', ') + ', to ' + fuMealName(meal).toLowerCase());
   }
@@ -6383,7 +6435,7 @@ function fuPhSheet(meal, k, P, o) {
   }
   function find(i) {
     var it = P.items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.gs = it.unsure = it.ex = it.pr = it.amt = false; it.hand = true; }; pk.into = 'say';
-    return fuAddSheet(meal, k, { pick: pk, q: it.said, back: again, amt: function (fd) { return fuSayEnt(fd, it); } });
+    return fuAddSheet(meal, k, { pick: pk, q: it.said, back: again, amt: function (fd) { return fuSayEnt(fd, it.g ? Object.assign({}, it, { g: it.g * P.part }) : it); } });
   }
   function rows() {
     var list = $('#fuPhList', b); if (!list) return; list.textContent = '';
@@ -6405,18 +6457,27 @@ function fuPhSheet(meal, k, P, o) {
   /* what was said, or typed: done here, or the list goes back to be read again with what was said of it */
   function fix(text, box) {
     text = String(text || '').trim(); if (!text || P.fx) return;
-    var r = fuPhSay(text, P.items); $('input', box).value = '';
+    var r = fuPhSay(text, P.items), sent = P.items.filter(function (it) { return it.fd && it.on; }).map(function (it) { var m = fuEntMac(ent(it)), z = 1 / P.part; return { it: it, name: it.hand || it.pr ? it.fd.n : it.said, grams: Math.max(1, Math.round((it.fd.per.g ? it.fd.per.g * it.ent.sm * it.ent.q : it.g || 100) * z)), kcal: Math.round(m.k * z), protein: r1(m.p * z), carbs: r1(m.c * z), fat: r1(m.f * z), extra: !!it.ex }; });
+    if (!r && !sent.length) { fuToast('Everything is unticked. Tick a food first'); return; }
+    $('input', box).value = '';
     if (r && r.part) { part(r.part); return; }
     if (r && r.out) { r.out.forEach(function (it) { it.on = false; }); rows(); sums(); return; }
-    var sent = P.items.filter(function (it) { return it.fd && it.on; }).map(function (it) { var m = fuEntMac(ent(it)), z = 1 / P.part; return { it: it, name: it.hand || it.pr ? it.fd.n : it.said, grams: Math.max(1, Math.round((it.fd.per.g ? it.fd.per.g * it.ent.sm * it.ent.q : it.g || 100) * z)), kcal: Math.round(m.k * z), protein: r1(m.p * z), carbs: r1(m.c * z), fat: r1(m.f * z), extra: !!it.ex }; });
-    if (!sent.length) return;
-    P.fx = true; box.classList.add('is-busy'); $('input', box).placeholder = 'Changing it\u2026';
+    P.fx = true; box.classList.add('is-busy'); $('input', box).placeholder = 'Changing it\u2026'; sums();
     fuAiPost('/v1/ai/photo', { say: text, was: sent.map(function (q) { return { name: q.name, brand: '', grams: q.grams, kcal: q.kcal, protein: q.protein, carbs: q.carbs, fat: q.fat, extra: q.extra }; }) }, 30000).then(function (f) {
-      P.fx = false; var was = P.part, now = fuPhItems(f); if (!now.length) { fuToast('I couldn\u2019t work that one out. Tap a food to change it'); return; }
-      /* a row nobody mentioned is the row you had, with whatever you chose for it */
-      P.items = (f.foods || []).map(function (x) { var q = sent.filter(function (y) { return !y.used && fuPhPlain(y.name) === fuPhPlain(x.name) && Math.abs(y.grams - x.grams) <= Math.max(2, y.grams * .02); })[0]; if (q) { q.used = true; return { keep: q.it }; } var one = fuPhItems({ foods: [x] })[0]; return one && { one: one }; }).filter(Boolean).map(function (z) {
-        if (z.keep) return z.keep; if (was !== 1) { if (z.one.water != null) z.one.water *= was; else z.one.ent = Object.assign({}, z.one.ent, { q: Math.round(z.one.ent.q * was * 1000) / 1000 }); } return z.one;
-      }).concat(P.items.filter(function (it) { return !it.on || it.water != null; }));
+      P.fx = false; var was = P.part, now = [];
+      /* a row nobody mentioned is the row you had, with whatever you chose for it: found first, so what is left is what was changed */
+      var kept = (f.foods || []).map(function (x) { var q = sent.filter(function (y) { return !y.used && fuPhPlain(y.name) === fuPhPlain(x.name) && Math.abs(y.grams - x.grams) <= Math.max(2, y.grams * .02); })[0]; if (q) q.used = true; return q; });
+      (f.foods || []).forEach(function (x, i) {
+        if (kept[i]) { now.push(kept[i].it); return; }
+        /* the figures still the old food's under a new name: the name is what they said, so it is looked up by that alone */
+        var old = sent.filter(function (y) { return !y.used && Math.abs(y.kcal - x.kcal) <= 1 && Math.abs(y.grams - x.grams) <= 1 && fuPhPlain(y.name) !== fuPhPlain(x.name); })[0], one = fuPhItems({ foods: [x] }, !!old);
+        /* what the packet printed is still what it printed, whatever is in it, and twice that for two */
+        var pq = sent.filter(function (y) { return !y.used && y.it.pr; })[0]; if (pq && one.length && one[0].fd && !one[0].ex) { pq.used = true; one = fuPhPrinted(one, pq.kcal * x.grams / pq.grams); }
+        one.forEach(function (it) { if (was !== 1) { if (it.water != null) it.water *= was; else it.ent = Object.assign({}, it.ent, { q: Math.round(it.ent.q * was * 1000) / 1000 }); } now.push(it); });
+      });
+      if (!now.length) { fuToast('I couldn\u2019t work that one out. Tap a food to change it'); return; }
+      /* and what was not sent, left out or water, is where it was */
+      P.items = now.concat(P.items.filter(function (it) { return !sent.some(function (q) { return q.it === it; }); }));
     }).catch(function (e) { P.fx = false; fuToast(e && (e.why === 'day' || e.why === 'you') ? 'The AI has had its free goes for today. Tap a food to change it' : 'Couldn\u2019t reach the AI. Tap a food to change it'); }).then(function () { if (P.paint) P.paint(); });
   }
   function paint() {
@@ -6426,7 +6487,7 @@ function fuPhSheet(meal, k, P, o) {
     if (sh && sh.foot) sh.foot.style.display = st === 'ok' ? '' : 'none';
     if (st === 'busy') { say.innerHTML = '<p>Looking at your photo\u2026</p>'; var w = el('<div class="fu-phw">' + fuOrbArt() + '</div>'); b.appendChild(w); fuBall(w.firstChild, true); return; }
     if (st !== 'ok') {
-      var SAID = { none: 'I can\u2019t see any food in that one.', menu: 'That looks like a menu. Take a photo of the food, or say what you had.', day: 'Photos have had their free goes for today. They\u2019re back tomorrow.', you: 'That\u2019s all your photos for today. They\u2019re back tomorrow.', off: 'Photos of food aren\u2019t ready yet. Try again soon.', bad: 'That photo wouldn\u2019t open. Try another one.', fail: 'Couldn\u2019t reach the AI. Check your signal and try again.' };
+      var SAID = { none: 'I can\u2019t see any food in that one.', menu: 'That looks like a menu or a label. Take a photo of the food itself.', day: 'Photos have had their free goes for today. They\u2019re back tomorrow.', you: 'That\u2019s all your photos for today. They\u2019re back tomorrow.', off: 'Photos of food aren\u2019t ready yet. Try again soon.', bad: 'That photo wouldn\u2019t open. Try another one.', fail: 'Couldn\u2019t reach the AI. Check your signal and try again.' };
       var q = el('<div class="fu-pho"></div>'); say.innerHTML = '<p></p>'; $('p', say).textContent = SAID[st] || SAID.fail;
       var bt = function (id, t, fn, log) { var x = el('<button type="button" class="fu-btn' + (log ? ' is-log' : '') + '"></button>'); x.id = id; x.textContent = t; x.addEventListener('click', fn); q.appendChild(x); };
       if (st === 'fail') bt('fuPhRe', 'Try again', function () { fuPhLook(P); }, true); else if (st === 'none' || st === 'menu' || st === 'bad') bt('fuPhNew', 'Another photo', function () { pin.value = ''; pin.click(); }, true);
@@ -7898,7 +7959,12 @@ function fuPhotoParse(lines) {
     v = num(String(v).replace(/[,\s\u00a0](\d{3})$/, '$1'));
     var kj = /^k(j|ilo)/i.test(u);
     if (!(v > 0) || (kj ? v > 21000 || v < 4 : v > 5000) || !eOk(ix, len)) return;
-    E.push({ v: kj ? v / KJ : v, eu: kj ? 'kJ' : 'kcal', ix: ix });
+    /* a day's worth for an average adult, printed on every menu board and most packets here (8,700 kJ) and in the UK
+       (8,400 kJ, 2,000 kcal), is never what this food has: read first off a wrap's packet, it was 2,079 kcal of wrap */
+    if (kj ? v === 8700 || v === 8400 : v === 2000 && /adult/i.test(T.slice(Math.max(0, ix - 90), ix))) return;
+    /* "820 kJ per 100 g" on a wrap is not the wrap */
+    var h = /^\W{0,3}(?:per|\/)\s*100\s*(?:g|gm|ml)\b/i.test(T.slice(ix + len, ix + len + 20)) || /(?:per|\/)\s*100\s*(?:g|gm|ml)\W{0,4}(?:energy\W{0,3})?$/i.test(T.slice(Math.max(0, ix - 30), ix));
+    E.push({ v: kj ? v / KJ : v, eu: kj ? 'kJ' : 'kcal', ix: ix, h: h });
   }
   re = /(\d{1,2}[,\u00a0 ]\d{3}|\d{1,5}(?:\.\d{1,2})?)\s*(kcals?|calories|calorie|cals?|kj|kilojoules?)\b/gi;
   while ((m = re.exec(T))) { if (/\d/.test(T.charAt(m.index - 1))) continue; eAdd(m[1], m[2], m.index, m[0].length); }
@@ -7920,6 +7986,7 @@ function fuPhotoParse(lines) {
     });
   });
   if (E.length) {
+    if (E.some(function (x) { return !x.h; })) E = E.filter(function (x) { return !x.h; }); else out.per = '100';
     var ek = E.filter(function (x) { return x.eu === 'kcal'; }), e0 = (ek.length ? ek : E).sort(function (a, b) { return a.ix - b.ix; })[0];
     out.e = Math.round(e0.v * 10) / 10; out.eu = e0.eu; eIx = e0.ix; seen(e0.ix);
   }
@@ -8087,6 +8154,7 @@ function fuPhotoParse(lines) {
     return true;
   });
   if (!(out.w > 0 && out.w <= 2000)) out.w = 0;
+  if (out.per === '100' && out.src === 'text' && out.w > 0 && out.e !== null && out.p === null && out.c === null && out.f === null) { out.e = Math.round(out.e * out.w) / 100; out.per = ''; }
   /* a name for nothing is no name */
   out.n = first < 0 ? '' : name(first);
   /* AN APP'S FOOD SCREEN names the food as its biggest line, well above

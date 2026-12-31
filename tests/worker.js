@@ -650,9 +650,12 @@ const kv = () => {
         /* a server that will not take the shape is asked once more in words, and one that is only busy is not */
         calls = []; let k5 = 0; reply = () => { if (!k5++) throw new Error('5006: response_format is not supported'); return { response: 'Here: ' + JSON.stringify(sand) }; }; a = await see({ i: JPG }); j = await a.json();
         ok('a model that will not answer in a shape is asked once more without one', a.status === 200 && j.f.foods.length === 2 && calls.length === 2 && !calls[1][1].response_format && /"foods"/.test(calls[1][1].messages.slice(-1)[0].content), JSON.stringify([a.status, calls.length]));
-        st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => { throw new Error('3040: capacity'); }; a = await see({ i: JPG });
-        ok('a photo that got no answer is not one of theirs for the day, and is asked for once', a.status === 502 && calls.length === 1 && Object.values(st5.p).every((x) => x === 0), JSON.stringify([a.status, calls.length, st5.p]));
-        st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => chat(sand, { prompt_tokens: 1, completion_tokens: 1 }); let last5; for (let i = 0; i < 11; i++) last5 = await see({ i: JPG }); j = await last5.json();
+        let last5; st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => { throw new Error('3040: capacity'); }; a = await see({ i: JPG });
+        ok('a photo that got no answer is not one of theirs for the day, and is asked for once', a.status === 502 && calls.length === 1 && Object.keys(st5.p).every((q) => st5.p[q] === 0 || /!$/.test(q)), JSON.stringify([a.status, calls.length, st5.p]));
+        ok('and one the AI would not look at costs nobody anything', st5.n === 0 && st5.v === 0, JSON.stringify([st5.n, st5.v]));
+        for (let i = 0; i < 24; i++) last5 = await see({ i: JPG }); j = await last5.json();
+        ok('ONE PHONE CANNOT TURN PHOTOS OFF FOR EVERYBODY: twenty that came to nothing and that phone is done, the share untouched', last5.status === 429 && j.error === 'you' && calls.length === 20 && st5.v === 0, JSON.stringify([j, calls.length, st5.v]));
+        st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => chat(sand, { prompt_tokens: 1, completion_tokens: 1 }); for (let i = 0; i < 11; i++) last5 = await see({ i: JPG }); j = await last5.json();
         const w5 = (reply = () => ({ response: { act: 'add', foods: [{ name: 'egg' }] } }), await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } }));
         ok('one person has ten photos a day, and none of their sentences are spent by them', last5.status === 429 && j.error === 'you' && calls.length === 11 && w5.status === 200, JSON.stringify([j, calls.length, w5.status]));
         st5.p = {}; st5.n = 4990; st5.v = 4990; calls = []; reply = () => chat(sand); a = await see({ i: JPG }); j = await a.json(); reply = () => ({ response: { act: 'add', foods: [{ name: 'egg' }] } }); const w6 = await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } });

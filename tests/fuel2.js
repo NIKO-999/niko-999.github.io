@@ -3172,7 +3172,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* a photo with nothing in it says so and opens nothing */
     await shoot(['Woolworths', 'Total $14.90', 'Order #12345', '9:41 AM']); await page.waitForTimeout(900); const ask2 = await no();
     const jk = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), busy: document.getElementById('fuAddPhoto').classList.contains('is-busy'), t: document.getElementById('fuToast').textContent }));
-    ok('a photo with no calories or macros in it says so and stays on the add page', ask2 && jk.top === 'fuAdd' && !jk.busy && /Could not find calories or macros/.test(jk.t), jk);
+    ok('a photo with no calories or macros in it says so and stays on the add page', ask2 && jk.top === 'fuAdd' && !jk.busy && /No calories or macros/.test(jk.t), jk);
     /* AN INGREDIENT, photographed: the figures go to the recipe */
     await page.evaluate(() => { fuCloseAll(); window.__got = null; fuAddSheet('d', tk(), { pick: function (x) { window.__got = x; return function () {}; } }); }); await page.waitForTimeout(450);
     const pti = await page.$$eval('#fuAddBody .fu-tiles button', (b) => b.map((x) => x.id).join('|') + '|' + getComputedStyle(b[0].parentNode).gridTemplateColumns.split(' ').length);
@@ -6489,6 +6489,53 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     ok('no food, a menu, their photos used, everybody\'s used and no signal each say which it is, with nothing to log', /can’t see any food/.test(e1.said) && /looks like a menu/.test(e2.said) && /all your photos for today/.test(e3.said) && /free goes for today/.test(e4.said) && /Check your signal/.test(e5.said) && [e1, e2, e3, e4, e5].every((x) => x.foot === 'none' && x.btn.includes('Search instead') && x.log === 0), [e1, e2, e3, e4, e5].map((x) => [x.said, x.btn]));
     F = SAND; const n5 = sent.length; await page.click('#fuPhRe'); await page.waitForSelector('#fuPhPart'); ok('Try again sends the same photo again', sent.length === n5 + 1 && sent[n5].i === sent[n5 - 1].i);
     ok('a photo with macros on it still never leaves the phone', await (async () => { const n = sent.length; await shoot(['Pad thai 620 Cal', 'P 20g C 90g F 18g']); await page.waitForTimeout(700); const s = await see(); return s.top === 'fuOwn' && sent.length === n; })());
+    /* WHAT A SEPARATE LOOK OVER IT FOUND, each put right before it went out */
+    {
+      const M = (name, grams, kcal, protein, carbs, fat, o) => Object.assign({ name, brand: '', grams, kcal, protein, carbs, fat, sure: true, extra: false }, o || {}), meal = (...foods) => ({ kind: 'meal', words: '', printed: 0, foods });
+      const up = async (f) => { F = f; await shoot(PEN); await page.waitForSelector('#fuPhPart'); await page.waitForTimeout(400); return see(); };
+      /* another photo, from a photo with nothing in it: the phone reads it first */
+      const other = async (l) => { await end({ kind: 'none', words: '', printed: 0, foods: [] }, 200); LINES = rows(l); F = SAND; const n = sent.length; const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#fuPhNew')]); await fc.setFiles({ name: 'q.jpg', mimeType: 'image/jpeg', buffer: JPG }); await page.waitForTimeout(1100); return { s: await see(), n: sent.length - n, w: (sent[sent.length - 1] || {}).w }; };
+      const o1 = await other(['Pad thai 620 Cal', 'P 20g C 90g F 18g']), o2 = await other(['Beef pie', '650 Cal']);
+      ok('ANOTHER PHOTO is read by the phone first, as the first one was: with macros on it, it goes nowhere', o1.s.top === 'fuOwn' && o1.n === 0, o1);
+      ok('and with none it goes with its own words, not the last photo\'s, and its own printed calories', o2.s.top === 'fuPh' && o2.n === 1 && o2.w === 'Beef pie, 650 Cal' && num(o2.s.sum) === 650, o2);
+      /* Half, then another food for a row */
+      await up(meal(M('scrambled eggs', 150, 220, 15, 3, 16), M('toast', 60, 150, 5, 28, 2))); await part('0.5');
+      await page.evaluate(() => { document.querySelector('#fuPhList .fu-row').click(); }); await page.waitForTimeout(450);
+      const hf = await page.evaluate(() => { const P = document.querySelector('.fu-sheet'), b = [...P.querySelectorAll('button')].find((x) => /another|different|not this|wrong/i.test(x.textContent + (x.getAttribute('aria-label') || ''))); return b && (b.click(), b.textContent); }); await page.waitForTimeout(500);
+      await page.fill('#fuQ', 'boiled egg'); await page.waitForTimeout(500); const hq = await page.evaluate(() => { const r = [...document.querySelectorAll('#fuAddBody .fu-frw')].find((x) => /egg/i.test(x.textContent)); const b = r && (r.querySelector('.fu-plus') || r); return b && (b.click(), r.textContent); }); await page.waitForTimeout(600); await page.evaluate(() => { const g = document.getElementById('fuFoodGo'); if (g) g.click(); }); await page.waitForTimeout(600);
+      const h1 = await see(), hg = await page.evaluate(() => [...document.querySelectorAll('#fuPhList small')].map((x) => x.textContent));
+      ok('another food picked while it is on Half comes in at half of what was seen, not the whole of it', h1.top === 'fuPh' && /\b75 g/.test(hg[0]), [hf, hq, hg, h1.top]);
+      /* the wrong food for the right calories, a brand nobody read, a name with its sauce in it */
+      const pk = await page.evaluate((L) => L.map((x) => fuPhItems({ foods: [x] }).map((r) => [r.fd.n, r.fd.br || '', !!r.gs, !!r.ex, Math.round(fuEntMac({ fd: r.fd, sn: r.ent.sn, sm: r.ent.sm, q: r.ent.q }).k)])), [M('chicken salad', 250, 300, 28, 10, 16), M('teriyaki chicken', 200, 320, 34, 18, 12), M('katsu curry', 450, 800, 34, 100, 28), M('bagel with cream cheese', 130, 370, 12, 52, 12), M('iced latte', 350, 140, 9, 13, 6), M('ham and cheese sandwich with mayonnaise', 150, 420, 18, 35, 22), M('mixed green salad', 60, 12, 1, 2, 0, { extra: true }), M('\u5bff\u53f8', 150, 220, 9, 38, 3), M('cooking oil', 7, 62, 0, 0, 7, { extra: true })]);
+      ok('THE MACROS HAVE TO AGREE AS WELL AS THE CALORIES: a chicken salad is no sandwich, teriyaki chicken no sushi, a katsu curry no green curry', !/sandwich/i.test(pk[0][0][0]) && !/sushi/i.test(pk[1][0][0]) && !/green/i.test(pk[2][0][0]), pk.slice(0, 3));
+      ok('a brand nobody read on it is never logged', pk.every((r) => r.every((x) => !x[1])), pk);
+      ok('A SANDWICH WITH MAYONNAISE IN ITS NAME, which is what the real one came back as, is this app\'s sandwich and a row of mayonnaise', pk[5].length === 2 && pk[5][0][0] === own.n && !pk[5][0][2] && /^Mayonnaise/.test(pk[5][1][0]) && pk[5][1][3], pk[5]);
+      ok('a salad is not a usual amount of something unseen, a name in another alphabet is kept, and cooking oil is oil', !pk[6][0][3] && pk[7][0][0] === '\u5bff\u53f8' && /oil/i.test(pk[8][0][0]) && !pk[8][0][2] && pk[8][0][3], pk.slice(6));
+      /* oil the AI saw and did not list */
+      const ol = await page.evaluate(([A, B, C]) => [A, B, C].map((f) => fuPhOil(fuPhItems(f), f).map((x) => [x.fd.n, !!x.ex, x.g])), [meal(M('fried egg', 100, 200, 13, 1, 16)), meal(M('boiled egg', 100, 145, 13, 1, 10)), meal(M('fried egg', 100, 200, 13, 1, 16), M('cooking oil', 7, 62, 0, 0, 7, { extra: true }))]);
+      ok('a fried egg this app has as an egg brings a usual amount of oil with it, once, and a boiled one none', ol[0].length === 2 && ol[0][1][1] && ol[0][1][2] === 7 && ol[1].length === 1 && ol[2].length === 2, ol);
+      /* while it is being changed: a row left out then is one row after, and there is nothing to log yet */
+      await up(SAND); F = SAND; hold = 900; await page.fill('#fuPhFix input', 'a bit more like that'); await page.press('#fuPhFix input', 'Enter'); await page.waitForTimeout(200);
+      const w1 = await page.evaluate(() => document.getElementById('fuPhGo').disabled); await page.evaluate(() => { document.querySelectorAll('#fuPhList .fu-saytick')[1].click(); }); await page.waitForTimeout(1300); hold = 0;
+      const w2 = await see(), w3 = await page.evaluate(() => document.getElementById('fuPhGo').disabled);
+      ok('a food left out while the list is being changed is there once, and still left out', w2.rows.length === 2 && !w2.rows[1].on, w2.rows); ok('and Log waits until it has been', w1 === true && w3 === false, [w1, w3]);
+      /* renamed with the old figures under it, and a packet's calories through a change */
+      await up(meal(M('scrambled eggs', 350, 520, 35, 7, 38))); const eg = await page.evaluate(() => ({ g: +document.querySelector('#fuPhList small').textContent.match(/(\d+) g/)[1], k: +document.querySelector('#fuPhList .fu-k').textContent.replace(/\D/g, '') }));
+      F = meal(M('fish and chips', eg.g, eg.k, 35, 7, 38)); await tell('it was actually fish and chips'); await page.waitForTimeout(700); const rn = await see(), fc2 = await page.evaluate((g) => { const f = fuSayFind('fish and chips').filter((x) => !x.br)[0], e = fuSayEnt(f, { g: g, said: '' }); return Math.round(fuEntMac({ fd: f, sn: e.sn, sm: e.sm, q: e.q }).k); }, eg.g);
+      ok('a food put right by name has that food\'s calories, not the old one\'s', /fish/i.test(rn.rows[0].n) && Math.abs(num(rn.rows[0].k) - fc2) <= 2 && !/AI guess/.test(rn.rows[0].t), [rn.rows, fc2, eg]);
+      F = SAND; await shoot(['Ham cheese mayo', '2150 kJ']); await page.waitForSelector('#fuPhPart'); await page.waitForTimeout(400); F = meal(M('chicken and cheese sandwich', 150, 390, 27, 35, 15)); await tell('it was chicken not ham'); await page.waitForTimeout(700); const pq = await see();
+      ok('what the packet printed is still what it is after a change to what is in it', num(pq.sum) === 514 && /Calories off the packet/.test(pq.rows[0].t) && /chicken/i.test(pq.rows[0].n), pq);
+      F = meal(M('ham and cheese sandwich', 150, 420, 18, 35, 20)); await shoot(['Chicken wrap', '820 kJ per 100 g']); await page.waitForSelector('#fuPhPart'); await page.waitForTimeout(400); const ph = await see();
+      ok('and calories printed for 100 g are worked up to the weight it looks', Math.abs(num(ph.sum) - 294) <= 1, ph.sum);
+      /* a guess logged is not what the next one is */
+      const gs = await page.evaluate((x) => { const a = fuPhItems({ foods: [x] })[0]; fuRemember(a.fd); const b = fuPhItems({ foods: [Object.assign({}, x, { kcal: 420, carbs: 40 })] })[0], c = fuCleanFood(JSON.parse(JSON.stringify(a.fd))); S.recent = S.recent.filter((y) => y !== a.fd); return [a.gs, b.gs, Math.round(fuEntMac({ fd: b.fd, sn: b.ent.sn, sm: b.ent.sm, q: b.ent.q }).k), c.gs]; }, M('zzqq dumpling hotpot', 300, 510, 20, 60, 20));
+      ok('an AI guess is still a guess the second time, at the new photo\'s figure, and after a reload', gs[0] && gs[1] && Math.abs(gs[2] - 420) <= 5 && gs[3] === 1, gs);
+      /* everything unticked, and a reader that falls over */
+      await up(SAND); await page.evaluate(() => { document.querySelectorAll('#fuPhList .fu-saytick').forEach((x) => x.click()); }); const n9 = sent.length; await tell('it was chicken'); const un = await page.evaluate(() => [document.querySelector('#fuPhFix input').value, document.getElementById('fuToast').textContent]);
+      ok('with everything unticked the words stay and it says why nothing happened', un[0] === 'it was chicken' && /Tick a food first/.test(un[1]) && sent.length === n9, un);
+      await page.evaluate(() => { const W = window.Capacitor.Plugins.FuelWidgets; window.__rd = W.readText; W.readText = async () => { throw new Error('reader'); }; }); const rf = await up(SAND); await page.evaluate(() => { window.Capacitor.Plugins.FuelWidgets.readText = window.__rd; });
+      ok('a phone whose reader falls over still gets its answer', rf.top === 'fuPh' && rf.rows.length === 2, rf);
+    }
     /* its switch, and what a backup holds */
     const sw = await page.evaluate(() => { const r = document.createElement('div'); fuYouSet(r); const b = r.querySelector('#fuSetAiP'); return b && { l: b.getAttribute('aria-label'), on: b.getAttribute('aria-checked'), ai: r.querySelector('#fuSetAi').getAttribute('aria-checked') }; });
     ok('it is switched off in Settings, by itself', sw && sw.on === 'true' && sw.ai === 'false' && /photo/i.test(sw.l), sw);
@@ -6519,7 +6566,7 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* a panel photographed there is read on the phone; one with nothing to say, and no yes, says so and the camera goes on */
     await page.evaluate(() => { window.__noCam = 0; }); LINES = rows(['Pad thai 620 Cal', 'P 20g C 90g F 18g']); const n7 = sent.length; await say('take me to photos'); await page.waitForFunction(() => !document.getElementById('fuCamGo').disabled); await page.click('#fuCamGo'); await page.waitForTimeout(900); const k6 = await see();
     LINES = rows(PEN); await page.evaluate(() => { S.aiP = false; }); await say('take me to photos'); await page.waitForFunction(() => !document.getElementById('fuCamGo').disabled); await page.click('#fuCamGo'); await page.waitForTimeout(900); const k7 = await page.locator('#fuPhAsk').count(); await page.click('#fuPhNo'); await page.waitForTimeout(400); const k8 = await page.evaluate(() => ({ t: document.querySelector('.fu-camm').textContent, go: !document.getElementById('fuCamGo').disabled }));
-    ok('macros photographed there are read on the phone as ever, and with no leave to send it nothing goes and the camera is still up', k6.top === 'fuOwn' && k7 === 1 && /Could not find calories/.test(k8.t) && k8.go && sent.length === n7, [k6.top, k7, k8]);
+    ok('macros photographed there are read on the phone as ever, and with no leave to send it nothing goes and the camera is still up', k6.top === 'fuOwn' && k7 === 1 && /No calories or macros/.test(k8.t) && k8.go && sent.length === n7, [k6.top, k7, k8]);
     await page.keyboard.press('Escape'); await page.waitForTimeout(400); ok('Escape leaves it, with the camera off', await page.evaluate(() => !document.getElementById('fuCam') && window.__stop === window.__cam - 1));
     ok('nothing threw over a photo', errors.length === 0, errors);
     await c.close();

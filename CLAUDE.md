@@ -947,6 +947,10 @@ Single-file apps that share a design system:
   otherwise AI guess; oil, butter and sauce nobody can see go in at a usual amount, ticked; calories printed on the packet are the
   calories, with the macros worked out; All, Half or Quarter is the whole meal; what is wrong is said, typed or tapped; free, with
   photos held to a share of the day (`SEE_DAY`) so the words always have some. This is the one place a model gives a figure.
+  A match has to agree in its macros as well as its calories (a chicken salad was a chicken and salad sandwich), never takes a brand
+  nobody read, and never an earlier photo's guess (`gs` on the food). OIL IS THE PHONE'S TO ADD (`fuPhOil`): asked to, the AI all but
+  never does. A sauce in a name is a row of its own. It is a third out on plates with known calories (19 tried, 4% to
+  79%), and telling it what things weigh only moved it from under to over.
   THE PAGE IS CLEAN, on report ("make sure the page doesn't look so messy"): the photo ran across the top with the figure over it.
   It is a small square beside the total, the macros once, no small print.
   "TAKE ME TO PHOTOS" IS THE CAMERA (`fuSayShot`, `fuCam`), on request, with a small icon for the library beside the shutter, and so is
