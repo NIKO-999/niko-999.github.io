@@ -23,6 +23,7 @@ KEY=[(-.6,(-.475,.62,.36),(-.345,.745,0),-12,(-.343,.75,0),2.2),(0,(-.47,.61,.39
      (15.0,(.62,-.72,2.35),(.0,-.16,0),7,(0,-.3,0),3.2),(17.6,(.17,-1.03,1.13),(0,-.45,0),4,(0,-.44,0),3.2),(18.4,(.12,-1.03,1.09),(0,-.45,0),3,(0,-.44,0),3.2),(20.2,(-.17,-1.07,1.04),(0,-.44,0),-4,(0,-.44,0),3.2),(E0-.4,(-.30,-1.10,1.06),(0,-.43,0),-7,(.02,-.445,0),None),(E0+.4,(-.30,-1.10,1.06),(0,-.43,0),-7,(.02,-.445,0),None)]
 SE=(1.35)*(1+2.2); T_K=[k[0] for k in KEY]; V_K=np.array([[*k[1],*k[2],k[3],*k[4],k[5] or SE] for k in KEY]); CAM=PchipInterpolator(T_K,V_K); RED=lin('#ff1420')
 e0(); dust(70,5,((-1.4,1.4),(-1.4,1.3),(-.5,1.1)),(.003,.010),lambda p: abs(p[0])>.66)
+D.pop(22)[0].hide_render=True   # this one goes a hand's breadth from the lens at 14.5 s, a great soft ball over the phone
 # THE METAL HAS TO SEE A LAMP or the phone has no edge, and the glass must not: so these two stand behind it
 rl=area('rl',(-2.3,1.3,-.9),(-.4,.2,0),.5,3.2,0,WM); rr=area('rr',(2.3,-.9,-1.0),(.4,-.2,0),.5,3.2,0,E)
 for q in (rl,rr): q.visible_camera=False

@@ -1,1 +1,1 @@
-{"name": "widgets sharp", "script": "film.py", "app": "HEAD", "w": 1080, "h": 1920, "spp": 8, "loose": 100, "first": 0, "last": 1089, "jobs": 20, "procs": 1}
+{"name": "widgets, the grain taken out", "script": "film.py", "app": "HEAD", "w": 1080, "h": 1920, "spp": 8, "loose": 100, "first": 424, "last": 480, "jobs": 20, "procs": 1}
