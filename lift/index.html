@@ -1897,7 +1897,8 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 /* ON A ROLL, on the friends board only: two or more weeks in a row ahead of your friends and your XP boost is written beside your emblem, as 3x, with a light pulsing behind it. Gold at two and three weeks, pink from four, the top tier's colour. The light is a ring that breathes in opacity and size and nothing else. The figure is the ink, so it reads on its own glow in both faces. */
 .fr-roll { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 3px; font-size: 13px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; } .fr-roll.is-gold { --roll: var(--rt-l); } .fr-roll.is-pink { --roll: var(--rt-m); }
 .fr-roll::before { content: ''; position: absolute; inset: -9px -11px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--roll) 72%, transparent), transparent 80%); animation: lfRoll 1.8s ease-in-out infinite; } .fr-roll > i { position: relative; font-style: normal; color: var(--ink); }
-.lf-hidq { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--dim); font-size: 30px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+/* A QUESTION MARK AND NOTHING ROUND IT, on request: in its tier's colour with a subtle glow of its own, where it was a small one in a filled circle. The press is as big as it was */
+.lf-hidq { --qc: var(--rt-h); display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: none; color: var(--qc); font-size: 42px; font-weight: 650; line-height: 1; text-shadow: 0 0 18px color-mix(in srgb, var(--qc) 55%, transparent); -webkit-tap-highlight-color: transparent; }
 @keyframes lfRoll { 0%, 100% { opacity: .4; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .fr-roll::before { animation: none; opacity: .75; } }
 .lf-lvs-tl { padding: 4px 16px; } .lf-lvs-t { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 0; } .lf-lvs-t > span { flex: none; display: block; width: 30px; height: 30px; } .lf-lvs-t b { flex: 1; font-size: 15px; font-weight: 500; color: var(--dim); } .lf-lvs-t i { font-style: normal; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; } .lf-lvs-t.is-cur b { font-weight: 650; color: var(--ink); } .lf-lvs-t.is-cur i { color: var(--ink); }
@@ -1968,7 +1969,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 
 /* FESTIVE: one soft gold light, the tier's own colour, as every other tier has. */
 .lf-coin.rar-x.is-scene:not(.is-fx)::before { display: block; inset: -26%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 45%, transparent), transparent); }
-.is-fest .lf-hidq { background: color-mix(in srgb, #f2b94a 22%, transparent); color: var(--rt-x); }
+.is-fest .lf-hidq { --qc: var(--rt-x); }
 @keyframes lf-mythspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .lf-coin.is-fx::before, .lf-coin.is-fx.is-t3::before, .lf-coin.is-fx.is-t4::before, .lf-coin.is-fx.is-t4 img, .lf-myth s, .lf-cv-stage.is-fx.is-t4::before { animation: none; } }
 .lf-coin:has(img[src]) { background: none; box-shadow: none; }
