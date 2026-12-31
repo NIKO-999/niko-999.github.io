@@ -279,7 +279,8 @@ Single-file apps that share a design system:
   time so far, and a line of light a set as tall as its weight (`lfLiveTall`), as Home's week is, picked off five where it
   was a thick bar a set: the app colour, the one you are on white, a record nearly white and glowing. At the end "Finished." with the logo in sand in the app
   colour, or "Cut short." (more than a quarter of the sets left) with it in red and blowing away, left up an hour.
-  A rest has Home's light along the top, drifting, on request (`RestLight`): iOS moves nothing of ours there but a
+  ALL FOUR STAND ON THE HOME SCREEN WIDGETS' OWN GROUND, on request ("so they all match", `NightGlow`): nearly black, the
+  colour coming up from the foot, red when cut short. While you rest that light drifts, on request (`RestLight`): iOS moves nothing of ours there but a
   countdown, so it is two countdown bars blurred until they are light.
   The grains are pictures with no colour in them (`tools/widget-sand/bake.py`), since iOS draws that card as a still,
   and never larger than the card or it draws nothing. Seen on a real Lock Screen by `popup-check.yml` with `what=live`.

@@ -100,13 +100,14 @@ enum Night {
     static var white: Color { now.white }
 }
 
-/// Nearly black, with the look's colour coming up from the foot.
+/// Nearly black, with the look's colour coming up from the foot. The Lock Screen's card stands on it too, in red when a workout is cut short.
 struct NightGlow: View {
+    var look: Look = Night.now
     var body: some View {
         GeometryReader { g in
             ZStack {
-                Night.base
-                Ellipse().fill(Night.glow).opacity(0.85)
+                look.base
+                Ellipse().fill(look.glow).opacity(0.85)
                     .frame(width: g.size.width * 1.4, height: g.size.height * 0.88)
                     .blur(radius: 34)
                     .position(x: g.size.width / 2, y: g.size.height * 1.02)

@@ -607,8 +607,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* the iPhone half: every word the page sends is read, and the pictures are there and no larger than the card, or iOS draws nothing */
     const rd = (f) => fs.readFileSync(path.join(root, 'ios-wrapper', f), 'utf8'), pl = rd('capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), card = rd('native/LiftWidgets/WorkoutCard.swift'), body = pl.slice(pl.indexOf('func live('), pl.indexOf('Apple Health: a strength'));
     const want = [...new Set(Object.keys(b).concat(Object.keys(g)))], miss = want.filter((k) => !new RegExp('call\\.get\\w+\\("' + k + '"\\)').test(body)); ok('the iPhone half reads every word it is sent, and is registered', want.length === 15 && !/Next: /.test(card) && !miss.length && /CAPPluginMethod\(name: "live"/.test(pl), { want, miss });
-    const pics = ['sand-done-a', 'sand-done-b', 'sand-cut-a', 'sand-cut-b', 'sand-bed'].map((n) => { const q = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWidgets', n + '@3x.png')); return [q.readUInt32BE(16) / 3, q.readUInt32BE(20) / 3]; });
+    const pics = ['sand-done-a', 'sand-done-b', 'sand-done-s', 'sand-cut-a', 'sand-cut-b', 'sand-cut-s'].map((n) => { const q = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWidgets', n + '@3x.png')); return [q.readUInt32BE(16) / 3, q.readUInt32BE(20) / 3]; });
     ok('the sand is there, and none of it is larger than the card', pics.every(([w, h]) => w <= 360 && h === 160) && /\.frame\(height: 160\)/.test(card), pics);
+    ok('the card stands on the same ground as the widgets on the Home Screen, whichever of the four it is', /NightGlow\(look: look\)/.test(card) && /struct NightGlow: View \{\s*var look: Look = Night\.now/.test(rd('native/LiftWidgets/Snapshot.swift')) && !/sand-bed/.test(card));
   }
   /* ── NOTIFICATIONS: one card, once, only where the phone can book them; what it books, and Settings turning each off ── */
   {

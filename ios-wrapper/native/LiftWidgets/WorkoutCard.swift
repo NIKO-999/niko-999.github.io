@@ -3,7 +3,7 @@ import WidgetKit
 #if canImport(ActivityKit)
 import ActivityKit
 
-/// THE LOCK SCREEN CARD, on request, laid out as in a recording the owner sent: dark glass with a sheen across it, a bar a set,
+/// THE LOCK SCREEN CARD, on request, laid out as in a recording the owner sent: a line a set,
 /// and at the end the logo filling the right side. While you train it is Home's lines of light, a set each. Ours is made of the app's sand and in its colour, and a workout cut short is
 /// the same logo in red, blowing away. The grains are pictures (tools/widget-sand/bake.py) with no colour of their own, because
 /// a card on the Lock Screen is drawn once by iOS and cannot run the app's sand. Never larger than the card: iOS then draws nothing.
@@ -13,7 +13,6 @@ struct WorkoutCard: View {
     /// the rest is up. iOS draws the card again by itself at that moment, with the app closed
     let stale: Bool
 
-    static let ground = Looks.rgb(0x0C0C0D)
     static let cut = Look(base: Looks.rgb(0x0A0202), glow: Looks.rgb(0xB01A1F), label: Looks.rgb(0xFF8A80), white: Looks.rgb(0xFFE9E6), ring: Looks.rgb(0xE2262B))
     var look: Look { s.k == "cut" ? Self.cut : Looks.named(s.look) }
     var over: Bool { s.k == "fin" || s.k == "cut" }
@@ -25,7 +24,7 @@ struct WorkoutCard: View {
         .padding(.horizontal, 18).padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: 160)
-        .background { CardGlass(look: look, logo: over ? (s.k == "cut" ? "sand-cut" : "sand-done") : nil, rest: s.resting && !stale ? s.start...s.end : nil) }
+        .background { CardGround(look: look, logo: over ? (s.k == "cut" ? "sand-cut" : "sand-done") : nil, rest: s.resting && !stale ? s.start...s.end : nil) }
         .foregroundColor(.white)
     }
 
@@ -41,7 +40,7 @@ struct WorkoutCard: View {
                 Spacer(minLength: 0)
                 CardClock(s: s, stale: stale, side: .leading).font(.system(size: 34, weight: .semibold)).frame(width: 150, alignment: .leading)
                 Text(s.resting ? (stale ? "Ready" : "Rest") : "\(s.done ?? 0) of \(s.of ?? 0) sets").font(.system(size: 13, weight: .medium))
-                    .foregroundColor(s.resting && stale ? look.label : .white.opacity(0.6)).lineLimit(1)
+                    .foregroundColor(s.resting && stale ? look.label : .white.opacity(0.8)).lineLimit(1)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             SetLines(sets: s.sets ?? [], hs: s.hs ?? [], at: s.at, look: look).frame(width: 168, height: 98)
@@ -65,7 +64,7 @@ struct WorkoutCard: View {
             }.font(.system(size: 14)).padding(.top, 4)
             Spacer(minLength: 0)
             Text(s.time ?? "").font(.system(size: 22, weight: .semibold)).monospacedDigit().tracking(-0.4)
-            Text(s.sum ?? "").font(.system(size: 14)).foregroundColor(.white.opacity(0.6)).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 3)
+            Text(s.sum ?? "").font(.system(size: 14)).foregroundColor(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 3)
         }
         // clear of the logo, however long the workout's name is
         .frame(maxWidth: 168, maxHeight: .infinity, alignment: .leading)
@@ -125,41 +124,39 @@ struct SetLines: View {
         } else if k == 1 {
             ZStack {
                 Capsule().fill(hot).frame(width: 12 * near, height: h).blur(radius: 6).opacity(0.8)
-                Capsule().fill(hot.mixed(look.label, 0.2)).frame(width: 2.8, height: h)
+                Capsule().fill(hot.mixed(look.label, 0.38)).frame(width: 2.8, height: h)
             }
-        } else { Capsule().fill(Color.white.opacity(here ? 1 : 0.2)).frame(width: 2.6, height: h) }
+        } else { Capsule().fill(Color.white.opacity(here ? 1 : 0.28)).frame(width: 2.6, height: h) }
     }
 }
 
-/// The glass: near black, a sheen across it, sand so faint it is only felt, and on the last card the logo.
-struct CardGlass: View {
+/// THE SAME GROUND AS THE HOME SCREEN'S WIDGETS, on request ("make the background of the card look like this widget so they all match"): nearly black,
+/// the colour coming up from the foot, on all four cards. It was a dark glass with a sheen, and a rest had a light of its own along the top.
+struct CardGround: View {
     let look: Look
     let logo: String?
     var rest: ClosedRange<Date>? = nil
     var body: some View {
         ZStack(alignment: .trailing) {
-            LinearGradient(stops: [.init(color: Color(white: 0.043), location: 0), .init(color: Color(white: 0.07), location: 0.4), .init(color: Color(white: 0.138), location: 0.64),
-                                   .init(color: Color(white: 0.07), location: 0.85), .init(color: Color(white: 0.045), location: 1)], startPoint: UnitPoint(x: 0, y: 0.32), endPoint: UnitPoint(x: 1, y: 0.68))
+            NightGlow(look: look)
             if let r = rest { RestLight(range: r, look: look) }
-            if logo != nil {
-                RadialGradient(colors: [look.ring.opacity(0.34), look.ring.opacity(0)], center: .center, startRadius: 0, endRadius: 120).frame(width: 260, height: 160)
-            }
-            sand("sand-bed", 360).foregroundColor(.white).opacity(0.5)
             if let l = logo {
-                LinearGradient(colors: [look.label, look.ring, look.ring], startPoint: .topTrailing, endPoint: .bottomLeading).frame(width: 236, height: 160).mask(sand(l + "-a", 236))
-                look.white.frame(width: 236, height: 160).mask(sand(l + "-b", 236))
+                // a shadow for it to stand on, or its foot melts into the light
+                look.base.frame(width: 236, height: 160).mask(sand(l + "-s")).opacity(0.86)
+                LinearGradient(colors: [look.label, look.ring.vivid(1.04, 1.06), look.ring.vivid(1.04, 1.06)], startPoint: .topTrailing, endPoint: .bottomLeading).frame(width: 236, height: 160).mask(sand(l + "-a"))
+                look.white.frame(width: 236, height: 160).mask(sand(l + "-b"))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
         .clipped()
     }
-    func sand(_ n: String, _ w: CGFloat) -> some View {
-        Image(uiImage: UIImage(named: n) ?? UIImage()).renderingMode(.template).resizable().frame(width: w, height: 160)
+    func sand(_ n: String) -> some View {
+        Image(uiImage: UIImage(named: n) ?? UIImage()).renderingMode(.template).resizable().frame(width: 236, height: 160)
     }
 }
 
-/// HOME'S OWN LIGHT WHILE YOU REST, on request ("a slight glow like we have on the top of the home screen ... which kind of moves around"):
-/// it hangs from the top in the app's colour, and as the rest runs a deep one draws back to the left while a paler one comes in from the right.
+/// THE LIGHT MOVES WHILE YOU REST, on request ("a slight glow like we have on the top of the home screen ... which kind of moves around"): along the foot,
+/// where the card has its light, a deep one draws back to the left as a paler one comes in from the right.
 /// iOS runs no animation of an app's on the Lock Screen. What it does keep moving by itself, with the phone locked, is a bar counting down,
 /// so each light is one of those, tall and blurred until nothing of a bar is left. It goes out when the rest is up.
 struct RestLight: View {
@@ -167,15 +164,13 @@ struct RestLight: View {
     let look: Look
     var body: some View {
         GeometryReader { g in
-            ZStack(alignment: .top) {
-                Ellipse().fill(look.ring).frame(width: g.size.width + 80, height: 120).blur(radius: 26).opacity(0.2).offset(y: -62)
-                bar(down: true, look.ring.vivid(1.1, 1), g.size.width + 60).opacity(0.52)
+            ZStack(alignment: .bottom) {
+                bar(down: true, look.ring.vivid(1.1, 1), g.size.width + 60).opacity(0.42)
                 // a paler shade of the same, never the palest: thin over black that is a brown
-                bar(down: false, look.ring.vivid(1.05, 1.1).mixed(look.label, 0.4), g.size.width + 60).scaleEffect(x: -1).opacity(0.42)
+                bar(down: false, look.ring.vivid(1.05, 1.1).mixed(look.label, 0.35), g.size.width + 60).scaleEffect(x: -1).opacity(0.36)
             }
-            .frame(width: g.size.width, height: g.size.height, alignment: .top)
+            .frame(width: g.size.width, height: g.size.height, alignment: .bottom)
         }
-        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.28), .init(color: .black.opacity(0.25), location: 0.58), .init(color: .clear, location: 0.88)], startPoint: .top, endPoint: .bottom))
     }
     /// the empty part of the bar is grey: tinted over, it is nearly nothing
     func bar(down: Bool, _ c: Color, _ w: CGFloat) -> some View {
@@ -223,7 +218,7 @@ struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: LiftRestAttributes.self) { context in
             WorkoutCard(s: context.state, stale: context.isStale)
-                .activityBackgroundTint(WorkoutCard.ground)
+                .activityBackgroundTint(WorkoutCard(s: context.state, stale: false).look.base)
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let s = context.state, card = WorkoutCard(s: s, stale: context.isStale), look = card.look
