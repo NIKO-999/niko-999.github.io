@@ -511,15 +511,16 @@ body:has(.lf-session.is-up) .lf-wkdone { top: calc(var(--safe-t) + 52px); }
 .lf-li.is-off { opacity: .5; }
 .lf-orig-h { color: var(--log-i); }
 .lf-orig b { color: var(--log-i); }
-.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 9.5px; color: var(--quiet); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
-/* THE COACH IS WORDS IN THE APP'S COLOUR and nothing behind them, on request: the bloom was behind it and behind everything else too. A quiet word, then what to lift. With nothing to press it is grey */
-.lf-aim::before { content: 'Coach'; order: -1; font-weight: 450; color: var(--quiet); }
-.lf-aim-t { font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
-.lf-aim:not(.is-info) .lf-aim-t, .lf-rcm-b { padding: 9px 0; color: color-mix(in srgb, var(--log) 78%, #fff); background: none; }
+.lf-aim { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 10.5px; color: var(--quiet); margin: 2px 0 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; }
+/* THE COACH IS WORDS IN THE APP'S COLOUR and nothing behind them, on request: the bloom was behind it and behind everything else too. COACH IS THE LARGER WORD, in the app's colour with a slight glow of its own, and what to lift is the smaller one after it in a lighter shade of it, on request: it was a quiet grey word the same size. The glow is the letters' own, never a patch behind them, and an open exercise lets it out at the side, or it was cut in a straight line down the left of the C. Advice with nothing to press is grey */
+.lf-aim::before, .lf-aim-k { font-size: 1.16em; font-weight: 600; letter-spacing: -.015em; color: color-mix(in srgb, var(--log) 78%, #fff); text-shadow: 0 0 10px color-mix(in srgb, var(--log) 70%, transparent); }
+.lf-aim::before { content: 'Coach'; order: -1; }
+.lf-aim-t { position: relative; top: .08em; font-size: .94em; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.lf-aim:not(.is-info) .lf-aim-t, .lf-rcm-b { padding: 9px 0; color: color-mix(in srgb, var(--log) 78%, #fff); background: none; } .lf-aim:not(.is-info) .lf-aim-t { color: color-mix(in srgb, var(--log) 42%, #fff); }
 .lf-aim.is-stall::before { display: none; }
 .lf-aim.is-info { cursor: default; } .lf-aim.is-info .lf-aim-t { color: var(--dim); font-weight: 500; }
-/* A STALLED LIFT is a tag and the figure, never a sentence: the tag says what, the figure says what to do. Neutral, because a stall is not a failure. */
-.lf-aim-k { font-style: normal; font-weight: 450; color: var(--quiet); }
+/* A STALLED LIFT is a tag and the figure, never a sentence: the tag says what, the figure says what to do. It stands where Coach does and is lit the same, never red, because a stall is not a failure. */
+.lf-aim-k { font-style: normal; }
 .lf-ss-rest.is-ready { color: var(--good); }
 
 /* ── the day: steps, food, water ── */
@@ -3834,7 +3835,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 25px; line-height: 1.12; padding-bottom: 2px; font-weight: 650; letter-spacing: -.042em; } .lf-session .lf-ex:not(.is-fold) .lf-ex-hd { align-items: flex-start; } .lf-session .lf-ex:not(.is-fold) .lf-tg { margin: 2px 0 8px; font-size: 12px; }
 @media (max-width: 359px) { .lf-session .lf-ex:not(.is-fold) .lf-ex-hd button.lf-ex-n { font-size: 22px; line-height: 1.14; } } /* two lines hold the longest name there is */
 /* A SIZE DOWN, on request ("not like it feels so zoomed in"): the name, the two lines under it, the row of adds and the rest clock. The press on each is as big as it was, and the figures you type stay over 16, or an iPhone zooms in on them */
-.lf-session .lf-ex:not(.is-fold) .lf-aim { min-height: 40px; margin: -8px 0 0; font-size: 12px; }
+.lf-session .lf-ex:not(.is-fold) .lf-aim { min-height: 40px; margin: -8px 0 0; font-size: 12px; } .lf-session .lf-ex:not(.is-fold):not(.is-lift) { overflow-x: visible; overflow-y: clip; }
 .lf-session .lf-frlive { padding: 0 4px; border-radius: 0; background: none; border-top: 1px solid var(--line); }
 #frOff .lf-field { padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
 .lf-session .lf-ex.is-fold { min-height: 50px; } .lf-session .lf-ex.is-fold .lf-ex-hd button.lf-ex-n { font-size: 14.5px; font-weight: 450; min-height: 42px; display: flex; align-items: center; } .lf-session .lf-more { background: color-mix(in srgb, var(--ink) 9%, transparent); }
