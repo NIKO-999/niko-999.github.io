@@ -40,7 +40,9 @@ xcrun simctl boot "$D" || true; xcrun simctl bootstatus "$D" -b >/dev/null
 cd ios/App; DD="$(mktemp -d)"
 if [ -n "$TRY_SCENE" ]; then cp "$TRY_SCENE" App/SceneDelegate.swift; fi
 # the version goes in here, as the TestFlight build does it: without it the app says 1.0, and Solva shows nothing but its Update screen
-build() { xcodebuild build -workspace App.xcworkspace -scheme App -configuration Release -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= MARKETING_VERSION=$V CURRENT_PROJECT_VERSION=99999 > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | sort -u | head -40; tail -40 "$DD/build.log"; exit 1; }; }
+# a system fetched a minute ago is one Xcode has not heard of yet ("Unable to find a device matching"), so for that phone the app is made for any simulated iPhone and put on it below
+FOR=(-destination "id=$D"); if [ -n "$IOS" ]; then FOR=(-destination "generic/platform=iOS Simulator" ARCHS=arm64); fi
+build() { xcodebuild build -workspace App.xcworkspace -scheme App -configuration Release "${FOR[@]}" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= MARKETING_VERSION=$V CURRENT_PROJECT_VERSION=99999 > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | sort -u | head -40; tail -40 "$DD/build.log"; exit 1; }; }
 build
 echo "--- what Xcode would rather we changed"; grep -E "warning:" "$DD/build.log" | grep -v "/Pods/\|node_modules" | sed 's/.*warning:/warning:/' | sort | uniq -c | sort -rn | head -20 || true
 A=$(ls -d "$DD"/Build/Products/Release-iphonesimulator/App.app); /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :DTSDKName" -c "Print :MinimumOSVersion" -c "Print :UIApplicationSceneManifest" "$A/Info.plist" || true
