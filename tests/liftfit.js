@@ -2733,7 +2733,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await o.c.close();
   }
 
-  /* ── THE MONTH IS ONE CARD: the streak, the totals, the days, and a foot with the key, the rest days and the freezes ── */
+  /* ── THE MONTH IS ONE CARD: the days, then the weeks in a row with the freezes at their end ── */
   {
     const sets = (n) => Array.from({ length: n }, () => ({ w: 60, r: 8 }));
     const mkd = (d, i) => { const s0 = new Date(2026, 11, d, 9).getTime(); return { id: 'm' + i, d: '2026-12-' + String(d).padStart(2, '0'), s: s0, e: s0 + 50 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: sets(12) }, { id: 'ohp', n: 'Overhead press', sets: sets(11) }] }; };
@@ -2745,20 +2745,20 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const m = await pm.evaluate(() => {
         const R = (e) => e.getBoundingClientRect(), cal = document.querySelector('#lfCal'), card = cal.querySelector(':scope > .lf-card'), k = R(card);
         const inside = [...card.querySelectorAll('*')].filter((e) => !e.matches('canvas, .lf-cb b') /* the bloom behind a day fades out past it */ && R(e).width && (R(e).right > k.right + 0.5 || R(e).left < k.left - 0.5)).length;
-        const grid = card.querySelector('#lfMonth'), foot = card.querySelector('.lf-calf'), sk = card.querySelector('#lfSk');
+        const grid = card.querySelector('#lfMonth'), fzb = card.querySelector('.lf-calz'), sk = card.querySelector('#lfSk');
         return {
           cards: cal.querySelectorAll(':scope > .lf-card').length, after: [...cal.children].filter((e) => R(e).top > k.bottom - 1).length,
-          inside, order: R(cal.querySelector('.lf-calnav b')).bottom <= R(card.querySelector('.lf-dows')).top && R(card.querySelector('.lf-dows')).bottom <= R(grid).top && R(grid).bottom <= R(foot).top && R(foot).bottom <= R(sk).top + 1,
-          tot: /\d (workouts|sets)|\dk? ?kg/.test(cal.textContent), key: foot.querySelector('#lfRdCount').textContent.replace(/\s+/g, ' ').trim(),
+          inside, order: R(cal.querySelector('.lf-calnav b')).bottom <= R(card.querySelector('.lf-dows')).top && R(card.querySelector('.lf-dows')).bottom <= R(grid).top && R(grid).bottom <= R(sk).top + 1,
+          tot: /\d (workouts|sets)|\dk? ?kg/.test(cal.textContent), rest: /rest day|freezes? ready/i.test(cal.innerText),
           dots: card.querySelectorAll('.lf-cell.is-on .lf-dots i').length, tile: cal.querySelectorAll('.lf-sum, .lf-sf-row, #lfSkR').length,
-          fz: !!foot.querySelector('button.lf-calz svg'), hit: R(foot.querySelector('.lf-calz')).height,
+          fz: !!fzb.querySelector('svg') && fzb.closest('#lfSk') === sk, hit: Math.min(R(fzb).height, R(fzb).width), clear: R(fzb).left - Math.max(...[...sk.querySelectorAll('.lf-sk-w i')].map((e) => R(e).right)),
         };
       });
       ok('at ' + w + 'px the month is one card with nothing under it, and nothing in it runs past its edge', m.cards === 1 && m.after === 0 && m.inside === 0 && m.tile === 0, m);
-      ok('at ' + w + 'px the card reads the month, its days, the foot, then the streak, in that order', m.order, m);
-      ok('at ' + w + 'px nothing is counted under the name of the month, the key is in the foot with the rest days counted, and a trained day has no dot under it', !m.tot && /^Workout\s*2 rest days$/.test(m.key) && m.dots === 0, m);
+      ok('at ' + w + 'px the card reads the month, its days, then the weeks in a row, in that order', m.order, m);
+      ok('at ' + w + 'px nothing is counted under the name of the month, no words for rest days or freezes, and the freezes end the weeks in a row, clear of them and 44 across', !m.tot && !m.rest && m.fz && m.hit >= 44 && m.clear >= 0 && m.dots === 0, m);
       await pm.click('.lf-calz'); await settle(pm);
-      ok('at ' + w + 'px the freeze count in the foot opens the freezes sheet', await pm.locator('#lfSfBody').count() === 1 || await pm.locator('.lf-sf-d').count() > 0);
+      ok('at ' + w + 'px the freeze count opens the freezes sheet', await pm.locator('#lfSfBody').count() === 1 || await pm.locator('.lf-sf-d').count() > 0);
       await om.c.close();
     }
   }

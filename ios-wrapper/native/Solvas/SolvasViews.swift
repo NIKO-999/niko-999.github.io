@@ -89,7 +89,27 @@ struct SvPage: View {
     }
 }
 
-/// The week as seven leaves: green for a day trained, faint for the rest, a snowflake on a frozen one.
+/// A streak freeze: six points of light round a white one, the same as the app's own (`FZ_ICE` in lift/index.html).
+struct FreezeMark: View {
+    var color: Color
+    var core: Color = .white
+    var size: CGFloat = 14
+
+    var body: some View {
+        ZStack {
+            Circle().fill(color.opacity(0.3)).frame(width: size * 0.46, height: size * 0.46)
+            ForEach(0..<6, id: \.self) { i in
+                Circle().fill(color).frame(width: size * 0.16, height: size * 0.16)
+                    .offset(y: -size * 0.36)
+                    .rotationEffect(.degrees(Double(i) * 60))
+            }
+            Circle().fill(core).frame(width: size * 0.25, height: size * 0.25)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// The week as seven leaves: green for a day trained, faint for the rest, six points of light on a frozen one.
 struct SvWeek: View {
     let days: [Int]
     let dark: Bool
@@ -104,7 +124,7 @@ struct SvWeek: View {
                 VStack(spacing: 1) {
                     ZStack {
                         SvPicture(scene: SolvasArt.leafScene(on: st == 1, i: i, dark: dark), fill: false)
-                        if st == 3 { Image(systemName: "snowflake").font(.system(size: size * 0.36, weight: .bold)).foregroundColor(p.water) }
+                        if st == 3 { FreezeMark(color: p.water, core: dark ? .white : p.water, size: size * 0.42) }
                     }
                     .frame(width: size, height: size)
                     if letters { Text(String(Array("MTWTFSS")[i])).font(.solvas(10, .medium)).foregroundColor(p.dim) }
