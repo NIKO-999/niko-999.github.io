@@ -52,6 +52,6 @@ if __name__=='__main__':
         if a is None: continue
         g=grade(a,seed=f,grain=0,raw=True)
         if t>=LOOP-1e-6: k=ss(LOOP,T-.02,t); g=g*k; o=end(np.zeros_like(g),t)*(1-k); g=1-(1-g)*(1-o)      # the first close-up comes up as the name goes
-        else: g=end(g,t)
+        else: g=end(g*(1-ss(LOOP-.8,LOOP-.03,t)),t)      # the last sparks go before the close-up comes, never in one frame
         Image.fromarray(finish(g,f,.005)).save(p,quality=98,subsampling=0)
     print('ok')
