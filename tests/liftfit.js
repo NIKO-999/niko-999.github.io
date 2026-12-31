@@ -1356,8 +1356,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const o = await open({ wo, goal: 3 }, '2026-11-01T10:00:00');
     const p = o.page;
     await p.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
-    const cvs = '#lfMonthSum canvas';
-    ok('it opens on its own on the first, as a canvas story of 1080 by 1920: the opener, the calendar, the numbers, the climb, the weeks, when you train and the close', await p.evaluate((s) => { const c = document.querySelector(s); return !!c && c.width === 1080 && c.height === 1920 && c.dataset.plan === 'open,cal,track,prog,wk,tm,end'; }, cvs));
+    const cvs = '#lfMonthSum .lf-mw-st';
+    ok('it opens on its own on the first, the whole screen: the opener, the calendar, the numbers, the climb, the weeks, when you train and the close', await p.evaluate((s) => { const c = document.querySelector(s), r = c && c.closest('.lf-sheet').getBoundingClientRect(); return !!c && r.width === innerWidth && r.height === innerHeight && !!c.closest('.lf-sheet').querySelector('.lf-pgsky') && c.dataset.plan === 'open,cal,track,prog,wk,tm,end'; }, cvs));
     ok('it is read out as words too: the days, the average, what went up', await p.evaluate(() => { const t = document.querySelector('#lfMonthSum .lf-mw-sr').textContent; return /October recap/.test(t) && /17 of 31 days/.test(t) && /Average session 60 minutes/.test(t) && /Up most on .*bench press/i.test(t); }));
     ok('and the count under the title is the days that lit', await p.evaluate(() => /17/.test(document.querySelector('#lfMonthSum .lf-mw-sr').textContent)));
     const idx = () => p.evaluate((s) => +document.querySelector(s).dataset.slide, cvs);
@@ -1375,7 +1375,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and a press on the left goes back', i2 <= i1 && i2 >= i1 - 2, { i1, i2 });
     await p.waitForTimeout(6600);
     ok('left alone it plays on by itself', await idx() >= 1, await idx());
-    await p.click('#lfMoShare'); await settle(p);
+    /* EVERY CARD SAYS THE SAME AS THE WORDS READ OUT, and none of it runs off the side or under the foot */
+    ok('before the last card there is only the month: no button is there to be pressed', await p.evaluate(() => document.querySelector('.lf-sheet.lf-wrap').classList.contains('is-last') || getComputedStyle(document.querySelector('#lfMoShare').parentNode).visibility === 'hidden'));
+    const cards = await p.evaluate(async () => { const st = document.querySelector('#lfMonthSum .lf-mw-st'), n = +st.dataset.slides, tap = (x) => { const r = st.getBoundingClientRect(); st.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width * x, clientY: r.top + 40 })); }, out = [];
+      for (let i = 0; i < n; i++) tap(.1); for (let i = 0; i < n; i++) { if (i) tap(.8); await new Promise((r) => setTimeout(r, 560)); const c = st.querySelector('.lf-moc:not(.is-gone)'), R = st.getBoundingClientRect(), bad = [...c.querySelectorAll('h3,p,b,i,u,em')].filter((e) => { const r = e.getBoundingClientRect(); return e.textContent && r.width && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > R.bottom + 4); }).map((e) => e.textContent.slice(0, 20)); out.push({ k: c.dataset.k, t: c.innerText.replace(/\s+/g, ' ').slice(0, 160), on: c.querySelectorAll('.is-on').length, pts: c.querySelectorAll('.lf-mot > i').length, steps: c.querySelectorAll('.lf-sol-b:not(.is-line)').length, bad }); } return out; });
+    const cd = (k) => cards.find((q) => q.k === k) || {};
+    ok('the calendar lights the days you trained, the weeks stand up, and when you train has a point for each workout', cards.length === 7 && cd('cal').on === 17 && cd('wk').on === 5 && cd('tm').pts === 17 && cd('prog').steps > 1 && /You got stronger/.test(cd('prog').t) && /Every week|That was|See you in/.test(cd('end').t), cards);
+    ok('and nothing on any card runs off it', cards.every((q) => !q.bad.length), cards.filter((q) => q.bad.length));
+    await p.waitForTimeout(1300); await p.click('#lfMoShare'); await settle(p);
     ok('Share photo opens the same looks for the month', await p.locator('.lf-ph-g button').count() === 14 && await p.locator('#lfPhShare').count() === 1);
     await p.keyboard.press('Escape'); await settle(p);
     await p.click('#lfMoDone'); await settle(p);
@@ -1386,22 +1393,22 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const mk = (cdm) => [1, 8, 15, 22].map((n, i) => ({ id: 'c' + i, d: '2026-10-' + String(n).padStart(2, '0'), s: new Date(2026, 9, n, 18).getTime(), e: new Date(2026, 9, n, 19).getTime(), n: 'Push', cd: cdm ? { k: i % 2 ? 'run' : 'bike', m: cdm } : undefined, x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60 + i * 5, r: 8 }] }] }));
     let o = await open({ goal: 3, wo: mk(45) }, '2026-11-01T10:00:00');
     await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
-    ok('a month with a good amount of cardio gets a scene of its own, and it is read out', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum canvas'); return c && +c.dataset.slides === 8 && /cd/.test(c.dataset.plan) && /Cardio: 180 minutes over 4 sessions/.test(document.querySelector('.lf-mw-sr').textContent); }));
+    ok('a month with a good amount of cardio gets a scene of its own, and it is read out', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum .lf-mw-st'); return c && +c.dataset.slides === 8 && /cd/.test(c.dataset.plan) && /Cardio: 180 minutes over 4 sessions/.test(document.querySelector('.lf-mw-sr').textContent); }));
     await o.c.close();
     o = await open({ goal: 3, wo: mk(30) }, '2026-11-01T10:00:00');
     await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
-    ok('a modest amount of cardio is not enough for a scene: two hours over four sessions is skipped', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum canvas'); return c && +c.dataset.slides === 7 && !/cd/.test(c.dataset.plan) && !/Cardio:/.test(document.querySelector('.lf-mw-sr').textContent); }));
+    ok('a modest amount of cardio is not enough for a scene: two hours over four sessions is skipped', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum .lf-mw-st'); return c && +c.dataset.slides === 7 && !/cd/.test(c.dataset.plan) && !/Cardio:/.test(document.querySelector('.lf-mw-sr').textContent); }));
     await o.c.close();
     o = await open({ goal: 3, wo: mk(0) }, '2026-11-01T10:00:00');
     await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
-    ok('no cardio at all: no scene and no mention of it', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum canvas'); return c && +c.dataset.slides === 7 && !/ardio/.test(document.querySelector('.lf-mw-sr').textContent); }));
+    ok('no cardio at all: no scene and no mention of it', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum .lf-mw-st'); return c && +c.dataset.slides === 7 && !/ardio/.test(document.querySelector('.lf-mw-sr').textContent); }));
     await o.c.close();
   }
   {
     const s = new Date(2026, 9, 6, 18).getTime();
     const o = await open({ goal: 3, wo: [{ id: 'a', d: '2026-10-06', s: 0, e: 0, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }, { id: 'b', d: '2026-10-13', s: 0, e: 0, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }] }, '2026-11-01T10:00:00');
     await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
-    ok('a month with no times and nothing that went up says nothing about them, and the climb falls back to the weeks of volume', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum canvas'); return c && /prog/.test(c.dataset.plan) && !/Average session/.test(document.querySelector('.lf-mw-sr').textContent) && !/Up most/.test(document.querySelector('.lf-mw-sr').textContent); }));
+    ok('a month with no times and nothing that went up says nothing about them, and the climb falls back to the weeks of volume', await o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum .lf-mw-st'); return c && /prog/.test(c.dataset.plan) && !/Average session/.test(document.querySelector('.lf-mw-sr').textContent) && !/Up most/.test(document.querySelector('.lf-mw-sr').textContent); }));
     await o.c.close();
   }
   {
@@ -1418,7 +1425,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const o = await open({ goal: 3, wo }, '2026-11-01T10:00:00', { reducedMotion: 'reduce' });
     await o.page.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {});
     await o.page.waitForTimeout(2500);
-    const idx = () => o.page.evaluate(() => +document.querySelector('#lfMonthSum canvas').dataset.slide);
+    const idx = () => o.page.evaluate(() => +document.querySelector('#lfMonthSum .lf-mw-st').dataset.slide);
     ok('with reduced motion it does not play on by itself: it waits on the first card', await idx() === 0);
     const r = await o.page.locator('#lfMonthSum .lf-mw-st').boundingBox();
     await o.page.mouse.click(r.x + r.width * 0.8, r.y + r.height / 2); await o.page.waitForTimeout(150);
@@ -1476,15 +1483,6 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         ok('and the look you picked is picked next time', await p.locator('.lf-ph-g [aria-pressed="true"]').getAttribute('data-n') === 'Cards');
       }
       await c.close();
-    }
-    {
-      const days = [1, 5, 8, 12, 15, 19, 22, 26], wo = days.map((n, i) => { const s = new Date(2026, 9, n, 18).getTime(); return { id: 'w' + i, d: '2026-10-' + String(n).padStart(2, '0'), s, e: s + 36e5, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60 + i * 2, r: 8 }] }] }; });
-      const o = await open({ wo, goal: 2 }, '2026-11-01T10:00:00'), p = o.page;
-      await p.waitForSelector('#lfMonthSum', { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(900);
-      const at = () => p.evaluate(() => { const d = document.querySelector('#lfMonthSum canvas').getContext('2d').getImageData(20, 20, 1, 1).data; return d[0]; });
-      const a = await at(); await p.click('#lfMonthSum [data-m="light"]'); await p.waitForTimeout(200); const z = await at();
-      ok('the month recap plays light or dark, and changes as it plays', a < 30 && z > 240, { a, z });
-      await o.c.close();
     }
   }
 

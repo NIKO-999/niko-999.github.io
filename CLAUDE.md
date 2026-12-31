@@ -615,7 +615,11 @@ Single-file apps that share a design system:
   is laid out as the stickers are, small pictures five to a line, on request, and the look
   is remembered (`lift.photo.v1`). Before that: icons sliding in, a press like a rep,
   "+1,400" flying into the total, tiles from the accent to silver, all turned down.
-  THE MONTH STILL PLAYS IN THE APP (`lfWrapDraw`, `lfShPen`): that is a recap, not a share.
+  THE MONTH STILL PLAYS IN THE APP (`lfMonthSheet`, `lfMoCard`): that is a recap, not a share. IT IS THE APP'S OWN PAGE, on request ("Monthly recap needs to
+  be changed to the theme"), where it was a grey card with rings, flat bars and a pen of its own: the whole screen, the moving light hung another way for each
+  card (`LF_MOZ`) and gliding there, one number in sand that melts into the next one's, points of light for the days, a lift's steps, standing lines for the
+  weeks, a point for every time you started, and the month's own medal turning at the end if it was won. It plays by itself, a press goes on or back, a finger
+  held on it holds it, and Share photo and Done are on the last card only.
   THE ACCENT HAS TO BE EARNED, on request: on the words it is the kg and a record,
   never a name or an hour. A glow on names, rings, stars and rows was "way too much".
   ITS SITE IS GLOW (`solva/index.html` with `site.js`, `site.css`, `data.js`, `words.js`,
@@ -639,8 +643,7 @@ Single-file apps that share a design system:
   Solva sliding out. It opens in ember, on request, as the app does. On a phone it has a
   top speed, on request (`CAP` in `kit.js`, two and a half screens a second). `stage.js` holds the scenes and `world.html` this
   page's words and moves; `star.js` the 3D phone and star, `world.js` and `arcs.js` the
-  Earth. `recap.js` is the app's own month, made by `tools/site/recap.py`, so a change to
-  `lfWrapDraw` or `lfShPen` means running that again; there the name sits in the corner from
+  Earth. `recap.js` is the month the app had until the end of 2026 (`tools/site/recap.py` reads it from the commit it was last in); there the name sits in the corner from
   the start, on request, because it is too small for its entrance. With no 3D the page still
   runs. Privacy and Credits stay at its foot: two licences ask for it. `colour.html` was the
   site before and nothing links to it; `tools/instagram` still films from it. What follows
@@ -659,7 +662,7 @@ Single-file apps that share a design system:
   "Guesswork, gone." The scene after the split is the month, wrapped (`story.js`), chosen after
   a calendar and then progressive overload were both turned down: four pages of
   the app's own month story, drawn by a copy of its pen (`lfWrapDraw`,
-  `lfShPen`, `lfBali.page`), so a change to that drawing is made in both. Its
+  `lfShPen`, `lfBali.page`), which the app itself no longer has. Its
   calendar page and its strength graph are left out on purpose. No scene
   has a speed limit on `site.html` and `colour.html`: one was built on request and taken out on request, with
   the sections cut by about 40%, so a swipe goes straight through.

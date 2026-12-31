@@ -1,7 +1,9 @@
 # the month's recap for the site, made out of the app's own drawing code so the two are one drawing
 import os,re
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..')
-L=open(os.path.join(ROOT,'lift/index.html')).read().split('\n')
+import subprocess
+# the app's month is drawn another way since (lfMonthSheet), so the one the site copied is read from where it last was
+L=subprocess.run(['git','-C',ROOT,'show','216081c5:lift/index.html'],capture_output=True,text=True,check=True).stdout.split('\n')
 def fn(n):
     i=next(k for k,l in enumerate(L) if l.startswith('function %s('%n));o=[L[i]]
     if not(L[i].rstrip().endswith('}') and L[i].count('{')==L[i].count('}')):

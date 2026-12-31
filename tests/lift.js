@@ -2229,10 +2229,10 @@ const freeze = (at) => `(() => {
     await o.page.click('#lfLastMonth'); await settle(o.page);
     ok('and pressing it plays it, with the weeks on goal and the best week', await o.page.locator('#lfMonthSum').count() === 1 && /4 of 5 weeks on goal|weeks on goal/.test(await o.page.textContent('#lfMonthSum')) && /Best week/.test(await o.page.textContent('#lfMonthSum')));
     /* IT ENDS ON ITS LAST CARD: it used to fade to an empty one and stay there */
-    const lit = () => o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum canvas'), q = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < q.length; i += 40) if (q[i] > 150) k++; return k; });
-    const nS = +await o.page.getAttribute('#lfMonthSum canvas', 'data-slides'); for (let i = 1; i < nS; i++) await o.page.evaluate(() => { const c = document.querySelector('.lf-mw-st'), r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.right - 20, clientY: r.top + 100 })); });
+    const lit = () => o.page.evaluate(() => { const c = document.querySelector('#lfMonthSum .lf-mw-st'), q = [...c.querySelectorAll('.lf-moc:not(.is-gone)')], b = document.querySelector('#lfMoDone'); return { last: +c.dataset.slide === +c.dataset.slides - 1, n: q.length, t: q.length ? q[0].querySelector('h3').textContent : '', o: q.length ? +getComputedStyle(q[0].querySelector('h3')).opacity : 0, done: getComputedStyle(b.parentNode).visibility + ' ' + getComputedStyle(b.parentNode).opacity }; });
+    const nS = +await o.page.getAttribute('#lfMonthSum .lf-mw-st', 'data-slides'); for (let i = 1; i < nS; i++) await o.page.evaluate(() => { const c = document.querySelector('.lf-mw-st'), r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.right - 20, clientY: r.top + 100 })); });
     /* long enough for the card before it to have gone, where one of the presses was not taken: read at 2.6 seconds, that one was measured in its place */ await o.page.waitForTimeout(6000); const mid = await lit(); await o.page.waitForTimeout(3500); const end = await lit();
-    ok('the month stops on its last card and stays there, never an empty one', mid > 200 && end >= mid * .9, { mid, end });
+    ok('the month stops on its last card and stays there, never an empty one', mid.last && end.last && end.n === 1 && end.o === 1 && end.t === mid.t && /That was October|See you in/.test(end.t) && end.done === 'visible 1', { mid, end });
     await o.c.close();
     o = await ctx({ unit: 'kg', goal: 1, wo: [W('t1', '2026-10-30', '07')] }, '2026-10-30T18:00:00');
     await o.page.click('.lf-bar [data-v="lib"]'); await settle(o.page);
@@ -2243,10 +2243,9 @@ const freeze = (at) => `(() => {
     await top(o.page).locator('#lfFinShare').click(); await settle(o.page); await top(o.page).locator('#lfShPh').click(); await settle(o.page);
     ok('and the photo is made at story size', await o.page.evaluate(() => window.lfCardLast.w === 1080 && window.lfCardLast.h === 1920));
     await o.c.close();
-    /* the accent has to be earned: on the month that plays, the only glow is a faint one behind the kg */
-    { const mon = src2.slice(src2.indexOf('function lfWrapDraw'), src2.indexOf('function lfWrapText'));
-      ok('on the month only the weight glows, faintly', [...new Set([...mon.matchAll(/o\.glow\('([\w-]+)/g)].map((m) => m[1]))].join() === 'm-up' && /\* \(P\.dark \? \.16 : \.1\)/.test(src2));
-      ok('and it opens on the real app icon', /o\.head\(/.test(mon) && /ic = lfAppIcon\(\)/.test(src2) && /i\.src = 'icons\/' \+ k \+ '\.png'/.test(src2)); }
+    /* THE MONTH IS IN THE APP'S OWN LANGUAGE, on request ("Monthly recap needs to be changed to the theme"): its light, its sand, its points and steps, and no pen, ring or card of its own */
+    { const mon = src2.slice(src2.indexOf('var LF_MOZ'), src2.indexOf('/* THIS MONTH SO FAR'));
+      ok('the month is made of what the app is made of: the light on every page, sand, a lift’s steps', /page: 2/.test(mon) && /lfBrPage\.aim\(LF_MOZ\[k\]\)/.test(mon) && /lfSand\.fig/.test(mon) && /lf-sol-b/.test(mon) && !/getContext|\.arc\(/.test(mon) && !/lfShPen|lfWrapDraw/.test(src2)); }
     ok('the card carries no footer line', !/Logged in Solva/.test(src2));
     ok('a shared workout is made from its sets, with the weights on it', /function lfCardWorkout/.test(src2) && /navigator\.canShare\(\{ files: \[f\] \}\)/.test(src2) && /fmtWS\(q\.w\)/.test(src2));
   }
