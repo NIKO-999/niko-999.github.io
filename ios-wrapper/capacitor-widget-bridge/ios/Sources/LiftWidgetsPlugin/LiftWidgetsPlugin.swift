@@ -563,6 +563,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let content = ActivityContent(state: s, staleDate: rest ? s.end : nil), before = liveLast
             liveLast = Task {
                 await before?.value
+                var ok = true
                 // one that is over is still in the list for as long as it can be seen
                 let all = Activity<LiftRestAttributes>.activities, up = all.filter { $0.activityState == .active || $0.activityState == .stale }
                 if k == "set" {
@@ -571,7 +572,8 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                         for b in up.dropFirst() { await b.end(nil, dismissalPolicy: .immediate) }
                     } else if ActivityAuthorizationInfo().areActivitiesEnabled {
                         // only an app that is open may put one up; from the Watch with the phone away it waits for the app to be opened
-                        _ = try? Activity.request(attributes: LiftRestAttributes(title: "Workout", accent: ""), content: content, pushType: nil)
+                        // iOS also turns it away while one of its own boxes is over the app. The page is told, and asks again
+                        ok = (try? Activity.request(attributes: LiftRestAttributes(title: "Workout", accent: ""), content: content, pushType: nil)) != nil
                         for b in all { await b.end(nil, dismissalPolicy: .immediate) }
                     }
                 } else if k == "fin" || k == "cut" {
@@ -579,7 +581,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 } else {
                     for a in up { await a.end(nil, dismissalPolicy: .immediate) }
                 }
-                call.resolve()
+                call.resolve(["up": ok])
             }
             return
         }

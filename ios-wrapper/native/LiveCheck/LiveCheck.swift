@@ -11,7 +11,9 @@ final class LiveCheck: XCTestCase {
     func demo(_ n: String) {
         app.activate()
         let b = app.webViews.buttons["Demo " + n].firstMatch
-        XCTAssertTrue(b.waitForExistence(timeout: 60), "no Demo " + n); sleep(1); b.tap(); sleep(3); shot(n + "-app")
+        XCTAssertTrue(b.waitForExistence(timeout: 60), "no Demo " + n); sleep(1); b.tap(); sleep(4); shot(n + "-app")
+        // the first set of all brings up Apple's box about notifications, and the card has to come up once it has been answered
+        let a = phone.alerts.buttons["Allow"].firstMatch; if a.exists { a.tap(); sleep(8) }
         let lock = NSSelectorFromString("pressLockButton")
         XCUIDevice.shared.perform(lock); sleep(3); shot(n + "-dim"); XCUIDevice.shared.perform(lock); sleep(3)
         for t in ["Allow", "Always Allow"] { let a = phone.buttons[t].firstMatch; if a.exists && a.isHittable { shot(n + "-asks"); a.tap(); sleep(2) } }

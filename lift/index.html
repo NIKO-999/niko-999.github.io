@@ -5501,7 +5501,7 @@ function lfWatchMsg(m) {
 function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); lfLiveSoon(); }
 /* ── THE WORKOUT ON THE LOCK SCREEN, on request, off a recording of another app's: one card from the first set to the last, in place of the rest timer alone. The exercise, with no next one named, on request, since everybody trains in their own order; a bar a set (a lighter tint of the app colour, a record the bright one that glows), the rest or the time you have been going, and at the end "Finished." or "Cut short." with the logo in sand, in your colour or in red and blowing away. Worded here, drawn by ios-wrapper/native/LiftWidgets/WorkoutCard.swift, sent nowhere.
    It goes a moment after the last change and only when it says something new. The phone may be locked within a second of a tick, and a page that is hidden is stopped, so what is waiting goes at once then. */
-var lfLiveT = 0, lfLiveSig = '', lfLiveFin = null;
+var lfLiveT = 0, lfLiveSig = '', lfLiveFin = null, lfLiveNo = 0;
 function lfLiveNow() {
   if (!act) return lfLiveFin || { k: '' };
   if (!act.x.length) return { k: '' };
@@ -5524,12 +5524,13 @@ function lfLiveSend() {
   try {
     if (act) lfLiveFin = null; var o = lfLiveNow(); if (o.k) o.look = lfBali.on ? 'solvas' : lfSknKey(); if (o.at === null) delete o.at;
     var j = JSON.stringify(o); if (j === lfLiveSig) return; lfLiveSig = j;
-    var p = LF_WGT.live(o); if (p && p.catch) p.catch(function () {});
+    /* turned away, as it is while one of Apple's own boxes is over the app: a new workout asks to send notifications just as its first set goes in. Asked again in a few seconds, a dozen times at most */
+    var p = LF_WGT.live(o); if (p && p.then) p.then(function (r) { if (!r || r.up !== false) { lfLiveNo = 0; return; } if (act && ++lfLiveNo <= 12) { lfLiveSig = ''; setTimeout(lfLiveSoon, 4000); } }, function () {});
   } catch (e) {}
 }
 function lfLiveSoon() { if (LF_WGT && !lfLiveT) lfLiveT = setTimeout(lfLiveSend, 350); }
 /* back in the app: a card that could not be put up while the phone was away, or was swiped off, comes back with the next look at the app */
-document.addEventListener('visibilitychange', function () { if (document.hidden) { if (lfLiveT) lfLiveSend(); } else if (act) { lfLiveSig = ''; lfLiveSoon(); } });
+document.addEventListener('visibilitychange', function () { if (document.hidden) { if (lfLiveT) lfLiveSend(); } else if (act) { lfLiveSig = ''; lfLiveNo = 0; lfLiveSoon(); } });
 setTimeout(lfLiveSoon, 1800);
 function lfSaveAct() {
   /* THE LAST TICK IS KEPT ON THE WORKOUT: every set ticked or un-ticked goes through here, so the count of ticked sets changing IS a tick. It is what a forgotten workout is finished at. */
