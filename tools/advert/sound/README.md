@@ -1,18 +1,16 @@
 # The scores
 
-Asked for on 31 December 2026: "We need to create more cinematic sounds because we keep using the same one in every single video." Every film before it had a low D, deep hits a few seconds apart and one big one.
+Asked for on 31 December 2026: "We need to create more cinematic sounds because we keep using the same one in every single video." Five were made with recorded instruments (piano, a clock and strings, hand drums, a choir, a synth) and turned down: "those musics sound bad they need to be like the one we have originally". They are in this folder's history.
 
-    apt-get install fluidsynth musescore-general-soundfont-lossless
-    python scores.py NAME ../widgets/cues.json out.wav
+So a new score is THE FIRST ADVERT'S OWN SOUND: its deep note, soft dark strings, big soft drum, sand, wind, glass and the breath of quiet before the icon, with the same mix. Only the notes change, where they go, and what they come home to.
+
+    python deep.py NAME ../widgets/cues.json out.wav
 
 | NAME | What it is |
 |---|---|
-| `piano` | First Light. A piano alone, then a cello, then everybody. E flat. No drum until the icon |
-| `clock` | Running Out. A clock and strings that never stop, a row of the orchestra more at each cue. C minor, home in C major |
-| `drums` | The Pack. Hand drums in a big room and low brass. E minor, the heaviest |
-| `choir` | Cathedral. An organ going round in threes, voices, one bell on each cue. G minor, up into B flat |
-| `night` | Night Drive. No orchestra: synth bass, a plucked line, a kick. F sharp minor, up into A |
+| `first` | The first advert's own |
+| `tide` | Hangs on C, dark, and the icon lifts it to F |
+| `road` | The deep note walks: A, F, C, G, F, home to C |
+| `heart` | E, with a soft heartbeat that quickens and one line of strings climbing a step at every hit |
 
-- **For another film** write its `cues.json`: how long it is (`T`), five moments (`hits`), the icon (`big`), the fade (`out`) and what the film itself makes a noise with (`sfx`: flame, tap, air, sand). The music is laid round those, bars counted back from the icon, and bent by a few per cent at most so every moment falls on a beat.
-- **A new film does not take the last one's score.**
-- `band.py` is the instruments. The recorded ones are the MuseScore General sounds, whose licence (MIT, some of it public domain) lets a recording made with them go in an advert. Nobody here can hear it, so each instrument is set to a measured loudness.
+For another film write its `cues.json`: how long (`T`), five moments (`hits`), the icon (`big`), and what the film makes a noise with (`sfx`: tap, air). The hits, the strings and the wind move to fit.

@@ -38,7 +38,7 @@ A new one keeps this shape, this pace and this ending, with its own idea for the
 - **The phone is the gold standard one** (`docs/IPHONE-GOLD-STANDARD.md`), on an angle.
 - **The screens are the real app** over a made-up record. The workout is Strength & Conditioning, written whole, and no friend is called Maya.
 - **Words stay clear of a story's own buttons**: nothing that has to be read in the top 200 or the bottom 300.
-- **The music is ours, and not the last film's**: "we keep using the same one in every single video" (31 December 2026). Five scores and how to lay one on a new film are in `tools/advert/sound`. The first film's was: one low note, hits about five and a half seconds apart, a breath of quiet, then the biggest hit as the icon lands. About -17 LUFS, never over -1 dB.
+- **The music is ours, and not the last film's**: "we keep using the same one in every single video" (31 December 2026). But it always has the first film's sound, only other notes: ones with a piano, a choir, drums and a synth were turned down (`tools/advert/sound`). That sound is: one low note, hits about five and a half seconds apart, a breath of quiet, then the biggest hit as the icon lands. About -17 LUFS, never over -1 dB.
 
 ## Sharp means
 
