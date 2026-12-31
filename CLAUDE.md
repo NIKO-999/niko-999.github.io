@@ -535,6 +535,8 @@ Single-file apps that share a design system:
   `crCut` makes the faces of anything else flat. Each face is dark or alight by itself, so it sparkles as it turns, with a clean line where
   two meet. The second colour (`CR_C2`) comes down from the top of the light only and is near the tier's own: a Rare that went purple
   looked Epic. The glass is laid on as light on light (`glow`): added outright, gold ran to lemon and blue to cyan.
+  AND SMOKE CURLS IN THE LIGHT, on request ("1 and 10 and smoke in the light"), picked beside smoke all through the glass, which hid the cut. It is
+  in the shader (`smoke`), only once a medal is won, always bright at the foot, and calm in small pieces or a calendar's square looked undone.
   EACH SAYS WHAT IT IS FOR, on request ("alot of them just have like 4 n u dont know what they're for"), picked off five: a whole word on its stand (4 weeks,
   2k reps) and a line under it on the shelf, in the colour of its rarity and glowing, on request, grey until it is won. `BD_SAY` and `bdSay` hold both; a new
   badge needs a row there, two short lines at most. The three one of ones and anything still hidden have none.

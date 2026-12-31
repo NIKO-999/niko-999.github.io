@@ -1,6 +1,6 @@
 # Twenty looks for the crystal medals
 
-Drawn in Blender on 31 December 2026, after "variations that are very similar that match our theme" and then "10 more". Each is the same six things, one for every rarity, so only the look differs. Picked: 1 and 10 together (cut like a gem, two colours), which is what the app draws now.
+Drawn in Blender on 31 December 2026, after "variations that are very similar that match our theme" and then "10 more". Each is the same six things, one for every rarity, so only the look differs. Picked: 1 and 10 together (cut like a gem, two colours), then the smoke of 14 as well, kept inside the light: that is what the app draws now.
 
 1 cut like a gem, 2 sand inside, 3 in a globe, 4 lit edges, 5 cracked open, 6 set in a block, 7 floating, 8 grown from crystal, 9 sheets of glass, 10 two colours, 11 made of sand, 12 lines of light, 13 liquid light, 14 smoke inside, 15 broken apart, 16 built from blocks, 17 frosted ice, 18 neon tube, 19 on water, 20 cut into stone. 0 is the look before.
 

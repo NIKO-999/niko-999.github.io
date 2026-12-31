@@ -3335,7 +3335,7 @@ const freeze = (at) => `(() => {
     const src = await co.locator('img').getAttribute('src');
     /* pictures are made once with the coin art and shipped now, under the art's own version: a change of art is a new address, so an old medal can never be the one shown */
     const appS = require('fs').readFileSync(require('path').join(__dirname, '..', 'lift', 'index.html'), 'utf8'), ver = (appS.match(/var BD_VER = '(\w+)'/) || [])[1];
-    ok('its picture is the one made for this version of the art, or drawn on the phone', !!src && (src === 'bd/mo3.webp?v=' + ver + 'c4' && /BD_STATIC = [^;]*"mo3"/.test(appS) || !/^bd\//.test(src)), String(src).slice(0, 40));
+    ok('its picture is the one made for this version of the art, or drawn on the phone', !!src && (src === 'bd/mo3.webp?v=' + ver + 'c5' && /BD_STATIC = [^;]*"mo3"/.test(appS) || !/^bd\//.test(src)), String(src).slice(0, 40));
     await c.close();
     const two = await ctx({ unit: 'kg', goal: 3, wo }, '2026-10-30T18:00:00', true);
     for (let k = 0; k < 8 && await two.page.locator('.lf-cv').count(); k++) { await two.page.locator('.lf-cv-x').first().click(); await two.page.waitForTimeout(500); }
