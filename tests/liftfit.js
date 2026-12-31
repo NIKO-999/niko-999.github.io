@@ -3946,6 +3946,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and for nobody else: not one who has been heard from since, could not win anyway, or has said nothing for days', who.told === 'me' && who.far === 'me' && who.gone === 'me' && who.sat === null, who);
     ok('left open over Sunday midnight, everybody is asked again as the week turns, and once more at six that Monday', JSON.stringify(who.turn) === '[1,1,2,2,3,3]', who.turn);
     ok('the month and the week in review wait for the finish, and then come up', JSON.stringify(who.month) === '[false,false,0,true,true]', who.month);
+    /* WHICH MEDALS HAVE BEEN SEEN went missing with the app open (an old backup, another tab), and finishing a workout stopped on an error. It is made again, with what is won already seen */
+    const bs = await p.evaluate(() => { const o = []; for (const f of [() => lfBadgeNew(), () => lfUlPick('2026-12-16')]) { delete S.bseen; try { f(); o.push(S.bseen.first === 1 && S.bseen.v17 === 1); } catch (e) { o.push(e.message); } } return [...o, document.querySelectorAll('.lf-ul').length, JSON.parse(localStorage.getItem('lift.v1')).bseen.first]; });
+    ok('a record that has lost which medals were seen makes the list again, and calls nothing new', JSON.stringify(bs) === '[true,true,0,1]', bs);
     await c.close();
   }
   /* ── SOMEBODY PASSES SOMEBODY, on request ("places and passing people"): the rings, the names beside them and the rows all change places, and it is said. It slid four pixels for months, because its height was asked for before it was on the page ── */

@@ -9514,7 +9514,7 @@ var LF_UL_RANK = { m: 4, x: 3.5, h: 3, l: 2, e: 1 };
 /* A FESTIVE ONE LEADS ONLY ON ITS OWN DAY. One won on the 24th and never shown, because the app updated in between, goes under the badge today's workout won, never over it. Of two won today, the whole season is the harder. */
 function lfUlRank(x, d) { return x.b.r !== 'x' ? LF_UL_RANK[x.b.r] : (d && x.d !== d ? .5 : LF_UL_RANK.x) + (x.b.id === 'festive' ? .1 : 0); }
 function lfUlPick(d) {
-  var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && !S.bseen[x.b.id]; });
+  lfBSeen(); var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && !S.bseen[x.b.id]; });
   var big = fresh.filter(function (x) { return LF_UL_RANK[x.b.r]; }).sort(function (a, c) { return lfUlRank(c, d) - lfUlRank(a, d) || (a.b.r === 'x' && c.b.r === 'x' ? (c.d > a.d ? 1 : -1) : 0); });
   return big.length ? { x: big[0], fresh: fresh } : null;
 }
@@ -9696,7 +9696,7 @@ function lfSummary(w, prs, review) {
     });
     b.appendChild(kl);
   }
-  var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && (review ? x.d === w.d : !S.bseen[x.b.id]); });
+  lfBSeen(); var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && (review ? x.d === w.d : !S.bseen[x.b.id]); });
   if (fresh.length) {
     var bl = el('<div class="lf-fin-l" id="lfFinBg"><div class="lf-cap">Badges earned</div><div class="lf-tags"></div></div>');
     fresh.forEach(function (x) { var g = el('<span class="lf-tag"><span></span></span>'); $('span', g).textContent = x.b.n; $('.lf-tags', bl).appendChild(g); });
@@ -25123,10 +25123,15 @@ function bdArriveOn(box, stage, x, land, flat) {
   }).catch(fail);
   return { end: function () { over = true; away(); } };
 }
+/* WHICH MEDALS HAVE BEEN SEEN CAN GO MISSING WHILE THE APP IS OPEN: an old backup put back, or another tab that never had it (lfTwoTabs). It was only ever made as the app opened, so finishing a workout then stopped on an error. Made here, whatever is won already counts as seen, as at the first open */
+function lfBSeen() {
+  if (S.bseen) return S.bseen; var o = S.bseen = {}, n = 0, i; for (i = 2; i < 18; i++) o['v' + i] = 1;
+  lfBadges().concat(lfMedals()).forEach(function (x) { if (x.d) { o[x.b.id] = 1; n++; } }); if (n) lfSave(); return S.bseen || (S.bseen = o);
+}
 /* ── announced once: whatever has been won and not yet seen ── */
 function lfBadgeNew() {
   if (lfCvOpen || document.querySelector('.lf-cv, .lf-ul')) return;
-  var all = lfBadges().concat(lfMedals()), fresh = all.filter(function (x) { return x.d && !S.bseen[x.b.id]; });
+  lfBSeen(); var all = lfBadges().concat(lfMedals()), fresh = all.filter(function (x) { return x.d && !S.bseen[x.b.id]; });
   if (!fresh.length) return;
   fresh.forEach(function (x) { S.bseen[x.b.id] = 1; }); lfSave();
   /* the rarest makes the entrance and the rest are named under it */
@@ -25776,7 +25781,7 @@ if (!S.mseen) { S.mseen = lfMsNow(); lfSave(); }
 /* MARKS BEGIN HERE: everything already earned is counted as seen, so only what comes after wears New */
 if (!S.nk) { S.nk = {}; lfBadges().forEach(function (x) { if (x.d) S.nk['b:' + x.b.id] = 1; }); lfNkCosKeys().forEach(function (k) { S.nk[k] = 1; }); S.nkth = true; lfSave(); }
 else if (!S.nkth) { lfNkColKeys().forEach(function (k) { S.nk[k] = 1; }); S.nkth = true; lfSave(); }
-if (!S.bseen) { S.bseen = { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1 }; var bsN = 0; lfBadges().concat(lfMedals()).forEach(function (x) { if (x.d) { S.bseen[x.b.id] = 1; bsN++; } }); if (bsN) lfSave(); }
+if (!S.bseen) lfBSeen();
 /* AND THE SAME FOR BADGES A LATER BUILD ADDED: the week goal and the four
    target badges arrived after people had already earned them, and a goal
    you hit in August is not news in November. `v2` marks the record as
