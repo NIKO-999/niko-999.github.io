@@ -1474,10 +1474,14 @@ button.fr-live::after { content: ''; position: absolute; inset: -14px -8px; }
 .lf-cyday-i { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-cyday-n { margin: 0; font-size: 14px; color: var(--dim); }
 .lf-cytr { padding: 16px; }
-.lf-cytr b { display: block; margin: 6px 0 4px; font-size: 17px; font-weight: 600; }
-.lf-cytr p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--dim); }
+/* the heading is the largest thing here, on request: the title of the day was the same size as it, so it is a step under and what it says a step under that */
+.lf-cytr b { display: block; margin: 0 0 3px; font-size: 14px; line-height: 20px; font-weight: 550; }
+.lf-cytr p, .lf-cytr .lf-cyx p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
+.lf-cyti { display: flex; gap: 12px; margin-top: 12px; } .lf-cyti > div { flex: 1; min-width: 0; }
+.lf-cyti > i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; position: relative; } .lf-cyti > i::before { content: ''; position: absolute; inset: -12px; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 30%, transparent), transparent); } .lf-cyti > i svg { position: relative; }
+.lf-cyti svg { width: 20px; height: 20px; fill: none; stroke: var(--log); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .lf-cy-l.is-sx { display: flex; justify-content: space-between; gap: 12px; } .lf-cy-l.is-sx span { font-weight: 500; }
-.lf-cyx { margin-top: 10px; display: grid; gap: 6px; } .lf-cyx[hidden] { display: none; } .lf-cyx p, .lf-cytr .lf-cyx p, .lf-cy-re .lf-cyx p { margin: 0; font-size: 14px; line-height: 1.4; } .lf-cyx strong { font-weight: 650; color: var(--ink); }
+.lf-cyx { margin-top: 10px; display: grid; gap: 6px; } .lf-cyx[hidden] { display: none; } .lf-cyx p, .lf-cy-re .lf-cyx p { margin: 0; font-size: 14px; line-height: 1.4; } .lf-cyx strong { font-weight: 650; color: var(--ink); }
 .lf-cytr-b { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
 .lf-cytr-b em { font-style: normal; font-weight: 600; color: color-mix(in srgb, var(--cyo) 62%, var(--ink)); text-align: right; }
 .lf-cy-tip { margin: 12px 16px 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
@@ -2232,7 +2236,7 @@ button.lf-vr { width: 100%; text-align: left; min-height: 32px; position: relati
 .fr-lv-tk svg { width: 14px; height: 14px; }
 .fr-lv-x.is-sel { background: color-mix(in srgb, var(--log) 12%, var(--card2)); }
 .fr-lv-x.is-sel .fr-lv-tk { background: var(--log); color: var(--on-log, #000); box-shadow: none; }
-.fr-lv-n { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fr-lv-n { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .fr-lv-n b { flex: 1; min-width: 0; }
 .fr-lv-n b { font-size: 15px; font-weight: 600; }
 .fr-lv-n span { font-size: 10.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--today-ink); }
 .fr-lv-n span:empty { display: none; }
@@ -5508,7 +5512,7 @@ if (act) (function () {
   var to = {};
   act.x.forEach(function (e) { if (exById(e.id)) return; var q = lfMarkOf(e.n), v = q && lfMachFind(q[0], q[1]); if (v) to[e.id] = v; });
   if (!Object.keys(to).length) return;
-  if (to[act.cur]) act.cur = to[act.cur].id;
+  ['cur', 'lt'].forEach(function (k) { if (to[act[k]]) act[k] = to[act[k]].id; });
   ['co', 'sq', 'dn'].forEach(function (k) { if (Array.isArray(act[k])) act[k] = act[k].map(function (v) { return to[v] ? to[v].id : v; }); });
   lfMachMove(act.x, to); try { localStorage.setItem(ACTK, JSON.stringify(act)); } catch (e) {} /* written plainly: this early, what lfSaveAct touches is not there yet */
 })();
@@ -8635,7 +8639,7 @@ function lfSsToggle(e) {
 /* SWAP: put another exercise in this one's place. Said once, kept: next time the day starts with it, and the original is one press away. */
 /* an exercise changed for another keeps its place as the current one, and stays open */
 function lfReId(was, id) {
-  if (act.cur === was) act.cur = id;
+  if (act.cur === was) act.cur = id; if (act.lt === was) act.lt = id;
   ['co', 'sq', 'dn'].forEach(function (k) { if (act[k]) act[k] = act[k].map(function (q) { return q === was ? id : q; }); });
   if (lfOpenEx === was) lfOpenEx = id; if (lfCurExId === was) lfCurExId = id;
   lfKeep = lfKeep.map(function (q) { return q === was ? id : q; });
@@ -8794,7 +8798,7 @@ function lfIsLive(g) { return lfLive().some(function (e) { return g.indexOf(e) >
 function lfGoLive(e, work) {
   var g = lfSsGroup(e), k = e.ss || e.id, sq = act.sq || [];
   act.co = lfLive().filter(function (q) { return g.indexOf(q) < 0 && lfSsGroup(q).some(function (m) { return m.sets.some(function (z) { return z.ok; }); }); }).map(function (q) { return q.id; });
-  act.cur = e.id;
+  act.cur = act.lt = e.id;
   if (!work) return null;
   sq = act.sq = sq.concat(k).slice(-3);
   if (act.cal || e.ss || sq.length < 3 || sq[0] !== k || sq[1] === k || !lfUndone(e.id)) return null;
@@ -9248,7 +9252,7 @@ function lfPaintSessionNow() {
         dk.addEventListener('click', function () {
           if (d.ok) { d.ok = 0; lfSaveAct(); lfPaintSession(); return; }
           if (d.w === '' || d.w == null || d.r === '' || d.r == null || !(d.r > 0)) { lfToast('Put in the weight and reps first'); (d.w === '' || d.w == null ? dw : drp).focus(); return; }
-          d.ok = 1; buzz(12); if (lfUndone(e.id)) lfGoLive(e); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
+          d.ok = 1; buzz(12); act.lt = e.id; if (lfUndone(e.id)) lfGoLive(e); act.rest = Date.now(); act.restEx = e.id; act.rang = 0; lfLockStart(); lfSaveAct(); lfPaintSession(); lfTick();
         });
         card.appendChild(dr);
       });
@@ -13648,14 +13652,14 @@ var CY_OFF = {
   back: ['change position often and take a short walk.', 'keep moving gently. Lying still all day can make it stiffer.'], energy: ['enjoy it. A walk is plenty today.', 'enjoy it. A walk is plenty today.'],
   f3: 'drink plenty, and eat something with iron, like beef, beans or greens.', f2: 'keep drinking, and eat as normal.', f1: 'nothing special to do.', fs: 'nothing special to do. It does not count as a period.'
 };
-/* nothing logged: a few for each part of the cycle, one a day, so a fortnight is not the same sentence fourteen times */
+/* nothing logged: a few for each part of the cycle, one a day, so a fortnight is not the same sentence fourteen times. One line each on a phone, on request */
 var CY_CALM = {
-  mens: [['See how you feel', 'If you are still bleeding, log it, and your coach will take it into account.']],
-  fol: [['Good days to build', 'Some people feel stronger after a period. If the warm-up feels easy, take your next step.'], ['Put the iron back', 'You lose some on your period. Beef, eggs, beans and greens all help.'], ['One more rep', 'If your sets felt easy last time, try one more rep before more weight.'], ['Eat enough', 'Training harder needs more food. Get some protein into every meal.'], ['Follow your plan', 'No symptoms to work around today. Do what your plan says and enjoy it.'], ['Rest between hard days', 'Feeling good makes it easy to skip days off. Keep one between hard sessions.'], ['Tidy up your form', 'When lifting feels easy is a good time to slow down and do it well.'], ['Log the good days too', 'It shows you what a good week looks like, not only the hard ones.'], ['Drink before you go', 'Have a glass of water an hour before, and sip as you go.'], ['Halfway there', 'You are near the middle of your cycle. If there is a lift you have been putting off, today is a good day.']],
-  ovu: [['Warm up well', 'Some people feel strong around now. Do an extra easy set before the heavy ones.'], ['Keep your form tight', 'You release an egg around now. Many people notice nothing, so train as planned.'], ['A small ache can be normal', 'Some people get a dull ache on one side around now. It usually goes in a day or two.']],
-  lut: [['Nothing to change', 'Your body is settling after ovulation. Train as planned.'], ['Stay cool', 'You can run a little warmer from here until your period. Drink more than usual.'], ['Hungrier is normal', 'Many people want more food in these weeks. Eat it, and train on it.'], ['Same days, same lifts', 'Turning up matters more than a record this week.'], ['Guard your sleep', 'Sleep can get lighter before a period. An earlier night now helps.'], ['Go by the warm-up', 'If it feels good, carry on. If it feels hard, keep last time\u2019s weights.'], ['Keep moving', 'A short walk on your days off can keep your energy steady before a period.']],
-  pre: [['Stop one rep early', 'Lifting can feel harder in the days before a period. You have not lost anything.'], ['Rest a bit longer', 'If sets feel hard, add a minute between them before you drop anything.'], ['Nearly time', 'Your period could come in the next few days. Get your harder sessions in while you feel good.'], ['Eat before you train', 'Being hungry is common now. A proper meal first will make today easier.'], ['Do not judge today', 'A hard session just before a period says little about your strength.']],
-  no: [['Train as planned', 'Nothing logged today. If something feels off, log it and your coach will adjust.'], ['Snack and water first', 'Something small to eat an hour before makes most sessions better.'], ['Go by the warm-up', 'If it feels good, carry on. If it feels hard, keep last time\u2019s weights.'], ['After a bad night', 'If you slept badly, keep your weights and do fewer sets. You will not lose anything.']],
+  mens: [['See how you feel', 'If you are still bleeding, log it.']],
+  fol: [['Good days to build', 'If the warm-up feels easy, take your next step.'], ['Put the iron back', 'Beef, eggs, beans and greens all help.'], ['One more rep', 'If it felt easy last time, add a rep first.'], ['Eat enough', 'Get some protein into every meal.'], ['Follow your plan', 'No symptoms to work around today.'], ['Rest between hard days', 'Keep a day off between hard sessions.'], ['Tidy up your form', 'Slow down and do every rep well.'], ['Log the good days too', 'They show you what a good week looks like.'], ['Drink before you go', 'Have a glass of water an hour before.'], ['Halfway there', 'Good day for a lift you have been putting off.']],
+  ovu: [['Warm up well', 'Do an extra easy set before the heavy ones.'], ['Keep your form tight', 'Many people notice nothing. Train as planned.'], ['A small ache can be normal', 'It usually goes in a day or two.']],
+  lut: [['Nothing to change', 'Your body is settling. Train as planned.'], ['Stay cool', 'You can run warmer now, so drink more.'], ['Hungrier is normal', 'Eat a bit more, and train on it.'], ['Same days, same lifts', 'Turning up matters more than a record.'], ['Guard your sleep', 'An earlier night helps before a period.'], ['Go by the warm-up', 'If it feels hard, keep last time\u2019s weights.'], ['Keep moving', 'A short walk on days off keeps your energy up.']],
+  pre: [['Stop one rep early', 'Lifting can feel harder now. Nothing is lost.'], ['Rest a bit longer', 'Add a minute between sets that feel hard.'], ['Nearly time', 'Your period could come in the next few days.'], ['Eat before you train', 'A proper meal first makes today easier.'], ['Do not judge today', 'One hard session says little about your strength.']],
+  no: [['Train as planned', 'If something feels off, log it.'], ['Snack and water first', 'Something small an hour before helps.'], ['Go by the warm-up', 'If it feels hard, keep last time\u2019s weights.'], ['After a bad night', 'Keep your weights and do fewer sets.']],
   done: ['Eat something with protein in the next few hours, and drink plenty.', 'Nice one. An early night is the best thing you can do for it now.', 'If anything changes tonight, log it. It helps your patterns show up.'],
   off: ['Your muscles do their growing on days like this. Eat well and sleep.', 'A walk or a stretch is plenty today.', 'Log how you feel on days off too. It is how your patterns show up.']
 };
@@ -13979,11 +13983,32 @@ function lfCyDayCard(k) {
   if (!chips.length) { var p = el('<p class="lf-cyday-n"></p>'); p.textContent = !past ? (inf ? (inf.win ? 'Period could start' : inf.predicted ? 'Predicted period' : inf.ovu ? 'Estimated ovulation' : inf.phase ? CY_PH[inf.phase].s : '') + (inf.win || inf.predicted || inf.ovu || inf.phase ? ' · c' : 'C') + 'ycle day ' + inf.day : '') : 'Nothing logged'; box.appendChild(p); }
   return c;
 }
+/* A SMALL ICON FOR WHAT THE ADVICE IS ABOUT, on request: read off its title, then its sentence, so a line added later gets one without being listed. The first that fits wins; with nothing to go on it is a tick, for a day to train as planned. */
+var CY_TIP = '<circle cx="12" cy="12" r="8.500"/><path d="M8.200 12.300l2.600 2.600 5-5.600"/>';
+var CY_TI = [
+  ['food', /\b(eat|eats|food|fuel|snack|meal|hungrier|hungry|iron|protein)\b/i, '<path d="M8 3.500v17M5 3.500V8a3 3 0 006 0V3.500M16.500 20.500V14M16.500 14H14V8.500c0-3 1-5 2.500-5z"/>'],
+  ['water', /\b(water|drink|sip|sips|cool)\b/i, '<path d="M6 4h12l-1.500 16h-9zM6.700 11c1.800-1.300 3.500-1.300 5.300 0s3.500 1.300 5.300 0"/>'],
+  ['sleep', /\b(sleep|bed|night|rest day|resting)\b/i, '<path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/>'],
+  ['warm', /\bwarm/i, '<path d="M14 13.500V6a2.500 2.500 0 00-5 0v7.500a4.500 4.500 0 105 0zM11.500 9v7M17.500 6H20M17.500 9.500H20"/>'],
+  ['clothes', /\b(clothes|waistband|wear|comfy)\b/i, '<path d="M8.500 4L3.500 7l2 4L8 10v10h8V10l2.500 1 2-4-5-3a3.500 3.500 0 01-7 0z"/>'],
+  ['walk', /\b(walk|move|moving|air)\b/i, 'run'],
+  ['time', /\b(short|quick|stop|finish|home|minutes|rest|rests|extras|enough|plenty|little)\b/i, '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>'],
+  ['drop', /\b(spotting|period|flow|bleeding|heavier|tail)\b/i, 'drop'],
+  ['push', /\b(push|energy|build|rep|strong|go for it|halfway|use it|step up|holding you back|in your way)\b/i, 'zap'],
+  ['back', /\bback\b|\bbend/i, 'back'],
+  ['heart', /\b(yourself|enjoy|judge|feel|feels|gentle|gently|easy|easier)\b/i, 'heart'],
+  ['plan', /\b(plan|planned|form)\b/i, CY_TIP]
+];
+function lfCyTi(ln) {
+  var q = CY_TI.filter(function (c) { return c[1].test(ln.t); })[0] || CY_TI.filter(function (c) { return c[1].test(ln.h || ln.s); })[0];
+  return q || ['plan', 0, CY_TIP];
+}
 /* TRAINING TODAY: the one card that joins the cycle to the gym. What today means, and your own best phase once there are three cycles to read it from. */
 function lfCyTrainCard() {
   var ln = lfCyTrainLine(ymd(today())); if (!ln) return null;
-  var c = el('<div class="lf-card lf-cytr" id="lfCyTr"><div class="lf-lab">Training today</div><b></b><p></p></div>');
-  $('b', c).textContent = ln.t; $('p', c).textContent = ln.s; c.appendChild(lfCyMore(ln));
+  var c = el('<div class="lf-card lf-cytr" id="lfCyTr"><div class="lf-lab">Training today</div><div class="lf-cyti"><i aria-hidden="true"></i><div><b></b><p></p></div></div></div>'), ti = lfCyTi(ln);
+  $('i', c).innerHTML = '<svg viewBox="0 0 24 24">' + (LF_II[ti[2]] || ti[2]) + '</svg>'; $('i', c).dataset.i = ti[0];
+  $('b', c).textContent = ln.t; $('p', c).textContent = ln.s; $('b', c).parentNode.appendChild(lfCyMore(ln));
   var bt = lfCyBest();
   if (bt) { var r = el('<div class="lf-cytr-b"><span>You lift strongest</span><em></em></div>'); $('em', r).textContent = CY_PN[bt.k].toLowerCase() + ' · +' + bt.v + '%'; c.appendChild(r); }
   return c;
@@ -16838,8 +16863,17 @@ var frBeatDue = false;
    the sets done so far. Never the whole record. With sharing off in the
    friends settings it carries the start and the expiry and no sets */
 var frLvT = 0, frLvSig = '', frLvRetryN = 0, frLvRetryT = 0;
-/* the exercise you are on: the first with a set still to do */
-function frCurEx() { var c = null; if (act) act.x.forEach(function (e) { if (!c && e.sets.some(function (q) { return !q.ok; })) c = e; }); return c; }
+/* NOW IS THE EXERCISE YOU LAST LOGGED A SET IN, on report: a friend on her second exercise read as on the first, because this was the first in the list with a set still to do, and everybody trains in their own order. `act.lt` is written with every tick; finished, it is still the one until a set goes in somewhere else. Nothing logged yet is nothing now. */
+function frCurEx() {
+  if (!act) return null;
+  var got = act.x.filter(function (e) { return e.sets.some(function (q) { return q.ok; }); }), by = function (id) { return id && got.filter(function (e) { return e.id === id; })[0]; };
+  return by(act.lt) || by(act.cur) || got[got.length - 1] || null;
+}
+/* and read off a friend's record. A phone that has not updated still marks the first one unfinished, so a mark on an exercise with nothing in it is not believed: the one part way through is it, or else the last with a set in it. */
+function frNowOf(x) {
+  var got = (x || []).filter(function (e) { return e.d && e.d.length; }), pick = function (a) { return a[a.length - 1]; };
+  return got.filter(function (e) { return e.c; })[0] || pick(got.filter(function (e) { return e.l; })) || pick(got) || null;
+}
 function frCurSets() {
   if (!act || FRS.live === false) return null;
   var curEx = frCurEx();
@@ -16983,9 +17017,11 @@ function frLiveSheet(f) {
     if (canJoin) sel = sel.filter(function (n) { return cur.x.some(function (e) { return e.n === n; }); });
     lfFadeTo(jn, canJoin); jn.textContent = joinTxt(sel.length);
     list.textContent = '';
+    /* NOW and nothing else, on request: Up next was a guess, since nobody trains in the order of a list */
+    var now = live && cur ? frNowOf(cur.x) : null;
     if (live && cur) cur.x.forEach(function (e) {
       var row = el('<div class="fr-lv-x"><div class="fr-lv-n"><b></b><span></span></div><div class="fr-lv-s"></div></div>');
-      $('b', row).textContent = e.n; row.classList.toggle('is-cur', !!e.c);
+      $('b', row).textContent = e.n; row.classList.toggle('is-cur', e === now);
       if (!j.ld) {
         var on = sel.indexOf(e.n) >= 0, tk = el('<i class="fr-lv-tk" aria-hidden="true">' + IC.check + '</i>');
         $('.fr-lv-n', row).appendChild(tk);
@@ -16995,11 +17031,11 @@ function frLiveSheet(f) {
         row.addEventListener('click', tog);
         row.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tog(); } });
       }
-      $('.fr-lv-n span', row).textContent = e.c ? 'Now' : (e.d.length ? '' : 'Up next');
+      $('.fr-lv-n span', row).textContent = e === now ? 'Now' : '';
       var ss = $('.fr-lv-s', row);
       e.d.forEach(function (q) { var p = el('<i class="fr-lv-q"></i>'); p.textContent = (q[2] ? '↳ ' : '') + (q[0] ? fmtW(q[0]) + ' × ' : 'BW × ') + q[1]; if (q[2]) p.classList.add('is-drop'); ss.appendChild(p); });
       for (var k = 0; k < e.l && k < 12; k++) ss.appendChild(el('<i class="fr-lv-q is-left" aria-hidden="true"></i>'));
-      row.setAttribute('aria-label', e.n + ', ' + e.d.length + ' sets done' + (e.l ? ', ' + e.l + ' to go' : ''));
+      row.setAttribute('aria-label', e.n + (e === now ? ', now' : '') + ', ' + e.d.length + ' sets done' + (e.l ? ', ' + e.l + ' to go' : ''));
       list.appendChild(row);
     });
     tick();
@@ -17162,8 +17198,8 @@ function lfTwChip() {
   var c = document.getElementById('lfTwBar'), tw = lfTwOf(), old = document.getElementById('lfFrLive'); if (!c || !tw) return;
   if (old) lfDrawer(old, false); lfDrawer(c, true);
   var nm = tw.n || 'them', me = tw.t === 'me', th = tw.t === 'them', sp = $$('span', c);
-  var e = frCurEx() || act.x[act.x.length - 1], d = e ? e.sets.filter(function (q) { return q && q.ok; }).length : 0, n = e ? e.sets.length : 0;
-  var x = lfTwSeen && lfTwSeen.c === tw.c ? lfTwSeen.x : [], h = x.filter(function (q) { return q.c; })[0] || x[x.length - 1], hd = h ? (h.d || []).filter(function (q) { return !q[2]; }).length : 0, hn = h ? hd + (+h.l || 0) : 0;
+  var e = frCurEx() || act.x[0], d = e ? e.sets.filter(function (q) { return q && q.ok; }).length : 0, n = e ? e.sets.length : 0;
+  var x = lfTwSeen && lfTwSeen.c === tw.c ? lfTwSeen.x : [], h = frNowOf(x) || x[0], hd = h ? (h.d || []).filter(function (q) { return !q[2]; }).length : 0, hn = h ? hd + (+h.l || 0) : 0;
   if ($('b', sp[1]).textContent !== nm) $('b', sp[1]).textContent = nm;
   lfTwDots($('i', sp[0]), d, n); lfTwDots($('i', sp[1]), hd, hn);
   sp[0].classList.toggle('on', me); sp[1].classList.toggle('on', th); c.classList.toggle('is-me', me); c.classList.toggle('is-th', th);

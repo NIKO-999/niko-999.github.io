@@ -33,6 +33,9 @@ Single-file apps that share a design system:
   ITS COLOUR IS THE APP'S, on request (`lfCyTok`), where it was a rose and a teal: the
   period is the app colour gone darker, lighter as it ends, ovulation the lightest. Only
   Friends has colours that are really different. Solvas's is its green.
+  TRAINING TODAY IS A HEADING, THEN A SMALLER TITLE, THEN ONE SHORT LINE, on request, with a small icon
+  lit in the app colour for what it is about (`lfCyTi`: a glass for drink, a moon for sleep). It is read
+  off the words, so a new line gets one by itself; with nothing logged the line has to fit one line.
   On request it never mentions pads, tampons or seeing a doctor. Home logs in
   one press (`#lfCyPlus`), the Cycle view says the next 7 days (`lfCyNext`:
   days, never a workout), and past periods are pressed in by their first day
@@ -200,6 +203,10 @@ Single-file apps that share a design system:
   that we got, like the dashes") and is not to come back. Tiles that fill up, places written out
   and "1 more passes Maya" were drawn and turned down. TRAINING NOW GLOWS (`.fr-on`), on request:
   a light with a ring going out from it, by transform and opacity alone.
+  NOW, ON A FRIEND'S WORKOUT, IS THE EXERCISE THEY LAST LOGGED A SET IN (`frCurEx`, `act.lt`), on report: it
+  was the first in the list with a set to do, and everybody trains in their own order. Finished, it is still
+  the one until a set goes in elsewhere, and nothing logged is nothing now. No Up next, on request. `frNowOf`
+  reads a phone that has not updated, which still marks the first one.
   IT IS A RACE, on request ("places and passing people", "a winner every week"): passing somebody
   swaps the two rings, the two names and the two rows and says so (`is-sw`, `is-pass`, `is-up`),
   from where you last looked (`lift.lgrk.v1`, `lift.bdrk.v1`). LAST WEEK'S WINNER WEARS A CROWN

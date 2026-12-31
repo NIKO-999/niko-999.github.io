@@ -2782,7 +2782,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       await c.route('https://sched.nikorapullin.workers.dev/**', (r) => r.fulfill({ status: 503, body: '{}' }));
       const page = await c.newPage();
       page.on('pageerror', (e) => errors.push(String(e)));
-      await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fj={frLiveSheet:frLiveSheet,frCurSets:frCurSets,lfStart:lfStart,exName:exName,S:S,EXERCISES:EXERCISES,get act(){return act}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
+      await page.route(/\/lift\/(index\.html)?$/, async (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__fj={frLiveSheet:frLiveSheet,frCurSets:frCurSets,lfStart:lfStart,exName:exName,frNowOf:frNowOf,S:S,EXERCISES:EXERCISES,get act(){return act}};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
       return { c, page, go: async () => { await page.goto(`${BASE}/lift/`); await page.waitForTimeout(500); } };
     };
     const fr = await openHooked();
@@ -2806,7 +2806,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await fr.page.waitForTimeout(500);
     const late = await fr.page.evaluate(() => { const j = document.querySelector('.fr-lv-join'); return { up: !j.hidden && +getComputedStyle(j).opacity > 0.9, label: j.textContent, rows: [...document.querySelectorAll('.fr-lv-x')].map((r) => r.querySelector('.fr-lv-n b').textContent + '|' + r.querySelector('.fr-lv-n span').textContent) }; });
     ok('it shows once the record has arrived, and every exercise is listed', late.up && /Train with Sam now/.test(late.label) && late.rows.length === 3, late);
-    ok('one they have not touched says Up next', /Up next/.test(late.rows[1] || '') && /Now/.test(late.rows[0] || ''), late.rows);
+    ok('the one they last logged says Now, and the rest say nothing: no Up next', /\|Now$/.test(late.rows[0] || '') && late.rows.slice(1).every((r) => /\|$/.test(r)), late.rows);
+    /* a phone that has not updated marks the first unfinished exercise, whatever is being done */
+    const nowOf = await fr.page.evaluate(() => { const f = window.__fj.frNowOf, X = (n, d, l, c) => ({ n, d: Array(d).fill([30, 10, 0]), l, c }), N = (a) => (f(a) || { n: '-' }).n; return [N([X('press', 0, 3, 1), X('pendulum', 1, 2, 0), X('drive', 0, 4, 0)]), N([X('press', 1, 2, 0), X('pendulum', 1, 2, 1)]), N([X('press', 1, 2, 1), X('pendulum', 3, 0, 0)]), N([X('press', 3, 0, 0), X('drive', 0, 4, 1)]), N([X('press', 0, 3, 1)])]; });
+    ok('Now is where the sets went in, never an exercise with nothing logged', nowOf.join() === 'pendulum,pendulum,press,press,-', nowOf);
     const before = await fr.page.evaluate(() => window.__fj.S.ex.length);
     await fr.page.click('.fr-lv-join'); await fr.page.waitForTimeout(900);
     const got = await fr.page.evaluate(() => { const T = window.__fj, a = T.act; return { on: !!a, x: a ? a.x.map((e) => T.exName(e.id, e.n) + ':' + e.sets.length) : [], made: T.S.ex.length, madeOne: T.S.ex.some((e) => e.n === 'Zzq Cable Fly Thing') }; });
@@ -2818,7 +2821,13 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('an exercise you do not have is made in your library, never dropped', got.madeOne && got.made === before + 1, { before, made: got.made });
     /* the live body they send out carries the WHOLE workout, in order */
     const body = await fr.page.evaluate(() => { const b = window.__fj.frCurSets(); return b && b.x.map((e) => e.n + ':' + e.d.length + '/' + e.l + ':' + e.c); });
-    ok('and what you send out is your whole workout too, untouched exercises included', body && body.length === 3 && body.every((r) => /:0\//.test(r)) && /:1$/.test(body[0]) && !/:1$/.test(body[1]), body);
+    ok('and what you send out is your whole workout too, untouched exercises included', body && body.length === 3 && body.every((r) => /:0\//.test(r)) && body.every((r) => /:0$/.test(r)), body);
+    /* logged in any order: Now goes with the set just ticked, by a real press, and stays when that exercise is done */
+    const press = async (nm, si) => { await fr.page.evaluate(([n, s]) => { const T = window.__fj, id = T.act.x.filter((e) => T.exName(e.id, e.n) === n)[0].id, card = () => [...document.querySelectorAll('#lfExList .lf-ex')].find((c) => (c.querySelector('.lf-ex-n') || {}).textContent === n); T.act.x.filter((e) => e.id === id)[0].sets.forEach((q) => { q.w = q.w || 30; q.r = q.r || 10; }); if (!card().querySelector('.lf-chk')) card().querySelector('.lf-ex-n').click(); }, [nm, si]); await fr.page.waitForTimeout(700); await fr.page.evaluate(([n, s]) => { const card = [...document.querySelectorAll('#lfExList .lf-ex')].find((c) => (c.querySelector('.lf-ex-n') || {}).textContent === n); card.querySelectorAll('.lf-chk')[s].click(); }, [nm, si]); await fr.page.waitForTimeout(900); return fr.page.evaluate(() => window.__fj.frCurSets().x.map((e) => e.n + ':' + e.d.length + ':' + e.c)); };
+    const s1 = await press(real[1], 0), s2 = await press(real[0], 0), s3 = await press('Zzq Cable Fly Thing', 0), s4 = await press('Zzq Cable Fly Thing', 1), s5 = await press('Zzq Cable Fly Thing', 2);
+    const nowIs = (s) => s.filter((r) => /:1$/.test(r)).map((r) => r.split(':')[0]).join();
+    ok('Now follows the set just logged, in whatever order they train', nowIs(s1) === real[1] && nowIs(s2) === real[0] && nowIs(s3) === 'Zzq Cable Fly Thing' && nowIs(s4) === 'Zzq Cable Fly Thing', { s1, s2, s3, s4 });
+    ok('and a finished exercise is still Now until a set goes in somewhere else', nowIs(s5) === 'Zzq Cable Fly Thing' && s5.some((r) => /Zzq.*:3:1/.test(r)), s5);
     await fr.c.close();
     /* a friend who shares nothing gives you nothing to bring: no button, no empty workout */
     const nb = await openHooked();
@@ -4450,6 +4459,10 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await hm.c.close();
 
     const ps = await open({ d: run('2026-11-23', 5), op: undefined }, { day: '2026-12-13' }), P2 = ps.pg; await ps.hit('.lf-bar [data-v="cal"]'); await ps.hit('.lf-seg [data-m="cycle"]'); await ps.hit('#lfCyPast'); await P2.waitForTimeout(300);
+    /* TRAINING TODAY: the heading is the largest thing on it, on request, then its title, then one short line, beside an icon for what it is about */
+    const trc = await P2.evaluate(() => { const c = document.querySelector('#lfCyTr'), z = (s) => parseFloat(getComputedStyle(c.querySelector(s)).fontSize), p = c.querySelector('p'), i = c.querySelector('.lf-cyti > i'); return { z: [z('.lf-lab'), z('b'), z('p')], ic: !!i.querySelector('svg path, svg circle') && i.dataset.i, w: i.getBoundingClientRect().right <= c.querySelector('b').getBoundingClientRect().left, all: window.__v(`(function(){var d=document.querySelector('#lfCyTr p'),was=d.textContent,o=[];['mens','fol','ovu','lut','pre','no'].forEach(function(k){CY_CALM[k].forEach(function(q){d.textContent=q[1];if(d.getClientRects().length!==1||d.offsetHeight>24)o.push(q[1])})});d.textContent=was;var T=function(t,s){return lfCyTi({t:t,s:s||''})[0]};return {long:o,ti:[T('Drink before you go'),T('Eat enough'),T('Guard your sleep'),T('Warm up well'),T('Bend slowly'),T('Rest day'),T('Nothing holding you back'),T('Train as planned')].join()}})()`) }; });
+    ok('Training today is a heading over a smaller title and a smaller line, with an icon that goes with the advice', trc.z[0] > trc.z[1] && trc.z[1] > trc.z[2] && !!trc.ic && trc.w && trc.all.ti === 'water,food,sleep,warm,back,sleep,push,plan', trc);
+    ok('and with nothing logged what it says is one line', !trc.all.long.length, trc.all.long);
     const tapDay = (n) => ps.hit(`.lf-cybk-g.is-d button:nth-of-type(${n})`), days = () => P2.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('lift.v1')).cy.d).sort().join());
     const m0 = await ps.tx('.lf-cybk .lf-cywk-h b'); await tapDay(26); const s1 = await days(); await tapDay(12); const near = await ps.tx('.lf-toast'); await tapDay(28); const s2 = await days(); await tapDay(26); await ps.hit('.lf-cybk [aria-label="More days"]'); const s3 = await days(); await ps.hit('.lf-cybk [aria-label="Fewer days"]'); await ps.hit('.lf-cybk [aria-label="Month before"]'); await tapDay(28);
     await ps.hit('.lf-cybk [aria-label="Month after"]'); await ps.hit('.lf-cybk [aria-label="Month after"]'); const nov = await P2.evaluate(() => [...document.querySelectorAll('.lf-cybk-g.is-d button')].filter((b) => b.className === 'is-o' && b.disabled).map((b) => b.textContent).join()); await ps.hit('.lf-cybk [aria-label="Month after"]'); const dec = await P2.evaluate(() => [...document.querySelectorAll('.lf-cybk-g.is-d button')].filter((b) => !b.disabled).length);
