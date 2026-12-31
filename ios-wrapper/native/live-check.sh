@@ -16,6 +16,8 @@ cd ios/App; DD="$(mktemp -d)"
 xcodebuild build-for-testing -workspace App.xcworkspace -scheme LiveCheck -configuration Debug -destination "id=$D" -derivedDataPath "$DD" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION=1 > "$DD/build.log" 2>&1 || { grep -E "error:|BUILD" "$DD/build.log" | sort -u | head -40; tail -20 "$DD/build.log"; exit 1; }
 ls "$DD"/Build/Products/Debug-iphonesimulator/App.app/PlugIns/LiftWidgets.appex | tr '\n' ' '
 BAD=0
+# the pictures the test asks for by name
+(while sleep 0.4; do for F in "$OUT"/*.want; do [ -e "$F" ] || continue; xcrun simctl io "$D" screenshot "${F%.want}.png" >/dev/null 2>&1; rm -f "$F"; done; done) & CAM=$!; trap 'kill $CAM 2>/dev/null' EXIT
 TEST_RUNNER_SHOTS="$OUT" xcodebuild test-without-building -workspace App.xcworkspace -scheme LiveCheck -destination "id=$D" -derivedDataPath "$DD" > "$DD/t.log" 2>&1 || BAD=1
 grep -E "error:|passed|failed" "$DD/t.log" | sort -u | head -20 || true
 xcrun simctl spawn "$D" log show --last 8m --style compact --predicate '(process == "chronod" OR process == "liveactivitiesd" OR process == "LiftWidgets") AND messageType == error' 2>/dev/null | grep -i "solva\|LiftWidgets" | cut -c1-300 | tail -15 || true

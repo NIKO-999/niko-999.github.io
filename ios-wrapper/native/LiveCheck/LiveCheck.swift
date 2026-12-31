@@ -8,6 +8,11 @@ final class LiveCheck: XCTestCase {
         let d = ProcessInfo.processInfo.environment["SHOTS"] ?? "/tmp/live"
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: d + "/" + n + ".png"))
     }
+    /// a test's own picture leaves the Dynamic Island out, so live-check.sh is asked for the simulator's
+    func whole(_ n: String) {
+        let f = (ProcessInfo.processInfo.environment["SHOTS"] ?? "/tmp/live") + "/" + n + ".want"
+        FileManager.default.createFile(atPath: f, contents: nil); for _ in 0..<30 where FileManager.default.fileExists(atPath: f) { usleep(500_000) }
+    }
     func demo(_ n: String) {
         app.activate()
         let b = app.webViews.buttons["Demo " + n].firstMatch
@@ -21,8 +26,8 @@ final class LiveCheck: XCTestCase {
         // the light over a rest has to move with the phone locked and nothing sent to it: one rest, photographed as it goes
         if n == "one" { for i in 1...4 { sleep(14); if i % 2 == 0 { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3) }; shot("rest-\(i)") } }
         // off the Lock Screen it comes back to the app: once more for the Home Screen, where the Dynamic Island has it
-        XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(3); shot(n + "-home")
-        phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).press(forDuration: 1.4); sleep(1); shot(n + "-island"); XCUIDevice.shared.press(.home); sleep(1)
+        XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(3); whole(n + "-home")
+        phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).press(forDuration: 1.4); sleep(1); whole(n + "-island"); XCUIDevice.shared.press(.home); sleep(1)
     }
     func testCard() {
         app.launch(); sleep(6); shot("0-open")
