@@ -47,6 +47,8 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
       settings: async () => { await h.tap('.lf-bar [data-v="you"]'); await h.tap('#lfSet'); await h.tap('#lfBkT'); return p.evaluate(() => { const c = [...document.querySelectorAll('#lfIcl')].filter((x) => x.offsetParent).pop(); return c ? { on: c.querySelector('[role=switch]').getAttribute('aria-checked'), say: [...c.querySelectorAll('.icl-s')].map((e) => e.textContent), btn: [...c.querySelectorAll('.icl-2 button')].map((e) => e.textContent) } : null; }); },
       /* the real way in: a setting pressed in Settings, and the app put away */
       goal: (n) => h.tap(`#lfGoal button:nth-child(${n})`),
+      /* somebody new gets the start first, and nothing opens over it: every question skipped, then what waits for it */
+      past: async (q) => { await p.waitForSelector('.ob-wel.i4', { timeout: 15000 }); await p.click('#lfObGo'); for (const k of ['sex', 'yrs', 'aim', 'days', 'way']) { await p.waitForSelector(`.ob-p.is-on[data-p="${k}"]:not(.is-by)`); await p.waitForTimeout(350); await p.click('.ob-no'); } await p.waitForSelector('#lfOb', { state: 'detached', timeout: 15000 }); await p.waitForSelector(q, { timeout: 12000 }); await p.waitForTimeout(500); },
       hide: async () => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; }); await p.waitForTimeout(250); },
       /* Backup is a card over Settings, so both are put away, the top one first */
       shut: async () => { for (let i = 0; i < 2; i++) { await p.evaluate(() => { const x = [...document.querySelectorAll('.lf-sheet.is-up .lf-x')].pop(); if (x) x.click(); }); await p.waitForTimeout(450); } },
@@ -70,9 +72,9 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
   ok('leaving the app sends what changed, and nothing when nothing did', g6 === 6 && await mine.p.evaluate(() => window.__puts) === puts, [g6, puts]);
   const COPY = (await mine.cloud()).raw; await mine.c.close();
 
-  const back = await phone(null, { cloud: COPY, wait: 2400 });
+  const back = await phone(null, { cloud: COPY, wait: 2400 }), over = await back.sheet(); await back.past('#iclGo');
   const off = await back.sheet(); await back.shot('offer');
-  ok('a new iPhone is offered the workouts, with how many and up to when, and nothing else is in the way', off === 'Your workouts are in iCloud|3 workouts, up to 5 July.', off);
+  ok('a new iPhone is offered the workouts once the start is over and never on top of it, with how many and up to when', over === '' && off === 'Your workouts are in iCloud|3 workouts, up to 5 July.', [over, off]);
   ok('and nothing has been written over them', JSON.stringify((await back.cloud()).raw) === JSON.stringify(COPY));
   await back.tap("#iclGo"); await back.p.waitForTimeout(6000);
   const r1 = await back.rec(), k1 = await back.cloud(), look = await back.p.evaluate(() => localStorage.getItem('lift.look.v1')), i1 = await back.ic();
@@ -81,7 +83,7 @@ const BASEREC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1
   await back.c.close();
 
   /* NOT NOW: the copy is safe, the offer is made once, and both ways out are in Settings */
-  const nn = await phone(null, { cloud: COPY, wait: 2400 }); await nn.tap('#iclNo');
+  const nn = await phone(null, { cloud: COPY }); await nn.past('#iclNo'); await nn.tap('#iclNo');
   await nn.with(wo(50, '2026-10-29')); await nn.settings(); await nn.goal(4); await nn.hide(); await nn.shut(); await nn.p.waitForTimeout(1800);
   ok('Not now leaves the copy alone, even once you train, and does not ask again', JSON.stringify((await nn.cloud()).raw) === JSON.stringify(COPY) && await nn.sheet() === '', await nn.sheet());
   const s1 = await nn.settings(); await nn.p.evaluate(() => { const e = [...document.querySelectorAll('#lfIcl')].pop(); if (e) e.scrollIntoView({ block: 'center' }); }); await nn.p.waitForTimeout(300); await nn.shot('held');
