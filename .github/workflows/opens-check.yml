@@ -38,7 +38,8 @@ jobs:
       - name: Open it, on a simulated iPhone
         env:
           IOS: ${{ matrix.ios }}
-          SLOW: ${{ matrix.mac == 'xcode-27' && '6' || '1' }}
+          # how patient it is. Nothing is lost by it when the Mac is quick: it looks again until something is on the screen. At 1, a Mac that took 50 seconds over starting the simulator's own browser had Solva down as black
+          SLOW: ${{ matrix.mac == 'xcode-27' && '6' || '4' }}
         run: bash ios-wrapper/native/opens-check.sh ${{ matrix.app }} "$RUNNER_TEMP/shots"
       # small copies in the log, for reading them where the artifact's own host cannot be reached
       - name: The pictures, in the log
