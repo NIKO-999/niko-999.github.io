@@ -4,7 +4,23 @@ require 'fileutils'
 
 OLDEST = '15.0'
 
+# BEFORE ANYTHING OF OURS IS READ, Capacitor's own script stops the page twice to ask the app whether its cookies and its web requests are switched on, and the page can do nothing until it is answered. Neither is used in either app, so the answer is always no. On a slow
+# simulated iPhone with Xcode 27 one of those questions was never answered, and the app stayed black (one opening in thirty). So the page is told no and does not ask.
+def no_questions_first(top)
+  conf = File.join(top, 'capacitor.config.json')
+  abort 'Capacitor cookies or web requests are switched on: let the page ask again (scene.rb)' if File.exist?(conf) && File.read(conf) =~ /CapacitorHttp|CapacitorCookies/
+  js = File.join(top, 'node_modules', '@capacitor', 'ios', 'Capacitor', 'Capacitor', 'assets', 'native-bridge.js')
+  text = File.read(js)
+  %w[isCookiesEnabled isHttpEnabled].each do |n|
+    ask = "const #{n} = prompt(JSON.stringify(payload));"
+    abort "Capacitor asks for #{n} another way now" unless text.scan(ask).length == 1
+    text = text.sub(ask, "const #{n} = 'false';")
+  end
+  File.write(js, text)
+end
+
 def ready_for_xcode_27(proj, app, ios)
+  no_questions_first(File.join(ios, '..', '..'))
   grp = proj.main_group.find_subpath('App', false) || proj.main_group
   %w[SceneDelegate.swift EdgeBridge.swift].each do |f|
     FileUtils.cp(File.join(__dir__, 'Scene', f), File.join(ios, 'App', f))

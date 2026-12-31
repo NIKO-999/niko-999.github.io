@@ -42,7 +42,7 @@ final class PopUps: XCTestCase {
         var up = false
         // greyed out means the press got there and it is Apple that is being waited for
         print("SECOND PRESS? Continue with Apple can be pressed:", b.exists && b.isEnabled)
-        for i in 0..<30 where !up {
+        for i in 0..<130 where !up {
             if i == 10 && b.exists && b.isEnabled { print("SECOND PRESS NEEDED for Continue with Apple"); b.tap() }
             sleep(1)
             up = phone.alerts.count > 0 || phone.sheets.count > 0 || app.alerts.count > 0 || app.sheets.count > 0 || XCUIApplication(bundleIdentifier: "com.apple.AuthKitUIService").state == .runningForeground
@@ -113,7 +113,7 @@ final class PopUps: XCTestCase {
         start(); press("Not now"); sleep(1); press("You"); sleep(1); press("Settings"); sleep(2); shot("r0-settings"); press("Rate Solva")
         let all = [app, phone, XCUIApplication(bundleIdentifier: "com.apple.ios.StoreKitUIService")], q = NSPredicate(format: "label CONTAINS[c] 'enjoying' OR label CONTAINS[c] 'tap a star' OR label CONTAINS[c] 'rate it'")
         var up = false
-        for i in 0..<30 where !up { sleep(1); up = all.contains { ($0 == app || $0.state.rawValue > 1) && $0.descendants(matching: .any).matching(q).firstMatch.exists }; if i == 4 { shot("r1-early") } }
+        for i in 0..<130 where !up { sleep(1); up = all.contains { ($0 == app || $0.state.rawValue > 1) && $0.descendants(matching: .any).matching(q).firstMatch.exists }; if i == 4 { shot("r1-early") } }
         sleep(1); shot("r2-stars"); if !up { print("RATE TREE:", app.debugDescription.prefix(5000)) }
         print("RATE BOX:", up); XCTAssertTrue(up, "Apple's star box never came up")
     }

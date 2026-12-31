@@ -38,14 +38,17 @@ jobs:
           cd "$RUNNER_TEMP/shots" && for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; echo "IMG ${f%.png}"; base64 -b 1000 -i "${f%.png}.jpg"; echo "END"; done
 
   # FOR NOW: with Xcode 27 WebKit now and then tells the page the clock and the home bar are nowhere (env 0px) on a phone that is slow to open it. EdgeBridge tells the page itself. Many openings of both apps on a phone wiped and switched on again before every three, with the newest tools and the present ones: is what the page was told always right, and is it right when WebKit is wrong? And an app updated from one that started the old way still has what was saved in it
-  # Solva twice on the newest tools: one opening in eighteen stayed black there, and this time it says what stood still
+  # Solva twice on the newest tools: one opening in thirty stayed black there, on a question Capacitor asks before the page starts (scene.rb takes it out)
   try:
     strategy:
       fail-fast: false
       matrix:
         mac: [xcode-27]
-        app: [solva]
+        app: [solva, food]
         go: [1, 2]
+        exclude:
+          - app: food
+            go: 2
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 100
     env:
@@ -100,7 +103,7 @@ jobs:
           why() {
             echo "WHY $(cat "$H/beat.txt" 2>/dev/null || echo "the app itself did not answer") | $(uptime)"
             ps -Ao pid,pcpu,time,etime,command | grep -v grep | grep "CoreSimulator" | grep "WebKit\|/App.app/App" | sed 's/^ */WHY /' | cut -c1-230
-            for p in $(ps -Ao pid,command | grep -v grep | grep CoreSimulator | grep "WebKit.WebContent\|WebKit.GPU\|/App.app/App" | awk '{print $1}' | head -5); do sudo sample $p 2 -mayDie -file "$DD/s.txt" >/dev/null 2>&1; echo "WHY == $p $(ps -o comm= -p $p | sed 's/.*\///')"; sed -n '/Call graph/,/Total number/p' "$DD/s.txt" | head -46 | cut -c1-170 | sed 's/^/WHY /'; done
+            for p in $(ps -Ao pid,command | grep -v grep | grep CoreSimulator | grep "WebKit.WebContent\|WebKit.GPU\|/App.app/App" | awk '{print $1}' | head -5); do sudo sample $p 2 -mayDie -file "$DD/s.txt" >/dev/null 2>&1; echo "WHY == $p $(ps -o comm= -p $p | sed 's/.*\///')"; sed -n '/Call graph/,/Total number/p' "$DD/s.txt" | sed 's/[+!:|] *//g; s/  */ /g' | head -90 | cut -c1-200 | sed 's/^/WHY /'; done
           }
           C=App/capacitor.config.json; B=App/Base.lproj/Main.storyboard; cp $C "$DD/c"; cp $B "$DD/b"
           # an app that starts as the one people have now does: its own small page first, and nobody telling it anything
