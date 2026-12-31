@@ -100,7 +100,7 @@ jobs:
           # now and then Blender falls over on a frame it draws perfectly well the next time, and its whole share was lost with it. So it is begun again, up to four times, and goes on from the first frame that is not there
           # "only": [[from, up to], ...] in render.json draws those frames and no others, shared out the same way
           mine() { jq -r '[.only[]|range(.[0];.[1])]|to_entries|map(select(.key%'$2'=='$1')|.value)|join(",")' $D/render.json; }; ONLY=$(jq -r '.only//""' $D/render.json)
-          share() { if [ -n "$ONLY" ]; then export FRAMES=$(mine $(( ${{ matrix.k }} + N*$1 )) $((N*P))); fi; for go in 1 2 3 4; do python -W ignore $D/$(J script) $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*$1 )) $(J last) $((N*P)) > log$1 2>&1 & w=$!; tail -n +1 -f --pid=$w log$1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW || true; wait $w && break || echo "it stopped, and goes on ($go)"; done; }
+          share() { if [ -n "$ONLY" ]; then export FRAMES=$(mine $(( ${{ matrix.k }} + N*$1 )) $((N*P))); fi; touch log$1; for go in 1 2 3 4; do python -W ignore $D/$(J script) $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*$1 )) $(J last) $((N*P)) > log$1 2>&1 & w=$!; tail -n +1 -f --pid=$w log$1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW || true; wait $w && break || echo "it stopped, and goes on ($go)"; done; }
           for i in $(seq 0 $((P-1))); do share $i & done; wait
           if [ -n "$ONLY" ]; then test $(ls f | wc -l) = $(mine ${{ matrix.k }} $N | tr ',' '\n' | wc -l); else test $(ls f | wc -l) = $(( ( $(J last) - $(J first) - ${{ matrix.k }} + N - 1 ) / N )); fi
       - name: The film look and the ending

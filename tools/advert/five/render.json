@@ -1,1 +1,1 @@
-{"name": "the five, sharp", "script": "draw.py", "app": "here", "w": 1080, "h": 1920, "spp": 8, "loose": 100, "first": 0, "last": 1320, "jobs": 20, "procs": 1, "only": [[388, 466], [576, 621], [901, 976], [1000, 1320]]}
+{"name": "the five, sharp", "script": "draw.py", "app": "here", "w": 1080, "h": 1920, "spp": 8, "loose": 100, "first": 0, "last": 1320, "jobs": 20, "procs": 1}
