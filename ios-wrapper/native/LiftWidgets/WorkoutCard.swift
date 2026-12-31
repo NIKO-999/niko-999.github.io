@@ -236,24 +236,25 @@ struct WorkoutLiveActivity: Widget {
         } dynamicIsland: { context in
             let s = context.state, card = WorkoutCard(s: s, stale: context.isStale), look = card.look
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(card.over ? (s.k == "cut" ? "Cut short." : "Finished.") : (s.name ?? "Workout")).font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                        if card.over { Text(s.name ?? "").font(.system(size: 13)).foregroundColor(.white.opacity(0.6)).lineLimit(1) }
-                    }.padding(.leading, 4)
-                }
+                // beside the camera there is only room for something short, so the mark and the clock are there and the name has a line of its own
+                DynamicIslandExpandedRegion(.leading) { SolvaMark().fill(look.ring).frame(width: 46, height: 29).padding(.leading, 8).padding(.top, 4) }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if card.over { SolvaMark().fill(look.ring).frame(width: 46, height: 29).padding(.trailing, 4) }
-                    else {
-                        VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        if card.over { Text(s.time ?? "").font(.system(size: 19, weight: .semibold)).monospacedDigit() }
+                        else {
                             CardClock(s: s, stale: context.isStale).font(.system(size: 19, weight: .semibold)).frame(width: 78, alignment: .trailing)
                             if s.resting { Text(context.isStale ? "Ready" : "Rest").font(.system(size: 13, weight: .medium)).foregroundColor(look.label) }
-                        }.padding(.trailing, 4)
-                    }
+                        }
+                    }.padding(.trailing, 8).padding(.top, 2)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if card.over { HStack { Text(s.time ?? "").fontWeight(.semibold).monospacedDigit(); Spacer(); Text(s.sum ?? "").foregroundColor(.white.opacity(0.6)) }.font(.system(size: 15)).padding(.horizontal, 4) }
-                    else { SetBars(sets: s.sets ?? [], at: s.at, now: s.now ?? "", look: look, h: 38) }
+                    VStack(alignment: .leading, spacing: 9) {
+                        Text(card.over ? (s.k == "cut" ? "Cut short." : "Finished.") : (s.name ?? "Workout")).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                        if card.over { Text(s.sum ?? "").font(.system(size: 14)).foregroundColor(.white.opacity(0.6)) }
+                        else { SetBars(sets: s.sets ?? [], at: s.at, now: s.now ?? "", look: look, h: 38) }
+                    }
+                    // in from the sides and up from the foot, or the island's round corners cut the first bar
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.bottom, 8)
                 }
             } compactLeading: {
                 SolvaMark().fill(look.ring).frame(width: 26, height: 17)
