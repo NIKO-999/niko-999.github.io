@@ -6250,7 +6250,9 @@ function fuPhPick(c, it, x) {
     if (Math.abs(k - ai) < 25) return 1;
     return k > 0 && ai > 0 ? Math.min(k / ai, ai / k) * (e.ask ? .7 : 1) : 0;
   };
-  c = c.filter(function (fd) { return !fd.gs && (!fd.br || br && fuPhPlain(fd.br).split(' ')[0] === br || fd.src === 'mine' || S.recent.some(function (y) { return y.id === fd.id; })); });
+  /* tuna salad is not a tuna and salad sandwich, however near the figures: what is in bread, or is sushi, was called that */
+  var bun = /\b(?:sandwich(?:es)?|rolls?|wraps?|toasties?|subs?|baguettes?|paninis?|bagels?)\b|burger/i, su = /\bsushi\b/i, sd = it.said;
+  c = c.filter(function (fd) { return !(bun.test(fd.n) && !bun.test(sd)) && !(su.test(fd.n) && !/\b(?:sushi|rolls?|nigiri|maki|sashimi)\b/.test(sd)) && !fd.gs && (!fd.br || br && fuPhPlain(fd.br).split(' ')[0] === br || fd.src === 'mine' || S.recent.some(function (y) { return y.id === fd.id; })); });
   for (i = 0; i < c.length && i < 6; i++) { r = near(c[i]); if (r >= .6) return c[i]; }
   return null;
 }
