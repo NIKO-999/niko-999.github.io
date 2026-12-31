@@ -12,7 +12,7 @@ Asked for on 31 December 2026: "like you're looking over someone's shoulder and 
 | 23.9 s | The glass lifts off as sand and is the icon. The hit at 26.7 s, then Solva |
 
 - **The screens are the real app**, filmed by `screens.js`.
-- `shoulder.py` is the scene, `human.py`, `pose.py` and `grip.py` the man and how he holds it (`grip.json`), `cut.py` the look and the ending, `music.py` every sound, made from nothing. The times at the top of each are the same ones.
+- `shoulder.py` is the scene, `human.py`, `pose.py` and `grip.py` the man and how he holds it (`grip.json`), `cut.py` the look and the ending, `music.py` the sound: a real orchestra played a note at a time, and real recordings of a man lifting and breathing (`sounds.md` says whose, all given away free; `sound.m4a` is the finished one). The first sound was made from nothing and the owner said it "needs to sound real". The times at the top of each are the same ones.
 - **His hand is `hands.py`**, after the owner said of the first one "his hand just looks like too fake. Like he looks like a fake figure". The model's own arm is made 256 times finer and sculpted: nails, the folds over each joint, tendons, veins, palm lines, pores and prints, arm hair, and skin that is never one colour. Everything stands on the arm as it is posed, so it moves with him. His hair is hairs, cut round his ear. One small light skims his hand, or none of it can be seen.
 - **The man is not kept here.** `before.sh` fetches MakeHuman's base mesh (makehuman.org) from npm on the machine that draws, with the filmed app.
 - To draw it: `tools/advert/draw.json` says `shoulder`, pushed to a working branch.
