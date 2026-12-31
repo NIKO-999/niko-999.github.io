@@ -16,6 +16,6 @@
 - `times.py` is every moment, and the drawing, the lines, the ending and the sound all read it.
 - `screens.js` films the real app over an invented record, in nine short pieces. The figures agree with each other: the coach asks for 82.5, 82.5 is ticked, and 82.5 is the last step.
 - `draw.py`: `SEG` is the sand, each shape turning into the next; `CK` is the camera; `glass()` is what the app shows and how much of it can be seen yet. The rows with drops on them are never lit.
-- `cut.py` says the lines and draws the ending. `music.py` is the sound, and every sound in it is something on the screen (`../sound/README.md`).
+- `cut.py` says the lines and draws the ending. `music.py` is the sound, and every sound in it is something on the screen (`../sound/README.md`). It is made in about seven minutes, then `../sound/lift.py` brings the quiet parts up so a phone speaker plays them.
 - Sand in the air is pale. Orange in the air, over the steps, read as a flame.
 - To draw it sharp: `five` in `../draw.json`, and push.
