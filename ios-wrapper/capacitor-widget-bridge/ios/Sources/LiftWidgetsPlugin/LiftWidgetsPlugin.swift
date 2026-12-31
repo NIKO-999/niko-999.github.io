@@ -196,10 +196,14 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     }
 
     // THE REST IS OVER, on a phone that is locked or in another app, and only when the page sends the words for it, which it does only once somebody has said yes to notifications. iOS does not show it while the app is open. Every rest replaces the one before, and the end of a rest or of the workout takes it back.
+    // EVERYTHING ABOUT NOTICES IS DONE ON A LINE OF ITS OWN, in the order it was asked for. iOS makes whoever asks wait for its notice service, and every call the page makes comes in on one line: with the service slow to answer, one reminder being booked held the whole app at a black page (seen on a simulated iPhone, never on a real one).
+    private static let notes = DispatchQueue(label: "app.solva.notes", qos: .utility)
     private func cancelRestNote() {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"])
-        center.removeDeliveredNotifications(withIdentifiers: ["lift.rest.over"])
+        Self.notes.async {
+            let center = UNUserNotificationCenter.current()
+            center.removePendingNotificationRequests(withIdentifiers: ["lift.rest.over"])
+            center.removeDeliveredNotifications(withIdentifiers: ["lift.rest.over"])
+        }
     }
     private func bookRestNote(_ endMs: Double, _ body: String) {
         cancelRestNote()
@@ -209,7 +213,11 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         content.title = "Rest is over"
         content.body = body
         content.sound = .default
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "lift.rest.over", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false)))
+        Self.notes.async {
+            let left = endMs / 1000 - Date().timeIntervalSince1970
+            guard left > 1 else { return }
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "lift.rest.over", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false)))
+        }
     }
 
 
@@ -475,6 +483,11 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     // A FORGOTTEN WORKOUT: ten minutes after the last set a notice asks if it was forgotten. It is scheduled with the phone, because a page that is closed runs nothing, and it is replaced by the next set and taken back when the workout ends. The page says what it reads; nothing is kept here. The first time, the phone asks for permission to show it.
     @objc func idleSet(_ call: CAPPluginCall) {
         guard let at = call.getDouble("at"), let title = call.getString("title"), let body = call.getString("body") else { call.reject("bad notice"); return }
+        Self.notes.async { self.bookIdle(at, title, body) }
+        call.resolve()
+    }
+
+    private func bookIdle(_ at: Double, _ title: String, _ body: String) {
         let center = UNUserNotificationCenter.current()
         let schedule = {
             center.removePendingNotificationRequests(withIdentifiers: ["lift.idle"])
@@ -497,13 +510,14 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 break
             }
         }
-        call.resolve()
     }
 
     @objc func idleClear(_ call: CAPPluginCall) {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: ["lift.idle"])
-        center.removeDeliveredNotifications(withIdentifiers: ["lift.idle"])
+        Self.notes.async {
+            let center = UNUserNotificationCenter.current()
+            center.removePendingNotificationRequests(withIdentifiers: ["lift.idle"])
+            center.removeDeliveredNotifications(withIdentifiers: ["lift.idle"])
+        }
         call.resolve()
     }
 
@@ -514,9 +528,13 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     @objc func notesSet(_ call: CAPPluginCall) { bookNotes(call, (0..<12).map { "lift.note.\($0)" }) }
 
     private func bookNotes(_ call: CAPPluginCall, _ ids: [String]) {
-        let center = UNUserNotificationCenter.current()
         let items = (call.getArray("items") ?? []).compactMap { $0 as? [String: Any] }
         let ask = call.getBool("ask") ?? false
+        Self.notes.async { self.bookNotes(call, ids, items, ask) }
+    }
+
+    private func bookNotes(_ call: CAPPluginCall, _ ids: [String], _ items: [[String: Any]], _ ask: Bool) {
+        let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: ids)
         if items.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
         let book = {

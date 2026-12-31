@@ -2638,6 +2638,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('before: badges are up, no Christmas medals', pre.medals === 2 && pre.sk === 0 && pre.bg === 2 && pre.sk2 === 0, pre);
     await eqs.page.click('.lf-bar [data-v="you"]'); await eqs.page.waitForTimeout(500);
     await eqs.page.locator('#lfBadges').click(); await eqs.page.waitForTimeout(800);
+    /* NO BIG BADGE AT THE TOP, on request: the page opens on its name, then Equipped */
+    const bt = await eqs.page.evaluate(() => { const sh = document.querySelector('#lfBadgesBody').closest('.lf-sheet'), h = sh.querySelector('h2').getBoundingClientRect(), e = sh.querySelector('.lf-bq h4').getBoundingClientRect(), big = [...sh.querySelectorAll('.lf-coin')].filter((c) => c.offsetWidth > 120).length; return { h: sh.querySelector('h2').textContent, hw: Math.round(h.width), hb: Math.round(h.bottom), et: Math.round(e.top), big, first: (sh.querySelector('.lf-bcol h4') || {}).textContent }; });
+    ok('Badges opens on its name and what is equipped, with no big badge over them', bt.h === 'Badges' && bt.hw > 60 && bt.big === 0 && bt.first === 'Equipped' && bt.et > bt.hb && bt.et - bt.hb < 90, bt);
     await eqs.page.locator('#lfBgfest .lf-bdi.is-xm[data-id="tree"] .lf-coin').click(); await eqs.page.waitForTimeout(900);
     ok('an earned medal\'s page offers to put it on your profile', await eqs.page.locator('#lfSkEq').count() === 1 && /Put on your profile/.test(await eqs.page.locator('#lfSkEq').textContent()));
     await eqs.page.locator('#lfSkEq').click(); await eqs.page.waitForTimeout(500);

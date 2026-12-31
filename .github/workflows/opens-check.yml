@@ -1,0 +1,47 @@
+name: Both apps open on an iPhone
+
+# Solva and Solva Food, made exactly as the TestFlight builds make them, opened on a simulated iPhone: from cold, by a link, and come back to. No signing, no upload to Apple.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['ios-wrapper/native/Scene/**', 'ios-wrapper/native/scene.rb', 'ios-wrapper/native/opens-*', 'ios-wrapper/native/newest-iphone.py', '.github/workflows/opens-check.yml', 'ios-wrapper/package.json', 'fuel2-ios/package.json', '*/native/add-widgets.rb']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [solva, food]
+        # the Mac the TestFlight builds are made on, and Apple's newest tools, which are all it takes from April 2027
+        mac: [macos-latest, xcode-27]
+        ios: ['']
+        include:
+          # made with the newest tools and opened on the iPhone most people still have
+          - app: solva
+            mac: xcode-27
+            ios: '26'
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Open it, on a simulated iPhone
+        env:
+          IOS: ${{ matrix.ios }}
+          SLOW: ${{ matrix.mac == 'xcode-27' && '6' || '1' }}
+        run: bash ios-wrapper/native/opens-check.sh ${{ matrix.app }} "$RUNNER_TEMP/shots"
+      # small copies in the log, for reading them where the artifact's own host cannot be reached
+      - name: The pictures, in the log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots" && for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; echo "IMG ${f%.png}"; base64 -b 1000 -i "${f%.png}.jpg"; echo "END"; done

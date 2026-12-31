@@ -42,7 +42,7 @@ final class PopUps: XCTestCase {
         var up = false
         // greyed out means the press got there and it is Apple that is being waited for
         print("SECOND PRESS? Continue with Apple can be pressed:", b.exists && b.isEnabled)
-        for i in 0..<30 where !up {
+        for i in 0..<130 where !up {
             if i == 10 && b.exists && b.isEnabled { print("SECOND PRESS NEEDED for Continue with Apple"); b.tap() }
             sleep(1)
             up = phone.alerts.count > 0 || phone.sheets.count > 0 || app.alerts.count > 0 || app.sheets.count > 0 || XCUIApplication(bundleIdentifier: "com.apple.AuthKitUIService").state == .runningForeground
@@ -54,7 +54,7 @@ final class PopUps: XCTestCase {
         XCTAssertTrue(up, "nothing of Apple's came up")
     }
 
-    // ── Apple's Health sheet. It is another app's page shown inside this one, so it is looked for in both
+    // ── Apple's Health sheet. It is another app's page shown inside this one, so it is looked for in both. Its button for everything is Turn On All up to iOS 26 and Select All 2 Topics on iOS 27, where Allow can stand below the bottom of the screen
     func health(_ how: String, _ t: String) -> XCUIElement? {
         for a in [app, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")] where a == app || a.state.rawValue > 1 {
             let e = a.descendants(matching: .any).matching(NSPredicate(format: "label " + how + " %@", t)).firstMatch
@@ -66,7 +66,7 @@ final class PopUps: XCTestCase {
         press("Skip", 45)
         for _ in 0..<7 where !web("Link it").exists { sleep(1); if !web("Link it").exists { press("Skip") } }
         sleep(4); shot("h0-page"); press("Link it"); usleep(900_000); shot("h0b-pressed"); print("HEALTH SAID not available:", says("not available here", 1))
-        for i in 0..<75 { if let e = health("==", "Turn On All") { sleep(1); return e }; if (i == 40 || i == 66) && web("Link it").isEnabled && web("Link it").isHittable { print("SECOND PRESS NEEDED for Link it"); web("Link it").tap() }; sleep(1) }
+        for i in 0..<110 { if let e = health("==", "Turn On All") ?? health("BEGINSWITH", "Select All") { sleep(1); return e }; if (i == 40 || i == 66) && web("Link it").isEnabled && web("Link it").isHittable { print("SECOND PRESS NEEDED for Link it"); web("Link it").tap() }; sleep(1) }
         shot("h1-nothing"); print("HEALTH TREE:", app.debugDescription.prefix(5000)); XCTFail("Apple's Health sheet never came up"); return nil
     }
     /// the sheet closes on an answer. A slow Mac can lose the press, so it is pressed again while the sheet is still there, and it is said that it was
@@ -113,7 +113,7 @@ final class PopUps: XCTestCase {
         start(); press("Not now"); sleep(1); press("You"); sleep(1); press("Settings"); sleep(2); shot("r0-settings"); press("Rate Solva")
         let all = [app, phone, XCUIApplication(bundleIdentifier: "com.apple.ios.StoreKitUIService")], q = NSPredicate(format: "label CONTAINS[c] 'enjoying' OR label CONTAINS[c] 'tap a star' OR label CONTAINS[c] 'rate it'")
         var up = false
-        for i in 0..<30 where !up { sleep(1); up = all.contains { ($0 == app || $0.state.rawValue > 1) && $0.descendants(matching: .any).matching(q).firstMatch.exists }; if i == 4 { shot("r1-early") } }
+        for i in 0..<130 where !up { sleep(1); up = all.contains { ($0 == app || $0.state.rawValue > 1) && $0.descendants(matching: .any).matching(q).firstMatch.exists }; if i == 4 { shot("r1-early") } }
         sleep(1); shot("r2-stars"); if !up { print("RATE TREE:", app.debugDescription.prefix(5000)) }
         print("RATE BOX:", up); XCTAssertTrue(up, "Apple's star box never came up")
     }

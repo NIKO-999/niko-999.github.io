@@ -1131,7 +1131,7 @@ body.is-end .lf-bar::before { opacity: 0; }
 @keyframes lf-ul-q { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: .9; transform: none; } }
 .lf-ul.is-land .lf-ul-q { animation: lf-ul-qout .4s ease-out forwards; }
 @keyframes lf-ul-qout { 0% { opacity: .9; transform: none; } 100% { opacity: 0; transform: scale(2.1); } }
-.lf-ul-tx { position: relative; z-index: 3; width: min(360px, 100%); margin: 0 auto; padding: 0 24px calc(env(safe-area-inset-bottom, 0px) + 34px); text-align: center; visibility: hidden; } .lf-ul.is-land .lf-ul-tx { visibility: visible; }
+.lf-ul-tx { position: relative; z-index: 3; width: min(360px, 100%); margin: 0 auto; padding: 0 24px calc(var(--safe-b) + 34px); text-align: center; visibility: hidden; } .lf-ul.is-land .lf-ul-tx { visibility: visible; }
 .lf-ul-tx > * { opacity: 0; transform: translateY(14px); } .lf-ul.is-land .lf-ul-tx > * { animation: lf-ul-up .5s cubic-bezier(.2, .8, .3, 1) var(--dl, .5s) both; }
 .lf-ul-tx .lf-ul-k { font-size: 13px; font-weight: 600; color: var(--c); display: inline-flex; align-items: center; gap: 6px; --dl: .5s; }
 .lf-ul-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
@@ -3712,8 +3712,6 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfColBody .lf-skn { display: flex; justify-content: center; gap: 0; margin: 0 0 26px; } #lfColBody .lf-skn button { display: grid; place-items: center; width: 34px; height: 44px; padding: 0; } #lfColBody .lf-skn i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); transition: transform .3s var(--ease); } #lfColBody .lf-skn [aria-checked="true"] i { transform: scale(1.8); }
 #lfColBody .lf-skn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Badges and medals */
-.bh { position: relative; margin: -44px -26px 26px; padding: 26px 26px 0; text-align: center; -webkit-mask: linear-gradient(transparent, #000 34px); mask: linear-gradient(transparent, #000 34px); } .bh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 330px; pointer-events: none; } .bh .lf-coin { margin: 0 auto; display: block; } .bh .lf-coin img { inset: 0; width: 100%; height: 100%; } .bh .lf-coin[class*="rar-"]::before { inset: -4%; opacity: .75; }
-.bh em { position: absolute; right: 26px; top: 14px; font-style: normal; font-size: 13.5px; color: var(--dim); } .bh > b { position: relative; display: block; margin-top: 12px; font-size: 22px; font-weight: 650; letter-spacing: -.032em; } .bh > span { position: relative; display: block; margin-top: 5px; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
 .lf-sheet.is-page .lf-bdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 6px; } .lf-sheet.is-page .lf-bdi > b, .lf-sheet.is-page .lf-bdi > span:not(.lf-nkp), .lf-sheet.is-page .lf-bdi > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lf-bds { display: none; } .lf-sheet.is-page .lf-bdi { align-content: start; } .lf-sheet.is-page .lf-bds { display: block; position: relative; z-index: 1; margin-top: -1px; padding: 0 4px; font-size: 11px; line-height: 1.25; font-weight: 550; letter-spacing: -.01em; text-wrap: balance; color: var(--dim); } .lf-sheet.is-page .lf-bds.is-w { color: var(--tn); text-shadow: 0 0 7px color-mix(in srgb, var(--tn) 85%, transparent), 0 0 16px color-mix(in srgb, var(--tn) 70%, transparent), 0 0 28px color-mix(in srgb, var(--tn) 45%, transparent); }
 .lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; } .lf-sheet.is-page .lf-bdg .lf-coin.is-cl img { opacity: .62; } /* dark glass is darker than grey stone: as faint as each other to look at */
@@ -5680,7 +5678,7 @@ function lfFromPage() {
   return !!(lfDown && Date.now() - lfDownAt < 2000 && lfDown.isConnected && !(lfDown.closest && lfDown.closest('.lf-sheet, .lf-scrim, .lf-cv, .lf-toast, .lf-xmenu')));
 }
 /* which light a pop-up has. The same one opens the same way every time: it goes by what is on it, and only the ones with nothing to go by are shared out by their name */
-var LF_PAGE = { Appearance: 2, Badges: 2, 'Monthly medals': 1, 'Exercise library': 1, 'Previous workouts': 1, Progress: 1, 'Muscle targets': 1, 'Your splits': 1, 'Your split': 1 };
+var LF_PAGE = { Appearance: 2, Badges: 1, 'Monthly medals': 1, 'Exercise library': 1, 'Previous workouts': 1, Progress: 1, 'Muscle targets': 1, 'Your splits': 1, 'Your split': 1 };
 function lfGlowOf(sh, o) { return o.title === 'Appearance'; }
 /* THE LIGHT IN A POP-UP. A pop-up is black, on request ("not on every single page"), and only the ones that are an occasion have a light: its colour, the one it turns to, and the side it comes from. '' is the app's own; where a name here is the app's already the next that suits it stands in; `log` keeps to the colour of whoever it is about. */
 var LF_LAMP = { sum: ['', 'gold', 't'], goal: ['', 'gold', 'b'], streak: ['', 'gold', 'r'], 'lf-vsh': ['log', 'log', 'tl'], frw: ['log', 'log', 'tr'], 'lf-wrap': ['', 'gold', 'b'], 'lf-wsh': ['log', 'log', 't'] };
@@ -25262,18 +25260,13 @@ function lfBadgeCard() {
   return lfRow('lfBadges', 'Badges', got + ' of ' + all.length, function (bd) {
     var fd = el('<i class="lf-bfade" aria-hidden="true"></i>'), fv = 0; bd.appendChild(fd);
     setTimeout(function () { var sc = bd.closest('.lf-sh-bd'); if (sc) sc.addEventListener('scroll', function () { var v = Math.max(0, Math.min(1, (sc.scrollTop - 70) / 70)); if (v !== fv) fd.style.opacity = fv = v; }, { passive: true }); }, 0);
-    var RO = 'mxlheruc', best = all.filter(function (x) { return x.d && RO.indexOf(x.b.r) >= 0; }).sort(function (a, b) { return RO.indexOf(a.b.r) - RO.indexOf(b.b.r) || (a.d < b.d ? 1 : -1); })[0];
-    if (best) {
-      /* THE BEST ONE YOU HAVE, on the way in, as the mock-up had it. It is the same medal: a press turns it in your hand */
-      var bh = el('<div class="bh"><canvas aria-hidden="true"></canvas><em class="lf-num"></em><b></b><span></span></div>'), bc = lfCoinBtn(best, 208), bdu = lfDust($('canvas', bh), function (W) { return [W / 2, 128]; }, 1.05);
-      $('em', bh).textContent = got + ' of ' + all.length; $('b', bh).textContent = best.b.n; $('span', bh).textContent = best.b.d || ''; bh.insertBefore(bc, $('b', bh)); bd.appendChild(bh); setTimeout(bdu.puff, 60);
-    }
+    /* NO BIG BADGE AT THE TOP, on request: the rarest one you had won stood there whatever you had equipped. The page opens on its name and what you have on */
     var opts = el('<div class="lf-bopts is-one"></div>');
     var nkc = lfNkClearBtn(function () { return all.filter(function (x) { return x.d && !lfNk(lfNkOf(x)); }).map(lfNkOf); }, function () { $$('.lf-bdi > .lf-nkp', bd).forEach(function (n) { n.hidden = true; }); });
     var lft = el('<div class="lf-bl"></div>'); if (nkc) lft.appendChild(nkc); lft.appendChild(lfOnlyBtn()); opts.appendChild(lft); opts.appendChild(lfShowBtn());
     var byId = {}, used = {}; all.forEach(function (x) { byId[x.b.id] = x; });
     /* EQUIPPED: the badges your friends see, at the very top, each with a button that takes it off */
-    var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean); if (!eq.length) eq = lfShowSk().map(function (id) { return byId['xm' + id]; });
+    var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean); if (!eq.length) eq = lfShowSk().map(function (id) { return byId['xm' + id]; }).filter(Boolean);
     if (eq.length) {
       var eh = el('<div class="lf-bcol lf-bq" style="--cc:var(--log)"><div class="lf-bcol-t"><h4>Equipped</h4><span class="lf-num"></span></div></div>');
       $('.lf-num', eh).textContent = eq.length + ' of 3'; bd.appendChild(eh);

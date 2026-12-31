@@ -2,6 +2,9 @@
   "appId": "com.yourname.fuel2",
   "appName": "Solva Food",
   "webDir": "www",
+  "server": {
+    "appStartPath": "fuel2/index.html"
+  },
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#000000",

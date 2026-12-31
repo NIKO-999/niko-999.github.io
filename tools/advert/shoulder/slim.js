@@ -1,0 +1,6 @@
+/* only what human.py reads, so a hundred and forty megabytes of shapes is five.   node slim.js FROM TO */
+const fs = require('fs'), path = require('path'), [A, B] = process.argv.slice(2), G = 'public/data/', put = (f, d) => { fs.mkdirSync(path.dirname(path.join(B, f)), { recursive: true }); fs.writeFileSync(path.join(B, f), d); }, get = f => fs.readFileSync(path.join(A, f));
+const want = [...fs.readFileSync(path.join(__dirname, 'human.py'), 'utf8').matchAll(/'(macrodetails\/[^']+)':/g)].map(m => 'data/targets/' + m[1] + '.target').sort(), names = Object.keys(JSON.parse(get('src/json/targets/target-list.json')).targets).sort(), bin = get(G + 'targets/targets.bin'), row = bin.length / names.length;
+if (!want.length || want.some(n => !names.includes(n)) || row !== 19158 * 6) throw new Error('the model is not the one this was made with');
+put(G + 'targets/targets.bin', Buffer.concat(want.map(n => { const i = names.indexOf(n); return bin.subarray(i * row, (i + 1) * row); }))); put('src/json/targets/target-list.json', JSON.stringify({ targets: Object.fromEntries(want.map(n => [n, n])) }));
+for (const f of [G + 'models/human_full_size.json', G + 'skins/young_caucasian_male/textures/young_lightskinned_male_diffuse.png']) put(f, get(f));

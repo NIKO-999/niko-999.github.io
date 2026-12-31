@@ -9,20 +9,20 @@ on:
         default: popups
   push:
     branches-ignore: [main]
-    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/**']
+    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', 'ios-wrapper/native/Scene/**', 'ios-wrapper/native/scene.rb', '.github/workflows/popup-check.yml', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/**']
 
 permissions:
   contents: read
 
 jobs:
   check:
-    # two Macs: a press lost on a slow one fails there alone, a real fault fails on both. An Intel one was too slow to start the test at all
+    # Apple's newest tools, and two before them: a press lost on a slow one fails there alone, a real fault fails on all of them. An Intel one was too slow to start the test at all
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON((inputs.what == 'live' || inputs.what == 'widgets') && '["macos-latest"]' || '["macos-latest", "macos-15"]') }}
+        os: ${{ fromJSON((inputs.what == 'live' || inputs.what == 'widgets') && '["macos-latest"]' || '["xcode-27", "macos-15"]') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
