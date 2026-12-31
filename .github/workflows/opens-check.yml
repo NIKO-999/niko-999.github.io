@@ -38,6 +38,7 @@ jobs:
           cd "$RUNNER_TEMP/shots" && for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 75 "$f" --out "${f%.png}.jpg" >/dev/null; echo "IMG ${f%.png}"; base64 -b 1000 -i "${f%.png}.jpg"; echo "END"; done
 
   # FOR NOW: with Xcode 27 WebKit now and then tells the page the clock and the home bar are nowhere (env 0px) on a phone that is slow to open it. EdgeBridge tells the page itself. Many openings of both apps on a phone wiped and switched on again before every three, with the newest tools and the present ones: is what the page was told always right, and is it right when WebKit is wrong? And an app updated from one that started the old way still has what was saved in it
+  # Solva twice on the newest tools: one opening in eighteen stayed black there, and this time it says what stood still
   try:
     strategy:
       fail-fast: false
