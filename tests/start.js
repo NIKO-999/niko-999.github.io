@@ -38,7 +38,7 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     ok('and building or maintaining', /build/i.test(q.a) && /maintain/i.test(q.a), q.a);
     const ways = await p.$$eval('.ob-p.is-on [data-w]', (x) => x.map((e) => e.querySelector('b').textContent));
     ok('there are two ways to a plan, describing it and making your own', ways.join() === 'Describe it,Make my own', ways);
-    await p.click('[data-w="say"]'); await at('say'); await w(400); await p.fill('.ob-ta:not(.is-bk)', 'push pull legs, 6 days a week, full growth'); await p.click('#lfObSay'); await at('plan'); await w(1200);
+    await p.click('[data-w="say"]'); await at('say'); await w(400); await p.fill('.ob-ta', 'push pull legs, 6 days a week, full growth'); await p.click('#lfObSay'); await at('plan'); await w(1200);
     ok('a described week comes back as that week', /six days/i.test(await text()), await text());
     ok('and nothing typed left the phone', !sent.some((x) => /push pull|v1\/ai/.test(x)), sent);
     /* THE WEEK IS THE APP'S OWN, on request, and opens: the list a split is shown as, each day folding open to its exercises */
@@ -53,11 +53,15 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400); const r = await rec();
     ok('then it is the app, with the split in it and Start on the first day', await p.locator('#lfGo').count() === 1 && r.setup === true && r.sex === 'm' && r.gx, { gx: r.gx, prog: r.prog });
   });
-  /* THE NAME IS WRITTEN IN SAND and nothing else stands with it; Apple Health links the two icons before it says a word */
+  /* THE ICON AND THE NAME ARE WRITTEN IN SAND, on request, and stand in the corner together; Apple Health links the two icons before it says a word */
   await run('Health', { hk: 1 }, async ({ p, at, w, rec, next }) => {
     await w(900);
-    const nm = await p.evaluate(() => { const c = document.querySelector('.ob-c .w'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; const r = c.getBoundingClientRect(); return { n, op: +getComputedStyle(c).opacity, img: document.querySelectorAll('.ob-wel img').length, said: document.querySelector('.ob-c').getAttribute('aria-label'), top: r.top < 60 && r.left < 40, dust: getComputedStyle(document.querySelector('.ob-du')).display }; });
-    ok('the word Solva is left standing in its corner, on its own, and the sand it came in is put away', nm.n > 4000 && nm.op === 1 && nm.img === 0 && nm.said === 'Solva' && nm.top && nm.dust === 'none', nm);
+    const nm = await p.evaluate(() => { const c = document.querySelector('.ob-c .w'), W = c.width, d = c.getContext('2d').getImageData(0, 0, W, c.height).data, R = c.getBoundingClientRect(), k = R.width / W, B = { i: [1e9, 0, 1e9, 0, 0], w: [1e9, 0, 1e9, 0, 0] }; let gap = 0, col = new Uint8Array(W);
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) col[(i >> 2) % W] = 1; let x0 = col.indexOf(1), x = x0; while (col[x]) x++; const x1 = x; while (!col[x] && x < W) x++; gap = x - x1;
+      let red = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { const X = (i >> 2) % W, Y = (i >> 2) / W | 0, q = X < x1 ? B.i : B.w; q[0] = Math.min(q[0], X); q[1] = Math.max(q[1], X); q[2] = Math.min(q[2], Y); q[3] = Math.max(q[3], Y); q[4]++; if (X < x1 && d[i] > d[i + 2] + 60) red++; }
+      const box = (q) => ({ l: +(R.left + q[0] * k).toFixed(1), r: +(R.left + q[1] * k).toFixed(1), t: +(R.top + q[2] * k).toFixed(1), b: +(R.top + q[3] * k).toFixed(1), n: q[4] });
+      return { icon: box(B.i), word: box(B.w), gap: +(gap * k).toFixed(1), red, op: +getComputedStyle(c).opacity, said: document.querySelector('.ob-c').getAttribute('aria-label'), dust: getComputedStyle(document.querySelector('.ob-du')).display }; });
+    ok('the icon stands beside Solva in the top left corner, as tall as the name is, and the sand they came in is put away', nm.icon.n > 9000 && nm.red > 2000 && nm.word.n > 4000 && nm.gap > 3 && nm.gap < 9 && nm.icon.l > 18 && nm.icon.l < 32 && nm.icon.t < 40 && nm.icon.b < 70 && nm.icon.r - nm.icon.l > 18 && nm.icon.r - nm.icon.l < 30 && nm.word.t >= nm.icon.t - 1 && nm.word.b <= nm.icon.b + 1 && nm.op === 1 && nm.said === 'Solva' && nm.dust === 'none', nm);
     await p.click('#lfObGo'); await at('sex'); await w(700); await p.click('[data-k="m"]'); await at('yrs'); await w(400); await next(); await at('aim'); await w(700); await p.click('[data-k="build"]'); await at('days'); await w(400); await next(); await at('hea');
     await p.waitForFunction(() => +getComputedStyle(document.querySelector('#lfObHk')).opacity > .98, null, { timeout: 12000 });
     const h = await p.evaluate(() => { const q = [...document.querySelectorAll('.ob-hp > div')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, r: r.right, b: r.bottom, o: +getComputedStyle(e).opacity }; }); return { q, gap: q[1].x - q[0].r, w: innerWidth, t: document.querySelector('[data-p="hea"] h1').innerText.replace(/\s+/g, ' '), lit: document.querySelector('.ob-au').getContext ? 1 : 0 }; });
@@ -77,15 +81,12 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     await ask('f'); await p.click('.ob-p.is-on [data-w="hand"]'); await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400); const r = await rec();
     ok('everybody starts on kilos', r.unit === 'kg', r.unit);
   });
-  await run('a backup', { w: 320, h: 568 }, async ({ p, at, w, rec }) => {
-    await p.click('#lfObWas'); await at('was'); await w(500); await p.fill('.ob-ta.is-bk', 'hello'); await p.click('#lfObBack'); await w(500);
-    ok('a paste that is not a backup says so', /not a backup/i.test(await p.locator('.lf-toast').textContent()));
-    await p.fill('.ob-ta.is-bk', REC); await p.click('#lfObBack'); await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400);
-    ok('and a real one brings the workouts back', (await rec()).wo.length === 6);
-  });
-  await run('iCloud', { copy: 1 }, async ({ p, w, rec }) => {
-    await p.click('#lfObWas'); await p.waitForSelector('#lfOb', { state: 'detached' }); await w(400);
-    ok('an iCloud copy comes straight back on the one press', (await rec()).wo.length === 6);
+  /* A BUTTON FOR SOMEBODY WHO HAD IT BEFORE WAS TAKEN OFF, on request. What is in iCloud is offered by itself once the start is over, however long that took, and never over it */
+  await run('iCloud', { copy: 1 }, async ({ p, at, w, rec }) => {
+    ok('nothing on the first page asks whether you have used it before', await p.evaluate(() => !/used Solva|before|backup/i.test(document.querySelector('.ob-wel').innerText) && document.querySelectorAll('.ob-wel button').length === 1));
+    await w(2500); await p.click('#lfObGo'); for (const k of ['sex', 'yrs', 'aim', 'days', 'way']) { await at(k); await w(350); await p.click('.ob-no'); } await p.waitForSelector('#lfOb', { state: 'detached' });
+    await p.waitForSelector('#iclGo', { timeout: 9000 }); ok('what is in iCloud is offered once the start is over', /6 workouts/.test(await p.locator('.icl-b').textContent()) && (await rec()).wo.length === 0);
+    await p.click('#iclGo'); await p.waitForLoadState('load'); await w(1800); ok('and one press brings it back', (await rec()).wo.length === 6);
   });
   await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

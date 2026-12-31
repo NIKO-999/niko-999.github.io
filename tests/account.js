@@ -76,8 +76,8 @@ const REC = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, cyAsk: 1, wk
 
   /* ── THE FIRST PAGE */
   const nu = await phone(null, { live: !!SHOT, who: 'new' }); let l = await seen(nu); await nu.p.waitForTimeout(SHOT ? 1500 : 700); l = await seen(nu); await nu.shot('first');
-  ok('the first page offers Apple, then Google, with Skip straight under them and the small ways out last', l && l.length === 5 && l[0].t === 'Continue with Apple' && l[1].t === 'Continue with Google' && l[2].t === 'Skip' && l[2].y - l[1].b < 12 && l[3].y >= l[2].b && l[4].y === l[3].y, l);
-  ok('and still has the way in for somebody with a backup, and the policy', l && l.some((x) => /used Solva before/.test(x.t)) && l.some((x) => x.t === 'Privacy'), l);
+  ok('the first page offers Apple, then Google, with Skip straight under them and the policy last', l && l.length === 4 && l[0].t === 'Continue with Apple' && l[1].t === 'Continue with Google' && l[2].t === 'Skip' && l[2].y - l[1].b < 12 && l[3].y >= l[2].b && l[3].t === 'Privacy', l);
+  ok('and nothing asks whether you have used it before', l && !l.some((x) => /used Solva|before|backup/i.test(x.t)), l);
   ok('every one of them is big enough to press, and all of it is on the screen', l && l.every((x) => x.h >= 44 && x.b <= 844), l);
   /* these three have nothing to do with one another, so they are looked at together */
   await Promise.all([(async () => { const s = await phone(null, { w: 320, h: 568 }); const m = await seen(s); await s.p.waitForTimeout(600); const hd = await s.p.evaluate(() => Math.round(document.querySelector('.ob-wel h1').getBoundingClientRect().top)); await s.shot('first-320'); ok('on the smallest iPhone too', m && hd > 120 && m[2].t === 'Skip' && m[m.length - 1].b <= 568 && m[0].y > hd + 60, { hd, m }); await s.c.close(); })(),

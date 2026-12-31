@@ -306,10 +306,10 @@ Single-file apps that share a design system:
   SOLVA OPENS WITH ITS OWN NAME (`lfHello`), on request ("our Solva intro should play every [time] you close the app fully and open it"), with the icon beside it, on request
   too, and SMALL beside it (`LF_HL`; at the standard size it was asked to be smaller): both written in the start's own sand (`lfObDust` with a picture), in the icon somebody picked (`icons/*-l.webp`,
   `tools/icons-large.py`). Then the two FADE SLOWLY and only when they are gone does Home come up, on request. Under four seconds, a tap skips it. An app put aside and come back to is not opened, nor is one
-  loading itself again. The first open keeps the word alone. IT IS `lfStkOn` WHILE IT PLAYS, so whatever waits for the streak (the week, the month, the streak itself) waits for it, and
+  loading itself again. The first open is the same two, on request (it was the word alone). IT IS `lfStkOn` WHILE IT PLAYS, so whatever waits for the streak (the week, the month, the streak itself) waits for it, and
   it takes every press until Home can be seen: the second half of a double tap to skip it had started a workout.
-  THE START (`lfOb`) IS ONE FULL SCREEN, on request, in place of the four-page card: the word Solva is written in sand of the app's own colour, on request (`lfObDust`: "just the
-  writing"; no icon, no burst, and gold was wrong), glides to its corner, "Guesswork, gone." writes itself, then male or female, years lifting, building or maintaining (`S.gx`, which sets the
+  THE START (`lfOb`) IS ONE FULL SCREEN, on request, in place of the four-page card: the icon and Solva are written in sand of the app's own colour (`lfObDust`; for
+  three days it was the word alone, on request, until the icon was asked for here too; no burst, and gold was wrong), glide to their corner together, "Guesswork, gone." writes itself, then male or female, years lifting, building or maintaining (`S.gx`, which sets the
   weekly sets), days a week, Apple Health in the app, then Describe it (a page of its own; empty, the week comes from the answers,
   `lfObWeek`) or Make my own. NO ACCOUNT is made or asked for, and every question can be skipped. The big numbers snap; no dial, no arrow.
   APPLE HEALTH IN IT is black with orange sand thrown out round the two icons, on request (grey dots first): Health slides out from behind Solva, the link lands at
@@ -321,7 +321,8 @@ Single-file apps that share a design system:
   THE YEARS AND THE DAYS ARE SET WITH A BUTTON (Continue), on request, where it was slid across; the numbers themselves still move under a finger. Pools of colour in the
   middle were "mushed"; four colours with rings and lines on every page were "too much".
   NOTHING OPENS OVER THE START, on request: a described week is read on the phone (`aiWords`), the AI only for somebody who has already
-  allowed it; the iCloud copy comes straight back; a pasted backup is a page of its own (`was`).
+  allowed it; I'VE USED SOLVA BEFORE WAS TAKEN OFF THE FIRST PAGE, on request ("kind of pointless having that"): what is in iCloud is offered by itself
+  once the start is over (`iclOffer`, which waits as long as it takes), and a backup kept by hand goes in from Settings.
   YOUR WEEK IS READY SHOWS THE APP'S OWN WEEK, on request ("it should look like how it looks in the app. And I want to be able to open it up"): the list a split is
   shown as (`aiDays`, with nothing to call when an exercise is changed), where it was seven lines and a count of sets. A day folds open to its exercises, one at a time. They
   are not buttons there: the picker is a page, and nothing opens over the start. It scrolls by itself between the words and the button.
