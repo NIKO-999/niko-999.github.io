@@ -5,6 +5,7 @@ Asked for on 31 December 2026: "Just make me a quick advert. Doesn't need to be 
 The figures are sand and stand up off the phone. Each is whole as the voice says it. The phone is the gold standard one, the screens are the real app, and it ends on the icon.
 
 1. `python say.py` makes the voice and `t.json`, the time of every line.
+   Then `python act.py` says them again with a different melody each: made one by one they all had the same tune, and it sounded like a robot.
 2. `node app.js scr 46` films the app.
 3. The film's own seconds are `K` and the words are `CAP`, at the top and the foot of `scene.js`. Both come off `t.json`: a figure starts about 0.2 s before its line. Keep `K` in `k.json` as well, for the music.
 4. `node film.js fr 0-321`, or four at a time with a share each. `node film.js st still 0,5.2,9.7` is for looking.
