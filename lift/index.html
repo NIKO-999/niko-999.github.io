@@ -13588,7 +13588,7 @@ function lfRateSoon(md) {
 }
 /* once, over Home with nothing else on it, after the start or on the next open */
 function lfNtAsk() {
-  if (!lfNtOk() || lfNt.s || lfNtOn || window.__lfNoIntro && !window.__lfNote || !S.setup && !S.wo.length || document.hidden || view !== 'home' || act || sessSheet || stack.length || lfStkOn || $('#lfOb, #lfHello:not(.is-out), .lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, .lf-xmenu')) return false;
+  if (!lfNtOk() || lfNt.s || lfNtOn || iclDue || window.__lfNoIntro && !window.__lfNote || !S.setup && !S.wo.length || document.hidden || view !== 'home' || act || sessSheet || stack.length || lfStkOn || $('#lfOb, #lfHello:not(.is-out), .lf-cv, .lf-ul, .lf-gol, .lf-gq, .lf-upd, #lfForce, #lfCount, .lf-xmenu')) return false;
   /* IT MATCHES THE APP, on request ("make it match what we have on the app"): the pop-up every other question is, with the tiles Settings has, all lit, and a press puts one out before you answer. It was a grey card floating over a blurred Home with a bell and a list, off the recording */
   var on = { r: 1, d: 1, w: 1 }, b = el('<div><p>When your rest is over, before you usually train, and as your week closes.</p></div>'), g = el('<div class="st-g nt-g"></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="lfNtGo">Turn on</button>'), no = el('<button type="button" class="lf-btn is-full" id="lfNtNo">Not now</button>');
   b.appendChild(g); function fill() { g.textContent = ''; lfNtTiles(g, 'lfNq', on, function (k) { on[k] = on[k] ? 0 : 1; fill(); go.disabled = !(on.r || on.d || on.w); var q = $('#lfNq' + k); if (q) q.focus({ preventScroll: true }); }); } fill();
@@ -16339,7 +16339,7 @@ if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('watchMsg', functio
    iCloud says when it was handed something, never when it landed, so the words are "Sent to iCloud". */
 var ICK = 'lift.ic.v1', ICL_NO = ['cy', 'cyAsk', 'cyQ', 'cyNo', 'sex', 'bw', 'bwGoal', 'dl', 'dg', 'hk', 'hkr', 'hkd', 'hki', 'hkw', 'hkg'];
 var iclS = (function () { var o; try { o = JSON.parse(localStorage.getItem(ICK)); } catch (e) {} if (!o || typeof o !== 'object') o = {}; /* typeof first: a pattern reads undefined as the word, and every phone would have been the same one */ if (typeof o.dev !== 'string' || !/^[a-z0-9]{8,}$/.test(o.dev)) o.dev = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); return o; })();
-var iclM = null, iclHeld = false, iclBig = false, iclT = 0, iclUp = false;
+var iclM = null, iclHeld = false, iclBig = false, iclT = 0, iclUp = false, iclDue = false;
 function iclKeep() { try { localStorage.setItem(ICK, JSON.stringify(iclS)); } catch (e) {} }
 function iclCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.cloudPut && lfCaps.cloud); }
 function iclMine() { return S.wo.filter(function (w) { return w.src !== 'garmin'; }); }
@@ -16382,12 +16382,13 @@ function iclLook() { if (iclCan()) LF_WGT.cloudGet({}).then(function (r) { if (r
 function iclWhat() { return iclM.n + (iclM.n === 1 ? ' workout' : ' workouts'); }
 /* OFFERED ONCE A COPY, and never over something else that is open. On a new phone it comes once the start is over, however long somebody takes there: it had given up after a minute, and it is the way back in for a phone the app was deleted from */
 function iclOffer(i) {
-  if (!iclHeld || iclUp || i > 40) return;
+  /* somebody's own workouts come before being asked about notifications: whichever got there first used to win, and that card shut the offer out for as long as it was up */
+  iclDue = iclHeld && !iclUp && i <= 40; if (!iclDue) { setTimeout(lfNtAsk, 900); return; }
   var ob = document.querySelector('#lfOb'); if (ob || act || stack.length || lfStkOn || document.querySelector('.lf-cv, .lf-ul, #lfForce, .lf-gq')) { setTimeout(function () { iclOffer(ob ? 0 : i + 1); }, 1500); return; }
-  iclUp = true; if (!S.setup) { S.setup = true; lfSave(); }
+  iclUp = true; iclDue = false; if (!S.setup) { S.setup = true; lfSave(); }
   var b = el('<div class="icl-b"><p></p></div>'), go = el('<button type="button" class="lf-btn is-log is-full" id="iclGo">Restore</button>'), no = el('<button type="button" class="lf-btn is-full" id="iclNo">Not now</button>');
   $('p', b).textContent = iclWhat() + (iclM.last ? ', up to ' + iclDay(iclM.last) : '') + '.';
-  var s = lfSheet({ title: 'Your workouts are in iCloud', q: 1, body: b, foot: [no, go], onClose: function () { iclUp = false; iclS.no = iclM ? iclM.at : 0; iclKeep(); } });
+  var s = lfSheet({ title: 'Your workouts are in iCloud', q: 1, body: b, foot: [no, go], onClose: function () { iclUp = false; iclS.no = iclM ? iclM.at : 0; iclKeep(); setTimeout(lfNtAsk, 900); } });
   go.addEventListener('click', function () { iclBack(go, s); });
   no.addEventListener('click', function () { s.close(); });
 }

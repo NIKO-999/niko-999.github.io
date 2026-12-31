@@ -86,6 +86,7 @@ const REC = JSON.stringify({ unit: 'kg', goal: 4, sex: 'm', tour: true, setup: t
     ok('nothing on the first page asks whether you have used it before', await p.evaluate(() => !/used Solva|before|backup/i.test(document.querySelector('.ob-wel').innerText) && document.querySelectorAll('.ob-wel button').length === 1));
     await w(2500); await p.click('#lfObGo'); for (const k of ['sex', 'yrs', 'aim', 'days', 'way']) { await at(k); await w(350); await p.click('.ob-no'); } await p.waitForSelector('#lfOb', { state: 'detached' });
     await p.waitForSelector('#iclGo', { timeout: 9000 }); ok('what is in iCloud is offered once the start is over', /6 workouts/.test(await p.locator('.icl-b').textContent()) && (await rec()).wo.length === 0);
+    ok('and before anything is asked about notifications, which waits its turn', await p.evaluate(() => { const q = [...document.querySelectorAll('.lf-sheet')].map((e) => e.innerText); return q.length === 1 && /in iCloud/.test(q[0]); }));
     await p.click('#iclGo'); await p.waitForLoadState('load'); await w(1800); ok('and one press brings it back', (await rec()).wo.length === 6);
   });
   await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
