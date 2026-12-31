@@ -495,7 +495,7 @@ Single-file apps that share a design system:
   of one is orange, and is ITS NAME AND THE WORDS One of one IN ITS COLOUR, on request and for every one from now on
   (for a day it was the name alone): no day, no Given, no Earned, on its card or on the one for winning it. The
   record still keeps a day (`LF_BORN`, the day Solva was made). Every medal on the friends board and the shelf has its tier's light
-  behind it, the 3D ones too; only the eleven Christmas ones on the shelf have none.
+  behind it, the 3D ones and the eleven Christmas ones too (those had none until it was asked for).
   A WON MEDAL COMES IN AS ITSELF, on report ("it looks like a still picture"): every
   medal has one card (`lfUnlock`) and one entrance (`bdArrive`): rare ones as the workout
   ends, Christmas, monthly and commoner ones when the summary closes. The live medal out of the dark, lights up as it lands, 3D foil
