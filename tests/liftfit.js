@@ -401,7 +401,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const openFt = async (o) => {
       const c = await browser.newContext(Object.assign({}, PHONE, (o || {}).ctx || {})); await c.addInitScript(freeze('2026-12-22T09:00:00'));
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo, ft: { w0: ['easy'], w1: ['weak', 'fast'], w3: ['hard', 'nonsense'], gone: 'x' } }, (o || {}).seed || {})))}); } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
       const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
       await pg.route(/\/lift\/(index\.html)?$/, (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ft={S:S,lfWoSheet:lfWoSheet,lfExSheet:lfExSheet,lfStart:lfStart,lfProg:lfProg,lfAim:lfAim,lfGo:lfGo};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
       await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(1200); return { c, pg };
@@ -446,7 +446,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const openEz = async (seed, now) => {
       const c = await browser.newContext(PHONE); await c.addInitScript(freeze((now || '2026-12-22') + 'T09:00:00'));
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo: WO, ft: FT }, seed || {})))}); } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
       const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e)));
       await pg.route(/\/lift\/(index\.html)?$/, (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); tx = tx.slice(0, i) + 'window.__ez={S:S,lfStart:lfStart,lfAim:lfAim,lfStalled:lfStalled,act:function(){return act},lfRender:lfRender};' + tx.slice(i); r.fulfill({ body: tx, contentType: 'text/html' }); });
       await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(900); return { c, pg };
@@ -506,7 +506,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       o = o || {}; const c = await browser.newContext(PHONE); await c.addInitScript(freeze(D + 'T09:00:00')); if (!o.web) await c.addInitScript(plug); if (o.pre) await c.addInitScript(o.pre);
       const wo = Array.from({ length: n }, (_, i) => { const d = new Date(Date.parse('2026-12-20T12:00:00Z') - (n - 1 - i) * 2 * 864e5).toISOString().slice(0, 10); return { id: 'w' + i, d, n: 'Upper', s: Date.parse(d + 'T18:00:00'), e: Date.parse(d + 'T19:00:00'), x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }; });
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.stk.v1', '99'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 6, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }))}); ${o.kept ? `localStorage.setItem('lift.rate.v1', ${JSON.stringify(o.kept)});` : ''} } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
       await c.route('**/lift/', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('function lfRtDue() {', 'window.__rt = function (s) { return eval(s); };\nfunction lfRtDue() {') }); });
       const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(1800);
       /* every medal there already is has been seen, so what comes up is what the test brings up */
@@ -569,7 +569,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const c = await browser.newContext(PHONE); await c.addInitScript(plug);
     const wo = [3, 6, 9, 12].map((n) => { const s = Date.now() - n * 864e5, d = new Date(s); return { id: 'w' + n, d: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), s, e: s + 36e5, n: 'Upper', x: [{ id: 'bench', n: 'Bench press', sets: [1, 2, 3].map(() => ({ w: 80, r: 6 })) }, { id: 'ohp', n: 'Overhead press', sets: [1, 2, 3].map(() => ({ w: 40, r: 8 })) }] }; });
     await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.note.v1', '{"r":0,"d":0,"w":0}'); localStorage.setItem('lift.stk.v1', '99'); localStorage.setItem('lift.skin.v1', 'teal'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }))}); } catch (e) {}`);
-    await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
     await c.route('**/lift/', async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: (await q.text()).replace('function lfRtDue() {', 'window.__rt = function (s) { return eval(s); };\nfunction lfRtDue() {') }); });
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(2600);
     const all = () => p.evaluate(() => window.__l), last = async () => (await all()).pop(), rt = (q) => p.evaluate((x) => { window.__rt(x); }, q);
@@ -612,6 +612,40 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('the sand is there, and none of it is larger than the card', pics.every(([w, h]) => w <= 360 && h === 160) && /\.frame\(height: 160\)/.test(card), pics);
     ok('the card stands on the same ground as the widgets on the Home Screen, whichever of the four it is', /NightGlow\(look: look\)/.test(card) && /struct NightGlow: View \{\s*var look: Look = Night\.now/.test(rd('native/LiftWidgets/Snapshot.swift')) && !/sand-bed/.test(card));
   }
+  /* ── THE WIDGETS ON THE HOME SCREEN: the streak, the goal, Start, the muscles and the friends. What the page hands them, and what a press on one does ── */
+  {
+    const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+    const plug = `window.__sn = []; window.__ls = {}; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => k === 'then' ? undefined : k === 'addListener' ? (n, f) => { window.__ls[n] = f; } : (q) => { if (k === 'setSnapshot') window.__sn.push(JSON.parse(q.json)); return Promise.resolve(k === 'caps' ? { health: false, group: true, version: '9.9' } : {}); } }) } };`;
+    const wo = ['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-21', '2026-12-22'].map((d, i) => ({ id: 'w' + i, d, n: 'Upper', s: Date.parse(d + 'T18:0' + i + ':00'), e: Date.parse(d + 'T19:00:00'), x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }] }] }));
+    const at = Date.parse('2026-12-23T09:00:00'), fr = { on: true, code: 'ABCDEFGH', key: '0'.repeat(32), name: 'Sam', list: [{ c: 'BCDEFGHJ', n: 'Tom', s: { wk: 1, goal: 4, ac: 45 }, at: 5 }, { c: 'CDEFGHJK', n: 'Ella', s: { wk: 3, goal: 4, ac: 180, lv: at - 6e5, lx: at + 3e6 }, at: 7 }, { c: 'DEFGHJKL', n: 'Gone', s: { wk: 4, goal: 4 }, gone: true, at: 1 }] };
+    const open = async (day, seed, friends) => {
+      const c = await browser.newContext(PHONE); await c.addInitScript(freeze(day + 'T09:00:00')); await c.addInitScript(plug);
+      await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.stk.v1', '99'); localStorage.setItem('lift.note.v1', '{"r":0,"d":0,"w":0}'); if (!localStorage.getItem('lift.v1')) { ${friends ? `localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(fr))});` : ''} localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 4, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }, seed || {})))}); } } catch (e) {}`);
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+      const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(2200);
+      const sn = () => p.evaluate(() => window.__sn[window.__sn.length - 1]), press = async (to) => { await p.evaluate((x) => window.__ls.openTo({ to: x }), to); await p.waitForTimeout(1300); return p.evaluate(() => ({ v: document.body.dataset.v, act: JSON.parse(localStorage.getItem('lift.active.v1') || 'null'), sess: document.querySelectorAll('.lf-ss-hd').length })); };
+      return { c, p, sn, press };
+    };
+    const a = await open('2026-12-23', null, true), s = await a.sn();
+    ok('the widgets are handed today, with whether Start may start it, and what comes after it', s.today.name && s.today.go === true && s.today.on === false && s.today.done === false && s.today.min > 0 && s.next.name === s.today.name && s.next.go === true && Array.isArray(s.next.rd), [s.today, s.next]);
+    ok('the friends on it: you, then the board, nobody who has gone, and never a weight', s.fr && s.fr.m === '2026-12-21' && s.fr.l.map((x) => x.n + x.w + '/' + x.g).join() === 'You2/4,Ella3/4,Tom1/4' && s.fr.l[0].me && s.fr.l[1].lx === at + 3e6 && s.fr.l.every((x) => /^#[0-9a-f]{6}$/i.test(x.h) && Object.keys(x).every((k) => ['n', 'c', 'h', 'w', 'g', 'lv', 'lx', 'ra', 'me'].includes(k))), s.fr);
+    const home = await a.p.evaluate(() => ({ t: document.querySelector('#lfLegO .lf-num').textContent, l: [...document.querySelectorAll('#lfLegD .lf-vr')].slice(0, 6).map((r) => [r.dataset.m, r.querySelector('em').textContent].join()) }));
+    ok('the muscles are the ones on Home, in the same words and the same order', s.tg.d + ' of ' + s.tg.of === home.t && s.tg.l.length > 0 && s.tg.l.map((x) => x.n + ',' + x.s).join('|') === home.l.join('|') && s.tg.l.every((x) => x.p >= 0 && x.p <= 1), [s.tg, home]);
+    const f1 = await a.press('friends'); ok('a press on the friends widget opens Friends', f1.v === 'fr' && !f1.act, f1.v);
+    const n0 = await a.press('nowhere'); ok('and one that asks for nothing known does nothing', n0.v === 'fr' && !n0.act);
+    const g1 = await a.press('start'); ok('a press on Start starts today\u2019s workout and opens it', g1.act && g1.act.n === s.today.name && g1.sess === 1, g1.act && g1.act.n);
+    const s2 = await a.sn(); ok('and the widget is told, so it says Carry on', s2.today.on === true && s2.today.go === true, s2.today);
+    const g2 = await a.press('start'); ok('pressed again it is the same workout and not a second one', g2.act && g2.act.id === g1.act.id && g2.sess === 1); await a.c.close();
+    const off = await open('2026-12-23', { rd: { '2026-12-23': 1, '2026-12-25': 1 } }), so = await off.sn(), go = await off.press('start'); ok('on a rest day the widget says so and Start starts nothing', so.today.off === true && so.today.rest === true && so.today.go === false && so.next.rd.join() === '2026-12-25' && !go.act && so.fr === null, [so.today, so.next]); await off.c.close();
+    const dn = await open('2026-12-22'), sd = await dn.sn(), gd = await dn.press('start'); ok('once you have trained it is the workout you did, not the next one, and Start starts nothing', sd.today.done && sd.today.did === 'Upper' && !sd.today.go && sd.next.name && !gd.act, [sd.today, sd.next]); await dn.c.close();
+    /* a widget goes on being drawn with the app shut: the last day it may show the streak is the last day Home would */
+    const last = s.runTo, day = (k, n) => new Date(Date.parse(k + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10), l1 = await open(last), r1 = await l1.sn(); await l1.c.close(); const l2 = await open(day(last, 1)), r2 = await l2.sn(); await l2.c.close();
+    ok('the streak is kept up to the last day Home would keep it and not a day longer', s.run > 0 && last >= '2026-12-23' && r1.run === s.run && r2.run === 0, { run: s.run, last, r1: r1.run, r2: r2.run });
+    const rd = (f) => fs.readFileSync(path.join(root, 'ios-wrapper', f), 'utf8'), hw = rd('native/LiftWidgets/HomeWidgets.swift'), lw = rd('native/LiftWidgets/LiftWidgets.swift'), sw = rd('native/LiftWidgets/Snapshot.swift'), pl = rd('capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), sch = fs.readFileSync(path.join(root, '.github/workflows/ios-widgets.yml'), 'utf8');
+    ok('both new widgets are in the bundle, and the small three are the new drawings', ['MusclesWidget()', 'FriendsWidget()'].every((x) => lw.slice(lw.indexOf('LiftWidgetBundle')).includes(x)) && /RunSmall\(/.test(lw) && /GoalSmall\(/.test(lw) && /StartSmall\(/.test(lw) && !/NightFigure|week streak"\)\.f/.test(lw.replace(/struct SvStreak[\s\S]*?\n\}/, '')));
+    ok('every field the page adds is optional on the iPhone, so an older snapshot still draws', ['run: Int?', 'runTo: String?', 'next: Next?', 'tg: Targets?', 'fr: Friends?', 'did: String?', 'go: Bool?', 'on: Bool?', 'off: Bool?'].every((x) => sw.includes('var ' + x)));
+    ok('the link a widget opens is the one the build registers and the plugin reads', /solvaworkout:\/\/start/.test(hw) && /solvaworkout:\/\/friends/.test(hw) && /scheme == "solvaworkout"/.test(pl) && /notifyListeners\("openTo"/.test(pl) && /string solvaworkout/.test(sch));
+  }
   /* ── NOTIFICATIONS: one card, once, only where the phone can book them; what it books, and Settings turning each off ── */
   {
     const plug = (ok1) => `window.__lfNote = 1; window.__nt = []; window.__rs = []; window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => k === 'then' ? undefined : (q) => { if (k === 'notesSet') window.__nt.push(q); if (k === 'startRest') window.__rs.push(q); return Promise.resolve(k === 'notesSet' ? { ok: ${ok1} } : k === 'caps' ? { health: false, group: false, version: '9.9' } : {}); } }) } };`;
@@ -620,7 +654,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-12-22T09:00:00')); if (init) await c.addInitScript(init);
       const wo = ['2026-12-10', '2026-12-14', '2026-12-17', '2026-12-21'].map((d, i) => ({ id: 'w' + i, d, n: 'Upper', s: Date.parse(d + 'T18:0' + i + ':00'), e: Date.parse(d + 'T19:00:00'), x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 60, r: 8 }] }] }));
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.stk.v1', '99'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(Object.assign({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'm', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }, seed || {})))}); } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
       const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(2200); return { c, pg };
     };
     const card = (pg) => pg.evaluate(() => { const g = document.querySelector('#lfNtGo'), s = g && g.closest('.lf-sheet'); if (!s) return null; const r = s.getBoundingClientRect(), f = g.getBoundingClientRect(); return { t: s.querySelector('h2').textContent, q: s.classList.contains('is-q'), rows: [...s.querySelectorAll('.st-t')].map((b) => b.querySelector('b').textContent + (b.getAttribute('aria-checked') === 'true' ? '+' : '-')).join(), clear: [...s.querySelectorAll('.st-t em')].every((e) => e.getBoundingClientRect().bottom < f.top), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; }), last = (pg) => pg.evaluate(() => window.__nt[window.__nt.length - 1]), kept = (pg) => pg.evaluate(() => localStorage.getItem('lift.note.v1'));
@@ -668,7 +702,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const c = await browser.newContext(PHONE); await c.addInitScript(freeze((now || '2026-12-22') + 'T09:00:00')); if (init) await c.addInitScript(init);
       const wo = ['2026-12-01', '2026-12-08'].map((d, i) => ({ id: 'w' + i, d, n: 'Legs', s: Date.parse(d + 'T10:00:00'), e: Date.parse(d + 'T11:00:00'), x: [{ id: 'squat', n: 'Barbell squat', sets: [{ w: 60, r: 8 }] }] }));
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'f', wkSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo, cy: cy || CY }))}); } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
       const pg = await c.newPage(); pg.on('pageerror', (e) => errors.push(String(e))); await pg.goto(`${BASE}/lift/`); await pg.waitForTimeout(900); return { c, pg };
     };
     const sheet = async (pg) => { await pg.click('button[data-v="you"]'); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('#lfRowCycle').click()); await pg.waitForTimeout(700); };
@@ -2768,7 +2802,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const gate = async (seed, clip, w, hash) => {
       const c = await browser.newContext(Object.assign({}, PHONE, { viewport: { width: w || 390, height: 844 } }));
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfGate = 1; window.__cp = null; if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { if (!${clip}) return Promise.reject(new Error('no')); window.__cp = t; return Promise.resolve(); } } });`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
       const page = await c.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`${BASE}/lift/${hash || ''}`); await page.waitForTimeout(2200);
       return { c, page };
@@ -2798,7 +2832,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* THE INSTALLED APP NEVER MEETS IT, whatever the switch says */
     const c5 = await browser.newContext(PHONE);
     await c5.addInitScript(`window.__lfNoIntro = 1; window.__lfGate = 1; const P = new Proxy({}, { get: (t, k) => k === 'then' ? undefined : () => Promise.resolve({ remove() {} }) }); window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: P } };`);
-    await c5.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' }));
+    await c5.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
     const p5 = await c5.newPage(); await p5.goto(`${BASE}/lift/`); await p5.waitForTimeout(1500);
     ok('the installed app never shows it', await p5.locator('#lfWeb').count() === 0 && await p5.locator('#lfHome, .lf-home, main').count() > 0);
     await c5.close();
@@ -4024,7 +4058,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const seed = { unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, xmOff: true, prog: 'ppl', wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', wo }, days = '1'.repeat(10) + 'f'.repeat(10) + '0'.repeat(5) + '1f0f1';
       const fr = { on: true, code: 'ABCD2345', key: 'a'.repeat(32), name: 'Me', list: [{ c: 'AAAA2222', n: 'Sam', s: { ac: 200, goal: 4, wk: 3, d: days } }] };
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); localStorage.setItem('lift.fr.v1', ${JSON.stringify(JSON.stringify(fr))}); localStorage.setItem('lift.mode.v1', '${mode}'); ${plain ? '' : "localStorage.setItem('lift.look.v1', 'bali');"} } } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('hills: ' + e.message));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('hills: ' + e.message));
       await p.route(/\/lift\/(index\.html)?$/, (r) => { let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__hl = { frSheet, FRS, lfFzUse, go: (v) => { view = v; lfRender(); } };' + tx.slice(i), contentType: 'text/html' }); });
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(1200); return { c, p };
     };
@@ -4045,7 +4079,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const wo = []; for (let k = 0; k < 24; k++) for (let j = 0; j < (k === 1 ? 6 : 4); j++) { const d = new Date(2026, 10, 30 - k * 7 + j, 8), ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); wo.push({ id: 'z' + k + '-' + j, d: ds, s: d.getTime(), e: d.getTime() + 36e5, n: ['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B'][j], x: ['smithinc', 'bench', 'ohp', 'row', 'curl', 'squat'].map((id) => ({ id, n: id, sets: [1, 2, 3, 4, 5].map(() => ({ w: 40, r: 14 + j })) })) }); }
       const seed = { unit: 'kg', goal: 4, tour: true, setup: true, cyQ: 2, xmOff: true, prog: 'ppl', wkSum: '9999-12-31', wkDone: '9999-12-31', moSum: '9999-12', wo };
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; try { if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify(seed))}); localStorage.setItem('lift.mode.v1', '${light ? 'light' : 'dark'}'); ${look ? "localStorage.setItem('lift.look.v1', 'bali');" : ''} } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('sizes: ' + e.message));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('sizes: ' + e.message));
       await p.route(/\/lift\/(index\.html)?$/, (r) => { let tx = fs.readFileSync(path.join(root, 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__sz = { lfToast, lfFzI, lfWeekSheet, lfFreezeSheet, lfXmSnow, lfTrendSheet, goal: (n) => { S.goal = n; } };' + tx.slice(i), contentType: 'text/html' }); });
       /* how many lines the words in a box are drawn on, off the words and not off the box */
       await c.addInitScript(() => { window.__ln = (e) => { const r = document.createRange(); r.selectNodeContents(e); const ys = [...r.getClientRects()].filter((q) => q.width > 1).map((q) => q.bottom).sort((a, b) => a - b); let n = 0, l = -99; ys.forEach((y) => { if (y - l > 9) n++; l = y; }); return n; }; });
@@ -4095,7 +4129,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const c = await browser.newContext(Object.assign({}, PHONE, { colorScheme: 'dark', serviceWorkers: 'block' })); await c.addInitScript(freeze('2026-11-24T18:00:00'));
       const seed = o.fresh ? '' : `if (!localStorage.getItem('lift.v1')) { localStorage.setItem('lift.v1', JSON.stringify({ unit: 'kg', goal: 3, tour: true, setup: true, cyQ: 2, wkSum: '9999-12-31', wkDone: '9999-12-31', wo: [] })); ${(o.ls || []).map((q) => `localStorage.setItem('${q[0]}', '${q[1]}');`).join(' ')} }`;
       await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoCyAsk = 1; window.__calls = []; ${o.native ? "window.Capacitor = { isNativePlatform: () => true, Plugins: { LiftWidgets: new Proxy({}, { get: (t, k) => (a) => { window.__calls.push([k, a]); return Promise.resolve({}); } }) } };" : ''} try { ${seed} } catch (e) {}`);
-      await c.route('https://**', (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('app colour: ' + e.message));
+      await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' })); const p = await c.newPage(); p.on('pageerror', (e) => errors.push('app colour: ' + e.message));
       await p.route(/\/lift\/(index\.html)?$/, (r) => { let tx = fs.readFileSync(path.join(root, 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__co = { LF_SKN, lfSknNear, lfSknSet, lfSknKey, lfAccentSet, lfMoveBundle, lfApplyMv, lfApplyMode, frStats, NEUTRALS, lfLum, lfRgb, lfColourSheet };' + tx.slice(i), contentType: 'text/html' }); });
       await p.goto(`${BASE}/lift/`); await p.waitForTimeout(700);
       const at = () => p.evaluate(() => ({ skin: localStorage.getItem('lift.skin.v1'), pro: localStorage.getItem('lift.accent.v1'), log: getComputedStyle(document.documentElement).getPropertyValue('--log').trim(), sent: __co.frStats().ac, icon: __calls.filter((q) => q[0] === 'setIcon').map((q) => q[1].name) }));

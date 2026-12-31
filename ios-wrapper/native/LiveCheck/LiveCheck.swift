@@ -23,11 +23,39 @@ final class LiveCheck: XCTestCase {
         XCUIDevice.shared.perform(lock); sleep(3); shot(n + "-dim"); XCUIDevice.shared.perform(lock); sleep(3)
         for t in ["Allow", "Always Allow"] { let a = phone.buttons[t].firstMatch; if a.exists && a.isHittable { shot(n + "-asks"); a.tap(); sleep(2) } }
         shot(n + "-lock")
+        // started and finished within two seconds, a card can take iOS longer to put up than the first look allows: looked at once more
+        if n == "four" { sleep(12); XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3); shot("four-late") }
         // the light over a rest has to move with the phone locked and nothing sent to it: one rest, photographed as it goes
         if n == "one" { for i in 1...4 { sleep(14); if i % 2 == 0 { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3) }; shot("rest-\(i)") } }
         // off the Lock Screen it comes back to the app: once more for the Home Screen, where the Dynamic Island has it
         XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(3); whole(n + "-home")
         phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).press(forDuration: 1.4); sleep(1); whole(n + "-island"); XCUIDevice.shared.press(.home); sleep(1)
+    }
+    /// THE WIDGETS AS iOS DRAWS THEM: each page of Solva's own gallery is photographed, two are put on the Home Screen, and Start is pressed. The gallery is given the app's real snapshot
+    func testWidgets() {
+        app.launch(); sleep(6); shot("w-open")
+        let f = app.webViews.buttons["Demo friends"].firstMatch; XCTAssertTrue(f.waitForExistence(timeout: 60), "no Demo friends"); f.tap(); sleep(4)
+        XCUIDevice.shared.press(.home); sleep(3)
+        func gallery() -> Bool {
+            phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 2); sleep(2)
+            let e = phone.buttons["Edit"].firstMatch; if e.waitForExistence(timeout: 6) { e.tap(); sleep(1) }
+            let a = phone.buttons["Add Widget"].firstMatch; guard a.waitForExistence(timeout: 6) else { shot("w-no-add"); print("RATE no Add Widget", phone.buttons.allElementsBoundByIndex.map { $0.label }); return false }
+            a.tap(); sleep(3)
+            let s = phone.searchFields.firstMatch; if s.waitForExistence(timeout: 8) { s.tap(); sleep(1); s.typeText("Solva"); sleep(3) }
+            shot("w-search")
+            for q in [phone.collectionViews.cells.containing(.staticText, identifier: "Solva").firstMatch, phone.cells["Solva"].firstMatch, phone.staticTexts["Solva"].firstMatch, phone.buttons["Solva"].firstMatch] where q.exists && q.isHittable { q.tap(); sleep(3); if phone.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch.exists { return true } }
+            shot("w-no-solva"); return false
+        }
+        XCTAssertTrue(gallery(), "the gallery did not open on Solva")
+        for i in 1...13 { shot("w-page-" + (i < 10 ? "0" : "") + "\(i)"); phone.swipeLeft(); usleep(1_500_000) }
+        // the first page is Today, small: that one goes on the Home Screen
+        for _ in 1...13 { phone.swipeRight(); usleep(500_000) }
+        phone.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch.tap(); sleep(3)
+        XCUIDevice.shared.press(.home); sleep(4); shot("w-home")
+        let w = phone.icons.matching(NSPredicate(format: "label CONTAINS 'Solva' OR label CONTAINS 'Today'")).firstMatch
+        if w.exists { w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap() } else { phone.coordinate(withNormalizedOffset: CGVector(dx: 0.27, dy: 0.24)).tap() }
+        sleep(3); shot("w-start-3"); sleep(5); shot("w-start-8")
+        XCUIDevice.shared.press(.home); sleep(3); shot("w-home-on")
     }
     func testCard() {
         app.launch(); sleep(6); shot("0-open")

@@ -6731,9 +6731,10 @@ function lfAshCard() {
 /* ═══════════ HOME ═══════════ */
 /* NEW: nothing yet, and no program chosen. Today says Create routine until there is something to start. */
 function lfNew() { return !!S.fresh && !S.rt.length && !S.wo.length; }
-function lfToday() {
+/* np: leave out what was picked for today, for asking what comes after it */
+function lfToday(np) {
   var t = today();
-  if (S.pick && S.pick.d === ymd(t) && rtById(S.pick.id)) return rtById(S.pick.id);
+  if (!np && S.pick && S.pick.d === ymd(t) && rtById(S.pick.id)) return rtById(S.pick.id);
   /* ON YOUR OWN ROUTINES, no built-in program: the next one is the one after the routine you last trained, round your own list. */
   if (S.fresh) {
     if (!S.rt.length) return null;
@@ -7982,7 +7983,7 @@ function lfStart(rt) {
   });
   /* the day's superset groups, from the plan: those exercises are linked from the start */
   (rt && rt.ss || []).forEach(function (g, gi) { var mem = act.x.filter(function (q) { return g.indexOf(q.from || q.id) >= 0; }); if (mem.length > 1) mem.forEach(function (q) { q.ss = 'p' + gi; }); });
-  lfSaveAct(); var cd = !lfNoCd && lfCount(); lfNoCd = 0; if (!cd) buzz(15);
+  lfSaveAct(); lfWidgetSoon(); var cd = !lfNoCd && lfCount(); lfNoCd = 0; if (!cd) buzz(15);
   if (cd) setTimeout(lfRender, 500); else lfRender(); /* Home stays as it was while it fades */ lfOpenSession();
   if (!S.tour) { S.tour = true; lfSave(); setTimeout(function () { if (sessSheet && !stack.some(function (x) { return x !== sessSheet; })) lfTour(); }, 2400); }
 }
@@ -8472,7 +8473,7 @@ function lfOpenSession() {
   /* PUTTING IT AWAY: the arrow at the top left, or Escape. It was a handle alone while this was a sheet; a whole screen needs a way out you can see, and is not pulled down by its top any more, on request. */
   var discardAsk = function () {
     lfAsk('Discard this workout?', 'Every set logged in it goes, and there is no way back.', 'Discard', function () {
-      act = null; lfLockStop(); lfSaveAct(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender();
+      act = null; lfLockStop(); lfSaveAct(); lfWidgetSoon(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender();
     });
   };
   /* FINISH ASKS WHEN SETS ARE LEFT: with every set ticked the bar at the foot is the finish and goes straight through; with sets still open, a press (a thumb on its way to the next set) is asked about first, and says how many are not ticked, since an unticked set is not saved. */
@@ -9583,7 +9584,7 @@ function lfFinish(endAt, auto) {
   }).filter(function (e) { return e.sets.length; });
   var cd = lfCleanCd(act.cd);
   if (!x.length && !cd) {
-    var dropAct = function () { act = null; lfLockStop(); lfSaveAct(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender(); };
+    var dropAct = function () { act = null; lfLockStop(); lfSaveAct(); lfWidgetSoon(); if (sessSheet) sessSheet.close(true); sessSheet = null; clearInterval(tick); lfRender(); };
     if (auto) { dropAct(); return; }
     lfAsk('Nothing logged', 'No set in this workout is ticked off, so there is nothing to save. Discard it?', 'Discard', dropAct);
     return;
@@ -16194,7 +16195,7 @@ function lfFoodPill(c) {
 }
 var LF_APP_LIVE = true, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
 var LF_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-/* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. The one thing that does show a weight is the card of the workout you are in (`lfLiveNow`), on request, and it is drawn on this phone. ── */
+/* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak, the name of the last badge, the sets done of each weekly target, and the first few names on your Friends board with the days they have trained. Never a weight or a note. The one thing that does show a weight is the card of the workout you are in (`lfLiveNow`), on request, and it is drawn on this phone. ── */
 /* THE PLUGIN HAS TO BE ASKED FOR. Capacitor puts a plugin under Capacitor.Plugins only once something calls registerPlugin for it, and this page is not built with a bundler, so nothing ever did: on a real iPhone LF_WGT was null, and every native thing (the widgets' data, the rest timer, haptics, Health, the Watch, reading a routine from a photo or PDF, a story into Instagram) quietly did nothing while the page looked fine. registerPlugin is what makes it exist. The tests' stand-in is found first, under Plugins. */
 function lfPlugin() {
   var C = window.Capacitor; if (!LF_NATIVE || !C) return null;
@@ -16715,6 +16716,29 @@ function lfWidgetFin() {
   var v = woVol(w);
   return { id: w.id, e: w.e, n: w.n, min: Math.max(1, Math.round((w.e - w.s) / 60000)), sets: woSets(w), vol: Math.round(v > 0 ? toDisp(v) : woReps(w)), u: v > 0 ? S.unit : 'reps', pr: lfWoPrs(w).length };
 }
+/* the last day the daily streak still stands with nothing more logged: a widget is drawn on days the app was never opened, and must not say 24 in a row after a workout was missed. The days are judged as lfDayStreakNow judges them */
+function lfStkLast() {
+  var dows = {}, t0 = today(), stay = []; lfProg().days.forEach(function (x) { if (!x.choice) dows[x.dow] = 1; }); var hasP = Object.keys(dows).length > 0, last = t0;
+  /* a week keeps the streak while it can still reach its goal, and that is asked as of the day being looked at, not of today */
+  var held = function (k, D) { var m = monday(k), g = lfGoalAt(m), n = lfWkCount(m); return g > 0 && (n >= g || ymd(m) === ymd(monday(D)) && n + 7 - (D.getDay() + 6) % 7 >= g); };
+  for (var i = 1; i < 28; i++) {
+    var y = addDays(t0, i - 1), k = ymd(y), D = addDays(t0, i); if (!(woOn(k).length || S.rd[k] === 1 || lfFz(k) || hasP && !dows[y.getDay()])) stay.push(y);
+    if (!stay.every(function (q) { return held(q, D); })) break; last = D;
+  }
+  return ymd(last);
+}
+/* WHAT THE MUSCLES WIDGET SHOWS: Home's Weekly set targets, said the same way and in the same order, the first six of them */
+function lfWidgetTg(m) {
+  var got = lfMuscleSets(m, addDays(m, 6)), ts = lfTargets(), a = 0, b = 0; ts.forEach(function (q) { a += Math.min(got[q[0]] || 0, q[2]); b += q[2]; });
+  return { m: ymd(m), d: lfSetsN(a), of: b, l: ts.filter(function (q) { return q[0] !== 'Lower back' && q[2] > 0; }).slice(0, 6).map(function (q) { var n = got[q[0]] || 0; return { n: q[0], s: lfSetsN(n) + ' / ' + lfRange(q[1], q[2]), p: Math.round(Math.min(1, n / q[2]) * 1000) / 1000 }; }) };
+}
+/* AND THE FRIENDS ONE: the names on the board in the board's own order, you always one of them, the days they have trained and their colour. The widget asks the server the same two things this page asks, with the codes alone, so Training now is right while the app is shut. Nothing about you is sent by it */
+function lfWidgetFr(m) {
+  if (!FRS.on) return null; var hex = function (s) { var h = frColOf(s); return /^#[0-9a-f]{6}$/i.test(h) ? h : '#e1d4c2'; };
+  var me = { n: 'You', c: '', h: hex({ ac: lfAccent() }), w: wkDays(m), g: Math.max(1, S.goal || 0), me: true }, l = FRS.list.filter(function (f) { return !f.gone && f.s; }).map(function (f) { var w = frWeekOf(f.s); return { n: f.n || 'Friend', c: f.c, h: hex(f.s), w: w.n, g: w.g, lv: +f.s.lv || 0, lx: +f.s.lx || 0, ra: +f.ra || +f.at || 0 }; });
+  var k = function (x) { return Math.min(1, x.w / x.g); }; l.sort(function (a, b) { return k(b) - k(a) || b.w - a.w; });
+  return { m: ymd(m), u: FR_URL, l: [me].concat(l.slice(0, 5)) };
+}
 function lfWidgetSnap() {
   var t = today(), m = monday(t), days = [], i, done = false, rt = lfToday();
   for (i = 0; i < 7; i++) { var dk = ymd(addDays(m, i)); days.push(S.wo.some(function (w) { return w.d === dk; }) ? 1 : lfFz(dk) ? 3 : S.rd && S.rd[dk] ? 2 : 0); }
@@ -16722,9 +16746,11 @@ function lfWidgetSnap() {
   var streak = 0, q = lfWkOk(m) ? m : addDays(m, -7);
   for (var g = 0; g < 1040 && lfWkOk(q); q = addDays(q, -7), g++) streak++;
   var got = lfBadgesCache().filter(function (x) { return x.d; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; })[0];
+  /* the workout after today, for a widget looked at tomorrow before the app has been opened, and the days ahead already set to rest */
+  var was = woOn(ymd(t)).slice(-1)[0], nx = lfToday(1), rd = []; for (i = 1; i < 8; i++) if (S.rd[ymd(addDays(t, i))]) rd.push(ymd(addDays(t, i)));
   /* look: which of the eight app colours, or solvas, so the widgets wear what the app wears (Snapshot.swift holds a palette for each name) */
   return { v: 1, d: ymd(t), look: lfBali.on ? 'solvas' : lfSknKey(), mode: 'dark', accent: (getComputedStyle(document.documentElement).getPropertyValue('--log') || '').trim() || '#e1d4c2', unit: S.unit,
-    today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt, min: rt ? lfEstMin(rt, rt.ex.length) : 0, ex: rt ? rt.ex.length : 0 }, fin: lfWidgetFin(), week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
+    today: { name: rt ? rt.n : '', sub: rt && rt.sp ? rt.sp : '', done: done, rest: !rt || lfIsRest(), off: lfIsRest(), min: rt ? lfEstMin(rt, rt.ex.length) : 0, ex: rt ? rt.ex.length : 0, did: done && was ? was.n || 'Workout' : '', go: !!rt && !rt.choice && !done && !lfIsRest(), on: !!act }, next: { name: nx ? nx.n : '', min: nx ? lfEstMin(nx, nx.ex.length) : 0, go: !!nx && !nx.choice, rd: rd }, run: lfDayStreakNow(), runTo: lfStkLast(), tg: lfWidgetTg(m), fr: lfWidgetFr(m), fin: lfWidgetFin(), week: { n: Math.min(days.filter(function (x) { return x === 1; }).length, S.goal > 0 ? S.goal : 7), fz: days.filter(function (x) { return x === 3; }).length, goal: S.goal || 0, days: days }, streak: streak,
     badge: got ? { name: got.b.n, d: got.d } : null };
 }
 function lfWidgetPush() {
@@ -16739,6 +16765,15 @@ function lfWidgetRestStart(end, nx) {
 /* force: the rest alert is scheduled by the phone, so it outlives the page. A reload mid-rest forgets lfWRest, and a workout that then ends would leave "Next: ..." to go off after it was over. Ending a workout asks it to clear whatever the phone is holding whether or not this page started it. */
 function lfWidgetRestEnd(force) { if (!LF_WGT || !(lfWRest || force)) return; lfWRest = 0; try { LF_WGT.endRest({}); } catch (e) {} }
 if (LF_WGT) { document.addEventListener('visibilitychange', function () { if (document.hidden) lfWidgetPush(); }); setTimeout(lfWidgetPush, 1500); setTimeout(function () { if (!act) lfWidgetRestEnd(true); }, 2000); }
+/* A WIDGET THAT WAS PRESSED says what it wants (solvaworkout://start): today's workout, or the Friends tab. Start is the press on Home and keeps to the same rules: a workout under way is opened, and on a rest day or once you have trained the app only opens. It waits for the opening to be over and never starts anything under a card */
+function lfOpenTo(to, n) {
+  n = n || 0; if ($('#lfOb, .lf-upd, #lfForce')) return;
+  if (lfStkOn || $('#lfHello, #lfStkHi')) { var h = $('#lfHello, #lfStkHi'); if (h && !n) h.click(); if (n < 60) setTimeout(function () { lfOpenTo(to, n + 1); }, 200); return; }
+  if (to === 'friends') { if (!stack.length) lfGo('fr'); return; }
+  if (to !== 'start') return; if (act) { lfOpenSession(); return; }
+  var rt = lfToday(); if (stack.length || woOn(ymd(today())).length || lfIsRest() || !rt || rt.choice) return; lfStart(rt);
+}
+if (LF_WGT && LF_WGT.addListener) { try { LF_WGT.addListener('openTo', function (m) { if (m) lfOpenTo(String(m.to || '')); }); } catch (e) {} }
 var LF_MV = 'lift.moved.v1', LF_MVC = 'lift.movecard.v1';
 function lfMoved() { try { return /^\d{4}-\d\d-\d\d$/.test(localStorage.getItem(LF_MV) || ''); } catch (e) { return false; } }
 var FR_URL = 'https://sched.nikorapullin.workers.dev';

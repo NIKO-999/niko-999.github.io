@@ -13,8 +13,38 @@ struct LiftSnap: Codable {
     var week: Week?
     var streak: Int?
     var badge: Badge?
+    /// the days in a row and the last day they still stand, what comes after today, the week's muscles and the friends (HomeWidgets.swift). All optional: a snapshot written by an older page has none
+    var run: Int?
+    var runTo: String?
+    var next: Next?
+    var tg: Targets?
+    var fr: Friends?
 
-    struct Today: Codable { var name: String; var sub: String?; var done: Bool; var rest: Bool? }
+    struct Today: Codable {
+        var name: String; var sub: String?; var done: Bool; var rest: Bool?
+        /// how long it takes, what was trained, whether Start may start it, a workout under way, and a day taken off
+        var min: Int?; var did: String?; var go: Bool?; var on: Bool?; var off: Bool?
+    }
+    struct Next: Codable { var name: String; var min: Int?; var go: Bool?; var rd: [String]? }
+    struct Targets: Codable {
+        struct Row: Codable { var n: String; var s: String; var p: Double }
+        var m: String; var d: String; var of: Int; var l: [Row]
+    }
+    struct Friends: Codable {
+        struct Row: Codable {
+            var n: String; var c: String; var h: String; var w: Int; var g: Int
+            var lv: Double? = nil; var lx: Double? = nil; var ra: Double? = nil; var me: Bool? = nil
+            var part: Double { min(1, Double(w) / Double(max(1, g))) }
+            /// as the app has it: a workout begun in the last eight hours whose end has not come
+            func training(_ d: Date) -> Bool {
+                let t = d.timeIntervalSince1970 * 1000
+                guard me != true, let a = lv, a > 0 else { return false }
+                if let b = lx, b > 0 { return t < b }
+                return t - a < 3 * 3600e3
+            }
+        }
+        var m: String; var u: String; var l: [Row]
+    }
     struct Week: Codable { var n: Int; var goal: Int; var days: [Int]; var fz: Int? }
     struct Badge: Codable { var name: String; var d: String? }
 
@@ -28,13 +58,6 @@ struct LiftSnap: Codable {
         guard let s = UserDefaults(suiteName: groupId)?.string(forKey: "lift.snapshot"),
               let data = s.data(using: .utf8) else { return nil }
         return try? JSONDecoder().decode(LiftSnap.self, from: data)
-    }
-
-    /// The day on the snapshot is the day it was written; a widget drawn on a later day
-    /// must not say today's workout is done.
-    var isToday: Bool {
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
-        return d == f.string(from: Date())
     }
 }
 
@@ -64,7 +87,9 @@ struct LiftProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<LiftEntry>) -> Void) {
         let now = Date()
         let next = Calendar.current.date(byAdding: .minute, value: 30, to: now) ?? now.addingTimeInterval(1800)
-        completion(Timeline(entries: [LiftEntry(date: now, snap: LiftSnap.load())], policy: .after(next)))
+        let s = LiftSnap.load()
+        // a new day is drawn at midnight, not whenever iOS next asks
+        completion(Timeline(entries: [LiftEntry(date: now, snap: s), LiftEntry(date: Day.midnight(after: now), snap: s)], policy: .after(next)))
     }
 }
 

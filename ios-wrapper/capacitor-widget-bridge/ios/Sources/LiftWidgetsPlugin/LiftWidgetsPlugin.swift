@@ -75,9 +75,18 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         if let last = UserDefaults.standard.string(forKey: "lift.ground") { DispatchQueue.main.async { [weak self] in self?.paintGround(last) } }
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.mixAudio() }
         cloudStart()
+        // a widget was pressed: what it asked for goes to the page, which may not have been there yet when iOS opened the app for it
+        if let u = ApplicationDelegateProxy.shared.lastURL { openTo(u) }
+        NotificationCenter.default.addObserver(forName: .capacitorOpenURL, object: nil, queue: .main) { [weak self] n in
+            if let o = n.object as? [String: Any], let u = o["url"] as? URL ?? (o["url"] as? NSURL) as URL? { self?.openTo(u) }
+        }
         #if canImport(WatchConnectivity)
         if WCSession.isSupported() { WCSession.default.delegate = self; WCSession.default.activate() }
         #endif
+    }
+    private func openTo(_ u: URL) {
+        guard u.scheme == "solvaworkout", let to = u.host, !to.isEmpty else { return }
+        notifyListeners("openTo", data: ["to": to], retainUntilConsumed: true)
     }
     private func mixAudio() {
         // set, but not switched on: the page's own sounds never take the music over

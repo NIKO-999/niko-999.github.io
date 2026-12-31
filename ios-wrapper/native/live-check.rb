@@ -12,8 +12,10 @@ t = proj.new_target(:ui_test_bundle, 'LiveCheck', :ios, '16.2', nil, :swift)
 t.add_file_references([proj.main_group.new_group('LiveCheck', 'LiveCheck').new_reference('LiveCheck.swift')]); t.add_dependency(app)
 sign = { 'CODE_SIGN_STYLE' => 'Manual', 'CODE_SIGN_IDENTITY' => '-', 'CODE_SIGN_IDENTITY[sdk=iphoneos*]' => '-', 'DEVELOPMENT_TEAM' => '' }
 proj.targets.each { |x| x.build_configurations.each { |c| c.build_settings.merge!(sign); c.build_settings.delete('PROVISIONING_PROFILE_SPECIFIER') } }
-app.build_configurations.each { |c| c.build_settings.delete('CODE_SIGN_ENTITLEMENTS'); c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.2' }
-proj.targets.find { |x| x.name == 'LiftWidgets' }.build_configurations.each { |c| c.build_settings.delete('CODE_SIGN_ENTITLEMENTS') }
+# the App Group is the one permission kept: it is how the app hands the widgets anything
+ent = File.join(ios, 'LiveCheck', 'group.entitlements'); File.write(ent, '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.solva.live</string></array></dict></plist>')
+app.build_configurations.each { |c| c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'LiveCheck/group.entitlements'; c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.2' }
+proj.targets.find { |x| x.name == 'LiftWidgets' }.build_configurations.each { |c| c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'LiveCheck/group.entitlements' }
 t.build_configurations.each { |c| c.build_settings.merge!('PRODUCT_BUNDLE_IDENTIFIER' => 'solva.live.tests', 'PRODUCT_NAME' => '$(TARGET_NAME)', 'TEST_TARGET_NAME' => 'App', 'SWIFT_VERSION' => '5.0', 'GENERATE_INFOPLIST_FILE' => 'YES', 'TARGETED_DEVICE_FAMILY' => '1') }
 proj.save
 s = Xcodeproj::XCScheme.new
