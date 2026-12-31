@@ -350,12 +350,12 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     /// less: this one has fewer workouts in it than the last, so the last is put by even on the same day
     @objc func sparePut(_ call: CAPPluginCall) {
         guard let json = call.getString("json"), json.utf8.count > 2 else { call.resolve(["ok": false]); return }
-        let less = call.getBool("less") ?? false, n = call.getInt("n") ?? 0, take = call.getBool("take") ?? false
+        let less = call.getBool("less") ?? false, take = call.getBool("take") ?? false
         // often asked for as the app is put away: a few seconds are asked for so that both are finished
         let hold = UIApplication.shared.beginBackgroundTask(withName: "solva.spare")
         spareLine.async { [weak self] in
             defer { UIApplication.shared.endBackgroundTask(hold) }
-            let left = self?.safePut(json, n, take) ?? false
+            let left = self?.safePut(json, take) ?? false
             guard let self = self, var a = self.spareFile(0), let b = self.spareFile(1), let c = self.spareFile(2) else { call.resolve(["ok": false]); return }
             let fm = FileManager.default
             if let d = (try? fm.attributesOfItem(atPath: a.path))?[.modificationDate] as? Date, less || !Calendar.current.isDateInToday(d) {
@@ -395,31 +395,27 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
 
     // ── THE SAFE. The files above go when the app is deleted. The iPhone's Keychain normally keeps what is in it, so the same copy, packed small, is kept there too: put back on the same iPhone, Solva opens as it was left. It never leaves the phone (ThisDeviceOnly: not in iCloud Keychain, and not to a new phone from a backup).
     // Apple has never promised that it outlives the app, so nothing here depends on it: no copy is a new phone, and starts as one.
-    // A COPY NOBODY HAS BROUGHT BACK YET IS NEVER WRITTEN OVER BY A SMALLER ONE. Read a moment too early the Keychain can say no, and somebody would then begin again on top of years of workouts. So until this install has written once, a copy with more workouts in it stays, and the page is told (left) and fetches it.
+    // A COPY NOBODY HAS BROUGHT BACK YET IS NEVER WRITTEN OVER, whatever is in it. Read a moment too early the Keychain can say no, and somebody would then begin again on top of years of workouts, a cycle and their friends. So until this install has written once, or the page has it and says so (take), it stays, and the page is told (left) and fetches it.
     private static let safeMine = "solva.safe.mine"
     private var safeItem: [String: Any] { [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "solva.safe", kSecAttrAccount as String: "all"] }
-    /// true: there is a copy here with more in it than this one, and it was left alone
-    private func safePut(_ json: String, _ n: Int, _ take: Bool) -> Bool {
+    /// true: there is a copy here that nobody has brought back, and it was left alone
+    private func safePut(_ json: String, _ take: Bool) -> Bool {
         let own = UserDefaults.standard.bool(forKey: Self.safeMine)
         if !own && !take {
-            var q = safeItem, out: CFTypeRef?
-            q[kSecReturnAttributes as String] = true
-            switch SecItemCopyMatching(q as CFDictionary, &out) {
+            switch SecItemCopyMatching(safeItem as CFDictionary, nil) {
             case errSecItemNotFound: break
-            case errSecSuccess:
-                let had = Int((out as? [String: Any])?[kSecAttrComment as String] as? String ?? "") ?? 0
-                if had > n { return true }
+            case errSecSuccess: return true
             default: return false // it cannot be looked at just now, so it is not touched either
             }
         }
         guard let packed = try? (Data(json.utf8) as NSData).compressed(using: .lzma), packed.length < 4_000_000 else { return false }
-        let what: [String: Any] = [kSecValueData as String: packed as Data, kSecAttrComment as String: "\(n)", kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        let what: [String: Any] = [kSecValueData as String: packed as Data, kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
         var st = SecItemUpdate(safeItem as CFDictionary, what as CFDictionary)
         if st == errSecItemNotFound { st = SecItemAdd(safeItem.merging(what) { $1 } as CFDictionary, nil) }
         if st == errSecSuccess { UserDefaults.standard.set(true, forKey: Self.safeMine) } else { NSLog("Solva: the safe said %d", Int(st)) }
         return false
     }
-    /// The copy, or why there is none: "none", or "busy" when the Keychain would not say. Handed out, it is not this install's to write over until the page has as many workouts as it had
+    /// The copy, or why there is none: "none", or "busy" when the Keychain would not say. Handed out, it is not this install's to write over until the page says it has it
     private func safeGet() -> (String?, String) {
         var q = safeItem
         q[kSecReturnData as String] = true

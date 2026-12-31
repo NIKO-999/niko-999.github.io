@@ -2,12 +2,13 @@
 import json, sys, glob
 if len(sys.argv) == 2:
     r = json.load(open(sys.argv[1]))['res']
-    want = [('a smaller copy is not written over forty workouts, and it says so', r[0].get('ok') and r[0].get('left') is True),
+    want = [('a new copy is not written over forty workouts nobody has brought back, and it says so', r[0].get('ok') and r[0].get('left') is True),
             ('the forty are handed over whole', r[1] == 40),
-            ('and are still not written over by less once they have been', r[2].get('left') is True),
-            ('told to, it writes over them', r[3].get('ok') and r[3].get('left') is False and r[4] == 'mine'),
-            ('from then on it writes as it likes, fewer or not', r[5].get('left') is False and r[6] == 'less'),
-            ('emptied, there is nothing there', r[7].get('ok') is True and r[8].get('ok') is False and r[8].get('why') == 'none')]
+            ('and are still not written over once they have been', r[2].get('left') is True),
+            ('told that they are in, it writes over them', r[3].get('ok') and r[3].get('left') is False),
+            ('and from then on it writes as it likes', r[4].get('left') is False and r[5] == 'next'),
+            ('read again, it waits to be told again', r[6].get('left') is True and r[7] == 'next'),
+            ('emptied, there is nothing there', r[8].get('ok') is True and r[9].get('ok') is False and r[9].get('why') == 'none')]
     for t, y in want: print(('✓ ' if y else '✗ ') + t)
     if not all(y for _, y in want): print(json.dumps(r)); sys.exit(1)
     sys.exit(0)
@@ -18,6 +19,6 @@ localStorage.setItem('lift.v1',JSON.stringify({unit:'kg',goal:4,tour:true,setup:
 open(f, 'w', encoding='utf8').write(s[:i] + seed + s[i:])
 f = page(sys.argv[2])
 open(f, 'w', encoding='utf8').write("""<!doctype html><html><head><meta charset="utf-8"></head><body style="background:#000;color:#8af;font:20px sans-serif;padding:80px 20px"><p id="t">asking</p><script>
-(async function(){var P=Capacitor.Plugins.LiftWidgets,q=[],put=function(w,n,take){return P.sparePut({json:JSON.stringify({v:1,w:w}),n:n,take:!!take})},w=async function(){var r=await P.spareGet({i:3});try{var o=JSON.parse(r.json);return o.w||o.n}catch(e){return r}};
-try{q.push(await put('small',1));q.push(await w());q.push(await put('small',1));q.push(await put('mine',2,true));q.push(await w());q.push(await put('less',1));q.push(await w());q.push(await P.spareDrop({}));q.push(await P.spareGet({i:3}))}catch(e){q.push(String(e))}
-document.getElementById('t').textContent=JSON.stringify(q);await P.sparePut({json:JSON.stringify({res:q}),n:0})})();</script></body></html>""")
+(async function(){var P=Capacitor.Plugins.LiftWidgets,q=[],put=function(w,take){return P.sparePut({json:JSON.stringify({v:1,w:w}),take:!!take})},w=async function(){var r=await P.spareGet({i:3});try{var o=JSON.parse(r.json);return o.w||o.n}catch(e){return r}};
+try{q.push(await put('small'));q.push(await w());q.push(await put('small'));q.push(await put('mine',true));q.push(await put('next'));q.push(await w());q.push(await put('after'));q.push(await w());q.push(await P.spareDrop({}));q.push(await P.spareGet({i:3}))}catch(e){q.push(String(e))}
+document.getElementById('t').textContent=JSON.stringify(q);await P.sparePut({json:JSON.stringify({res:q})})})();</script></body></html>""")

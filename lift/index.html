@@ -16347,13 +16347,15 @@ function iclPack() {
   var o = JSON.parse(lfMoveBundle());
   ICL_NO.forEach(function (k) { delete o[k]; });
   o.wo = o.wo.filter(function (w) { return w.src !== 'garmin'; });
+  /* who your friends are, never how they are getting on: that is theirs, and it is asked for again */
+  try { var f = JSON.parse(o.mv.fr); f.list = (f.list || []).map(function (x) { return { c: x.c, n: x.n }; }); f.rx = []; o.mv.fr = JSON.stringify(f); } catch (e) {}
   return o;
 }
 function iclSoon() { if (!iclS || iclT || !iclCan() || iclS.off) return; iclT = setTimeout(function () { iclPut(); }, 15000); }
 /* take: the copy that is there is to be replaced, because somebody pressed for it */
 function iclPut(take) {
   clearTimeout(iclT); iclT = 0;
-  if (!iclCan() || iclS.off || (iclHeld && !take)) return Promise.resolve(false);
+  if (spGone || !iclCan() || iclS.off || (iclHeld && !take)) return Promise.resolve(false);
   var o = iclPack(); if (!o.wo.length) return Promise.resolve(false);
   var js = JSON.stringify(o), h = 0; for (var i = 0; i < js.length; i++) h = (h * 31 + js.charCodeAt(i)) | 0;
   var sig = js.length + ':' + h; if (sig === iclS.sig && iclM && !take) return Promise.resolve(true);
@@ -16577,13 +16579,13 @@ function acSync(pull) {
    As it opens, fewer workouts than there were at the last save (ACN), or nothing at all, means some have gone missing: deleting one is a save. They are put back without a word. With nothing here everything goes back as it was, over whatever the page has just begun with; with something here only what is missing does, and whatever is here stays as it is. Until that has been looked at the spare is never written over.
    AND IT OUTLIVES THE APP BEING DELETED, on request ("let's say they deleted it by accident ... I don't want it to reset all their progress"): the iPhone keeps the same copy, packed small, in its own safe (3 below), which normally stays when an app goes. Put Solva back on that iPhone and it opens as it was left, with nothing asked and nobody told. The start holds still while that is looked at (spWait), and what belongs to the iPhone and went with the app, its answer about notifications, is asked for again.
    A copy in the safe with more in it than there is here is never written over: the phone says so (left) and what is missing is fetched (spLate) */
-var spN = +localStorage.getItem(ACN) || 0, spMiss = S.wo.length < spN || !S.wo.length && !S.setup, spOk = 0, spT = 0, spDue = 0, spAt = 0, spLast = -1, spTake = 0, spGone = 0;
+var spN = +localStorage.getItem(ACN) || 0, spMiss = S.wo.length < spN || !S.wo.length && !S.setup, spOk = 0, spT = 0, spDue = 0, spAt = 0, spLast = -1, spTake = 0, spGone = 0, spTry = 0, SPT = 'lift.safe.v1';
 function spCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.sparePut && LF_WGT.spareGet); }
 function spPut() {
   clearTimeout(spT); spT = 0; if (spGone || !spOk || !spDue || !S.wo.length && !S.setup) return; spDue = 0; spAt = Date.now();
   var k = {}, i, q; try { for (i = 0; i < localStorage.length; i++) { q = localStorage.key(i); if (/^lift\./.test(q) && !/\.bad$/.test(q)) k[q] = localStorage.getItem(q); } } catch (e) { return; }
   if (!k[KEY]) return; var n = S.wo.length, less = spLast >= 0 && spLast - n >= 3; spLast = n;
-  try { var pr = LF_WGT.sparePut({ json: JSON.stringify({ v: 1, n: n, t: Date.now(), k: k }), less: less, n: n, take: !!spTake }); if (pr && pr.then) pr.then(function (r) { if (r && r.left) spLate(); else spTake = 0; }, function () { spDue = 1; }); } catch (e) { spDue = 1; }
+  try { var pr = LF_WGT.sparePut({ json: JSON.stringify({ v: 1, n: n, t: Date.now(), k: k }), less: less, take: !!spTake }); if (pr && pr.then) pr.then(function (r) { if (r && r.left) spLate(); else spTake = 0; }, function () { spDue = 1; }); } catch (e) { spDue = 1; }
 }
 /* in a workout every three minutes at most: a set ticked is no time to be copying years of them */
 function spSoon() { spDue = 1; if (!spOk || spT) return; spT = setTimeout(function w() { if (!lfQuiet(act ? 2500 : 900) || act && Date.now() - spAt < 180000) { spT = document.hidden ? 0 : setTimeout(w, act ? 5000 : 1500); return; } spPut(); }, 4000); }
@@ -16595,12 +16597,15 @@ function spLook() {
     if (i > 3) { end(); return; }
     LF_WGT.spareGet({ i: i }).then(function (r) {
       var o, was; try { o = JSON.parse(r.json); was = lfClean(JSON.parse(o.k[KEY])); } catch (e) {}
-      if (!was || was.wo.length <= S.wo.length) { look(i + 1); return; }
+      /* the safe can say it is busy as the app opens: it is asked again while the start is up, and what it had comes back in the middle of it */
+      if (!was && i > 2 && r && r.why === 'busy' && spTry++ < 120 && !S.setup && !S.wo.length && $('#lfOb')) { setTimeout(function () { look(3); }, 1000); return; }
+      var none = !S.wo.length && !S.setup; if (!was || was.wo.length <= S.wo.length && !(none && was.setup)) { look(i + 1); return; }
+      /* begun again before it answered */ if (i > 2 && !none) { end(); return; }
       if (!S.wo.length && !S.setup) {
         /* what the iPhone itself had been told yes to went with the app. Saving to Health is asked for again as the next workout is saved (lfHealthSave), and Insights when it is opened */
         if (i > 2 && (was.hk || was.hkr)) try { var hk = JSON.parse(o.k[KEY]); hk.hkr = false; o.k[KEY] = JSON.stringify(hk); if (hk.hk) o.k['lift.hkre.v1'] = '1'; } catch (e) {}
         try { Object.keys(o.k).forEach(function (q) { if (/^lift\./.test(q) && typeof o.k[q] === 'string' && !(i > 2 && q === LF_NT) && (q === KEY || !spN || localStorage.getItem(q) === null)) localStorage.setItem(q, o.k[q]); }); } catch (e) {}
-        /* only once it is really there: a phone with no room for it would open again for ever. Out of the safe it is the app being opened, so it opens with its own name as it does every time */ if (localStorage.getItem(KEY) === o.k[KEY]) { if (i > 2) try { sessionStorage.removeItem('lift.hello.v1'); } catch (e) {} location.reload(); return; } look(i + 1); return;
+        /* only once it is really there: a phone with no room for it would open again for ever. Out of the safe it is the app being opened, so it opens with its own name as it does every time */ if (localStorage.getItem(KEY) === o.k[KEY]) { if (i > 2) try { localStorage.setItem(SPT, o.t); sessionStorage.removeItem('lift.hello.v1'); } catch (e) {} location.reload(); return; } look(i + 1); return;
       }
       spAdd(was); end();
     }, function () { look(i + 1); });
@@ -16611,29 +16616,50 @@ function spAdd(was) {
   var got = 0; ['wo', 'ex', 'rt', 'pg'].forEach(function (k) { var has = acIx(S[k]); (was[k] || []).forEach(function (x) { if (!has[x.id] && !acDel[x.id]) { (S[k] = S[k] || []).push(x); got++; } }); });
   if (!got) return; S.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); }); lfProgSync(); lfSave(); lfRender();
 }
-/* THE SAFE HAS MORE THAN THIS PHONE, which is an app that was put back on and could not read it as it opened. What is missing goes in, never in the middle of anything, and then this is the copy that is kept. One that cannot be read is given up for this one */
+/* A COPY IN THE SAFE THAT HAS NOT BEEN BROUGHT BACK is never written over, whatever is in it: the phone says so (left), and it is fetched here. That is an app put back on that could not read it as it opened, and by now somebody may have begun again. One that is already in here (SPT, the time it was made) is only written over */
 function spLate() {
-  if (spLate.on) return; spLate.on = 1; var done = function () { spLate.on = 0; };
-  LF_WGT.spareGet({ i: 3 }).then(function go(r) {
-    if (act || !lfQuiet(900) && !document.hidden) { setTimeout(function () { go(r); }, 1500); return; }
+  if (spLate.on) return; spLate.on = 1; var done = function (yes) { spLate.on = 0; if (yes) { spTake = 1; spDue = 1; spSoon(); } };
+  LF_WGT.spareGet({ i: 3 }).then(function (r) {
     var o, was; try { o = JSON.parse(r.json); was = lfClean(JSON.parse(o.k[KEY])); } catch (e) {}
-    if (!was && r && r.why === 'busy') { done(); return; } if (was) spAdd(was); done(); spTake = 1; spDue = 1; spSoon();
-  }).then(null, done);
+    if (!was) { /* one that cannot be read is given up for this one */ done(!(r && r.why === 'busy')); return; } if (localStorage.getItem(SPT) === String(o.t)) { done(1); return; }
+    /* never in a workout, over anything open, or while an Undo could still put the record back to before */
+    (function go() { if (act || stack.length || !lfQuiet(900) || $('.lf-toast button, .lf-cv, .lf-ul, .lf-gq, .lf-upd, #lfForce')) { setTimeout(go, 1200); return; } if (spGone) return; spMix(o, was); done(); })();
+  }).then(null, function () { done(); });
 }
-/* the start is black until the iPhone has been asked, and never longer than this */
-function spWait() { return new Promise(function (ok) { var t = Date.now(); (function w() { if (spOk || spMiss !== undefined && !spCan() || Date.now() - t > 1500) ok(); else setTimeout(w, 30); })(); }); }
+/* ALL OF WHAT WAS THERE BEFORE, with what has been logged since on top: the workouts, the cycle, body weight, friends and colours. A day logged in both is the newer one, a setting is the one from before, since the ones here are what the start puts in for everybody */
+function spMix(o, was) {
+  var map = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); }, key = function (x) { return map(x) ? x.d || x.w : /^\d{4}-\d\d-\d\d$/.test(x) ? x : ''; };
+  AC_L.forEach(function (k) { var h = acIx(S[k]); was[k] = (was[k] || []).filter(function (x) { return !h[x.id] && !acDel[x.id]; }).concat(S[k] || []); }); if (!was.pg.length) delete was.pg;
+  was.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); });
+  Object.keys(S).forEach(function (k) {
+    var a = S[k], z = was[k], q; if (AC_L.indexOf(k) >= 0 || a === undefined || a === null) return; if (z === undefined || z === null) { was[k] = a; return; }
+    if (map(a) && map(z)) { q = Object.assign({}, a, z); Object.keys(a).forEach(function (x) { if (map(a[x]) && map(z[x])) q[x] = Object.assign({}, z[x], a[x]); }); was[k] = q; }
+    else if (Array.isArray(a) && Array.isArray(z)) { if (!z.length) was[k] = a; else if (z.concat(a).every(key)) { q = {}; z.concat(a).forEach(function (x) { q[key(x)] = x; }); was[k] = Object.keys(q).sort().map(function (x) { return q[x]; }); } }
+  });
+  /* what the iPhone has been told since is its answer */ was.hkr = !!S.hkr; was.setup = true;
+  var js = JSON.stringify(was), my = null; try { my = JSON.parse(localStorage.getItem(ICK)); } catch (e) {}
+  try { localStorage.setItem(KEY, js); } catch (e) {} if (localStorage.getItem(KEY) !== js) { /* no room: it stays where it is */ return; }
+  var mine = [KEY, 'lift.active.v1', LF_NT, ACD, ACN]; if (acMe) mine.push(ACK, ACO); if (my && my.at) mine.push(ICK);
+  /* friends turned on again in between: the code their friends have is the one that is kept, and the other is taken down */ try { var of = JSON.parse(o.k['lift.fr.v1']); if (FRS.on && of && of.on && of.code !== FRS.code) frApi('DELETE', '/v1/lift/' + FRS.code).catch(function () {}); if (FRS.on && !(of && of.on)) mine.push('lift.fr.v1'); } catch (e) { if (FRS.on) mine.push('lift.fr.v1'); }
+  try { Object.keys(o.k).forEach(function (q) { if (/^lift\./.test(q) && typeof o.k[q] === 'string' && mine.indexOf(q) < 0) localStorage.setItem(q, o.k[q]); }); if (was.hk && !S.hk) localStorage.setItem('lift.hkre.v1', '1'); localStorage.setItem(ACN, was.wo.length); localStorage.setItem(SPT, o.t); } catch (e) {}
+  spShut(); location.reload();
+}
+/* what is still in memory must not save itself again on the way out */
+function spShut() { spGone = 1; Storage.prototype.setItem = function () {}; }
+/* the start is black until the iPhone has been asked, which is a moment, and never longer than this. Busy is an answer: the start comes up and it is asked again behind it */
+function spWait() { return new Promise(function (ok) { var t = performance.now(); (function w() { if (spOk || spTry || spMiss !== undefined && !spCan() || performance.now() - t > 3000) ok(); else setTimeout(w, 30); })(); }); }
 /* DELETE EVERYTHING, since deleting the app no longer does: this iPhone, its safe, its iCloud copy, and what friends see. With no signal and Friends on nothing goes, or what friends see could never be taken down. Then it opens as it did the first time */
 function lfErase() {
-  var n = S.wo.length, fr = typeof FRS === 'object' && FRS && FRS.on && FRS.code;
+  var n = S.wo.length;
   lfAsk('Delete everything?', (n ? 'Your ' + acWos(n) + ', ' : 'Your ') + 'splits and medals go from this iPhone' + (iclCan() ? ' and from iCloud' : '') + ', and cannot be brought back.' + (acMe ? ' What is in your account stays there.' : ''), 'Delete everything', function () {
-    var off = function (at, key) { return fetch(FR_URL + at, { method: 'DELETE', headers: { Authorization: 'Bearer ' + key } }).then(function (q) { if (q.status >= 500) throw 0; }); };
-    Promise.all([fr && off('/v1/lift/' + FRS.code, FRS.key), FU.on && FU.code && off('/v1/fuel/' + FU.code, FU.key)]).then(function () { spGone = 1; return LF_WGT.spareDrop({}); }).then(function (q) {
-      if (!q || !q.ok) throw 1; var a = acMe ? acFetch('POST', 'out').catch(function () {}) : 0, c = iclCan() ? LF_WGT.cloudDrop({}).then(null, function () {}) : 0; try { if (LF_WGT.notesSet) LF_WGT.notesSet({ items: [] }).then(null, function () {}); } catch (e) {}
+    var on = [FRS.on, FU.on], off = function (yes, at, key) { return yes ? fetch(FR_URL + at, { method: 'DELETE', headers: { Authorization: 'Bearer ' + key } }).then(function (q) { if (q.status >= 500) throw 0; }) : 0; };
+    /* EVERYTHING THAT SENDS IS STOPPED FIRST. Each of them saves or sends once more as the page goes, and put the iCloud copy and the friends' one straight back */
+    spGone = 1; [iclT, frT, frLvT, frLvRetryT, acT, spT].forEach(clearTimeout); iclT = acT = spT = 0; FRS.on = FU.on = false;
+    Promise.all([off(on[0] && FRS.code, '/v1/lift/' + FRS.code, FRS.key), off(on[1] && FU.code, '/v1/fuel/' + FU.code, FU.key)]).then(function () { return LF_WGT.spareDrop({}); }).then(function (q) {
+      if (!q || !q.ok) throw 1; var a = acMe ? acFetch('POST', 'out').catch(function () {}) : 0, c = iclCan() ? LF_WGT.cloudDrop({}).then(null, function () {}) : 0; acMe = null; act = null; try { if (LF_WGT.notesSet) LF_WGT.notesSet({ items: [] }).then(null, function () {}); } catch (e) {}
+      Object.keys(localStorage).forEach(function (q) { if (/^lift\./.test(q)) localStorage.removeItem(q); }); try { sessionStorage.clear(); indexedDB.deleteDatabase('lift.bd'); } catch (e) {} spShut();
       return Promise.race([Promise.all([a, c]), new Promise(function (ok) { setTimeout(ok, 2500); })]);
-    }).then(function () {
-      Object.keys(localStorage).forEach(function (q) { if (/^lift\./.test(q)) localStorage.removeItem(q); }); try { sessionStorage.clear(); indexedDB.deleteDatabase('lift.bd'); } catch (e) {}
-      /* what is still in memory must not save itself again on the way out */ Storage.prototype.setItem = function () {}; location.reload();
-    }).then(null, function (e) { spGone = 0; lfToast(e === 1 ? 'That did not work. Try again in a minute.' : 'No signal, so nothing was deleted. Try again in a minute.'); });
+    }).then(function () { location.reload(); }, function (e) { spGone = 0; FRS.on = on[0]; FU.on = on[1]; spSoon(); iclSoon(); acSoon(); lfToast(e === 1 ? 'That did not work. Try again in a minute.' : 'No signal, so nothing on this iPhone was deleted. Try again in a minute.'); });
   });
 }
 spLook();

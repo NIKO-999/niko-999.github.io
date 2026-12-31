@@ -72,10 +72,13 @@ Single-file apps that share a design system:
   all their progress"), for everybody who has not signed in: the spare is also kept in the iPhone's KEYCHAIN, the safe
   (`safePut`, `safeGet` in the plugin, 3 in `spLook`), which normally outlives the app. Put back on, Solva opens as it was
   left, the start never seen (`spWait` holds it black) and nothing said. Apple has never promised it, so nothing depends on
-  it. A copy with more in it than the phone has is never written over (`left`, `spLate`). It never leaves that iPhone.
+  it. A COPY NOBODY HAS BROUGHT BACK IS NEVER WRITTEN OVER, whatever is in it (`left`, `spLate`): somebody who began again
+  first gets all of it, the cycle, body weight and friends too, with what they have logged since on top (`spMix`). It never
+  leaves that iPhone.
   Seen on a simulated iPhone by `safe-check.yml`: forty workouts, the app deleted and put back on. And since deleting the
   app no longer deletes anything, Settings, Backup ends on DELETE EVERYTHING (`lfErase`): the phone, the safe, iCloud and
-  what friends see, and nothing at all with no signal and Friends on. The privacy page says all of this.
+  what friends see, and nothing at all with no signal and Friends on. Whatever saves or sends is stopped BEFORE it deletes:
+  each of them sends once more as the page goes, and put the copy straight back. The privacy page says all of this.
   WHAT IS NOT ON A PHONE HAS NOT BEEN DELETED: only what somebody removed by hand on it (`lift.acct.del.v1`, `acDels`) ever leaves an account. A phone that lost its record, put an old backup back or signed out in between took workouts out of the account before that rule.
   Anything new that puts back or swaps the whole of `S` has to go through `lfSave`, and must not run while Undo is up.
   Turn on in the notifications card brings up Apple's own Allow box, on request, which an
