@@ -3719,7 +3719,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-sheet.is-page .lf-bcol { margin: 40px 0 6px; } .lf-sheet.is-page .lf-bcol > i { display: none; } .lf-sheet.is-page .lf-bcol h4 { font-size: 16px; font-weight: 600; letter-spacing: -.022em; text-transform: none; color: var(--ink); } .lf-sheet.is-page .lf-bcol-t span { font-size: 13px; }
 /* Settings */
 #lfYou .lf-h1 { margin-top: 66px; } #lfYou .lf-menu.is-ic { gap: 22px 10px; padding: 10px 0; } #lfYou .st-i { width: 54px; height: 54px; border-radius: 18px; background: var(--card3) linear-gradient(var(--tile), var(--tile)); } #lfYou .st-i .lf-ic { width: 20px; height: 20px; stroke-width: 1.8; }
-#lfYou .lf-menu.is-ic .lf-li-t b { font-size: 13px; font-weight: 500; } #lfYou .lf-menu.is-ic em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#lfYou .lf-menu.is-ic .lf-li-t b { font-size: 13px; font-weight: 500; } #lfYou .lf-menu.is-ic em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #lfYou .lf-menu.is-ic > :last-child:nth-child(3n + 1) { grid-column: 2; } /* one over on a row of its own stands in the middle */
 #lfGoal { padding: 0; background: none; } #lfGoal button { height: 44px; border-radius: 14px; font-size: 14px; font-weight: 450; color: var(--quiet); } #lfGoal button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 10%, transparent); font-weight: 600; color: var(--ink); }
 /* Friends and Quick actions open on their picture, so their names are small */
 #lfFr .lf-h1, #lfLib .lf-h1 { margin: 6px 10px 0; font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; }
@@ -4055,10 +4055,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* the streak at the top of Home */
 .lf-lab u { text-decoration: none; } .lf-lab.has-stk { display: flex; align-items: baseline; white-space: nowrap; } @media (max-width: 359px) { .has-stk > span u { display: none; } } #lfHome .lf-today.is-done > .lf-lab:first-child { margin-bottom: 58px; } #lfHome .lf-today > #lfDone { position: static; display: inline-flex; margin: 0 0 4px; padding: 0; background: none; font-size: 14px; } .lf-stk { position: relative; margin-left: auto; flex: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font: inherit; color: var(--dim); } #lfHome .lf-today .lf-stk span { margin: 0; } #lfHome .lf-today .lf-stk b { margin: 0; } .lf-stk b { position: relative; font-size: 19px; line-height: 1; letter-spacing: -.02em; font-weight: 600; color: var(--ink); } .lf-stk::before { content: ''; position: absolute; inset: -14px -8px; }
 /* the number is lit itself, nothing behind it */
-/* Rate us, across from the title: still, and lit as the flame is */
-#lfYou { position: relative; } .lf-ra { position: absolute; right: 0; top: 62px; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 10px 0 14px; background: none; border: 0; color: #fff; font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
-.lf-ra i { position: relative; width: 22px; height: 22px; } .lf-ra i::before { content: ''; position: absolute; inset: -17px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 62%, transparent), color-mix(in srgb, var(--log) 26%, transparent) 38%, color-mix(in srgb, var(--log) 7%, transparent) 70%, transparent); } .lf-ra svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; } .lf-ra path { fill: url(#lfRaG); stroke: url(#lfRaG); stroke-width: 1; stroke-linejoin: round; } .lf-ra:active { opacity: .7; } .lf-ra:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 22px; }
-.lf-stk b { color: #fff; } .lf-stk .lf-flm { width: 17px; height: 20px; align-self: center; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--log) 45%, rgba(255, 255, 255, .8))); } :is(.lf-flm, .lf-ra) .f1 { stop-color: color-mix(in srgb, var(--log) 22%, #fff); } :is(.lf-flm, .lf-ra) .f2 { stop-color: color-mix(in srgb, var(--log) 52%, #fff); } :is(.lf-flm, .lf-ra) .f3 { stop-color: color-mix(in srgb, var(--log) 74%, #fff); }
+.lf-stk b { color: #fff; } .lf-stk .lf-flm { width: 17px; height: 20px; align-self: center; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--log) 45%, rgba(255, 255, 255, .8))); } .lf-flm .f1 { stop-color: color-mix(in srgb, var(--log) 22%, #fff); } .lf-flm .f2 { stop-color: color-mix(in srgb, var(--log) 52%, #fff); } .lf-flm .f3 { stop-color: color-mix(in srgb, var(--log) 74%, #fff); }
 /* the streak, opened: a flame that breathes, its light behind it, and the week it lights */
 .lf-fk { position: relative; text-align: center; padding: 6px 0 2px; } .lf-fk > b { display: block; margin-top: 14px; font-size: 76px; line-height: 1; font-weight: 650; letter-spacing: -.05em; color: #fff; } .lf-fk > span { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--ink) 78%, transparent); }
 .lf-fk-f { position: relative; width: 104px; height: 124px; margin: 0 auto; } .lf-fk-f > i { position: absolute; inset: 0; transform-origin: 50% 96%; opacity: .16; transform: scale(.72, .5); filter: grayscale(1); transition: transform .7s cubic-bezier(.2, 1.5, .4, 1), opacity .5s ease; } .lf-fk-f svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 96%; }
@@ -15395,15 +15392,9 @@ function lfFuelSheet() {
   sh = lfSheet({ title: 'Solva Food', q: 1, body: b, foot: [off, cp], key: 'fuel' });
 }
 
-/* RATE US, on request, at the top right of Settings, picked off five drawn there: a star lit from inside as the flame at the top of Home is, and the two words. It was an icon called Rate Solva behind More. It opens the App Store's own page for writing one, any day; Apple's rating box is another thing, and comes after a medal (lfRateSoon) */
-function lfRateTop(root) {
-  if (!(LF_WGT && LF_WGT.askRate)) return;
-  var b = el('<button type="button" class="lf-ra" id="lfRate" aria-label="Rate us on the App Store"><i aria-hidden="true"><svg viewBox="2.6 2.6 18.800 18.800"><defs><radialGradient id="lfRaG" cx=".5" cy=".8" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".34" class="f1"/><stop offset=".72" class="f2"/><stop offset="1" class="f3"/></radialGradient></defs><path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/></svg></i>Rate us</button>'), no = function () { lfToast('The App Store did not open'); };
-  b.addEventListener('click', function () { LF_WGT.askRate({ page: true }).then(function (x) { if (!x || !x.ok) no(); }, no); }); root.appendChild(b);
-}
 function lfRenderYou() {
   var root = $('#lfYou'); root.textContent = '';
-  root.appendChild(el('<h2 class="lf-h1">Settings</h2>')); lfRateTop(root);
+  root.appendChild(el('<h2 class="lf-h1">Settings</h2>'));
   /* GOALS: what you are aiming at, in one place, open when you arrive. The workouts a week. */
   var gb = el('<div><div class="lf-seg" id="lfGoal" style="--n:7"></div></div>');
   for (var i = 1; i <= 7; i++) {
@@ -15437,11 +15428,13 @@ function lfRenderYou() {
     menu.appendChild(lfRow('lfBackQ', 'Backup', '', lfBackupFill, null, 'is-mid'));
   }
   menu.appendChild(lfRow('lfSet', 'Settings', '', lfSetFill, null, 'is-mid'));
+  /* RATE US, on request, an icon in the space after More; it was called Rate Solva and was behind More. It opens the App Store's own page for writing one, any day; Apple's rating box is another thing, and comes after a medal (lfRateSoon) */
+  if (!window.__lfInline && LF_WGT && LF_WGT.askRate) menu.appendChild(lfRow('lfRate', 'Rate us', 'App Store', null, function () { var no = function () { lfToast('The App Store did not open'); }; LF_WGT.askRate({ page: true }).then(function (x) { if (!x || !x.ok) no(); }, no); }));
   if (!window.__lfInline) lfMenuIcons(menu);
   if (S.wo.length) lfStatAsh(root);
 }
 /* YOU IS ICONS TOO, on request. The rows are the same rows, with the same screens behind them and the same "New" mark: this only gives each its picture and a shorter word, and sets the order, what you train by first and Settings last. */
-var LF_MNI = [['lfRowFocus', 'target', 'Targets'], ['lfRowCycle', 'drop', 'Cycle'], ['lfTheme', 'pal', 'Appearance'], ['lfBadges', 'badge', 'Badges'], ['lfMedals', 'cup', 'Medals'], ['lfRecords', 'cup', 'Trophies'], ['lfHealthRow', 'heart', 'Health'], ['lfFuelRow', 'food', 'Solva Food'], ['lfUnitQ', 'rule', 'Units'], ['lfAcctQ', 'user', 'Account'], ['lfBackQ', 'cloud', 'Backup'], ['lfDevRow', 'dev', 'Developer'], ['lfTut', 'play', 'Tutorials'], ['lfSet', 'gear', 'More']];
+var LF_MNI = [['lfRowFocus', 'target', 'Targets'], ['lfRowCycle', 'drop', 'Cycle'], ['lfTheme', 'pal', 'Appearance'], ['lfBadges', 'badge', 'Badges'], ['lfMedals', 'cup', 'Medals'], ['lfRecords', 'cup', 'Trophies'], ['lfHealthRow', 'heart', 'Health'], ['lfFuelRow', 'food', 'Solva Food'], ['lfUnitQ', 'rule', 'Units'], ['lfAcctQ', 'user', 'Account'], ['lfBackQ', 'cloud', 'Backup'], ['lfDevRow', 'dev', 'Developer'], ['lfTut', 'play', 'Tutorials'], ['lfSet', 'gear', 'More'], ['lfRate', 'star', 'Rate us']];
 function lfMenuIcons(menu) {
   menu.classList.add('is-ic', 'st-g');
   LF_MNI.forEach(function (q) {
