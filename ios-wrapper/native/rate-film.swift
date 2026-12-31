@@ -6,11 +6,11 @@ extension PopUps {
         return [app, phone, XCUIApplication(bundleIdentifier: "com.apple.ios.StoreKitUIService")].contains { ($0 == app || $0.state.rawValue > 1) && $0.descendants(matching: .any).matching(q).firstMatch.exists }
     }
     func medal(_ how: String, _ n: String) {
-        press("You"); sleep(1); press("Settings"); sleep(2)
-        print("FILM", n, "from", Date().timeIntervalSince1970); press("Rate Solva")
+        press("You"); sleep(2)
+        print("FILM", n, "from", Date().timeIntervalSince1970); press("Rate us")
         sleep(3); shot("f-" + n + "-0-pressed")
         // a press can be lost on a slow machine: the icon still being there says so
-        if web("Rate Solva").exists { print("SECOND PRESS NEEDED for Rate Solva"); web("Rate Solva").tap() }
+        if web("Rate us").exists { print("SECOND PRESS NEEDED for Rate us"); web("Rate us").tap() }
         // the medal is a while in coming, and its two buttons are not in what a test is given of the page, so they are pressed where they stand
         sleep(14); shot("f-" + n + "-1-medal"); print("THE BUTTONS CAN BE SEEN BY A TEST:", web("Nice").exists)
         app.coordinate(withNormalizedOffset: CGVector(dx: how == "Nice" ? 0.637 : 0.402, dy: 0.897)).tap()

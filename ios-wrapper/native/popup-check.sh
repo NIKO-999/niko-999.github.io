@@ -5,7 +5,7 @@ OUT="$1"; mkdir -p "$OUT"; cd "$(dirname "$0")/.."; NEWEST="$PWD/native/newest-i
 sed -i '' "s/com.yourname.lift/$ID/" capacitor.config.json
 npm install --silent; npm install --silent ./capacitor-widget-bridge
 sh build-www.sh
-# in this copy alone the Rate Solva icon asks for Apple's star box, not for the App Store, which a simulated iPhone does not have
+# in this copy alone Rate us asks for Apple's star box, not for the App Store, which a simulated iPhone does not have
 grep -q "askRate({ page: true })" www/lift/index.html; sed -i '' "s/askRate({ page: true })/askRate({})/" www/lift/index.html
 npx cap add ios; npx cap sync ios
 grep -q LiftWidgetsPlugin ios/App/App/capacitor.config.json
@@ -25,7 +25,8 @@ xcodebuild build-for-testing -workspace App.xcworkspace -scheme PopUps -configur
 echo "--- what the app is allowed"; codesign -d --entitlements :- "$DD"/Build/Products/Debug-iphonesimulator/App.app 2>&1 | head -20 || true
 BAD=0
 for T in test1Apple test4Health test5HealthNo test2Allow test3Refused test6Rate; do
-  xcrun simctl uninstall "$D" $ID || true
+  # and the iPhone's safe emptied: deleting the app no longer makes it a new phone (safePut), and every one of these starts as one
+  xcrun simctl uninstall "$D" $ID || true; xcrun simctl keychain "$D" reset || true
   TEST_RUNNER_SHOTS="$OUT" xcodebuild test-without-building -workspace App.xcworkspace -scheme PopUps -destination "id=$D" -derivedDataPath "$DD" -only-testing:PopUps/PopUps/$T > "$DD/$T.log" 2>&1 || BAD=1
   echo "=== $T"; grep -E "error:|passed|failed|APPLE ALERT|ALLOW BOX|SECOND PRESS|HEALTH|RATE|label:" "$DD/$T.log" | sort -u | head -40 || true
   case $T in *Health*) xcrun simctl spawn "$D" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "SolvaHealth" OR ((subsystem == "com.apple.HealthKit" OR process == "healthd") AND messageType == error)' 2>/dev/null | grep -v "^Timestamp" | cut -c1-420 | tail -30 || true;; esac

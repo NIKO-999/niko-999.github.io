@@ -564,9 +564,11 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       const z = await q.asked(); ok(want ? 'with no medal, the fifth workout asks once its summary is shut' : 'and the fourth does not', up === 0 && z.length === want && z.every((x) => x.open === 0), { up, z, n: await q.pg.evaluate(() => __rt('S.wo.length')) }); await q.c.close();
     });
     jobs.push(async () => {
-      const se = await open(4); await se.pg.click('button[data-v="you"]'); await se.pg.waitForTimeout(500); await se.pg.evaluate(() => { [...document.querySelectorAll('button')].filter((b) => b.offsetWidth && /^More/.test(b.textContent.trim())).pop().click(); }); await se.pg.waitForTimeout(700);
-      const box = await se.pg.evaluate(() => { const b = document.querySelector('#lfRate'), r = b.getBoundingClientRect(); return { w: r.width, h: r.height, n: b.getAttribute('aria-label') }; }); await se.pg.click('#lfRate'); await se.pg.waitForTimeout(300); const sz = await se.asked();
-      ok('Rate Solva in Settings opens the page for writing one, any day, and does not use up the asking', box.w >= 44 && box.h >= 44 && /^Rate Solva/.test(box.n) && sz.length === 1 && sz[0].q.page === true && await se.kept() === null, { box, sz }); await se.c.close();
+      const se = await open(4); await se.pg.click('button[data-v="you"]'); await se.pg.waitForTimeout(700);
+      const box = await se.pg.evaluate(() => { const b = document.querySelector('#lfRate'), r = b.getBoundingClientRect(), g = document.createRange(), h = [...document.querySelectorAll('#lfYou .lf-h1')][0]; g.selectNodeContents(h); const t = g.getBoundingClientRect(); return { w: r.width, h: r.height, n: b.textContent, off: Math.abs((r.top + r.bottom - t.top - t.bottom) / 2), gap: r.left - t.right, in: r.right <= innerWidth, top: document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2).closest('#lfRate') === b }; });
+      ok('RATE US is at the top right of Settings, level with the title and clear of it', box.n === 'Rate us' && box.w >= 44 && box.h >= 44 && box.off <= 3 && box.gap > 12 && box.in && box.top, box);
+      await se.pg.click('#lfRate'); await se.pg.waitForTimeout(300); const sz = await se.asked(); ok('it opens the page for writing one, any day, and does not use up the asking', sz.length === 1 && sz[0].q.page === true && await se.kept() === null, sz);
+      await se.pg.evaluate(() => { [...document.querySelectorAll('button')].filter((b) => b.offsetWidth && /^More/.test(b.textContent.trim())).pop().click(); }); await se.pg.waitForTimeout(700); ok('and it is not behind More any longer', await se.pg.evaluate(() => { const s = [...document.querySelectorAll('.lf-sheet.is-up')].pop(); return !!s && !/Rate/.test(s.textContent); })); await se.c.close();
     });
     await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   }
