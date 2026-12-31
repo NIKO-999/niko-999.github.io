@@ -642,20 +642,45 @@ button.fu-sttag { position: relative; padding: 0; border: 0; background: none; f
 .fu-sheet.is-fix #fuSayBody > :not(.fu-said), .fu-sheet.is-fix #fuRmBody > :not(.fu-said), .fu-sheet.is-fix #fuSayAgain, .fu-sheet.is-fix #fuRmAgain { opacity: .22; pointer-events: none; }
 @keyframes fuOrbS { 0%, 100% { transform: translate(0, 1.5px); } 28% { transform: translate(1.2px, -2.5px) scale(1.03); } 55% { transform: translate(-.6px, 2px) scale(.985); } 80% { transform: translate(-1.4px, -1.5px) scale(1.015); } }
 @media (prefers-reduced-motion: reduce) { .fu-said > .fu-orb { animation: none; } }
-#fuSayList .fu-frw.is-out > .fu-row, #fuRmList .fu-frw.is-out > .fu-row { opacity: .45; }
+#fuSayList .fu-frw.is-out > .fu-row, #fuPhList .fu-frw.is-out > .fu-row, #fuRmList .fu-frw.is-out > .fu-row { opacity: .45; }
 /* "Set the amount" is the one instruction on its row: the row is quiet round it, the words are not */
-#fuSayList .fu-frw.is-out.is-set > .fu-row { opacity: 1; }
-#fuSayList .fu-frw.is-out.is-set > .fu-row b, #fuSayList .fu-frw.is-out.is-set > .fu-row .fu-k, #fuSayList .fu-frw.is-out.is-set > .fu-row .fu-pfc em:not(:first-child) { opacity: .45; }
+:is(#fuSayList, #fuPhList) .fu-frw.is-out.is-set > .fu-row { opacity: 1; }
+:is(#fuSayList, #fuPhList) .fu-frw.is-out.is-set > .fu-row b, :is(#fuSayList, #fuPhList) .fu-frw.is-out.is-set > .fu-row .fu-k, :is(#fuSayList, #fuPhList) .fu-frw.is-out.is-set > .fu-row .fu-pfc em:not(:first-child) { opacity: .45; }
 /* A TICK IS A WHITE MARK WITH A LIGHT BEHIND IT, in the app's colour, on request; one left out is a faint ring. On the
    page that removes the light is red, as everything that takes something away is */
-:is(#fuSayList, #fuRmList) .fu-frw { isolation: isolate; }
-:is(#fuSayList, #fuRmList) .fu-saytick { color: var(--quiet); transition: color .25s, box-shadow .25s; } #fuRmList { --tl: #f3241a; }
-:is(#fuSayList, #fuRmList) .fu-saytick.is-done { background: none; box-shadow: none; color: #fff; }
-:is(#fuSayList, #fuRmList) .fu-saytick::after { content: ''; position: absolute; inset: -9px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tl, var(--log)) 72%, transparent), color-mix(in srgb, var(--tl, var(--log)) 28%, transparent) 48%, transparent); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
-:is(#fuSayList, #fuRmList) .fu-saytick.is-done::after { opacity: 1; }
-#fuSayList .fu-saytick::before, #fuSayList .fu-sayfind::before { content: ''; position: absolute; inset: -5px; }
+:is(#fuSayList, #fuPhList, #fuRmList) .fu-frw { isolation: isolate; }
+:is(#fuSayList, #fuPhList, #fuRmList) .fu-saytick { color: var(--quiet); transition: color .25s, box-shadow .25s; } #fuRmList { --tl: #f3241a; }
+:is(#fuSayList, #fuPhList, #fuRmList) .fu-saytick.is-done { background: none; box-shadow: none; color: #fff; }
+:is(#fuSayList, #fuPhList, #fuRmList) .fu-saytick::after { content: ''; position: absolute; inset: -9px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tl, var(--log)) 72%, transparent), color-mix(in srgb, var(--tl, var(--log)) 28%, transparent) 48%, transparent); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+:is(#fuSayList, #fuPhList, #fuRmList) .fu-saytick.is-done::after { opacity: 1; }
+:is(#fuSayList, #fuPhList) .fu-saytick::before, #fuSayList .fu-sayfind::before { content: ''; position: absolute; inset: -5px; }
 #fuSayList .fu-sayfind, #fuSayList .fu-saysay { color: var(--log-ink); }
 #fuSayList .fu-saysay::before { content: ''; position: absolute; inset: -5px -2px; }
+/* A PHOTO OF THE FOOD. IT IS A CLEAN PAGE, on report ("make sure the page doesn't look so messy"): the photo ran the width
+   of the page and out into the black behind the figure, so the ground, a shadow and the price on the packet were all
+   behind the words; every row had its own three macros under the total's; and a line at the foot said what About
+   already says. The photo is one small square now, and beside it is the only thing the page is for */
+.fu-pht { display: flex; align-items: center; gap: 18px; min-height: 92px; margin: 10px 0 0; }
+.fu-phi { flex: none; width: 92px; height: 92px; border-radius: 24px; overflow: hidden; background: rgba(255, 255, 255, .06); } .fu-phi img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fu-phn { flex: 1; min-width: 0; } .fu-phn small { display: block; font-size: 13px; color: var(--quiet); margin: 0 0 3px; } .fu-phn b { display: block; font-size: 38px; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; white-space: nowrap; } .fu-phn .fu-pfc { margin-top: 6px; }
+.fu-phn p { margin: 0; font-size: 16px; line-height: 1.4; }
+#fuPhPart { justify-content: flex-start; gap: 4px; margin: 20px 0 8px -14px; }
+#fuPhList .fu-t small { display: block; }
+/* a word about it is one quiet line, and a line under it only while it is typed in */
+#fuPhFix { margin: 12px 0 0; border-bottom-color: transparent; } #fuPhFix:focus-within { border-bottom-color: rgba(255, 255, 255, .16); } #fuPhFix input { font-size: 16px; font-weight: 400; } #fuPhFix.is-busy { opacity: .55; pointer-events: none; }
+/* while it is looked at, the ball of sand turns by itself in the room below */
+.fu-phw { display: flex; justify-content: center; margin: 74px 0 0; } .fu-phw > .fu-orb { width: 148px; height: 148px; }
+.fu-pho { margin: 26px 0 0; } .fu-pho .fu-btn { margin: 0 0 10px; }
+#fuPhBody.is-in > :not(.fu-pht), #fuPhBody.is-in .fu-phn { animation: fu-swapin .42s ease both; }
+@media (prefers-reduced-motion: reduce) { #fuPhBody.is-in > :not(.fu-pht), #fuPhBody.is-in .fu-phn { animation: none; } }
+@media (max-width: 350px) { .fu-pht { gap: 14px; } .fu-phi { width: 76px; height: 76px; border-radius: 20px; } .fu-phn b { font-size: 32px; } }
+/* THE CAMERA: the picture is the page. A shutter where a thumb is, and the library a small icon beside it */
+.fu-cam { outline: none; } .fu-cam > .fu-x { position: absolute; top: calc(var(--safe-t) + 8px); left: 14px; border-radius: 50%; background: rgba(20, 20, 23, .5); color: #fff; }
+.fu-camf { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 60px 34px calc(var(--safe-b) + 34px); background: linear-gradient(transparent, rgba(0, 0, 0, .62)); } .fu-camf > span { width: 48px; }
+.fu-caml { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: rgba(20, 20, 23, .5); } .fu-caml .fu-ic { width: 24px; height: 24px; }
+.fu-cams { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 4px solid #000; box-shadow: 0 0 0 3px #fff; transition: transform .14s ease, opacity .2s; } .fu-cams:active { transform: scale(.93); } .fu-cams:disabled { opacity: .35; }
+.fu-camm { position: absolute; left: 34px; right: 34px; bottom: calc(var(--safe-b) + 156px); margin: 0; text-align: center; font-size: 15px; font-weight: 500; line-height: 1.4; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); } .fu-camm:empty { display: none; }
+.fu-camm { text-wrap: balance; } .fu-cam.is-off .fu-camm { bottom: calc(50% + 16px); text-shadow: none; } .fu-cam.is-off .fu-cams, .fu-cam.is-off .fu-camf > span { display: none; } .fu-cam.is-off .fu-camf { top: 50%; bottom: auto; padding: 8px 0 0; justify-content: center; background: none; } .fu-cam.is-off .fu-caml { width: 64px; height: 64px; border-radius: 22px; background: rgba(255, 255, 255, .1); } .fu-cam.is-busy .fu-camf { opacity: .4; pointer-events: none; }
 #fuFoodOther { display: block; margin: 14px 4px 0; }
 /* THE BOX YOU ARE TYPING IN STAYS ON SCREEN. Scrolled down a long list
    with the caret still in it, the next letter made the browser scroll the
@@ -1531,6 +1556,7 @@ var IC = {
   flame: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1.2-3.4 2.3-4.6.2 1.6 1 2.4 2 2.4C11.6 8 10.8 5.8 12 3z"/></svg>',
   bell: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   label: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8M8 11h8M8 14h5M8 17h6"/></svg>',
+  photos: '<svg class="fu-ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3.4"/><circle cx="9" cy="9.8" r="1.7"/><path d="M4 16.6l4.4-3.7 3.4 2.8 3.4-3.2 5 4.4"/></svg>',
   camera: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M3.5 8.5a2 2 0 0 1 2-2h2.3l1.6-2.2h5.2l1.6 2.2h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>',
   bolt: '<svg class="fu-ic" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z" stroke-linejoin="round"/></svg>',
   /* a bathroom scale is its dial: a half-disc window and a needle in it.
@@ -1810,7 +1836,7 @@ function fuDefault() {
     un: { e: 'kcal', g: 'g', w: 'L', b: 'kg', h: 'cm' },
     wa: { goal: 3000, adds: [600, 1500] },
     rm: { on: false, t: '19:00' },
-    lift: null, off: false, told: false, ai: false, orb: false };
+    lift: null, off: false, told: false, ai: false, aiP: false, orb: false };
 }
 /* A FOOD is a name and the macros of one amount: per 100 g when it is
    weighed (per.g = 100), or per serving when it is not (per.g = 0). A
@@ -1933,7 +1959,7 @@ function fuClean(o) {
     d.lift = { code: o.lift.code, days: days, bw: bw, at: +o.lift.at || 0, me: LC.test(o.lift.me || '') ? o.lift.me : '', fr: Array.isArray(o.lift.fr) ? o.lift.fr.filter(function (c) { return typeof c === 'string' && LC.test(c); }).slice(0, 500) : [] };
   }
   d.off = o.off === true;
-  d.ai = o.ai === true;
+  d.ai = o.ai === true; d.aiP = o.aiP === true;
   /* the plus as a microphone */
   d.orb = o.orb === true;
   /* what sharing a product sends has been said, once: fuOwnSheet */
@@ -4794,13 +4820,19 @@ function fuStatDraw(a, asked) {
    phone mishears it as. ONLY ONCE YOU HAVE FINISHED TALKING, AND ONLY WHERE THE WHOLE OF IT ASKS FOR ONE, on
    request: opening the moment the word was heard was built and turned down. So "I scanned it already" and "don't
    open the scanner" open nothing, and with a food that is known beside it ("two eggs and open the scanner") the
-   food is kept. No food anybody has said holds one of these words. { go: 'find' or 'scan', q: what for } */
+   food is kept. No food anybody has said holds one of these words. { go: 'find' or 'scan', q: what for }
+   AND THE CAMERA, on request ("take me to photos"): 'photo', which is the page with the shutter and the library on it
+   (fuCam). "A photo of my sandwich" is a photo to take and not a sandwich to log; one already taken is neither */
 var GO_W = ('a an the my me us i im we it its this that these some something one can could would will you please hey hi ok okay so now just quickly want wanna need to lets let like go going gonna get give take bring pull put show open start launch use turn load switch over up on in into out and then with by of for from back yeah yes yo mate thanks thank ' +
   'bar box button page screen tool thing mode option camera cam app solva foods food database list product products item items packet reader thingy feature breakfast lunch dinner tea snack snacks').split(' '),
   GO_B = /\b(?:bar|bark|barr|ba|bah|buy|by) ?(?:codes?|coded|coding|coats?|cold|cords?|kode|co)(?: (?:scam|scum|skin|can|stand|span|scan her))?\b|\bbarco(?:de|des|ded)?\b|\bscan(?:s|ner|ners|ning|ned)?(?: her)?\b|\b(?:scammer|skinner)\b|\bqr code\b/g,
-  GO_F = /\b(?:search|searches|searched|searching|surge|serge|church|such|sir) (?:bars?|bra|barn|box)\b|\bsearch(?:es|ing|ed)?\b|\blook ?up\b|\b(?:the )?keyboard\b/g;
+  GO_F = /\b(?:search|searches|searched|searching|surge|serge|church|such|sir) (?:bars?|bra|barn|box)\b|\bsearch(?:es|ing|ed)?\b|\blook ?up\b|\b(?:the )?keyboard\b/g,
+  GO_P = /\b(?:camera rolls?|photo (?:library|libraries|albums?|rolls?|page|mode|app)|photos?|fotos?|photographs?|photographing|pictures?|pics?|pix|images?|cameras?|cam|camra|gallery|library|snapshots?)\b/g,
+  GO_PV = /\b(?:photo|foto|photograph|picture|pic|snap|snapshot|image)s? of\b|\b(?:take|get|grab|do|have) (?:a |another |one )?(?:quick )?snap\b|\bsnap (?:a|my|this|that|it|the|what)\b|\b(?:photograph|film|capture) (?:my|this|that|it|the|what)\b|\bshow (?:you|u|ya) (?:my|this|what|the|a)\b|\b(?:look|looking) at (?:this|(?:my|the) (?:plate|bowl))\b/,
+  GO_PW = ('heres wheres where took taken earlier already add log upload choose pick select use using attach import share post send snap shoot shot meal plate bowl dish food new another other old saved recent latest last one ones here there eating eat ate having had have got instead at look looking what whats im ive ill id do does doing did shall should may might try maybe need time mode app phone iphone section tab icon album roll ' +
+    'my mine myself your yours real quick straight away right through via count calories calorie estimate guess work figure see read tell how many much is are be been being guys buddy bro dude cheers awesome cool great actually um uh er ah oh well hmm alright right also too again first next access allow taking opening going getting pulling bringing adding uploading choosing picking front selfie click press tap hit pop chuck whip fire kick start starting jump head over inside onto off').split(' ');
 function fuSayOpen(text) {
-  var t = ' ' + fuStatNorm(text).replace(/\bresearch\b/g, '').replace(/^((?:(?:can|could|would|will) you |please |hey |ok |just |lets |let me |i want to )*)look for\b/, '$1search for') + ' ', scan = t.search(GO_B) >= 0, find = t.search(GO_F) >= 0; if (!scan && !find) return null;
+  var t = ' ' + fuStatNorm(text).replace(/\bresearch\b/g, '').replace(/^((?:(?:can|could|would|will) you |please |hey |ok |just |lets |let me |i want to )*)look for\b/, '$1search for') + ' ', scan = t.search(GO_B) >= 0, find = t.search(GO_F) >= 0; if (!scan && !find) return fuSayShot(t);
   var left = t.replace(GO_B, ' ').replace(GO_F, ' ').split(' ').filter(function (w) { return w && GO_W.indexOf(w) < 0; });
   if (/\b(?:dont|do not|didnt|did not|doesnt|wont|never|stop|close|already|earlier|yesterday|was|were|hate|broken)\b|\b(?:i|we|ive|weve|just) (?:just )?(?:scanned|searched)\b/.test(t)) return null;
   if (!left.length) return { go: scan ? 'scan' : 'find', q: '' };
@@ -4811,6 +4843,17 @@ function fuSayOpen(text) {
   }
   if (fuSayItems(left.join(' ')).some(function (x) { return x.fd && !x.near; })) return null;
   return { go: scan ? 'scan' : 'find', q: '' };
+}
+/* THE CAMERA HOWEVER IT IS ASKED FOR, on request ("have a bunch of ones", "let me take a photo of my food"): the word alone, any
+   way of going to it, taking one, adding one that is there already, and showing the phone what is on the plate. What
+   comes after "a photo of" is what it is of, and is never logged. No is a no, and one taken already is only the camera
+   where it is to be added */
+function fuSayShot(t) {
+  var of = GO_PV.test(t); if (!of && t.search(GO_P) < 0) return null;
+  if (/\b(?:dont|do not|didnt|did not|never|stop|close|quit|exit|cancel|hate|broken|delete|remove|without|no) /.test(t)) return null;
+  if (/\b(?:took|taken|already|earlier)\b/.test(t) && !/\b(?:add|upload|use|choose|pick|select|attach|import|send|log|open|from)\b/.test(t)) return null;
+  if (of) return { go: 'photo', q: '' };
+  return t.replace(GO_P, ' ').split(' ').some(function (w) { return w && GO_W.indexOf(w) < 0 && GO_PW.indexOf(w) < 0; }) ? null : { go: 'photo', q: '' };
 }
 /* THE PAGE THAT LISTENS. It listens from the moment it is up, the words come up inside the orb as they are
    heard, and a pause, or the orb pressed, ends it. What was heard is the list it always was, to check before
@@ -4942,7 +4985,7 @@ function fuOrbOpen(meal, k, o) {
     if (!soft) { over(); return; }
     ov.classList.remove('is-live'); ov.classList.add('is-go'); setTimeout(over, 360);
   }
-  function opens(op, text) { var m1 = fuSayMeal(text) || meal; to(function () { return op.go === 'scan' ? fuScan(m1, k) : fuAddSheet(m1, k, { q: op.q, type: true }); }); }
+  function opens(op, text) { var m1 = fuSayMeal(text) || meal; to(function () { return op.go === 'photo' ? fuCam(m1, k) : op.go === 'scan' ? fuScan(m1, k) : fuAddSheet(m1, k, { q: op.q, type: true }); }); }
   function done(text, r) {
     h = null; live(false); if (gone) return;
     if (r.denied) { say('I can\u2019t hear you', true, 'Allow the microphone and Speech Recognition for Solva Food in Settings'); return; }
@@ -5704,8 +5747,9 @@ function fuAiAllowed(then, no) {
 }
 /* the sentence to the server, and its answer or why there is none: 'day' the free day is
    spent, 'you' this phone's forty are, 'off' it is not there, 'busy' anything else */
-function fuAiFood(text) {
-  return fuFetch(FR_URL + '/v1/ai/food', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: String(text || '').slice(0, 400) }) }, 15000).then(function (res) {
+function fuAiFood(text) { return fuAiPost('/v1/ai/food', { t: String(text || '').slice(0, 400) }, 15000); }
+function fuAiPost(path, o, ms) {
+  return fuFetch(FR_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }, ms).then(function (res) {
     return res.json().catch(function () { return null; }).then(function (j) {
       if (res.ok && j && j.f && Array.isArray(j.f.foods)) return j.f;
       var e = new Error('ai'); e.why = res.status === 429 ? (j && j.error === 'you' ? 'you' : 'day') : res.status === 503 ? 'off' : 'busy'; throw e;
@@ -6138,13 +6182,7 @@ function fuSaySheet(meal, k, text, o) {
   go.addEventListener('click', function () {
     /* pressed once: a second press landing on the way out logged the lot again */
     var p = picked(), ml = wet(); if ((!p.length && !ml) || gone) return; gone = true;
-    var d = fuDayW(k), now = Date.now(); if (ml) d.w.push(ml);
-    var put = p.map(function (it, n) { var x = Object.assign({ id: fuId(), m: meal, t: now + n }, ent(it)); d.e.push(x); if (!it.quick) fuRemember(it.fd); if (it.nf && S.mine.indexOf(it.fd) < 0) S.mine.unshift(it.fd); return x; });
-    fuSave();
-    if (o.done) fuSwap(sh, o.done); else sh.close();
-    fuRender();
-    var msg = put.length ? 'Added ' + (put.length === 1 ? put[0].fd.n : put.length + ' foods') + ' to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase() + (ml ? ', and ' + fuWaterSay(ml) + ' of water' : '') : 'Added ' + fuWaterSay(ml) + ' of water' + fuSayOn(k);
-    fuToast(msg, function () { var dd = fuDayW(k); if (ml) { var wi = dd.w.lastIndexOf(ml); if (wi >= 0) dd.w.splice(wi, 1); } put.forEach(function (x) { var i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); }); fuTidy(k); fuSave(); fuRender(); }, msg);
+    fuSayPut(p, ml, meal, k, function () { if (o.done) fuSwap(sh, o.done); else sh.close(); });
   });
   var foot = [go];
   /* typed, the way to change it is back to the box, with the words still in it */
@@ -6156,6 +6194,270 @@ function fuSaySheet(meal, k, text, o) {
   paintGo();
   sh = fuSheet({ title: items.length && items.every(function (it) { return it.water != null; }) ? 'Add water' + fuSayOn(k) : 'Add to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase(), body: b, foot: foot, id: 'fuSay', page: true, back: o.back || null });
   return sh;
+}
+/* A LIST IS LOGGED THE SAME WAY WHOEVER MADE IT, said, typed or seen in a photo: the ticked foods and the water to the
+   meal and the day, the page put away by out(), and one Undo for the lot */
+function fuSayPut(p, ml, meal, k, out) {
+  var d = fuDayW(k), now = Date.now(); if (ml) d.w.push(ml);
+  var put = p.map(function (it, n) { var x = { id: fuId(), m: meal, t: now + n, fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }; d.e.push(x); if (!it.quick) fuRemember(it.fd); if (it.nf && S.mine.indexOf(it.fd) < 0) S.mine.unshift(it.fd); return x; });
+  fuSave(); out(); fuRender();
+  var msg = put.length ? 'Added ' + (put.length === 1 ? put[0].fd.n : put.length + ' foods') + ' to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase() + (ml ? ', and ' + fuWaterSay(ml) + ' of water' : '') : 'Added ' + fuWaterSay(ml) + ' of water' + fuSayOn(k);
+  fuToast(msg, function () { var dd = fuDayW(k); if (ml) { var wi = dd.w.lastIndexOf(ml); if (wi >= 0) dd.w.splice(wi, 1); } put.forEach(function (x) { var i2 = dd.e.indexOf(x); if (i2 >= 0) dd.e.splice(i2, 1); }); fuTidy(k); fuSave(); fuRender(); }, msg);
+}
+/* ═══════════ A PHOTO OF THE FOOD ITSELF ═══════════
+   Asked for with a photo: a wrapped sandwich, "Ham Cheese Mayo $6.50" on it in marker pen. The phone's own reader found no
+   figures in that and said so, and it can say nothing at all of a plate of dinner. So where a photo has no macros in
+   it, it goes to an AI on Solva Food's server (/v1/ai/photo), which says what the food is and roughly how much. How
+   it works was settled by asking first:
+   ONE ROUGH TOTAL AND THEN THE LIST, and nothing logged until Log is pressed.
+   THE CALORIES ARE THIS APP'S OWN wherever it has the food (fuPhPick), so a sandwich photographed and a sandwich
+   searched for are the same sandwich. The AI's own figure is used only for a food that is not here, and the row says
+   AI guess. The name it gave is held to that figure too: a match two thirds out either way is another food.
+   THE PHOTO IS ASKED FOR ONCE (S.aiP), apart from the words (S.ai), since only words were said yes to there. It is
+   made small and without where it was taken before it goes, it is kept nowhere, and this page has it only while it is up.
+   OIL, BUTTER AND SAUCE NOBODY CAN SEE ARE ADDED at a usual amount, each on a row of its own, ticked. Where the
+   packet prints its calories they are in it already, so none is.
+   ALL, HALF OR QUARTER is the whole meal at once. And WHAT IS WRONG IS SAID OR TYPED: taking one out, or how much was
+   eaten, is done here with no signal; anything else the AI reads off the list, with no photo sent again */
+function fuPhAllowed(then, no) {
+  if (S.aiP) { then(); return; }
+  if ($('#fuPhAsk')) return;
+  var b = el('<div></div>');
+  b.appendChild(el('<p class="fu-p">Your photo is sent to an AI run by Cloudflare to work out what you ate. Only the photo and the words on it, and they aren\u2019t kept.</p>'));
+  b.appendChild(el('<a class="fu-link" href="' + PRIV_URL + '" target="_blank" rel="noopener">Privacy policy</a>'));
+  var nb = el('<button type="button" class="fu-btn" id="fuPhNo">Not now</button>'), go = el('<button type="button" class="fu-btn is-log" id="fuPhYes">Allow</button>'), yes = false;
+  var sh = fuSheet({ title: 'Use AI to look at this photo?', body: b, foot: [nb, go], id: 'fuPhAsk', over: true, onClose: function () { if (!yes && no) no(); } });
+  nb.addEventListener('click', function () { sh.close(); });
+  go.addEventListener('click', function () { S.aiP = true; fuSave(); yes = true; sh.close(true); then(); });
+}
+function fuPhPlain(t) { return fuSayPlain(t).replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+/* the food here that it named, or none. What was matched by name alone can be another food (ham and cheese was a
+   croissant), so what this much of it comes to is held against what the AI made of it: the first that is anywhere
+   near, and with none near, none */
+function fuPhPick(c, it, x) {
+  var ai = +x.kcal, i, r, near = function (fd) {
+    var e = fuSayEnt(fd, it), m = e.ask ? { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 } : e, k = fuEntMac({ fd: fd, sn: m.sn, sm: m.sm, q: m.q }).k;
+    if (e.ask && fd.per.g) return 0;
+    /* next to nothing either way is the same thing: a coffee, a few leaves */
+    return Math.abs(k - ai) < 25 ? 1 : k > 0 && ai > 0 ? Math.min(k / ai, ai / k) * (e.ask ? .7 : 1) : 0;
+  };
+  for (i = 0; i < c.length && i < 6; i++) { r = near(c[i]); if (r >= .6) return c[i]; }
+  return null;
+}
+function fuPhItems(f) {
+  return (f.foods || []).slice(0, 10).map(function (x) {
+    var nm = fuPhPlain(x.name), br = fuPhPlain(x.brand || ''), g = Math.min(3000, +x.grams || 0); if (!nm || !g) return null;
+    var w = !br && fuSayWater({ w: nm, g: g }); if (w) return w;
+    var it = { said: (br && nm.indexOf(br) < 0 ? br + ' ' : '') + nm, g: g, n: null, u: null, on: true, ex: x.extra === true, unsure: x.sure === false };
+    it.cands = fuSayFind(it.said); it.fd = fuPhPick(it.cands, it, x);
+    if (!it.fd && it.said !== nm) { it.cands = fuSayFind(nm); it.fd = fuPhPick(it.cands, it, x); }
+    if (!it.fd) { it.fd = fuSayNewFood(fuSayCap(nm), x.brand, g, +x.kcal || 0, x.protein, x.carbs, x.fat); it.gs = true; }
+    if (!it.fd) return null;
+    it.ent = fuSayEnt(it.fd, it); if (it.ent.ask) it.ent = { sn: it.fd.sv[0].n, sm: it.fd.sv[0].m, q: 1 };
+    fuSayBig(it); return it;
+  }).filter(Boolean);
+}
+/* THE PACKET'S OWN CALORIES, printed with no macros beside them: one food at exactly that, its protein, carbs and fat
+   in the shares the foods in it come in */
+function fuPhPrinted(items, k) {
+  var p = items.filter(function (it) { return it.fd && !it.ex; }); if (!p.length) return items;
+  var t = fuSum(p.map(function (it) { return { fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }; })), z = t.k > 0 ? k / t.k : 0, g = p.reduce(function (a, it) { return a + (it.g || 0); }, 0);
+  var fd = fuSayNewFood(p.slice(0, 2).map(function (it, i) { return i ? it.fd.n.charAt(0).toLowerCase() + it.fd.n.slice(1) : it.fd.n; }).join(' and ').slice(0, 80), p[0].fd.br, g, k, t.p * z, t.c * z, t.f * z);
+  return fd ? [{ said: p[0].said, g: g, n: null, u: null, on: true, pr: true, fd: fd, ent: { sn: fd.sv[0].n, sm: fd.sv[0].m, q: 1 }, cands: [] }] : items;
+}
+/* What was said about the list, done here where it can be: 'part' and how much of it, or 'out' and the rows it names.
+   Null is for the AI, and so is anything half understood: "no mayo, and it was chicken" is not only no mayo */
+function fuPhSay(text, items) {
+  var t = fuPhPlain(text), m = t.match(/^(?:(?:i|we) )?(?:only |just )?(?:ate |had |have )?(?:only |just |about )?(?:a )?(half|quarter|all)(?: of (?:it|that|them|this))?$/);
+  if (m) return { part: { half: .5, quarter: .25, all: 1 }[m[1]] };
+  m = t.match(/^(?:(?:there (?:was|is|were) |it had |i had |with )?(?:no|without)|remove|delete|take off|take out|leave out|minus|(?:i )?didnt have)(?: the| any)? (.+)$/); if (!m) return null;
+  var out = [], ok = m[1].split(/ and | or |, ?/).every(function (w) {
+    var ws = w.replace(/^(?:the|any|no) /, '').split(' ').map(fuSayOne), hit = items.filter(function (it) { var n = ' ' + fuPhPlain((it.said || '') + ' ' + (it.fd ? it.fd.n : '')).split(' ').map(fuSayOne).join(' ') + ' '; return ws.every(function (q) { return n.indexOf(' ' + q + (q === 'mayo' ? '' : ' ')) >= 0; }); });
+    /* "no cheese" of a ham and cheese sandwich is a different sandwich, not no sandwich */
+    hit = hit.filter(function (it) { return ws.length > 1 || fuPhPlain(it.said || '').split(' ').length <= 2; });
+    if (hit.length !== 1) return false; out.push(hit[0]); return true;
+  });
+  return ok && out.length ? { out: out } : null;
+}
+/* WHAT BECOMES OF A PHOTO, from the Photo tile or the camera: the phone reads it, and with macros in it that is Enter macros and
+   it goes nowhere. With none it is of something to eat: the AI, once allowed, and otherwise what this always did with
+   what the phone found. o.swap(open) puts the next page up in place of where it was taken, o.said says why there is none */
+function fuPhotoTake(f, meal, k, o) {
+  var paste = !fuLabelCan(), own = function (r, bk) { return o.own ? o.own(r, bk) : fuOwnSheet(meal, k, null, { read: r, back: bk || undefined }); }, find = function () { return fuAddSheet(meal, k); };
+  function text() { return fuPhotoPaste(own, o.back || find); }
+  function look(r, lines) {
+    fuPhAllowed(function () { if (o.live()) fuPhGo(o.swap, f, meal, k, { r: r, w: lines, back: o.back || null, find: o.back || find, done: o.done, own: fuPhotoHas(r) ? function () { return own(r); } : null, paste: paste ? text : null }); },
+      function () { if (!o.live()) return; if (paste) o.swap(text); else if (fuPhotoHas(r)) o.swap(function () { return own(r); }); else o.said('Could not find calories or macros in that photo'); });
+  }
+  if (paste) { look(null, []); return; }
+  o.busy(true);
+  fuReadLines(f).then(function (lines) {
+    var r = fuPhotoParse(lines); o.busy(false);
+    if (!o.live()) return;
+    if (!o.pick && r.p === null && r.c === null && r.f === null) { look(r, lines); return; }
+    if (!fuPhotoHas(r)) { o.said('Could not find calories or macros in that photo'); return; }
+    o.swap(function () { return own(r); });
+  }).catch(function () { o.busy(false); if (o.live()) o.said('Could not read that photo'); });
+}
+/* THE CAMERA, on request: "take me to photos" said to the microphone is this page, a shutter and beside it a small icon for the
+   library. The page's own camera, so it is the same on the website and in the app, up the moment it is asked for: a phone
+   lets its own camera and its library open only from a press, and nothing has been pressed. What is kept is what was in
+   sight, not the sides of the picture the screen cut off. With no camera, or no leave to use it, the library is still there */
+function fuCam(meal, k, co) {
+  k = k || fuDay; meal = meal || fuMealNow(); co = co || {}; if (scanApi) scanApi.close();
+  var ov = el('<div class="fu-scan fu-cam" id="fuCam" tabindex="-1" role="dialog" aria-modal="true" aria-label="Take a photo of your food"><video playsinline muted autoplay></video><div class="fu-scan-busy" role="status" aria-live="polite"><span class="fu-spin" aria-hidden="true"></span><span>Reading\u2026</span></div><p class="fu-camm" role="status"></p><button type="button" class="fu-x" aria-label="Close">' + IC.x + '</button><div class="fu-camf"><button type="button" class="fu-caml" id="fuCamLib" aria-label="Choose from your photo library">' + IC.photos + '</button><button type="button" class="fu-cams" id="fuCamGo" aria-label="Take the photo" disabled></button><span></span></div><input type="file" accept="image/*" id="fuCamIn" hidden></div>');
+  var video = $('video', ov), msg = $('.fu-camm', ov), go = $('#fuCamGo', ov), pin = $('#fuCamIn', ov), stream = null, gone = false, from = document.activeElement;
+  document.body.appendChild(ov);
+  function say(t) { msg.textContent = t || ''; if (stream && !gone) { go.disabled = false; var pl = video.play(); if (pl && pl.catch) pl.catch(function () {}); } }
+  function use(f) {
+    go.disabled = true; msg.textContent = ''; try { video.pause(); } catch (e) {}
+    fuPhotoTake(f, meal, k, { back: co.back, done: co.done, live: function () { return !gone; }, busy: function (on) { ov.classList.toggle('is-busy', on); }, said: say,
+      swap: function (fn) { if (gone) return; if (!stack.length) sheetY = window.scrollY; fuSwapNext = true; try { fn(); } finally { fuSwapNext = false; } api.close(); } });
+  }
+  go.addEventListener('click', function () {
+    var w = video.videoWidth, h = video.videoHeight; if (!w || go.disabled) return; if (navigator.vibrate) navigator.vibrate(12);
+    var z = Math.max(ov.clientWidth / w, ov.clientHeight / h), cw = Math.min(w, ov.clientWidth / z), ch = Math.min(h, ov.clientHeight / z), cv = document.createElement('canvas'); cv.width = Math.round(cw); cv.height = Math.round(ch);
+    go.disabled = true; cv.getContext('2d').drawImage(video, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, cv.width, cv.height);
+    cv.toBlob(function (f) { if (gone) return; if (f) use(f); else say('That didn\u2019t come out. Try again'); }, 'image/jpeg', .9);
+  });
+  $('#fuCamLib', ov).addEventListener('click', function () { if (ov.classList.contains('is-busy')) return; pin.value = ''; pin.click(); });
+  pin.addEventListener('change', function () { var f = pin.files && pin.files[0]; if (f) use(f); });
+  var api = { close: function () {
+    if (gone) return; gone = true; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); if (scanApi === api) scanApi = null;
+    stack.slice().forEach(function (q) { if (q.over) q.close(); });
+    if (!stack.length && from && from.isConnected && from.focus) from.focus({ preventScroll: true });
+    if (fuReduced() || !ov.animate) { ov.remove(); return; }
+    ov.removeAttribute('id'); ov.inert = true; ov.setAttribute('aria-hidden', 'true'); ov.style.pointerEvents = 'none';
+    ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease', fill: 'forwards' }); setTimeout(function () { ov.remove(); }, 180);
+  }, tell: say, name: function () {} };
+  /* left, it is back to the page it was asked for on, which is still there or is put back under it */
+  api.cancel = function () { if (api.from && stack.indexOf(api.from) >= 0) api.stayed = true; else if (co.back) { fuSwapNext = true; try { co.back(); } finally { fuSwapNext = false; } } api.close(); };
+  scanApi = api; $('.fu-x', ov).addEventListener('click', function () { api.cancel(); }); ov.focus({ preventScroll: true });
+  function none() { ov.classList.add('is-off'); msg.textContent = 'No camera here. Choose a photo from your library'; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { none(); return api; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }).then(function (s) {
+    if (gone) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    stream = s; video.addEventListener('loadedmetadata', function () { if (!gone && !ov.classList.contains('is-busy')) go.disabled = false; }); video.srcObject = s; var pl = video.play(); if (pl && pl.catch) pl.catch(function () {});
+  }).catch(function () { if (!gone) none(); });
+  return api;
+}
+/* P is one photo and all that has become of it, handed from page to page: { b64, r, w, st, items, part } */
+function fuPhGo(swap, file, meal, k, o) {
+  var P = { b64: '', r: o.r, w: (o.w || []).map(function (l) { return String(l && l.t || ''); }).filter(Boolean).join(', ').slice(0, 300), st: 'busy', items: [], part: 1, n: 0 };
+  swap(function () { return fuPhSheet(meal, k, P, o); });
+  fuPhLook(P, file);
+  return P;
+}
+function fuPhLook(P, file) {
+  var n = ++P.n, on = function (st) { if (n !== P.n) return; P.st = st; P.fresh = true; if (P.paint) P.paint(); };
+  P.st = 'busy'; if (P.paint) P.paint();
+  (file ? fuLabelImage(file, 768, .8).then(function (d) { if (n === P.n) { P.b64 = d; if (P.pic) P.pic(); } return d; }) : Promise.resolve(P.b64)).then(function (d) {
+    /* the food lists that come with the app are what its names are looked up in */
+    return Promise.all([fuAiPost('/v1/ai/photo', { i: d, w: P.w || undefined }, 45000), fuBkLoad('eat').then(function () { return fuBkLoad('shop'); }).catch(function () {})]);
+  }).then(function (z) {
+    if (n !== P.n) return; var f = z[0], its = f.kind === 'menu' ? [] : fuPhItems(f), pr = P.r && P.r.e > 0 && P.r.per !== '100' ? P.r.e : +f.printed || 0;
+    P.items = pr > 0 ? fuPhPrinted(its, pr) : its; P.part = 1; on(f.kind === 'menu' ? 'menu' : P.items.length ? 'ok' : 'none');
+  }).catch(function (e) { on(e && (e.why === 'day' || e.why === 'you' || e.why === 'off') ? e.why : e && e.message === 'image' ? 'bad' : 'fail'); });
+}
+function fuPhSheet(meal, k, P, o) {
+  var b = el('<div id="fuPhBody"><div class="fu-pht"><div class="fu-phi"><img alt="Your photo"></div><div class="fu-phn fu-num" id="fuPhSum" role="status"></div></div></div>'), sh, top = $('.fu-pht', b), img = $('img', b), say = $('#fuPhSum', b), gone = false, hear = null;
+  var go = el('<button type="button" class="fu-btn is-log" id="fuPhGo"></button>'), pin = el('<input type="file" accept="image/*" id="fuPhIn" hidden>');
+  pin.addEventListener('change', function () { var f = pin.files && pin.files[0]; if (!f) return; P.r = null; P.w = ''; P.items = []; fuPhLook(P, f); });
+  function again() { return fuPhSheet(meal, k, P, o); }
+  function ent(it) { return { fd: it.fd, sn: it.ent.sn, sm: it.ent.sm, q: it.ent.q }; }
+  function picked() { return P.items.filter(function (it) { return it.fd && it.on; }); }
+  function wet() { return P.items.reduce(function (a, it) { return a + (it.water != null && it.on ? it.water : 0); }, 0); }
+  function pic() { if (P.b64) img.src = 'data:image/jpeg;base64,' + P.b64; else img.removeAttribute('src'); }
+  function sums() {
+    var p = picked(), t = fuSum(p.map(ent)), ml = wet();
+    $('b', say).textContent = fuE(t.k) + ' ' + fuEU(); $('.fu-pfc', say).outerHTML = fuPfc(t.p, t.c, t.f, '');
+    go.disabled = !p.length && !ml;
+    go.textContent = !p.length && !ml ? 'Nothing to log' : 'Log ' + (p.length ? (p.length === 1 ? '1 food' : p.length + ' foods') : '') + (p.length && ml ? ' and ' : '') + (ml ? fuWaterSay(ml) + (p.length ? '' : ' of water') : '') + (p.length ? ' \u00b7 ' + fuE(t.k) + ' ' + fuEU() : '');
+    go.setAttribute('aria-label', !p.length && !ml ? 'Nothing to log' : go.textContent.replace(' \u00b7 ', ', ') + ', to ' + fuMealName(meal).toLowerCase());
+  }
+  function part(v) {
+    var z = v / P.part; if (z === 1) return; P.part = v;
+    P.items.forEach(function (it) { if (it.water != null) it.water = Math.round(it.water * z * 10) / 10; else if (it.ent) it.ent = Object.assign({}, it.ent, { q: Math.round(it.ent.q * z * 1000) / 1000 }); });
+    $$('#fuPhPart button', b).forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.v === v)); });
+    rows(); sums();
+  }
+  function find(i) {
+    var it = P.items[i], pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.gs = it.unsure = it.ex = it.pr = it.amt = false; it.hand = true; }; pk.into = 'say';
+    return fuAddSheet(meal, k, { pick: pk, q: it.said, back: again, amt: function (fd) { return fuSayEnt(fd, it); } });
+  }
+  function rows() {
+    var list = $('#fuPhList', b); if (!list) return; list.textContent = '';
+    P.items.forEach(function (it, i) {
+      var wtr = it.water != null, x = wtr ? null : ent(it), mm = wtr ? null : fuEntMac(x), nm = wtr ? 'Water' : it.fd.n;
+      var w = el('<div class="fu-frw' + (wtr ? ' is-water' : '') + '"><button type="button" class="fu-row"><div class="fu-t"><b></b>' + '<small></small></div><div class="fu-k fu-num"></div></button><button type="button" class="fu-plus fu-saytick"></button></div>');
+      $('b', w).textContent = nm; $('small', w).textContent = wtr ? fuWaterSay(it.water) : (it.amt ? 'Set the amount \u00b7 ' : it.pr ? 'Calories off the packet \u00b7 ' : it.gs ? 'AI guess \u00b7 ' : it.ex ? 'Usual amount \u00b7 ' : it.unsure ? 'Not sure \u00b7 ' : '') + fuAmt(x); if (!wtr) $('.fu-k', w).textContent = fuE(mm.k); if (it.amt) w.classList.add('is-set');
+      var tk0 = $('.fu-saytick', w), draw = function () { tk0.classList.toggle('is-done', it.on); tk0.innerHTML = it.on ? IC.check : IC.plus; tk0.setAttribute('aria-pressed', String(!!it.on)); tk0.setAttribute('aria-label', (it.on ? 'Leave out ' : 'Put back ') + nm); w.classList.toggle('is-out', !it.on); }, flip = function () { it.on = !it.on; draw(); sums(); };
+      tk0.addEventListener('click', flip);
+      $('.fu-row', w).setAttribute('aria-label', wtr ? 'Water, ' + fuWaterSay(it.water) : nm + ', ' + fuAmt(x) + ', ' + fuE(mm.k) + ' ' + fuEU() + (it.gs ? ', an AI guess' : '') + '. Change');
+      $('.fu-row', w).addEventListener('click', function () {
+        if (wtr) { flip(); return; }
+        var pk = function (e) { it.fd = e.fd; it.ent = { sn: e.sn, sm: e.sm, q: e.q }; it.on = true; it.unsure = it.ex = it.amt = false; it.hand = true; }; pk.into = 'say';
+        fuSwap(sh, function () { return fuFoodSheet(it.fd, { pick: pk, item: it.ent, back: again, done: again, other: function () { return find(i); } }); });
+      });
+      draw(); list.appendChild(w);
+    });
+  }
+  /* what was said, or typed: done here, or the list goes back to be read again with what was said of it */
+  function fix(text, box) {
+    text = String(text || '').trim(); if (!text || P.fx) return;
+    var r = fuPhSay(text, P.items); $('input', box).value = '';
+    if (r && r.part) { part(r.part); return; }
+    if (r && r.out) { r.out.forEach(function (it) { it.on = false; }); rows(); sums(); return; }
+    var sent = P.items.filter(function (it) { return it.fd && it.on; }).map(function (it) { var m = fuEntMac(ent(it)), z = 1 / P.part; return { it: it, name: it.hand || it.pr ? it.fd.n : it.said, grams: Math.max(1, Math.round((it.fd.per.g ? it.fd.per.g * it.ent.sm * it.ent.q : it.g || 100) * z)), kcal: Math.round(m.k * z), protein: r1(m.p * z), carbs: r1(m.c * z), fat: r1(m.f * z), extra: !!it.ex }; });
+    if (!sent.length) return;
+    P.fx = true; box.classList.add('is-busy'); $('input', box).placeholder = 'Changing it\u2026';
+    fuAiPost('/v1/ai/photo', { say: text, was: sent.map(function (q) { return { name: q.name, brand: '', grams: q.grams, kcal: q.kcal, protein: q.protein, carbs: q.carbs, fat: q.fat, extra: q.extra }; }) }, 30000).then(function (f) {
+      P.fx = false; var was = P.part, now = fuPhItems(f); if (!now.length) { fuToast('I couldn\u2019t work that one out. Tap a food to change it'); return; }
+      /* a row nobody mentioned is the row you had, with whatever you chose for it */
+      P.items = (f.foods || []).map(function (x) { var q = sent.filter(function (y) { return !y.used && fuPhPlain(y.name) === fuPhPlain(x.name) && Math.abs(y.grams - x.grams) <= Math.max(2, y.grams * .02); })[0]; if (q) { q.used = true; return { keep: q.it }; } var one = fuPhItems({ foods: [x] })[0]; return one && { one: one }; }).filter(Boolean).map(function (z) {
+        if (z.keep) return z.keep; if (was !== 1) { if (z.one.water != null) z.one.water *= was; else z.one.ent = Object.assign({}, z.one.ent, { q: Math.round(z.one.ent.q * was * 1000) / 1000 }); } return z.one;
+      }).concat(P.items.filter(function (it) { return !it.on || it.water != null; }));
+    }).catch(function (e) { P.fx = false; fuToast(e && (e.why === 'day' || e.why === 'you') ? 'The AI has had its free goes for today. Tap a food to change it' : 'Couldn\u2019t reach the AI. Tap a food to change it'); }).then(function () { if (P.paint) P.paint(); });
+  }
+  function paint() {
+    var st = P.st; if (hear) { hear.cancel(); hear = null; }
+    [].slice.call(b.children).forEach(function (x) { if (x !== top) x.remove(); });
+    b.classList.toggle('is-busy', st === 'busy'); b.classList.toggle('is-in', !!P.fresh); P.fresh = false; b.appendChild(pin);
+    if (sh && sh.foot) sh.foot.style.display = st === 'ok' ? '' : 'none';
+    if (st === 'busy') { say.innerHTML = '<p>Looking at your photo\u2026</p>'; var w = el('<div class="fu-phw">' + fuOrbArt() + '</div>'); b.appendChild(w); fuBall(w.firstChild, true); return; }
+    if (st !== 'ok') {
+      var SAID = { none: 'I can\u2019t see any food in that one.', menu: 'That looks like a menu. Take a photo of the food, or say what you had.', day: 'Photos have had their free goes for today. They\u2019re back tomorrow.', you: 'That\u2019s all your photos for today. They\u2019re back tomorrow.', off: 'Photos of food aren\u2019t ready yet. Try again soon.', bad: 'That photo wouldn\u2019t open. Try another one.', fail: 'Couldn\u2019t reach the AI. Check your signal and try again.' };
+      var q = el('<div class="fu-pho"></div>'); say.innerHTML = '<p></p>'; $('p', say).textContent = SAID[st] || SAID.fail;
+      var bt = function (id, t, fn, log) { var x = el('<button type="button" class="fu-btn' + (log ? ' is-log' : '') + '"></button>'); x.id = id; x.textContent = t; x.addEventListener('click', fn); q.appendChild(x); };
+      if (st === 'fail') bt('fuPhRe', 'Try again', function () { fuPhLook(P); }, true); else if (st === 'none' || st === 'menu' || st === 'bad') bt('fuPhNew', 'Another photo', function () { pin.value = ''; pin.click(); }, true);
+      if (o.own) bt('fuPhOwn', 'Use the calories on it', function () { fuSwap(sh, o.own); });
+      if (o.paste) bt('fuPhPaste', 'Paste the text instead', function () { fuSwap(sh, o.paste); });
+      bt('fuPhBack', 'Search instead', function () { fuSwap(sh, o.find); });
+      b.appendChild(q); return;
+    }
+    say.innerHTML = '<small>About</small><b></b><span class="fu-pfc"></span>';
+    var sg = fuSeg([[1, 'All'], [.5, 'Half'], [.25, 'Quarter']], P.part, part); sg.id = 'fuPhPart'; sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'How much of it you ate'); b.appendChild(sg);
+    b.appendChild(el('<div class="fu-list" id="fuPhList"></div>'));
+    /* a word about it, said or typed */
+    var can = fuSayCan(), box = el('<label class="fu-search" id="fuPhFix"><input type="text" enterkeyhint="done" autocomplete="off" maxlength="200" aria-label="Say what is wrong with it"></label>'), inp = $('input', box), PH = 'Something wrong?';
+    inp.placeholder = PH; box.classList.toggle('is-busy', !!P.fx); if (P.fx) inp.placeholder = 'Changing it\u2026';
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); fix(inp.value, box); } });
+    if (can) {
+      var mic = el('<button type="button" class="fu-mic" id="fuPhMic" aria-pressed="false" aria-label="Say what is wrong with it">' + IC.mic + '</button>');
+      var lit = function (y) { mic.classList.toggle('is-on', y); mic.setAttribute('aria-pressed', String(y)); inp.readOnly = y; inp.placeholder = y ? 'Listening\u2026' : PH; };
+      mic.addEventListener('click', function (e) {
+        e.preventDefault(); if (hear) { hear.stop(); return; } inp.blur(); inp.value = ''; lit(true);
+        hear = fuHearOnce({ pause: 2400, hints: P.items.map(function (it) { return it.fd ? it.fd.n : ''; }).filter(Boolean), words: function (t) { inp.value = t; }, done: function (t, r) { hear = null; lit(false); if (!t) { inp.value = ''; fuToast(r && r.denied ? 'Allow the microphone and Speech Recognition for Solva Food in Settings' : 'Did not catch that. Tap the mic and say it again'); return; } fix(t, box); } });
+      });
+      box.appendChild(mic);
+    }
+    b.appendChild(box);
+    rows(); sums();
+  }
+  go.addEventListener('click', function () { var p = picked(), ml = wet(); if ((!p.length && !ml) || gone || P.fx) return; gone = true; fuSayPut(p, ml, meal, k, function () { if (o.done) fuSwap(sh, o.done); else sh.close(); }); });
+  P.pic = pic; P.paint = function () { if (b.isConnected) paint(); }; pic();
+  sh = fuSheet({ title: 'Add to ' + fuSayWhen(k) + fuMealName(meal).toLowerCase(), body: b, foot: [go], id: 'fuPh', page: true, back: o.back, onClose: function () { if (hear) { hear.cancel(); hear = null; } } });
+  paint(); return sh;
 }
 /* WHERE THE BUTTONS ARE IS WHERE PEOPLE'S THUMBS ALREADY GO. Most people
    arrive from another tracker, so this page keeps the places they know and
@@ -6214,7 +6516,7 @@ function fuAddSheet(meal, k, o) {
     if (!text) { fuToast(wpd ? 'Removed. Tap the mic to go again' : 'Did not catch that. Tap the mic and say it again'); return; }
     /* a sentence that opens on remove, delete or undo is about what is already logged */
     if (fuSayRm(text)) { fuSwap(sh, function () { return fuSayRmSheet(meal, fuSayDay(text, k), text, { back: again, done: o.back, at: [meal, k] }); }); return; }
-    var op = pk ? null : fuSayOpen(text); if (op) { if (op.go === 'scan') tScan(); else { inp.value = op.q; paint(); inp.focus({ preventScroll: true }); } return; }
+    var op = pk ? null : fuSayOpen(text); if (op) { if (op.go === 'photo') fuScanOver(sh, fuCam(meal, k, { back: again, done: o.back })); else if (op.go === 'scan') tScan(); else { inp.value = op.q; paint(); inp.focus({ preventScroll: true }); } return; }
     /* a question is answered on the page that listens, over this one */
     var sq = fuStatRead(text); if (sq) { fuOrbOpen(meal, k, { q: sq, ask: text, over: true }); return; }
     if (!fuSayParse(text).length && !S.ai) { fuToast('No food in \u201c' + text.slice(0, 60) + '\u201d. Say the food and how much'); return; }
@@ -6290,7 +6592,8 @@ function fuAddSheet(meal, k, o) {
      icon over its word. History is Barcode scan first and Quick add last,
      and where other trackers put voice and photo logging, Fuel puts a
      PHOTO: a nutrition panel, a meal-prep label or a screenshot of a menu
-     read on the phone into the macros. Water is its own tab now, so it is not a tile.
+     read on the phone into the macros, and the food itself, which the phone
+     cannot read, looked at by an AI once you have said it may (fuPhGo). Water is its own tab now, so it is not a tile.
      My Meals makes or copies a meal, My Recipes makes a recipe. An
      ingredient is found, scanned, photographed or typed in, so that is all
      the row offers */
@@ -6313,7 +6616,7 @@ function fuAddSheet(meal, k, o) {
   b.appendChild(pin);
   function toOwn(r, bk) { return fuOwnSheet(meal, k, null, { read: r, pick: pk || undefined, back: bk || again, done: pk ? o.back : undefined }); }
   function tPhoto() {
-    if (!fuLabelCan()) { fuSwap(sh, function () { return fuPhotoPaste(toOwn, again); }); return; }
+    if (!fuLabelCan() && pk) { fuSwap(sh, function () { return fuPhotoPaste(toOwn, again); }); return; }
     /* A PRESS WHILE IT READS IS NOT A SECOND PHOTO: a second picker over
        the first, and two reads racing to fill one sheet */
     if ($('#fuAddPhoto', b).classList.contains('is-busy')) return;
@@ -6326,13 +6629,7 @@ function fuAddSheet(meal, k, o) {
   }
   pin.addEventListener('change', function () {
     var f = pin.files && pin.files[0]; if (!f) return;
-    busy(true);
-    fuPhotoRead(f).then(function (r) {
-      busy(false);
-      if (!b.isConnected) return;
-      if (!fuPhotoHas(r)) { fuToast('Could not find calories or macros in that photo'); return; }
-      fuSwap(sh, function () { return toOwn(r); });
-    }).catch(function () { busy(false); if (b.isConnected) fuToast('Could not read that photo'); });
+    fuPhotoTake(f, meal, k, { pick: pk, own: toOwn, back: again, done: o.back, busy: busy, live: function () { return b.isConnected; }, swap: function (fn) { fuSwap(sh, fn); }, said: fuToast });
   });
   /* the same meal on a day that had it, newest first */
   function tCopy() {
@@ -7429,18 +7726,18 @@ function fuLabelParse(lines) {
 /* the photo, made upright and small enough to read quickly: a canvas draws
    the camera's picture the right way up, so the native half need not know
    which way the phone was held */
-function fuLabelImage(file) {
+function fuLabelImage(file, side, q) {
   return new Promise(function (res, rej) {
     var url = URL.createObjectURL(file), im = new Image();
     /* a canvas iOS will not give memory to throws here, and a throw inside
        onload would leave the button spinning for ever */
     im.onload = function () {
       try {
-        var sc = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+        var sc = Math.min(1, (side || 3000) / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
         cv.width = Math.max(1, Math.round(im.naturalWidth * sc)); cv.height = Math.max(1, Math.round(im.naturalHeight * sc));
         var cx = cv.getContext('2d'); if (!cx) throw new Error('canvas');
         cx.drawImage(im, 0, 0, cv.width, cv.height);
-        var d = cv.toDataURL('image/jpeg', 0.9).split(',')[1];
+        var d = cv.toDataURL('image/jpeg', q || 0.9).split(',')[1];
         cv.width = cv.height = 0; URL.revokeObjectURL(url); res(d);
       } catch (e) { URL.revokeObjectURL(url); rej(e); }
     };
@@ -10345,6 +10642,8 @@ function fuYouSet(root) {
   sw('fuSetOff', IC.search, 'Food search', 'Food lookups online', S.off, function (v) { S.off = v; }, 'Foods can be looked up online');
   /* the AI reads what is said or typed: in the app from the start, and on the website once it has been allowed there, since this is where it is taken back */
   if (fuSayCan() || S.ai) sw('fuSetAi', IC.spark, 'AI', 'AI for what you say or type', S.ai, function (v) { S.ai = v; }, 'An AI can read what you say or type');
+  /* and its own switch for photos: words were all that was said yes to, there */
+  if (fuLabelCan() || S.aiP) sw('fuSetAiP', IC.camera, 'Photo AI', 'AI for photos of food', S.aiP, function (v) { S.aiP = v; }, 'A photo of food can be sent to an AI run by Cloudflare. It isn\u2019t kept');
   /* the plus as a microphone, only where the phone can listen on its own */
   if (fuSayCan()) sw('fuSetOrb', IC.mic, 'Mic button', 'Microphone in place of the plus', S.orb, function (v) { S.orb = v; fuBarDraw(); }, 'The plus is a microphone now');
   more('fuRowData', IC.box, 'Backup', 'By hand', 'Backup', 'fuYouData', fuYouData);

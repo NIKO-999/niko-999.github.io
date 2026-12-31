@@ -939,6 +939,18 @@ Single-file apps that share a design system:
   Water is the add page's fourth tab, `fuWaterBody` shared with the sheet.
   The four tabs run end to end, on report: they start with the search box and
   end with the tiles, the room between shared evenly (`.fu-atabs`).
+  A PHOTO OF THE FOOD ITSELF (`fuPhotoTake`, `fuPhSheet`, `/v1/ai/photo`), on request, off a wrapped sandwich with "Ham Cheese
+  Mayo $6.50" on it in marker pen, which the phone could only say had no figures. The phone still reads a photo first, and
+  one with macros in it goes nowhere. One without goes to an AI on Cloudflare (`SEE_ID`), asked for once and apart from the
+  words (`S.aiP`), small and with no location, kept nowhere. Settled by asking: ONE ROUGH TOTAL, THEN THE LIST, nothing logged
+  until Log; the calories are this app's own wherever it has the food (`fuPhPick` holds the match to what the AI made of it) and
+  otherwise AI guess; oil, butter and sauce nobody can see go in at a usual amount, ticked; calories printed on the packet are the
+  calories, with the macros worked out; All, Half or Quarter is the whole meal; what is wrong is said, typed or tapped; free, with
+  photos held to a share of the day (`SEE_DAY`) so the words always have some. This is the one place a model gives a figure.
+  THE PAGE IS CLEAN, on report ("make sure the page doesn't look so messy"): the photo ran across the top with the figure over it.
+  It is a small square beside the total, the macros once, no small print.
+  "TAKE ME TO PHOTOS" IS THE CAMERA (`fuSayShot`, `fuCam`), on request, with a small icon for the library beside the shutter, and so is
+  every way of putting it: `tests/fixtures/fuel2-camera.json` is the list, with what must not open it. Add to it there.
   ITS WEBSITE (`fuel2/about`) IS IN THE LANGUAGE OF SOLVA'S, on request ("make the website look more like our theme"): one black
   page, one light behind the part being read, ashes, and the app's own things to press, the ball of sand first, hearing a meal.
   A meal logged from the list there is in the ring further down. `app.js` in it is cut out of the app by `tools/food-site/parts.py`

@@ -770,7 +770,7 @@ for (const app of APPS) {
   const ud = (w) => ((got[w] && got[w].NSPrivacyAccessedAPITypes) || []).filter((x) => x.NSPrivacyAccessedAPIType === 'NSPrivacyAccessedAPICategoryUserDefaults').map((x) => x.NSPrivacyAccessedAPITypeReasons.join()).join();
   ok('fuel2: the widgets read the App Group (1C8F.1), and the app keeps its own defaults (CA92.1) and writes the group (1C8F.1)', ud('the widgets') === '1C8F.1' && ud('the app') === 'CA92.1,1C8F.1', { widgets: ud('the widgets'), app: ud('the app') });
   /* what the label says is collected, the manifest says too, linked the same way */
-  const LBL = { 'Search History': 'SearchHistory', 'Health & Fitness': 'Fitness', 'Name': 'Name', 'Other User Content': 'OtherUserContent', 'Contacts': 'Contacts', 'User ID': 'UserID' };
+  const LBL = { 'Search History': 'SearchHistory', 'Health & Fitness': 'Fitness', 'Name': 'Name', 'Other User Content': 'OtherUserContent', 'Contacts': 'Contacts', 'User ID': 'UserID', 'Photos or Videos': 'PhotosorVideos' };
   const listing = read('fuel2-ios/APP-STORE-LISTING.md'), label = {};
   for (const mm of listing.matchAll(/^- ([A-Za-z &]+): Data (Not Linked|Linked) to You/gm)) label[LBL[mm[1]] || '?' + mm[1]] = mm[2] === 'Linked';
   const mani = {};

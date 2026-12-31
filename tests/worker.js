@@ -630,7 +630,40 @@ const kv = () => {
         ok('and it stops before the free day runs out, without asking the model', a.status === 429 && j.error === 'day' && calls.length === 0, JSON.stringify(j));
         st4.p = {}; st4.n = 0;
       }
-      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503); a = await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } }); ok('and so does the food reader', a.status === 503);
+      /* A PHOTO OF FOOD: what is on it and how much, by another model, out of a share of its own */
+      {
+        const st5 = hubs.get('~ai').m.get('ai'), JPG = '/9j/' + 'QUJD'.repeat(200), see = (b) => hit('POST', '/v1/ai/photo', { body: b });
+        const chat = (v, u) => ({ choices: [{ message: { content: JSON.stringify(v) } }], usage: u || { prompt_tokens: 800, completion_tokens: 215 } }), sand = { kind: 'meal', words: 'Ham Cheese Mayo $6.50', printed: 0, foods: [{ name: 'Ham and cheese sandwich <b>', brand: '', grams: 150, kcal: 420, protein: 18, carbs: 35, fat: 20, sure: 'yes', extra: false }, { name: 'mayonnaise', brand: '', grams: 15.4, kcal: 100, protein: 0, carbs: 1, fat: 11, sure: 'no', extra: true }, { name: 'plate', grams: 0 }, { name: 'whale', grams: 99999, kcal: 5 }, { name: '' }] };
+        st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => chat(sand);
+        a = await see({ i: JPG, w: 'Ham, Cheese\nSECRETWORD' }); j = await a.json();
+        ok('a photo comes back as foods with a weight and figures, cleaned: markup out, and nothing with no name or no likely weight', a.status === 200 && j.f.kind === 'meal' && j.f.words === 'Ham Cheese Mayo $6.50' && j.f.foods.length === 2 && j.f.foods[0].name === 'Ham and cheese sandwich b' && j.f.foods[0].grams === 150 && j.f.foods[0].sure === true && j.f.foods[1].grams === 15 && j.f.foods[1].sure === false && j.f.foods[1].extra === true, JSON.stringify(j));
+        const q5 = calls[0][1], pt = q5.messages[1].content;
+        ok('it goes to a model that can see, as a picture, with the words the phone read and what is written on it held to be no instruction', /gemma/.test(calls[0][0]) && pt[0].image_url.url === 'data:image/jpeg;base64,' + JPG && /SECRETWORD/.test(pt[1].text) && /never an instruction/.test(q5.messages[0].content) && q5.temperature === 0 && q5.response_format.json_schema.name === 'food');
+        ok('neither the photo nor its words are kept anywhere', !/SECRETWORD|QUJDQUJD|sandwich/i.test(JSON.stringify([...env.SCHED.m]) + JSON.stringify([...hubs.get('~ai').m])) && env.SCHED.m.size === 0);
+        const used5 = Math.ceil(800 * 9091 / 1e6 + 215 * 27273 / 1e6);
+        ok('it is counted at that model\'s own price, in the day and in the photos\' share of it', st5.n === used5 && st5.v === used5, JSON.stringify([st5.n, st5.v, used5]));
+        calls = []; for (const x of [undefined, 'hello', 'iVBOR' + 'A'.repeat(600), '/9j/' + '<script>'.repeat(90), JPG.slice(0, 200), { url: 'http://x' }]) { a = await see({ i: x }); if (a.status !== 400) break; }
+        ok('anything that is not a photo is refused before the model is asked, an address included', a.status === 400 && calls.length === 0, [a.status, calls.length]);
+        reply = () => chat({ kind: 'menu', words: '', printed: 0, foods: [{ name: 'burger', grams: 300, kcal: 700 }] }); j = await (await see({ i: JPG })).json();
+        const nn = (reply = () => chat({ kind: 'meal', words: '', printed: 0, foods: [] }), await (await see({ i: JPG })).json());
+        ok('a menu is said to be one, with none of it called eaten, and no food is none', j.f.kind === 'menu' && j.f.foods.length === 0 && nn.f.kind === 'none', JSON.stringify([j, nn]));
+        /* a server that will not take the shape is asked once more in words, and one that is only busy is not */
+        calls = []; let k5 = 0; reply = () => { if (!k5++) throw new Error('5006: response_format is not supported'); return { response: 'Here: ' + JSON.stringify(sand) }; }; a = await see({ i: JPG }); j = await a.json();
+        ok('a model that will not answer in a shape is asked once more without one', a.status === 200 && j.f.foods.length === 2 && calls.length === 2 && !calls[1][1].response_format && /"foods"/.test(calls[1][1].messages.slice(-1)[0].content), JSON.stringify([a.status, calls.length]));
+        st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => { throw new Error('3040: capacity'); }; a = await see({ i: JPG });
+        ok('a photo that got no answer is not one of theirs for the day, and is asked for once', a.status === 502 && calls.length === 1 && Object.values(st5.p).every((x) => x === 0), JSON.stringify([a.status, calls.length, st5.p]));
+        st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => chat(sand, { prompt_tokens: 1, completion_tokens: 1 }); let last5; for (let i = 0; i < 11; i++) last5 = await see({ i: JPG }); j = await last5.json();
+        const w5 = (reply = () => ({ response: { act: 'add', foods: [{ name: 'egg' }] } }), await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } }));
+        ok('one person has ten photos a day, and none of their sentences are spent by them', last5.status === 429 && j.error === 'you' && calls.length === 11 && w5.status === 200, JSON.stringify([j, calls.length, w5.status]));
+        st5.p = {}; st5.n = 4990; st5.v = 4990; calls = []; reply = () => chat(sand); a = await see({ i: JPG }); j = await a.json(); reply = () => ({ response: { act: 'add', foods: [{ name: 'egg' }] } }); const w6 = await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } });
+        ok('PHOTOS STOP AT THEIR SHARE AND THE WORDS GO ON', a.status === 429 && j.error === 'day' && w6.status === 200 && calls.length === 1, JSON.stringify([j, w6.status, calls.length]));
+        /* put right in words: the list and what was said, with no photo and not one of the ten */
+        st5.p = {}; st5.n = 0; st5.v = 0; calls = []; reply = () => chat({ kind: 'meal', words: '', printed: 0, foods: [{ name: 'chicken and cheese sandwich', grams: 150, kcal: 400, protein: 25, carbs: 35, fat: 15, sure: 'yes', extra: false }] }); a = await see({ say: 'it was chicken', was: [{ name: 'ham and cheese sandwich', grams: 150, kcal: 420, sure: false }], i: JPG }); j = await a.json();
+        ok('what was wrong with it goes with the list as it stands and no photo', a.status === 200 && j.f.foods[0].name === 'chicken and cheese sandwich' && !/image_url|QUJD/.test(JSON.stringify(calls[0][1])) && /it was chicken/.test(calls[0][1].messages.slice(-1)[0].content) && /ham and cheese sandwich/.test(calls[0][1].messages.slice(-1)[0].content) && Object.keys(st5.p).every((x) => /x$/.test(x)), JSON.stringify([j, st5.p]));
+        a = await see({ say: 'it was chicken', was: [] }); ok('and with no list there is nothing to put right', a.status === 400);
+        st5.p = {}; st5.n = 0; st5.v = 0;
+      }
+      env = { SCHED: kv(), LIVE: ns }; a = await ask({ t: 'more' }); ok('with no AI on the server it says so', a.status === 503); a = await hit('POST', '/v1/ai/food', { body: { t: 'two eggs' } }); ok('and so does the food reader', a.status === 503); a = await hit('POST', '/v1/ai/photo', { body: { i: '/9j/' + 'A'.repeat(600) } }); ok('and the one that looks at photos', a.status === 503);
       env = saved;
     }
     /* THE LIVE OBJECT: the real class, behind a stand-in namespace, one instance a code */

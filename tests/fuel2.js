@@ -3094,11 +3094,13 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
       return { ids: b.map((x) => x.id).join('|'), next: ph && Math.abs(r(q).left - r(ph).right - 8) < 2 && Math.abs(r(q).top - r(ph).top) < 1, cam: ph && ph.querySelector('svg').outerHTML === d.firstChild.outerHTML, inp: (() => { const i = document.getElementById('fuPhotoIn'); return i ? i.type + '|' + i.accept + '|' + i.hasAttribute('capture') : ''; })() };
     });
     ok('Photo is the third of the four ways to add, under a camera', pt.ids === 'fuAddScan|fuAddCopy|fuAddPhoto|fuAddOwn' && pt.cam, pt);
-    /* THE WEBSITE HAS NO READER: the same tile takes the text, pasted */
+    /* THE WEBSITE HAS NO READER: a photo goes to the AI if you say it may, and otherwise the same tile takes the text, pasted */
     const reqs = []; web.page.on('request', (rq) => { if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(rq.url()) && !/^(data|blob):/.test(rq.url())) reqs.push(rq.url()); });
-    await web.page.click('#fuAddPhoto'); await web.page.waitForTimeout(450);
+    const [fc] = await Promise.all([web.page.waitForEvent('filechooser'), web.page.click('#fuAddPhoto')]); await fc.setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: PNG }); await web.page.waitForTimeout(450);
+    ok('on the website Photo opens the camera and the library, and asks before the photo goes anywhere', await web.page.locator('#fuPhAsk').count() === 1 && reqs.length === 0, reqs);
+    await web.page.click('#fuPhNo'); await web.page.waitForTimeout(450);
     const pa = await web.page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), title: (document.querySelector('#fuPaste h2') || {}).textContent, go: (document.getElementById('fuPasteGo') || {}).disabled, back: !!document.querySelector('#fuPaste .fu-hbk') }));
-    ok('on the website Photo opens Paste from a photo, its button waiting for figures', pa.top === 'fuPaste' && /Paste/.test(pa.title) && pa.go && pa.back, pa);
+    ok('and told not to, it is Paste from a photo, its button waiting for figures', pa.top === 'fuPaste' && /Paste/.test(pa.title) && pa.go && pa.back, pa);
     if (pa.top === 'fuPaste') {
     await web.page.fill('#fuPasteT', 'Chicken burrito bowl\n620 Cal \u00b7 P 45g C 60g F 18g'); await web.page.waitForTimeout(300);
     const pr2 = await web.page.evaluate(() => ({ rd: document.getElementById('fuPasteRead').textContent, go: document.getElementById('fuPasteGo').disabled }));
@@ -3148,9 +3150,11 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     /* calories with no macros: Fuel logs macros, so the boxes wait for them */
     await page.evaluate(() => fuAddSheet('d', tk())); await page.waitForTimeout(450);
     const n0 = await page.evaluate(() => fuDayOf(tk()).e.length);
-    await shoot(['Large flat white', '180 Cal']); await page.waitForTimeout(900);
+    /* with no macros in it, it is something for the AI to look at, and that is asked: told no, it is as it always was */
+    const no = async () => { const at = await page.locator('#fuPhAsk').count(); await page.click('#fuPhNo', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(450); return at === 1; };
+    await shoot(['Large flat white', '180 Cal']); await page.waitForTimeout(900); const ask1 = await no();
     const co = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), p: fuOwnp.value, c: fuOwnc.value, f: fuOwnf.value, n: fuOwnN.value, said: fuLabelSaid.textContent, k: fuOwnK.textContent, e: fuOwnE.value }));
-    ok('a photo with calories and no macros says so, fills the energy, and leaves the three boxes empty to type', co.top === 'fuOwn' && co.p === '' && co.c === '' && co.f === '' && co.n === 'Large flat white' && co.said === 'The photo says 180 kcal, but not its protein, carbs or fat' && co.k === '180' && co.e === '180', co);
+    ok('a photo with calories and no macros says so, fills the energy, and leaves the three boxes empty to type', ask1 && co.top === 'fuOwn' && co.p === '' && co.c === '' && co.f === '' && co.n === 'Large flat white' && co.said === 'The photo says 180 kcal, but not its protein, carbs or fat' && co.k === '180' && co.e === '180', co);
     await page.click('#fuOwnGo'); await page.waitForTimeout(300);
     ok('and a bare calorie figure is never logged on its own', await page.evaluate(() => fuDayOf(tk()).e.length) === n0 && /protein, carbs or fat/.test(await txt(page, '#fuToast')));
     /* the read energy and the macros' energy more than 15% apart: both are shown */
@@ -3166,9 +3170,9 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const bk = await page.evaluate(() => stack.map((s) => s.el.id).join() + '|' + (document.querySelector('.fu-atab.is-on') || {}).id + '|' + document.getElementById('fuAddPhoto').classList.contains('is-busy'));
     ok('the way back from Enter macros is the add page on History, the tile at rest', bk === 'fuAdd|fuTabH|false', bk);
     /* a photo with nothing in it says so and opens nothing */
-    await shoot(['Woolworths', 'Total $14.90', 'Order #12345', '9:41 AM']); await page.waitForTimeout(900);
+    await shoot(['Woolworths', 'Total $14.90', 'Order #12345', '9:41 AM']); await page.waitForTimeout(900); const ask2 = await no();
     const jk = await page.evaluate(() => ({ top: stack.map((s) => s.el.id).join(), busy: document.getElementById('fuAddPhoto').classList.contains('is-busy'), t: document.getElementById('fuToast').textContent }));
-    ok('a photo with no calories or macros in it says so and stays on the add page', jk.top === 'fuAdd' && !jk.busy && /Could not find calories or macros/.test(jk.t), jk);
+    ok('a photo with no calories or macros in it says so and stays on the add page', ask2 && jk.top === 'fuAdd' && !jk.busy && /Could not find calories or macros/.test(jk.t), jk);
     /* AN INGREDIENT, photographed: the figures go to the recipe */
     await page.evaluate(() => { fuCloseAll(); window.__got = null; fuAddSheet('d', tk(), { pick: function (x) { window.__got = x; return function () {}; } }); }); await page.waitForTimeout(450);
     const pti = await page.$$eval('#fuAddBody .fu-tiles button', (b) => b.map((x) => x.id).join('|') + '|' + getComputedStyle(b[0].parentNode).gridTemplateColumns.split(' ').length);
@@ -6403,6 +6407,122 @@ const P_93 = prod('9312345678907', 'Tagless biscuits', [], 7, 65, 15);
     const at = () => M.page.evaluate(async () => { fuKb(253, 0); await new Promise((r) => setTimeout(r, 500)); const f = document.activeElement, r = f.getBoundingClientRect(), b = f.closest('.fu-sh-bd').getBoundingClientRect(), y = r.top + r.height * f.selectionEnd / f.value.length, go = document.getElementById('fuSayGo').getBoundingClientRect(); const o = { sel: f.value.slice(f.selectionStart, f.selectionEnd), y: Math.round(y), top: Math.round(b.top), foot: Math.round(b.bottom), go: Math.round(go.bottom), wide: document.documentElement.scrollWidth, off: r.right > innerWidth }; f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); fuKb(0, 0); await new Promise((r) => setTimeout(r, 300)); return o; });
     await tap('rice', M.page); const k1 = await at(); await tap('butter', M.page); const k2 = await at();
     ok('at 320 with the keyboard up, the line being changed and Done are both in sight', k1.sel === 'rice' && k2.sel === 'butter' && [k1, k2].every((k) => k.y > k.top && k.y < k.foot && k.go <= 568 - 253 && !k.off && k.wide <= 320), { k1, k2 }); await M.c.close();
+  }
+
+  /* ═══ A PHOTO OF THE FOOD ITSELF ═══ The app against a stand-in for the AI's answer. The first one is what the real
+     model said of the real photo it was asked for with: a sandwich, "Ham Cheese Mayo $6.50" on it in marker pen */
+  {
+    const errors = [], { c, page } = await ctx({ v: 1 }, { foods: true }); page.on('pageerror', (e) => errors.push(e.message));
+    const PH = WORKER + '/v1/ai/photo', sent = []; let F = null, st = 200, hold = 0;
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    await c.route(PH, async (r) => { if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors }); sent.push(r.request().postDataJSON()); if (hold) await new Promise((q) => setTimeout(q, hold)); if (st === 0) return r.abort(); return r.fulfill({ status: st === 'you' || st === 'day' ? 429 : st, headers: cors, contentType: 'application/json', body: JSON.stringify(st === 200 ? { f: F } : { error: st }) }); });
+    const SAND = { kind: 'meal', words: 'Ham Cheese Mayo $6.50', printed: 0, foods: [{ name: 'ham and cheese sandwich', brand: '', grams: 150, kcal: 420, protein: 18, carbs: 35, fat: 20, sure: true, extra: false }, { name: 'mayonnaise', brand: '', grams: 15, kcal: 100, protein: 0, carbs: 1, fat: 11, sure: true, extra: true }] };
+    let LINES = []; await c.exposeBinding('__lines', () => LINES);
+    await c.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, Plugins: { FuelWidgets: { readText: async () => ({ lines: await window.__lines() }), setSnapshot: async () => {}, caps: async () => ({ group: false }), hear: () => new Promise((r) => { window.__hd = r; }), hearStop: async () => { window.__hd({ text: window.__ht || '' }); }, addListener: async (n, f) => { if (n === 'heard') window.__heard = f; return { remove() {} }; } } } }; });
+    await page.reload(); await page.waitForTimeout(500);
+    const PEN = ['Ham', 'Cheese', 'Mayo', '$6.50'], rows = (l) => l.map((t, i) => ({ t, x: 0.4, y: 0.3 + i * 0.07, w: 0.2, h: 0.045 }));
+    /* a real photo's shape, drawn here: 1200 by 1600 */
+    const JPG = Buffer.from(await page.evaluate(() => { const v = document.createElement('canvas'); v.width = 1200; v.height = 1600; const x = v.getContext('2d'); x.fillStyle = '#a5562f'; x.fillRect(0, 0, 1200, 1600); x.fillStyle = '#f3e6c8'; x.fillRect(420, 420, 380, 800); return v.toDataURL('image/jpeg', .9).split(',')[1]; }), 'base64');
+    const shoot = async (l) => { LINES = rows(l); await page.evaluate(() => { fuCloseAll(); }); await page.waitForTimeout(380); await page.evaluate(() => fuAddSheet('l', tk())); await page.waitForTimeout(420); await page.setInputFiles('#fuPhotoIn', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: JPG }); };
+    const see = () => page.evaluate(() => ({ top: stack.length ? stack[stack.length - 1].el.id : '', sum: (document.querySelector('#fuPhSum b') || {}).textContent, rows: [...document.querySelectorAll('#fuPhList .fu-frw')].map((w) => ({ n: w.querySelector('b').textContent, t: w.querySelector('.fu-t').textContent, k: w.querySelector('.fu-k').textContent, on: w.querySelector('.fu-saytick').getAttribute('aria-pressed') === 'true' })), go: (document.getElementById('fuPhGo') || {}).textContent, dead: (document.getElementById('fuPhGo') || {}).disabled, foot: document.querySelector('#fuPh .fu-sh-ft') ? getComputedStyle(document.querySelector('#fuPh .fu-sh-ft')).display : '', said: document.querySelector('.fu-pho') ? document.querySelector('#fuPhSum p').textContent : '', btn: [...document.querySelectorAll('.fu-pho .fu-btn')].map((x) => x.textContent), log: fuDayOf(tk()).e.length }));
+    const num = (t) => +String(t).replace(/[^0-9]/g, '');
+
+    F = SAND; hold = 500; await shoot(PEN); await page.waitForTimeout(500);
+    const a0 = await page.evaluate(() => ({ t: (document.getElementById('fuPhAsk') || {}).textContent, link: (document.querySelector('#fuPhAsk a') || {}).href, on: S.aiP, ai: S.ai }));
+    ok('a photo of food with no figures on it is asked about before it goes, whose AI it is and that it is not kept, on its own and not under the yes for words', /sent to an AI run by Cloudflare/.test(a0.t) && /aren’t kept/.test(a0.t) && /privacy\.html$/.test(a0.link) && a0.on === false && sent.length === 0, a0);
+    await page.click('#fuPhYes'); await page.waitForTimeout(250);
+    const a1 = await page.evaluate(() => ({ busy: document.getElementById('fuPhBody').classList.contains('is-busy'), t: document.querySelector('#fuPhSum').textContent, img: document.querySelector('.fu-phi img').src.length > 1000, foot: getComputedStyle(document.querySelector('#fuPh .fu-sh-ft')).display, h: document.querySelector('#fuPh h2').textContent }));
+    ok('while it is looked at, the page is the photo and that it is being looked at, with nothing to log', a1.busy && /Looking at your photo/.test(a1.t) && a1.img && a1.foot === 'none' && a1.h === 'Add to lunch', a1);
+    await page.waitForSelector('#fuPhPart'); await page.waitForTimeout(500); const a2 = await see();
+    ok('ONE ROUGH TOTAL AND THEN THE LIST, ticked, with nothing logged', a2.rows.length === 2 && a2.rows.every((r) => r.on) && num(a2.sum) === a2.rows.reduce((n, r) => n + num(r.k), 0) && /^Log 2 foods/.test(a2.go) && a2.log === 0 && num(a2.sum) > 380 && num(a2.sum) < 620, a2);
+    const own = await page.evaluate(() => { const f = fuSayFind('ham and cheese sandwich')[0], e = fuSayEnt(f, { g: 150, said: '' }); return { n: f.n, k: Math.round(fuEntMac({ fd: f, sn: e.sn, sm: e.sm, q: e.q }).k) }; });
+    ok('the calories are this app\'s own sandwich at the weight it saw, not the AI\'s figure', a2.rows[0].n === own.n && num(a2.rows[0].k) === own.k && own.k !== 420 && a2.rows[0].t === own.n + '150 g', [a2.rows[0], own]);
+    ok('the sauce is a row of its own that says it is a usual amount', /^Mayonnaise/.test(a2.rows[1].n) && a2.rows[1].t === 'MayonnaiseUsual amount · 15 g', a2.rows[1]);
+    const cl = await page.evaluate(() => { const R = (n) => n.getBoundingClientRect(), i = R(document.querySelector('.fu-phi')), s = R(document.querySelector('#fuPhSum')), p = document.querySelector('#fuPhBody'); return { img: [i.width, i.height], beside: s.left >= i.right && s.top >= i.top - 2 && s.bottom <= i.bottom + 2, pfc: p.querySelectorAll('.fu-pfc').length, notes: p.querySelectorAll('.fu-note').length }; });
+    ok('THE PAGE IS CLEAN, on report: one small square of the photo with the total beside it and nothing over it, the macros once, and no small print', cl.img[0] === cl.img[1] && cl.img[0] <= 96 && cl.beside && cl.pfc === 1 && cl.notes === 0, cl);
+    const im = await page.evaluate((b) => new Promise((r) => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = 'data:image/jpeg;base64,' + b; }), sent[0].i);
+    ok('what went is a small copy of the photo and the words on it, and nothing else: no meal, no diary, no place it was taken', Object.keys(sent[0]).sort().join() === 'i,w' && sent[0].w === 'Ham, Cheese, Mayo, $6.50' && Math.max(...im) === 768 && !/Exif/.test(Buffer.from(sent[0].i, 'base64').toString('latin1')), [Object.keys(sent[0]), sent[0].w, im]);
+    ok('and the photo is written nowhere on the phone', await page.evaluate(() => !Object.values(localStorage).some((v) => /\/9j\//.test(v))));
+
+    /* all, half, a quarter: the whole of it at once, and back again exactly */
+    const part = async (v) => { await page.click('#fuPhPart button[data-v="' + v + '"]'); await page.waitForTimeout(120); return see(); };
+    const h = await part('0.5'), q = await part('0.25'), al = await part('1');
+    ok('Half and Quarter are the whole meal at once, and All is where it started', Math.abs(num(h.sum) * 2 - num(a2.sum)) <= 2 && Math.abs(num(q.sum) * 4 - num(a2.sum)) <= 4 && al.sum === a2.sum && JSON.stringify(al.rows) === JSON.stringify(a2.rows) && /75 g/.test(h.rows[0].t), [a2.sum, h.sum, q.sum, al.sum]);
+
+    /* what is wrong with it, typed or said */
+    const tell = async (t) => { await page.fill('#fuPhFix input', t); await page.press('#fuPhFix input', 'Enter'); await page.waitForTimeout(150); };
+    await tell('no mayo'); const f1 = await see();
+    ok('"no mayo" takes the mayonnaise out, here on the phone, and leaves it there to put back', f1.rows[1].on === false && f1.rows[0].on && f1.sum === f1.rows[0].k + ' kcal' && sent.length === 1, f1);
+    await tell('I only ate half'); const f2 = await see();
+    ok('and "I only ate half" is Half', num(f2.sum) === Math.round(own.k / 2) || Math.abs(num(f2.sum) - own.k / 2) <= 1 && sent.length === 1, f2.sum); await part('1');
+    F = { kind: 'meal', words: '', printed: 0, foods: [{ name: 'chicken and cheese sandwich', brand: '', grams: 150, kcal: 390, protein: 27, carbs: 35, fat: 15, sure: true, extra: false }] };
+    await tell('it was chicken not ham'); await page.waitForTimeout(900); const f3 = await see(), s3 = sent[1] || {};
+    ok('anything else goes to the AI as the list and the words, with no photo', sent.length === 2 && s3.say === 'it was chicken not ham' && !('i' in s3) && s3.was.length === 1 && s3.was[0].name === 'ham and cheese sandwich' && s3.was[0].grams === 150, s3);
+    ok('and the list is the one it puts right, what was left out still left out', /chicken/i.test(f3.rows[0].n) && f3.rows[0].on && f3.rows.length === 2 && !f3.rows[1].on, f3.rows);
+    /* said: the microphone in the same box */
+    await page.click('#fuPhMic'); await page.waitForTimeout(80); await page.evaluate(() => { window.__heard({ text: 'a quarter of it' }); window.__ht = 'a quarter of it'; }); await page.click('#fuPhMic'); await page.waitForTimeout(300);
+    ok('it can be said as well as typed', await page.getAttribute('#fuPhPart button[data-v="0.25"]', 'aria-pressed') === 'true'); await part('1');
+
+    /* a row opens that food's amount and comes back to the same photo; Log puts it in the day, once */
+    await page.click('#fuPhList .fu-row'); await page.waitForTimeout(500); const g1 = await see(); await page.click('.fu-sheet .fu-hbk'); await page.waitForTimeout(500); const g2 = await see();
+    ok('a food pressed opens its amount, and the way back is the photo and the list as they were', g1.top !== 'fuPh' && g2.top === 'fuPh' && g2.sum === f3.sum && sent.length === 2 && await page.evaluate(() => document.querySelector('.fu-phi img').src.length > 1000), [g1.top, g2.top, g2.sum]);
+    await page.evaluate(() => { const b = document.getElementById('fuPhGo'); b.click(); b.click(); }); await page.waitForTimeout(500);
+    const lg = await page.evaluate(() => ({ e: fuDayOf(tk()).e.map((x) => x.m + ':' + x.fd.n), open: stack.length, t: document.getElementById('fuToast').textContent }));
+    ok('Log logs what is ticked, to the meal, once however often it is pressed, with one Undo', lg.e.length === 1 && /^l:.*chicken/i.test(lg.e[0]) && lg.open === 0 && /Undo/.test(lg.t), lg);
+    await page.click('#fuToast button'); await page.waitForTimeout(200); ok('and Undo takes it back', await page.evaluate(() => fuDayOf(tk()).e.length) === 0);
+
+    /* a food this app has not got is the AI's figure and says so; a name that finds the wrong food does too */
+    const it = await page.evaluate(() => { const go = (x) => { const r = fuPhItems({ foods: [x] })[0]; return { n: r.fd.n, gs: !!r.gs, k: Math.round(fuEntMac({ fd: r.fd, sn: r.ent.sn, sm: r.ent.sm, q: r.ent.q }).k), on: r.on }; };
+      return { a: go({ name: 'zzqq dumpling hotpot', grams: 300, kcal: 510, protein: 20, carbs: 60, fat: 20, sure: true }), b: go({ name: 'banana', grams: 120, kcal: 107, protein: 1, carbs: 27, fat: 0 }), c: go({ name: 'banana', grams: 120, kcal: 700, protein: 1, carbs: 27, fat: 60 }), w: fuPhItems({ foods: [{ name: 'water', grams: 250, kcal: 0 }] })[0].water, none: fuPhItems({ foods: [{ name: '', grams: 5 }, { name: 'x', grams: 0 }] }).length }; });
+    ok('a food that is not here is the AI\'s own figure, called a guess', it.a.gs && Math.abs(it.a.k - 510) <= 6 && it.a.on, it.a);
+    ok('a food that is here is never a guess, until what it comes to is nowhere near what was seen', !it.b.gs && it.b.k > 90 && it.b.k < 125 && it.c.gs && Math.abs(it.c.k - 700) <= 7, it);
+    ok('a glass of water is water, and nothing with no name or weight is a food', it.w === 250 && it.none === 0, it);
+
+    /* the packet prints its calories and no macros: exactly those, the macros in their shares, and no sauce on top */
+    F = SAND; await shoot(['Ham cheese mayo', '2150 kJ', '$6.50']); await page.waitForSelector('#fuPhPart'); await page.waitForTimeout(400); const p1 = await see();
+    const pm = await page.evaluate(() => { const x = document.querySelector('#fuPhSum .fu-pfc').textContent.match(/\d+/g).map(Number); return x[0] * 4 + x[1] * 4 + x[2] * 9; });
+    ok('calories printed on the packet are the calories, to the one, with the protein, carbs and fat worked out and the sauce not counted twice', num(p1.sum) === 514 && p1.rows.length === 1 && /Calories off the packet/.test(p1.rows[0].t) && Math.abs(pm - 514) < 40, [p1, pm]);
+
+    /* nothing there, a menu, no signal, and the free goes spent: each said plainly, with a way on */
+    const end = async (f, s) => { F = f; st = s; await shoot(PEN); await page.waitForSelector('.fu-pho'); await page.waitForTimeout(200); const r = await see(); st = 200; return r; };
+    hold = 0; const e1 = await end({ kind: 'none', words: '', printed: 0, foods: [] }, 200), e2 = await end({ kind: 'menu', words: '', printed: 0, foods: [] }, 200), e3 = await end(null, 'you'), e4 = await end(null, 'day'), e5 = await end(null, 0);
+    ok('no food, a menu, their photos used, everybody\'s used and no signal each say which it is, with nothing to log', /can’t see any food/.test(e1.said) && /looks like a menu/.test(e2.said) && /all your photos for today/.test(e3.said) && /free goes for today/.test(e4.said) && /Check your signal/.test(e5.said) && [e1, e2, e3, e4, e5].every((x) => x.foot === 'none' && x.btn.includes('Search instead') && x.log === 0), [e1, e2, e3, e4, e5].map((x) => [x.said, x.btn]));
+    F = SAND; const n5 = sent.length; await page.click('#fuPhRe'); await page.waitForSelector('#fuPhPart'); ok('Try again sends the same photo again', sent.length === n5 + 1 && sent[n5].i === sent[n5 - 1].i);
+    ok('a photo with macros on it still never leaves the phone', await (async () => { const n = sent.length; await shoot(['Pad thai 620 Cal', 'P 20g C 90g F 18g']); await page.waitForTimeout(700); const s = await see(); return s.top === 'fuOwn' && sent.length === n; })());
+    /* its switch, and what a backup holds */
+    const sw = await page.evaluate(() => { const r = document.createElement('div'); fuYouSet(r); const b = r.querySelector('#fuSetAiP'); return b && { l: b.getAttribute('aria-label'), on: b.getAttribute('aria-checked'), ai: r.querySelector('#fuSetAi').getAttribute('aria-checked') }; });
+    ok('it is switched off in Settings, by itself', sw && sw.on === 'true' && sw.ai === 'false' && /photo/i.test(sw.l), sw);
+    /* the smallest phone */
+    await page.setViewportSize({ width: 320, height: 568 }); await shoot(PEN); await page.waitForSelector('#fuPhPart'); await page.waitForTimeout(400);
+    const sm = await page.evaluate(() => { const bd = document.querySelector('#fuPh .fu-sh-bd'), R = (n) => n.getBoundingClientRect(); return { over: bd.scrollWidth - bd.clientWidth, out: [...document.querySelectorAll('#fuPhBody *')].filter((n) => { const r = R(n); return r.width && !n.closest('.fu-phi') && !n.closest('.fu-saytick') && (r.right > 321 || r.left < -1); }).length, tap: Math.min(...[...document.querySelectorAll('#fuPhPart button')].map((b) => R(b).height)), cut: document.querySelector('#fuPhSum b').scrollWidth - document.querySelector('#fuPhSum b').clientWidth }; });
+    ok('it fits a 320 phone, with nothing off the side and every button big enough to press', sm.over === 0 && sm.out === 0 && sm.tap > 43.9 && sm.cut <= 0, sm);
+    await page.setViewportSize({ width: 390, height: 844 });
+    /* THE CAMERA, asked for out loud */
+    const CW = require('./fixtures/fuel2-camera.json'), eaten = []; const walk = (x) => { if (typeof x === 'string') eaten.push(x); else if (x && typeof x === 'object') Object.keys(x).forEach((q) => { eaten.push(q); walk(x[q]); }); }; walk(require('./fixtures/fuel2-say.json')); walk(require('./fixtures/fuel2-ask.json'));
+    const said = await page.evaluate(([Y, N, S]) => ({ y: Y.filter((x) => (fuSayOpen(x) || {}).go !== 'photo'), n: N.concat(S).filter((x) => (fuSayOpen(x) || {}).go === 'photo'), sc: (fuSayOpen('scan the barcode with the camera') || {}).go }), [CW.camera, CW.not, eaten]);
+    ok('"take me to photos", "open camera", "let me take a photo of my food" and every way of putting it is the camera; a no, one already taken, a food and a question are not, and scanning is still the scanner', CW.camera.length > 150 && eaten.length > 1000 && said.y.length === 0 && said.n.length === 0 && said.sc === 'scan', said);
+    await page.evaluate(() => { const v = document.createElement('canvas'); v.width = 1440; v.height = 1920; const x = v.getContext('2d'); window.__cam = 0; window.__stop = 0; setInterval(() => { x.fillStyle = '#a5562f'; x.fillRect(0, 0, 1440, 1920); x.fillStyle = '#f3e6c8'; x.fillRect(420, 420, 600, 1000); }, 60);
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async (o) => { window.__cam++; window.__want = o; if (window.__noCam) throw new Error('denied'); const s = v.captureStream(10); s.getTracks().forEach((t) => { const f = t.stop.bind(t); t.stop = () => { window.__stop++; f(); }; }); return s; } } }); });
+    const say = async (t) => { await page.evaluate(() => { fuCloseAll(); }); await page.waitForTimeout(380); await page.evaluate(() => { fuOrbOpen('d'); }); await page.waitForTimeout(400); await page.evaluate((x) => { window.__heard({ text: x }); window.__hd({ text: x }); }, t); await page.waitForTimeout(1300); };
+    LINES = rows(PEN); F = SAND; await say('take me to photos'); await page.waitForFunction(() => { const b = document.getElementById('fuCamGo'); return b && !b.disabled; }, null, { timeout: 8000 }).catch(() => {});
+    const k1 = await page.evaluate(() => { const R = (n) => n.getBoundingClientRect(), g = document.getElementById('fuCamGo'), l = document.getElementById('fuCamLib'); return g && { orb: !!document.getElementById('fuOrbs'), go: !g.disabled, lib: l.getAttribute('aria-label'), beside: R(l).right < R(g).left && Math.abs(R(l).top + R(l).height / 2 - R(g).top - R(g).height / 2) < 2, tap: [R(l).width, R(g).width], back: window.__want.video.facingMode, cap: document.getElementById('fuCamIn').hasAttribute('capture') }; });
+    ok('said out loud, it is the camera, already looking, with a shutter and a small icon beside it for the library', k1 && !k1.orb && k1.go && /library/.test(k1.lib) && k1.beside && k1.tap[0] >= 44 && k1.tap[1] >= 60 && k1.back === 'environment' && !k1.cap, k1);
+    const n6 = sent.length; await page.click('#fuCamGo'); await page.waitForSelector('#fuPhPart', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500);
+    const k2 = await see(), k3 = await page.evaluate(() => ({ cam: !!document.querySelector('.fu-cam'), stop: window.__stop, h: (document.querySelector('#fuPh h2') || {}).textContent }));
+    const iw = sent[n6] && await page.evaluate((b) => new Promise((r) => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = 'data:image/jpeg;base64,' + b; }), sent[n6].i);
+    ok('the shutter goes straight to the total and the list, for the meal it was asked on, and the camera is off', sent.length === n6 + 1 && k2.top === 'fuPh' && k2.rows.length === 2 && k3.h === 'Add to dinner' && !k3.cam && k3.stop === 1, [k2, k3]);
+    ok('and the photo is what was on the screen, not the sides it cut off', iw && Math.abs(iw[0] / iw[1] - 390 / 844) < .01, iw);
+    /* the library from there, and with no camera at all */
+    await page.evaluate(() => { window.__noCam = 1; }); await say('open the camera'); const k4 = await page.evaluate(() => ({ t: document.querySelector('.fu-camm').textContent, go: document.getElementById('fuCamGo').offsetWidth }));
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#fuCamLib')]); await fc.setFiles({ name: 'p.jpg', mimeType: 'image/jpeg', buffer: JPG }); await page.waitForSelector('#fuPhPart', { timeout: 8000 }).catch(() => {}); const k5 = await see();
+    ok('with no camera it says so and the library is still there, and a photo from it goes the same way', /Choose a photo from your library/.test(k4.t) && k4.go === 0 && k5.top === 'fuPh' && k5.rows.length === 2, [k4, k5.top]);
+    /* a panel photographed there is read on the phone; one with nothing to say, and no yes, says so and the camera goes on */
+    await page.evaluate(() => { window.__noCam = 0; }); LINES = rows(['Pad thai 620 Cal', 'P 20g C 90g F 18g']); const n7 = sent.length; await say('take me to photos'); await page.waitForFunction(() => !document.getElementById('fuCamGo').disabled); await page.click('#fuCamGo'); await page.waitForTimeout(900); const k6 = await see();
+    LINES = rows(PEN); await page.evaluate(() => { S.aiP = false; }); await say('take me to photos'); await page.waitForFunction(() => !document.getElementById('fuCamGo').disabled); await page.click('#fuCamGo'); await page.waitForTimeout(900); const k7 = await page.locator('#fuPhAsk').count(); await page.click('#fuPhNo'); await page.waitForTimeout(400); const k8 = await page.evaluate(() => ({ t: document.querySelector('.fu-camm').textContent, go: !document.getElementById('fuCamGo').disabled }));
+    ok('macros photographed there are read on the phone as ever, and with no leave to send it nothing goes and the camera is still up', k6.top === 'fuOwn' && k7 === 1 && /Could not find calories/.test(k8.t) && k8.go && sent.length === n7, [k6.top, k7, k8]);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400); ok('Escape leaves it, with the camera off', await page.evaluate(() => !document.getElementById('fuCam') && window.__stop === window.__cam - 1));
+    ok('nothing threw over a photo', errors.length === 0, errors);
+    await c.close();
   }
 
   await browser.close();

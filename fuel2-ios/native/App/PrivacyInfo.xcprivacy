@@ -4,7 +4,8 @@
      puts it in the App target's resources. It has to say what the App
      Privacy label in App Store Connect says (APP-STORE-LISTING.md), and the
      two change together. Everything collected is for the app to work, none
-     of it tracks, and all of it but search waits for Friends to be turned on. -->
+     of it tracks, and all of it but search and Photo AI waits for Friends to be
+     turned on. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -31,6 +32,17 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeSearchHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array><string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string></array>
+		</dict>
+		<!-- Photo AI: a photo of food, once allowed, to say what it is. Not kept -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePhotosorVideos</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
