@@ -23,6 +23,8 @@ final class LiveCheck: XCTestCase {
         XCUIDevice.shared.perform(lock); sleep(3); shot(n + "-dim"); XCUIDevice.shared.perform(lock); sleep(3)
         for t in ["Allow", "Always Allow"] { let a = phone.buttons[t].firstMatch; if a.exists && a.isHittable { shot(n + "-asks"); a.tap(); sleep(2) } }
         shot(n + "-lock")
+        // started and finished within two seconds, a card can take iOS longer to put up than the first look allows: looked at once more
+        if n == "four" { sleep(12); XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3); shot("four-late") }
         // the light over a rest has to move with the phone locked and nothing sent to it: one rest, photographed as it goes
         if n == "one" { for i in 1...4 { sleep(14); if i % 2 == 0 { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3) }; shot("rest-\(i)") } }
         // off the Lock Screen it comes back to the app: once more for the Home Screen, where the Dynamic Island has it
