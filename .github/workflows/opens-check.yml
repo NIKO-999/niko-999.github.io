@@ -42,8 +42,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [xcode-27, macos-latest]
-        app: [food, solva]
+        mac: [xcode-27]
+        app: [solva]
+        go: [1, 2]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 100
     env:
@@ -73,6 +74,7 @@ jobs:
                   guard let t = try? String(contentsOf: f, encoding: .utf8) else { return }
                   try? FileManager.default.removeItem(at: f)
                   if t.hasPrefix("save") { web?.evaluateJavaScript("localStorage.setItem('__was','kept');1", completionHandler: nil) }
+                  try? "main thread fine".write(to: docs.appendingPathComponent("beat.txt"), atomically: true, encoding: .utf8)
                   let native = "native \(Int(web?.safeAreaInsets.top ?? -1)) \(Int(web?.safeAreaInsets.bottom ?? -1))"
                   web?.evaluateJavaScript("(function(){function m(t,b){var d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;padding:'+t+' 0 '+b;document.body.appendChild(d);var c=getComputedStyle(d),r=parseInt(c.paddingTop)+' '+parseInt(c.paddingBottom);d.remove();return r}return 'told '+m('var(--safe-t)','var(--safe-b)')+' webkit '+m('env(safe-area-inset-top,0px)','env(safe-area-inset-bottom,0px)')+' '+innerHeight+' '+Math.round(performance.now()/1000)+'s '+location.href+' was '+localStorage.getItem('__was')+' pages '+history.length})()") { x, e in
                       let page = (x as? String) ?? (e?.localizedDescription ?? "nothing")
@@ -89,9 +91,15 @@ jobs:
           pic() { rm -f "$DD/x.png"; sim $((60 * SLOW)) $SC io "$D" screenshot "$DD/x.png" >/dev/null 2>&1; sips -Z 400 -s format bmp "$DD/x.png" --out "$DD/s.bmp" >/dev/null 2>&1; L=$(python3 "$LIT" "$DD/s.bmp"); [ -f "$DD/x.png" ] || L="no picture"; }
           # the picture first, since asking the page anything can be what wakes it; then what the page was told against what the app knows
           ask() {
-            pic; rm -f "$H/tell.txt"; echo "$1" > "$H/do.tmp"; mv "$H/do.tmp" "$H/do.txt"
+            pic; rm -f "$H/tell.txt" "$H/beat.txt"; echo "$1" > "$H/do.tmp"; mv "$H/do.tmp" "$H/do.txt"
             for i in $(seq 1 25); do [ -f "$H/tell.txt" ] && break; sleep 1; done; T=$(cat "$H/tell.txt" 2>/dev/null || echo "no answer")
             [ "$L" = "lit 0" ] && return 1; set -- $T; [ "$1 $4" = "native told" ] && [ "$2" -gt 0 ] && [ "$2 $3" = "$5 $6" ]
+          }
+          # what is standing still, when something is: the app itself, the page, or the drawing it waits for
+          why() {
+            echo "WHY $(cat "$H/beat.txt" 2>/dev/null || echo "the app itself did not answer") | $(uptime)"
+            ps -Ao pid,pcpu,time,etime,command | grep -v grep | grep "CoreSimulator" | grep "WebKit\|/App.app/App" | sed 's/^ */WHY /' | cut -c1-230
+            for p in $(ps -Ao pid,command | grep -v grep | grep CoreSimulator | grep "WebKit.WebContent\|WebKit.GPU\|/App.app/App" | awk '{print $1}' | head -5); do sudo sample $p 2 -mayDie -file "$DD/s.txt" >/dev/null 2>&1; echo "WHY == $p $(ps -o comm= -p $p | sed 's/.*\///')"; sed -n '/Call graph/,/Total number/p' "$DD/s.txt" | head -46 | cut -c1-170 | sed 's/^/WHY /'; done
           }
           C=App/capacitor.config.json; B=App/Base.lproj/Main.storyboard; cp $C "$DD/c"; cp $B "$DD/b"
           # an app that starts as the one people have now does: its own small page first, and nobody telling it anything
@@ -104,6 +112,7 @@ jobs:
               n=$((n+1)); sim 60 $SC terminate "$D" $ID 2>/dev/null; sleep 1; rm -f "$H/do.txt" "$H/tell.txt"; t0=$SECONDS
               if [ $k = 1 ]; then by=link; sim 150 $SC openurl "$D" "$LINK://hello" >/dev/null 2>&1; else by=icon; sim 150 $SC launch "$D" $ID >/dev/null 2>&1; fi; c=$?; by="$by$k took $((SECONDS-t0))s"; [ $c = 0 ] || by="$by ($c)"
               sleep 14; R=STUCK; for a in 1 2 3 4 5 6; do if ask look; then R="ok at $a"; break; fi; [ $a = 1 ] && echo "TRY $n $by not yet | $L | $T"; sleep 12; done
+              [ "$R" = STUCK ] && why
               W=""; case "$T" in *"webkit 0 "*) W=" AND WEBKIT WAS WRONG";; esac
               echo "TRY $n $by $R$W | $L | $T"
               case "$R$W" in "ok at "[0-9]) [ $n -le 3 ] && cp "$DD/x.png" "$OUT/$n-ok.png";; *) [ $kept -lt 8 ] && { pic; cp "$DD/x.png" "$OUT/$n-look.png"; kept=$((kept+1)); };; esac

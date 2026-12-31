@@ -54,5 +54,5 @@ if __name__=='__main__':
         if os.path.exists(p): continue
         t=f/FPS; a=shot(f)
         if a is None: continue
-        g=grade(a*EXP,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.45,t+.10)*(1-ss(30.45,31.45,t)); g=finish(g,f,.005); Image.fromarray(g).save(p,quality=98,subsampling=0)
+        g=grade(a*EXP,seed=f,grain=0,raw=True); g=end(g,t); g*=ss(0,.45,t+.10)*(1-ss(30.45,31.45,t))*(1 if t<8.6 else ss(8.95,9.42,t)); g=finish(g,f,.005); Image.fromarray(g).save(p,quality=98,subsampling=0)
     print('ok')
