@@ -20,11 +20,16 @@ on:
         description: 'Continue with Apple. Turns Sign in with Apple on for the App ID by itself, with the key the build already has. Needs the first box.'
         type: boolean
         default: false
+      newest:
+        description: 'Made with Apple''s newest tools (Xcode 27). Slower: there are few of those Macs.'
+        type: boolean
+        default: false
 
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 45
+    # Apple's newest tools when they are asked for: they are all it takes from April 2027, and until GitHub has more of those Macs a build waits a long time for one
+    runs-on: ${{ inputs.newest && 'xcode-27' || 'macos-latest' }}
+    timeout-minutes: ${{ inputs.newest && 180 || 45 }}
     env:
       BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

@@ -12,11 +12,16 @@ on:
         description: 'Sign in the App Group the widgets read the app through. Needs the App Group made once in the Apple Developer account (see fuel2-ios/SETUP-CLOUD.md); without it the export fails. Unticked, the widgets are there and show "Open Solva Food".'
         type: boolean
         default: false
+      newest:
+        description: 'Made with Apple''s newest tools (Xcode 27). Slower: there are few of those Macs.'
+        type: boolean
+        default: false
 
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 45
+    # Apple's newest tools when they are asked for: they are all it takes from April 2027, and until GitHub has more of those Macs a build waits a long time for one
+    runs-on: ${{ inputs.newest && 'xcode-27' || 'macos-latest' }}
+    timeout-minutes: ${{ inputs.newest && 180 || 45 }}
     env:
       # A bundle ID is not secret: it is printed on the app's own listing. The
       # secret still wins when it is set; the literal is what runs without it.

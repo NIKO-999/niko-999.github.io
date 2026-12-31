@@ -24,6 +24,13 @@ P=ios/App/App/Info.plist
 # OLD_START=1: the way both apps started up before, to hold the new way against (the old tools only)
 if [ -n "$OLD_START" ]; then /usr/libexec/PlistBuddy -c "Delete :UIApplicationSceneManifest" "$P"; fi
 /usr/libexec/PlistBuddy -c "Add :UIUserInterfaceStyle string Dark" -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string $LINK" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $LINK" "$P"
+# IOS=26: an iPhone that has not been updated. A Mac with only the newest one fetches that system first
+if [ -n "$IOS" ] && ! xcrun simctl list runtimes | grep -q "iOS $IOS\."; then
+  for v in $IOS.5 $IOS.4 $IOS.3 $IOS.2; do echo "fetching iOS $v"; sudo xcodebuild -downloadPlatform iOS -buildVersion $v -quiet && break; done
+  for i in $(seq 1 60); do R=$(xcrun simctl list runtimes | grep "iOS $IOS\." | grep -v unavailable | tail -1 | grep -o "com.apple.CoreSimulator.SimRuntime[^ ]*"); [ -n "$R" ] && break; sleep 10; done
+  [ -n "$R" ] || { xcrun simctl list runtimes; echo "no iOS $IOS to be had"; exit 1; }
+  xcrun simctl create "iPhone 16 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$R"
+fi
 D=$(xcrun simctl list devices available -j | python3 "$NEWEST"); [ -n "$D" ]
 # iPhone asks "Open in Solva?" the first time a link is used, and nobody is here to press it: the answer is written down before the phone is switched on
 xcrun simctl shutdown "$D" 2>/dev/null || true
@@ -41,7 +48,8 @@ if [ -n "$TRY_RUN" ]; then . "$TRY_RUN"; exit 0; fi
 BAD=0
 # running is not enough: opened by a link it once ran with nothing on the screen but black. So the picture is read as well, below the clock
 up() {
-  sleep "$2"; xcrun simctl io "$D" screenshot "$OUT/$WHO-$1.png" >/dev/null 2>&1; L=$(xcrun simctl spawn "$D" launchctl list)
+  # SLOW=6: a Mac that takes minutes over what takes this one seconds. It is looked at again until something is on the screen, that many times as long
+  sleep "$2"; for i in $(seq 1 $((4 * (${SLOW:-1} - 1) + 1))); do xcrun simctl io "$D" screenshot "$OUT/$WHO-$1.png" >/dev/null 2>&1; sips -Z 400 -s format bmp "$OUT/$WHO-$1.png" --out "$DD/s.bmp" >/dev/null 2>&1; python3 "$LIT" "$DD/s.bmp" >/dev/null 2>&1 && break; [ $i -gt 1 ] && echo "$1: not yet ($i)"; [ ${SLOW:-1} = 1 ] || sleep "$2"; done; L=$(xcrun simctl spawn "$D" launchctl list)
   case "$L" in *"UIKitApplication:$ID"*) ;; *) echo "✗ $1: it closed"; BAD=1; return;; esac
   sips -Z 400 -s format bmp "$OUT/$WHO-$1.png" --out "$DD/s.bmp" >/dev/null
   if python3 "$LIT" "$DD/s.bmp"; then echo "✓ $1: open"; else echo "✗ $1: running, and nothing on the screen"; BAD=1; fi
