@@ -22,8 +22,8 @@ struct LiftSnap: Codable {
 
     struct Today: Codable {
         var name: String; var sub: String?; var done: Bool; var rest: Bool?
-        /// how long it takes, what was trained, whether Start may start it, a workout under way, and a day taken off
-        var min: Int?; var did: String?; var go: Bool?; var on: Bool?; var off: Bool?
+        /// how long it takes, what was trained, whether Start may start it, a workout under way and its name, and a day taken off
+        var min: Int?; var did: String?; var go: Bool?; var on: Bool?; var act: String?; var off: Bool?
     }
     struct Next: Codable { var name: String; var min: Int?; var go: Bool?; var rd: [String]? }
     struct Targets: Codable {
