@@ -58,6 +58,16 @@ sand = Dir[File.join(dest, 'sand-*.png')].sort
 abort 'the card has no sand: python3 tools/widget-sand/bake.py' unless sand.length == 6
 sand.push(*Dir[File.join(dest, '*.ttf')].sort, File.join(dest, 'Lexend-OFL.txt')).each { |f| ext.resources_build_phase.add_file_reference(grp.new_reference(File.basename(f)), true) }
 
+# PRIVACY MANIFESTS, one in each part. Apple refuses a build whose code reads its own settings or a file's date without saying why
+privacy = lambda do |target, group, file|
+  abort "no privacy manifest at #{file}" unless File.exist?(file)
+  r = group.new_reference(File.basename(file)); r.last_known_file_type = 'text.xml'
+  target.resources_build_phase.add_file_reference(r, true)
+end
+privacy.call(ext, grp, File.join(dest, 'PrivacyInfo.xcprivacy'))
+FileUtils.cp(File.join(root, 'native', 'App', 'PrivacyInfo.xcprivacy'), File.join(ios, 'App', 'PrivacyInfo.xcprivacy'))
+privacy.call(app, proj.main_group.find_subpath('App', false) || proj.main_group, File.join(ios, 'App', 'PrivacyInfo.xcprivacy'))
+
 ext.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_BUNDLE_IDENTIFIER'] = "#{bundle}.widgets"
@@ -118,6 +128,7 @@ File.write(File.join(wdest, 'Assets.xcassets', 'Contents.json'), '{"info":{"auth
 watch = proj.new_target(:application, wname, :watchos, '9.0', nil, :swift)
 wgrp = proj.main_group.new_group(wname, wname)
 Dir[File.join(wdest, '*.swift')].sort.each { |f| watch.add_file_references([wgrp.new_reference(File.basename(f))]) }
+privacy.call(watch, wgrp, File.join(wdest, 'PrivacyInfo.xcprivacy'))
 assets = wgrp.new_reference('Assets.xcassets')
 watch.resources_build_phase.add_file_reference(assets)
 Dir[File.join(wdest, '*.ttf')].sort.push(File.join(wdest, 'Lexend-OFL.txt')).each { |f| watch.resources_build_phase.add_file_reference(wgrp.new_reference(File.basename(f)), true) }

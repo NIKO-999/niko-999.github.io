@@ -5058,6 +5058,13 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await c.close();
     const pr = fs.readFileSync(path.join(__dirname, '..', 'lift', 'privacy.html'), 'utf8');
     ok('the privacy page says friends are sent what time you trained and for how long, since they are', /what time each one started and how long it took/.test(pr));
+    /* WHAT APPLE IS TOLD, three times over: the page people read, the file inside the app, and the answers in App Store Connect. And the page can be reached from the app at any time, at an address that is really there (it pointed at one that was not) */
+    const rd = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8'), app = rd('lift', 'index.html'), mf = rd('ios-wrapper', 'native', 'App', 'PrivacyInfo.xcprivacy'), ls = rd('ios-wrapper', 'APP-STORE-LISTING.md');
+    const links = [...app.matchAll(/href="([^"]*privacy[^"]*)"/g)].map((m) => m[1]); ok('the privacy page is linked from the first page and from Settings, and both go to the page that is there', links.length === 2 && links.every((x) => x === 'https://niko-999.github.io/lift/privacy.html') && /id="lfPriv"/.test(app), links);
+    ok('it covers an account, iCloud, the safe, Friends, Apple Health, the AI and Solva Food, how long each is kept and how to delete it', ['<h2>Your account', '<h2>iCloud backup', 'Keychain', '<h2>Friends', '<h2>Apple Health', '<h2>AI', '<h2>Solva Food', 'for how long</h2>', 'Delete account', 'Delete everything', 'Turn off friends', 'Disconnect'].every((x) => pr.includes(x)));
+    const T = [...mf.matchAll(/CollectedDataType([A-Z]\w+)<\/string>\s*<key>NSPrivacyCollectedDataTypeLinked/g)].map((m) => m[1]).sort().join(), W = { Name: 'Name', Health: 'Health', Fitness: 'Fitness', Contacts: 'Contacts', 'Other User Content': 'OtherUserContent', 'User ID': 'UserID' }, L2 = [...ls.matchAll(/^\| [^|*]*\*\*([^*]+)\*\* \|/gm)].map((m) => W[m[1]]).sort().join();
+    ok('the file inside the app and the App Store answers name the same six things', T === 'Contacts,Fitness,Health,Name,OtherUserContent,UserID' && T === L2, [T, L2]);
+    const sw = rd('ios-wrapper', 'capacitor-widget-bridge', 'ios', 'Sources', 'LiftWidgetsPlugin', 'LiftWidgetsPlugin.swift'); ok('Apple Health is never asked for body weight, which Solva does not read', !/bodyMass/.test(sw) && !/body weight/.test(rd('.github', 'workflows', 'ios-widgets.yml')));
   }
 
   /* ── INTERTWINED ── a one of one, opened by a code: on no shelf until it is won, given to the first phone that uses it, and two koi that wind round each other without ever going through one another */
