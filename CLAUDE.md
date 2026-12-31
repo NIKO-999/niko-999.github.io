@@ -357,7 +357,8 @@ Single-file apps that share a design system:
   and Nice alike, over the shelf or the summary it stood on; or after a workout from the fifth on.
   Never before the third workout, in one, or over any other pop-up; once a version, four months apart. IT IS APPLE'S OWN BOX: one of ours, or a
   question first that sends only the pleased on, is against its rules. TestFlight never shows it; `popup-check.sh` does, on a simulated
-  iPhone. Rate Solva in Settings opens the App Store's page for writing one.
+  iPhone. RATE US, a lit star at the top right of Settings (`lfRateTop`), opens
+  the App Store's page for writing one. Picked off five, on request, where it was Rate Solva behind More.
   EVERYTHING IS FELT, on request: every press gives one tap (firmer on a page's white button, `LF_FIRM`) and every slide a run of fine ones, asked
   for in one place and never control by control. `buzz(5)` or less is `notch` on the iPhone, its own soft wheel tick, so a slide is not a rattle of presses.
   A POP-UP'S LIGHT KEEPS DRIFTING, on request, one of three ways round (`lf-dr0` to `2`), and the page's own light leans to your finger (`lfFin`
