@@ -18,8 +18,9 @@ final class LiveCheck: XCTestCase {
         XCUIDevice.shared.perform(lock); sleep(3); shot(n + "-dim"); XCUIDevice.shared.perform(lock); sleep(3)
         for t in ["Allow", "Always Allow"] { let a = phone.buttons[t].firstMatch; if a.exists && a.isHittable { shot(n + "-asks"); a.tap(); sleep(2) } }
         shot(n + "-lock")
-        XCUIDevice.shared.press(.home); sleep(3); shot(n + "-home")
-        if n == "one" { let i = phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)); i.press(forDuration: 1.4); sleep(1); shot(n + "-island"); XCUIDevice.shared.press(.home); sleep(1) }
+        // off the Lock Screen it comes back to the app: once more for the Home Screen, where the Dynamic Island has it
+        XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(3); shot(n + "-home")
+        phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).press(forDuration: 1.4); sleep(1); shot(n + "-island"); XCUIDevice.shared.press(.home); sleep(1)
     }
     func testCard() {
         app.launch(); sleep(6); shot("0-open")
