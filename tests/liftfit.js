@@ -583,6 +583,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const n1 = (await all()).length; await rt('lfSaveAct(); lfSaveAct();'); await p.waitForTimeout(700); ok('and the same thing is never sent twice', (await all()).length === n1);
     await tick('bench', 1, 85, 6); const d = await last(); ok('A RECORD IS ITS OWN BAR, by the app\u2019s own judging', d.sets.join() === '1,2,0,0' && d.at === 2 && d.now === '85 kg \u00d7 6', d);
     ok('AND EVERY LINE IS AS TALL AS ITS SET IS HEAVY: the record the tallest, the lighter one under it, and those to come where the record is', a.hs.join() === '100,100,100,100' && d.hs.join() === '76,100,100,100', [a.hs, d.hs]);
+    await rt("lfSknSet('pink');"); await p.waitForTimeout(1900); const pk = await last(); ok('ANOTHER APP COLOUR PICKED IN THE MIDDLE OF A WORKOUT reaches the card, its background and all', pk.look === 'pink' && pk.k === 'set' && pk.sets.join() === d.sets.join(), pk); await rt("lfSknSet('teal');"); await p.waitForTimeout(1900);
     await p.click('#lfRestBtn'); await p.waitForTimeout(700); const e1 = await last(); ok('ending the rest ends it there too', e1.re === 0, e1);
     await tick('bench', 2, 80, 6); await tick('bench', 3, 80, 6); await p.waitForTimeout(600); const f = await last(); ok('an exercise finished hands the card to the next', f.name === nm[1] && f.sets.join() === '0,0,0,0' && f.at === 0 && f.done === 4, f);
     /* locked at once: what was waiting goes as the page is hidden */
