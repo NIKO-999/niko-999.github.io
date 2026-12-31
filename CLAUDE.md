@@ -529,6 +529,13 @@ Single-file apps that share a design system:
   flat one has a dimmer room there (`bdEnv(r, q)`), or it gives the wide light back and lands pale. The still is
   shown only where 3D fails, and whatever fails, it must LAND: an iPhone has no Escape. A Hidden one is black until it lands. Under Reduce Motion it stands
   still, and its words must not wait on an animation: the page stops them all.
+  BOTH APPS START UP APPLE'S NEW WAY, on request ("Yes update it"): from April 2027 Apple takes nothing made with anything older than
+  Xcode 27, and an app started the old way does not open there at all. `ios-wrapper/native/scene.rb` does it to the project after
+  `cap add ios`, for Solva and Solva Food alike (`ready_for_xcode_27`). It also takes out the two questions Capacitor stops the page to ask
+  before anything of ours is read: one was sometimes never answered and the app stayed black. It stops the build if Capacitor asks them
+  another way, so an update of Capacitor is looked at there first. Notifications are booked on a line of their own (`Self.notes`) for the
+  same reason: nothing slow may hold the app as it opens. `opens-check.yml` opens both on simulated iPhones, `popup-check.yml` brings up
+  Apple's own boxes. TestFlight builds use today's tools until the `newest` box is ticked, since GitHub has few of the newer Macs.
   NO BIG BADGE STANDS AT THE TOP OF BADGES, on request: the rarest one won was there whatever was equipped, and a badge taken off a profile looked stuck. The page opens on its
   name, then Equipped.
   THE GLOW BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at
