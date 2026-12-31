@@ -1,7 +1,7 @@
 """ten seconds, quiet under a voice: one low note, sand each time it moves, a small landing for 80, a bigger one for 82.5, a tap, and the icon"""
 import sys,os,json; src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','food','tones.py')).read().replace('T=47.8','T=13.0'); exec(src)
 import soundfile as sf; from scipy.signal import resample_poly
-k=json.load(open('k.json')); END=10.7; BIG=k['icon'][1]-.02; U=k['up80'][1]-.10; V=k['to82'][1]-.06; TK=k['tick']; G0,G1=k['gone']
+k=json.load(open('k.json')); END=k['end']; BIG=k['icon'][1]-.02; U=k['up80'][1]-.10; V=k['to82'][1]-.06; TK=k['tick']; G0,G1=k['gone']
 mix=np.zeros((2,N)); snd=np.zeros((2,N)); far=np.zeros((2,N)); st=lambda x,p:np.stack([x*np.sqrt(1-p),x*np.sqrt(p)])
 def add(x,d=1.,w=0.): global mix,snd; mix+=x*d; snd+=x*w
 for m,l,b in ((26,.62,5),(38,.46,8),(45,.22,14)): add(pad(m,-1.6,BIG-.4,l,m,1.5,.5,b,.0018)*(.55+.45*ss(3.,7.5,t)),1,.2)
@@ -19,7 +19,13 @@ for at,m,l,p in ((U+.02,74,.030,.4),(V+.02,78,.040,.6),(V+.12,85,.022,.4),(TK+.0
 for m,l,d in ((38,.40,0),(50,.26,.02),(54,.18,.04),(57,.18,.08),(62,.10,.14),(66,.07,.24)): add(pad(m,BIG-.05+d,BIG+.9,l,m+31,.22+d,1.2,7,.0045),2.0,2.0)
 A,B=hall(2.4,180,7000,1),hall(2.4,180,7000,2); C,D=hall(3.6,45,2600,3,.03),hall(3.6,45,2600,4,.03); mix+=np.stack([wet(snd[0],A),wet(snd[1],B)])*.5+np.stack([wet(far[0],C),wet(far[1],D)])*.75
 y=np.stack([flt(c,'high',28) for c in mix]); y/=np.percentile(np.abs(y),99.95); 
-v,sr=sf.read('v.wav'); v=resample_poly(v,2,1); vv=np.zeros(N); vv[:len(v)]=v[:N]; vv=flt(vv,'high',70); vv=vv+.22*flt(vv,'band',(110,230))+.20*flt(vv,'band',(2600,5200)); vv/=np.abs(vv).max()
+v,sr=sf.read('v.wav')
+# the voice maker leaves a faint steady tone behind it: find it in the gaps, take it out, and let the gaps be quiet
+from scipy.signal import iirnotch,filtfilt
+ev=np.sqrt(np.convolve(v**2,np.ones(1200)/1200,'same')); qt=v[(ev<np.percentile(ev[ev>1e-5],12))&(ev>1e-5)]; F=np.abs(np.fft.rfft(qt*np.hanning(len(qt)))); fr=np.fft.rfftfreq(len(qt),1/sr); band=(fr>600)&(fr<2000); tone=float(fr[band][F[band].argmax()]); print('tone at %.0f Hz, %.0f dB over what is round it'%(tone,20*np.log10(F[band].max()/np.median(F[band]))))
+for h in (1,2,3): v=filtfilt(*iirnotch(tone*h,45,sr),v)
+ev=np.sqrt(np.convolve(v**2,np.ones(720)/720,'same')); g=np.clip((ev/ev.max()/.045)**1.2,.05,1); g=np.convolve(g,np.hanning(1201)/np.hanning(1201).sum(),'same'); v=v*g
+v=resample_poly(v,2,1); vv=np.zeros(N); vv[:len(v)]=v[:N]; vv=flt(vv,'high',70); vv=vv+.22*flt(vv,'band',(110,230))+.20*flt(vv,'band',(2600,5200)); vv/=np.abs(vv).max()
 e=np.sqrt(flt(vv**2,'low',9,1).clip(1e-9)); g=np.where(e>.16,(.16/np.maximum(e,1e-6))**.42,1); vv=np.tanh(vv*g*1.5)*.86
 on=np.clip(np.sqrt(flt(vv**2,'low',3.,1).clip(0))/.12,0,1); duck=1-.62*on; room=np.stack([wet(vv,hall(.7,300,5000,8,.012)),wet(vv,hall(.7,300,5000,9,.012))])*.055
 out=y*.56*duck+np.stack([vv,vv])*.74+room; out*=(1-ss(END-.45,END-.02,t)); out=out[:,:int(END*SR)]; pk=np.abs(out).max(); out=np.tanh(out*1.02); sf.write('mix.wav',out.T/np.abs(out).max()*.86,SR); print('peak',round(float(pk),2),[round(float(20*np.log10(np.sqrt((out[:,int(i*SR):int((i+.5)*SR)]**2).mean())+1e-6))) for i in np.arange(0,10.5,.5)])
