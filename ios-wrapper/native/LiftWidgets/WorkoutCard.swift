@@ -34,10 +34,8 @@ struct WorkoutCard: View {
     var live: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(s.name ?? "Workout").font(.system(size: 21, weight: .semibold)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.7)
-                    if !s.next.isEmpty { Text("Next: " + s.next).font(.system(size: 14)).foregroundColor(.white.opacity(0.55)).lineLimit(1) }
-                }
+                // two lines before it is made smaller: there is no next exercise under it, on request, since everybody trains in their own order
+                Text(s.name ?? "Workout").font(.system(size: 21, weight: .semibold)).tracking(-0.4).lineLimit(2).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 3) {
                     CardClock(s: s, stale: stale).font(.system(size: 23, weight: .semibold)).frame(width: 96, alignment: .trailing)
@@ -210,7 +208,7 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(card.over ? (s.k == "cut" ? "Cut short." : "Finished.") : (s.name ?? "Workout")).font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(card.over ? (s.name ?? "") : (s.next.isEmpty ? " " : "Next: " + s.next)).font(.system(size: 13)).foregroundColor(.white.opacity(0.6)).lineLimit(1)
+                        if card.over { Text(s.name ?? "").font(.system(size: 13)).foregroundColor(.white.opacity(0.6)).lineLimit(1) }
                     }.padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {

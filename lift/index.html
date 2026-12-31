@@ -5499,19 +5499,17 @@ function lfWatchMsg(m) {
   }, 80);
 }
 function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); lfLiveSoon(); }
-/* ── THE WORKOUT ON THE LOCK SCREEN, on request, off a recording of another app's: one card from the first set to the last, in place of the rest timer alone. The exercise with a bar a set (a lighter tint of the app colour, a record the bright one that glows), the rest or the time you have been going, and at the end "Finished." or "Cut short." with the logo in sand, in your colour or in red and blowing away. Worded here, drawn by ios-wrapper/native/LiftWidgets/WorkoutCard.swift, sent nowhere.
+/* ── THE WORKOUT ON THE LOCK SCREEN, on request, off a recording of another app's: one card from the first set to the last, in place of the rest timer alone. The exercise, with no next one named, on request, since everybody trains in their own order; a bar a set (a lighter tint of the app colour, a record the bright one that glows), the rest or the time you have been going, and at the end "Finished." or "Cut short." with the logo in sand, in your colour or in red and blowing away. Worded here, drawn by ios-wrapper/native/LiftWidgets/WorkoutCard.swift, sent nowhere.
    It goes a moment after the last change and only when it says something new. The phone may be locked within a second of a tick, and a page that is hidden is stopped, so what is waiting goes at once then. */
 var lfLiveT = 0, lfLiveSig = '', lfLiveFin = null;
 function lfLiveNow() {
   if (!act) return lfLiveFin || { k: '' };
   if (!act.x.length) return { k: '' };
-  var c = lfSetNow(), e = c ? c.e : act.x[act.x.length - 1], nx = c && lfInOrd().filter(function (q) { return q !== e && q.sets.some(function (z) { return !z.ok; }); })[0];
-  /* in a superset the partner is what is next; past the last set, nothing */
-  if (c && e.ss) nx = lfSsGroup(e).filter(function (q) { return q !== e && q.sets.some(function (z) { return !z.ok; }); })[0] || nx;
+  var c = lfSetNow(), e = c ? c.e : act.x[act.x.length - 1];
   var rs = act.rest && act.restEx && c ? act.rest : 0, re = rs ? rs + lfRestOf(act.restEx).lo * 1000 : 0, n = 0, of = 0;
   act.x.forEach(function (q) { q.sets.forEach(function (z) { of++; if (z.ok) n++; }); });
   var r = !c || !(c.r > 0) ? '' : lfHold(e) ? c.r + ' s' : c.r, bw = !(c && c.w > 0);
-  return { k: 'set', began: act.s, name: e.n, next: nx ? nx.n : '', sets: e.sets.map(function (z) { return !z.ok ? 0 : z.pr ? 2 : 1; }), at: c ? c.i : null,
+  return { k: 'set', began: act.s, name: e.n, sets: e.sets.map(function (z) { return !z.ok ? 0 : z.pr ? 2 : 1; }), at: c ? c.i : null,
     now: !c ? '' : r === '' ? (bw ? 'Next set' : fmtWS(c.w) + ' ' + S.unit) : bw ? r + (lfHold(e) ? '' : r === 1 ? ' rep' : ' reps') : fmtWS(c.w) + ' ' + S.unit + ' \u00d7 ' + r,
     rs: rs, re: re > Date.now() ? re : 0, done: n, of: of };
 }

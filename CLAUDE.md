@@ -275,7 +275,7 @@ Single-file apps that share a design system:
   THE WORKOUT IS ON THE LOCK SCREEN FROM THE FIRST SET TO THE LAST, on request, off a recording of another
   app's card ("copy the exact widgets ... make that our accent color and obviously our logo, and use the sand
   particles"), where it was the rest timer alone (`lfLiveNow`, `live` on the plugin, `WorkoutCard.swift`). The
-  exercise and the next one, the rest or the time so far, and a bar a set: a lighter tint of the app colour for one
+  exercise (no next one, on request: "we have no way to indicate or structure that"), the rest or the time so far, and a bar a set: a lighter tint of the app colour for one
   done, and a record the bright one, wide and glowing. At the end "Finished." with the logo in sand in the app
   colour, or "Cut short." (more than a quarter of the sets left) with it in red and blowing away, left up an hour.
   The grains are pictures with no colour in them (`tools/widget-sand/bake.py`), since iOS draws that card as a still,
