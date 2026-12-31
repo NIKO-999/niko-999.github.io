@@ -86,7 +86,7 @@ struct CardClock: View {
     }
 }
 
-/// A BAR A SET: a lighter tint of the app's colour for one that is done, and a record is the bright one, wide, lit and glowing, on request.
+/// A BAR A SET: the app's colour at its fullest for one that is done ("brighter saturation", on request, where it was a paler tint going dark at the foot), and a record is the brightest, wide, lit from the top and glowing, on request.
 /// The set you are on is the long dark one. Many sets make the bars thinner, never the words.
 struct SetBars: View {
     let sets: [Int]
@@ -113,13 +113,13 @@ struct SetBars: View {
         .frame(height: h)
     }
 
-    var done: LinearGradient { LinearGradient(colors: [look.ring.mixed(look.label, 0.42), look.ring.mixed(look.label, 0.30).shaded(0.66)], startPoint: .top, endPoint: .bottom) }
+    var done: LinearGradient { LinearGradient(colors: [look.ring.vivid(1.18, 1.12).mixed(look.label, 0.12), look.ring.vivid(1.22, 0.98)], startPoint: .top, endPoint: .bottom) }
 
     var record: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 13, style: .continuous).fill(look.ring).blur(radius: 9).opacity(0.85)
+            RoundedRectangle(cornerRadius: 13, style: .continuous).fill(look.ring.vivid(1.15, 1.1)).blur(radius: 9).opacity(0.95)
             RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(LinearGradient(colors: [look.white, look.label, look.ring], startPoint: UnitPoint(x: 0.75, y: -0.1), endPoint: UnitPoint(x: 0.35, y: 1)))
+                .fill(LinearGradient(stops: [.init(color: look.white, location: 0), .init(color: look.label, location: 0.34), .init(color: look.ring.vivid(1.15, 1.1), location: 1)], startPoint: UnitPoint(x: 0.75, y: -0.1), endPoint: UnitPoint(x: 0.35, y: 1)))
                 .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(LinearGradient(colors: [.white, .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 0.8))
             VStack(spacing: 1) {
                 Image(systemName: "star.fill").font(.system(size: 13))
@@ -212,14 +212,18 @@ struct SolvaMark: Shape {
 }
 
 extension Color {
-    /// this colour with some of another in it, or some of black
+    /// this colour with some of another in it
     func mixed(_ o: Color, _ t: Double) -> Color {
         var a = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0)), b = a
         UIColor(self).getRed(&a.0, green: &a.1, blue: &a.2, alpha: &a.3); UIColor(o).getRed(&b.0, green: &b.1, blue: &b.2, alpha: &b.3)
         let m = { (x: CGFloat, y: CGFloat) in Double(x) + (Double(y) - Double(x)) * t }
         return Color(red: m(a.0, b.0), green: m(a.1, b.1), blue: m(a.2, b.2))
     }
-    func shaded(_ k: Double) -> Color { Color.black.mixed(self, k) }
+    /// the same hue, fuller and brighter
+    func vivid(_ s: CGFloat, _ v: CGFloat) -> Color {
+        var h = CGFloat(0), a = CGFloat(0), b = CGFloat(0), o = CGFloat(0); UIColor(self).getHue(&h, saturation: &a, brightness: &b, alpha: &o)
+        return Color(UIColor(hue: h, saturation: min(1, a * s), brightness: min(1, b * v), alpha: 1))
+    }
 }
 
 @available(iOS 16.1, *)
