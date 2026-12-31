@@ -24,7 +24,7 @@ import WatchConnectivity
 #endif
 
 /// Two jobs. setSnapshot writes the little JSON the widgets read into the App Group and asks them to
-/// redraw. startRest / endRest run the rest between sets as a Live Activity on the Lock Screen.
+/// redraw. startRest / endRest hold the rest for the Rest widget, the Watch and its alert. live is the workout as a Live Activity on the Lock Screen.
 /// Nothing here reads a set, a weight or a note: the page decides what goes, and it sends counts and names.
 @objc(LiftWidgetsPlugin)
 public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIDocumentPickerDelegate, WCSessionDelegate {
@@ -34,6 +34,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "setSnapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startRest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "endRest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "live", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "idleSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "idleClear", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "remindSet", returnType: CAPPluginReturnPromise),
@@ -437,10 +438,6 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         #if canImport(WidgetKit)
         if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
         #endif
-        // a rest timer already on the Lock Screen is only drawn again when it is updated, so a change of icon or theme is handed to it too
-        #if canImport(ActivityKit)
-        if #available(iOS 16.2, *) { Task { for a in Activity<LiftRestAttributes>.activities { await a.update(a.content) } } }
-        #endif
         call.resolve()
     }
 
@@ -458,28 +455,11 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     @objc func startRest(_ call: CAPPluginCall) {
         saveRest(call.getDouble("end") ?? 0, call.getString("next") ?? "", call.getString("accent") ?? "#e1d4c2")
         bookRestNote(call.getDouble("end") ?? 0, call.getString("note") ?? "")
-        #if canImport(ActivityKit)
-        if #available(iOS 16.2, *) {
-            let ms = call.getDouble("end") ?? 0
-            let end = Date(timeIntervalSince1970: ms / 1000)
-            let next = call.getString("next") ?? ""
-            let accent = call.getString("accent") ?? "#a3e635"
-            let startMs = call.getDouble("start") ?? 0
-            let start = startMs > 0 && startMs < ms ? Date(timeIntervalSince1970: startMs / 1000) : Date()
-            toWatch("next", next); toWatch("restStart", start.timeIntervalSince1970 * 1000); toWatch("restEnd", ms)
-            Task {
-                for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
-                guard ActivityAuthorizationInfo().areActivitiesEnabled, end > Date() else { call.resolve(); return }
-                let state = LiftRestAttributes.ContentState(end: end, next: next, start: start)
-                do {
-                    _ = try Activity.request(attributes: LiftRestAttributes(title: "Rest", accent: accent),
-                                             content: .init(state: state, staleDate: end), pushType: nil)
-                } catch { }
-                call.resolve()
-            }
-            return
+        let ms = call.getDouble("end") ?? 0, startMs = call.getDouble("start") ?? 0
+        if ms > Date().timeIntervalSince1970 * 1000 {
+            toWatch("next", call.getString("next") ?? "")
+            toWatch("restStart", startMs > 0 && startMs < ms ? startMs : Date().timeIntervalSince1970 * 1000); toWatch("restEnd", ms)
         }
-        #endif
         call.resolve()
     }
 
@@ -565,10 +545,40 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         saveRest(0, "", "")
         toWatch("restEnd", 0.0)
         cancelRestNote()
+        call.resolve()
+    }
+
+    // ── THE WORKOUT ON THE LOCK SCREEN (native/LiftWidgets/WorkoutCard.swift draws it). One card from the first set to the last: the page hands over what it says, all of it worded, and this puts it up, changes it, or leaves how it went there for an hour.
+    // Done one after another: two at once could put up two cards, or bring back one that had just been taken away.
+    private var liveLast: Task<Void, Never>?
+    @objc func live(_ call: CAPPluginCall) {
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
-            Task {
-                for a in Activity<LiftRestAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+            let k = call.getString("k") ?? "", began = Date(timeIntervalSince1970: (call.getDouble("began") ?? 0) / 1000)
+            let rs = call.getDouble("rs") ?? 0, re = call.getDouble("re") ?? 0, rest = re > rs && rs > 0 && re > Date().timeIntervalSince1970 * 1000
+            var s = LiftRestAttributes.ContentState(end: rest ? Date(timeIntervalSince1970: re / 1000) : began, next: call.getString("next") ?? "", start: rest ? Date(timeIntervalSince1970: rs / 1000) : began)
+            s.began = began; s.k = k; s.look = call.getString("look"); s.name = call.getString("name")
+            s.sets = (call.getArray("sets") ?? []).compactMap { ($0 as? NSNumber)?.intValue }; s.at = call.getInt("at"); s.now = call.getString("now")
+            s.time = call.getString("time"); s.sum = call.getString("sum"); s.prs = call.getInt("prs"); s.done = call.getInt("done"); s.of = call.getInt("of")
+            let content = ActivityContent(state: s, staleDate: rest ? s.end : nil), before = liveLast
+            liveLast = Task {
+                await before?.value
+                // one that is over is still in the list for as long as it can be seen
+                let all = Activity<LiftRestAttributes>.activities, up = all.filter { $0.activityState == .active || $0.activityState == .stale }
+                if k == "set" {
+                    if let a = up.first {
+                        await a.update(content)
+                        for b in up.dropFirst() { await b.end(nil, dismissalPolicy: .immediate) }
+                    } else if ActivityAuthorizationInfo().areActivitiesEnabled {
+                        // only an app that is open may put one up; from the Watch with the phone away it waits for the app to be opened
+                        _ = try? Activity.request(attributes: LiftRestAttributes(title: "Workout", accent: ""), content: content, pushType: nil)
+                        for b in all { await b.end(nil, dismissalPolicy: .immediate) }
+                    }
+                } else if k == "fin" || k == "cut" {
+                    for (i, a) in up.enumerated() { await a.end(content, dismissalPolicy: i == 0 ? .after(Date().addingTimeInterval(3600)) : .immediate) }
+                } else {
+                    for a in up { await a.end(nil, dismissalPolicy: .immediate) }
+                }
                 call.resolve()
             }
             return

@@ -51,7 +51,10 @@ grp = proj.main_group.new_group(name, name)
 Dir[File.join(dest, '*.swift')].sort.each { |f| ext.add_file_references([grp.new_reference(File.basename(f))]) }
 grp.new_reference('Info.plist')
 grp.new_reference("#{name}.entitlements")
-Dir[File.join(dest, '*.ttf')].sort.push(File.join(dest, 'Lexend-OFL.txt')).each { |f| ext.resources_build_phase.add_file_reference(grp.new_reference(File.basename(f)), true) }
+# the sand of the Lock Screen card (tools/widget-sand/bake.py)
+sand = Dir[File.join(dest, 'sand-*.png')].sort
+abort 'the card has no sand: python3 tools/widget-sand/bake.py' unless sand.length == 5
+sand.push(*Dir[File.join(dest, '*.ttf')].sort, File.join(dest, 'Lexend-OFL.txt')).each { |f| ext.resources_build_phase.add_file_reference(grp.new_reference(File.basename(f)), true) }
 
 ext.build_configurations.each do |c|
   s = c.build_settings

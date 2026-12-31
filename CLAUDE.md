@@ -272,6 +272,14 @@ Single-file apps that share a design system:
   ring and row to friends, and nothing in the app. An old wheel colour moves to
   the nearest of the first seven once (`lfSknNear`). Solvas hides them all, is moved by
   none of them, and has its own icon. All are drawn by `tools/make-icons.js colours`.
+  THE WORKOUT IS ON THE LOCK SCREEN FROM THE FIRST SET TO THE LAST, on request, off a recording of another
+  app's card ("copy the exact widgets ... make that our accent color and obviously our logo, and use the sand
+  particles"), where it was the rest timer alone (`lfLiveNow`, `live` on the plugin, `WorkoutCard.swift`). The
+  exercise and the next one, the rest or the time so far, and a bar a set: a lighter tint of the app colour for one
+  done, and a record the bright one, wide and glowing. At the end "Finished." with the logo in sand in the app
+  colour, or "Cut short." (more than a quarter of the sets left) with it in red and blowing away, left up an hour.
+  The grains are pictures with no colour in them (`tools/widget-sand/bake.py`), since iOS draws that card as a still,
+  and never larger than the card or it draws nothing. Seen on a real Lock Screen by `popup-check.yml` with `what=live`.
   THE NAME IS DRAWN ONE WAY, on request ("that's the font standard that I want for our
   app"): Solva, one capital, Inter at 650 and tight, a soft light in the app's colour behind
   it, sliding out from behind the icon in one piece where it has an entrance, as the site's

@@ -5444,16 +5444,26 @@ function lfAwakeSync() {
     }
   } catch (e) {}
 }
+/* THE SET YOU ARE ON, and what it would log: what is typed in it, else the set before it, else the coach's figures. The Watch and the Lock Screen both ask here, so they cannot say two things. */
+/* every exercise once in the order of the page, and any the page has not drawn yet */
+function lfInOrd() { var a = (lfOrd || []).filter(function (q) { return act.x.indexOf(q) >= 0; }); return a.concat(act.x.filter(function (q) { return a.indexOf(q) < 0; })); }
+function lfSetNow() {
+  var cur = null, lv = lfLive()[0];
+  (lv ? lfSsGroup(lv) : []).concat(lfInOrd()).forEach(function (e) { if (cur) return; for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].ok) { cur = { e: e, i: i }; return; } });
+  if (!cur) return null;
+  var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s = cur.e.sets[cur.i], b = cur.i ? cur.e.sets[cur.i - 1] : null;
+  cur.w = s.w !== '' && s.w != null ? +s.w : b && b.ok ? +b.w : g ? +g.w : 0;
+  cur.r = s.r !== '' && s.r != null ? +s.r : b && b.ok ? +b.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
+  return cur;
+}
 /* THE WATCH sees the set you are on: which exercise, which set, and the weight and reps it would log. It is sent a moment after the last change, and only when it is different. */
 function lfWatchAct() {
   if (!LF_WGT || !LF_WGT.watchAct) return;
   var o = null;
   if (act) {
-    var cur = null;
-    var lvW = lfLive()[0]; (lvW ? lfSsGroup(lvW) : []).concat(lfOrd || act.x).forEach(function (e) { if (cur) return; for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].ok) { cur = { e: e, i: i }; return; } });
+    var cur = lfSetNow();
     if (cur) {
-      var ag = lfAim(cur.e), g = ag.sets[cur.i] || ag.sets[ag.sets.length - 1], s0 = cur.e.sets[cur.i], prevS = cur.i ? cur.e.sets[cur.i - 1] : null;
-      var w = s0.w !== '' && s0.w != null ? +s0.w : prevS && prevS.ok ? +prevS.w : g ? +g.w : 0, r = s0.r !== '' && s0.r != null ? +s0.r : prevS && prevS.ok ? +prevS.r : g ? +g.r : (cur.e.tg ? cur.e.tg[1] : 8);
+      var w = cur.w, r = cur.r;
       /* the same set last time, as the row on the screen has it */
       var lwS = (lastFor(cur.e.id) || [])[cur.i], lw = lwS && lwS.r > 0 ? fmtWS(lwS.w) + ' \u00d7 ' + lwS.r : '';
       o = { n: act.n, ex: cur.e.n, id: cur.e.id, i: cur.i, of: cur.e.sets.length, ok: cur.e.sets.map(function (z) { return z.ok ? 1 : 0; }), last: lw, w: toDisp(w), r: r, h: lfHold(cur.e) ? 1 : 0, mx: lfMx(cur.e), u: S.unit, st: S.unit === 'lb' ? 5 : 2.5, bw: !!(exById(cur.e.id) && exById(cur.e.id).t === 'bw') };
@@ -5488,7 +5498,41 @@ function lfWatchMsg(m) {
     var k = $('.lf-chk', row); if (k && row.className.indexOf('is-done') < 0) k.click();
   }, 80);
 }
-function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); }
+function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); lfLiveSoon(); }
+/* ── THE WORKOUT ON THE LOCK SCREEN, on request, off a recording of another app's: one card from the first set to the last, in place of the rest timer alone. The exercise with a bar a set (a lighter tint of the app colour, a record the bright one that glows), the rest or the time you have been going, and at the end "Finished." or "Cut short." with the logo in sand, in your colour or in red and blowing away. Worded here, drawn by ios-wrapper/native/LiftWidgets/WorkoutCard.swift, sent nowhere.
+   It goes a moment after the last change and only when it says something new. The phone may be locked within a second of a tick, and a page that is hidden is stopped, so what is waiting goes at once then. */
+var lfLiveT = 0, lfLiveSig = '', lfLiveFin = null;
+function lfLiveNow() {
+  if (!act) return lfLiveFin || { k: '' };
+  if (!act.x.length) return { k: '' };
+  var c = lfSetNow(), e = c ? c.e : act.x[act.x.length - 1], nx = c && lfInOrd().filter(function (q) { return q !== e && q.sets.some(function (z) { return !z.ok; }); })[0];
+  /* in a superset the partner is what is next; past the last set, nothing */
+  if (c && e.ss) nx = lfSsGroup(e).filter(function (q) { return q !== e && q.sets.some(function (z) { return !z.ok; }); })[0] || nx;
+  var rs = act.rest && act.restEx && c ? act.rest : 0, re = rs ? rs + lfRestOf(act.restEx).lo * 1000 : 0, n = 0, of = 0;
+  act.x.forEach(function (q) { q.sets.forEach(function (z) { of++; if (z.ok) n++; }); });
+  var r = !c || !(c.r > 0) ? '' : lfHold(e) ? c.r + ' s' : c.r, bw = !(c && c.w > 0);
+  return { k: 'set', began: act.s, name: e.n, next: nx ? nx.n : '', sets: e.sets.map(function (z) { return !z.ok ? 0 : z.pr ? 2 : 1; }), at: c ? c.i : null,
+    now: !c ? '' : r === '' ? (bw ? 'Next set' : fmtWS(c.w) + ' ' + S.unit) : bw ? r + (lfHold(e) ? '' : r === 1 ? ' rep' : ' reps') : fmtWS(c.w) + ' ' + S.unit + ' \u00d7 ' + r,
+    rs: rs, re: re > Date.now() ? re : 0, done: n, of: of };
+}
+/* CUT SHORT is a workout with more than a quarter of its sets left: one exercise skipped because the machine was taken is not that */
+function lfLiveEnd(w, prs, n, of) {
+  var v = woVol(w), s = woSets(w); if (!s) return null;
+  return { k: of > 0 && n < of * .75 ? 'cut' : 'fin', began: w.s, name: w.n, time: fmtClock(w.e - w.s), prs: prs.length,
+    sum: s + (s === 1 ? ' set' : ' sets') + ' \u00b7 ' + (v > 0 ? lfN(toDisp(v)) + ' ' + S.unit : lfN(woReps(w)) + ' reps') };
+}
+function lfLiveSend() {
+  clearTimeout(lfLiveT); lfLiveT = 0; if (!LF_WGT || !LF_WGT.live) return;
+  try {
+    if (act) lfLiveFin = null; var o = lfLiveNow(); if (o.k) o.look = lfBali.on ? 'solvas' : lfSknKey(); if (o.at === null) delete o.at;
+    var j = JSON.stringify(o); if (j === lfLiveSig) return; lfLiveSig = j;
+    var p = LF_WGT.live(o); if (p && p.catch) p.catch(function () {});
+  } catch (e) {}
+}
+function lfLiveSoon() { if (LF_WGT && !lfLiveT) lfLiveT = setTimeout(lfLiveSend, 350); }
+/* back in the app: a card that could not be put up while the phone was away, or was swiped off, comes back with the next look at the app */
+document.addEventListener('visibilitychange', function () { if (document.hidden) { if (lfLiveT) lfLiveSend(); } else if (act) { lfLiveSig = ''; lfLiveSoon(); } });
+setTimeout(lfLiveSoon, 1800);
 function lfSaveAct() {
   /* THE LAST TICK IS KEPT ON THE WORKOUT: every set ticked or un-ticked goes through here, so the count of ticked sets changing IS a tick. It is what a forgotten workout is finished at. */
   if (act) { var okn = lfOkCount(); if (okn !== act.on) { act.la = Date.now(); act.on = okn; } }
@@ -9565,6 +9609,8 @@ function lfFinish(endAt, auto) {
   }
   lfHealthSave(w);
   lfXmFresh = lfXmEarnKeys().filter(function (k) { return skBefore.indexOf(k) < 0; });
+  /* finished by itself, hours after the last set, is not news for a Lock Screen */
+  var nOk = 0, nOf = 0; act.x.forEach(function (e) { e.sets.forEach(function (z) { nOf++; if (z.ok) nOk++; }); }); lfLiveFin = auto ? null : lfLiveEnd(w, prs, nOk, nOf);
   act = null; lfLockStop(); lfSaveAct();
   clearInterval(tick);
   if (sessSheet) sessSheet.close(true); sessSheet = null;
@@ -16145,7 +16191,7 @@ function lfFoodPill(c) {
 }
 var LF_APP_LIVE = true, LF_APP_URL = 'https://apps.apple.com/app/id6833453418';
 var LF_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-/* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. ── */
+/* ── THE WIDGETS: today, the week ring, the streak and the latest badge on the Home Screen and Lock Screen, and the rest as a Live Activity. Only the iPhone app has a way to hand them anything, so on the website all of this is a no-op. What goes is one small snapshot of counts and names: how many sessions this week, which day's routine is up, the streak and the name of the last badge. Never a set, a weight or a note. The one thing that does show a weight is the card of the workout you are in (`lfLiveNow`), on request, and it is drawn on this phone. ── */
 /* THE PLUGIN HAS TO BE ASKED FOR. Capacitor puts a plugin under Capacitor.Plugins only once something calls registerPlugin for it, and this page is not built with a bundler, so nothing ever did: on a real iPhone LF_WGT was null, and every native thing (the widgets' data, the rest timer, haptics, Health, the Watch, reading a routine from a photo or PDF, a story into Instagram) quietly did nothing while the page looked fine. registerPlugin is what makes it exist. The tests' stand-in is found first, under Plugins. */
 function lfPlugin() {
   var C = window.Capacitor; if (!LF_NATIVE || !C) return null;
@@ -16680,7 +16726,7 @@ function lfWidgetSnap() {
 }
 function lfWidgetPush() {
   if (!LF_WGT) return;
-  try { var j = JSON.stringify(lfWidgetSnap()); if (j === lfWgLast) return; lfWgLast = j; LF_WGT.setSnapshot({ json: j }); } catch (e) {}
+  try { var j = JSON.stringify(lfWidgetSnap()); if (j === lfWgLast) return; lfWgLast = j; LF_WGT.setSnapshot({ json: j }); if (act) lfLiveSoon(); } catch (e) {}
 }
 function lfWidgetSoon() { if (!LF_WGT) return; clearTimeout(lfWgT); lfWgT = setTimeout(lfWidgetPush, 900); }
 function lfWidgetRestStart(end, nx) {
@@ -19682,7 +19728,7 @@ function lfLockWav() {
 }
 function lfLockStart() {
   lfAudioWake();
-  /* in the iPhone app the rest is a Live Activity, which draws its own countdown on the Lock Screen; the silent-sound trick below is only for the website */
+  /* in the iPhone app the whole workout is a Live Activity (`lfLiveNow`), and this hands the rest to its widget, the Watch and its alert; the silent-sound trick below is only for the website */
   if (LF_WGT && act && act.rest && act.restEx) { var wrs = lfRestOf(act.restEx); lfWidgetRestStart(act.rest + wrs.lo * 1000, ''); return; }
   if (!S.rl || !act || !act.rest || !('mediaSession' in navigator)) return;
   try {

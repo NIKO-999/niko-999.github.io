@@ -3,9 +3,13 @@ name: Solva's two Apple boxes come up
 # Continue with Apple and Turn on both end in a box that is Apple's own, which nothing off a Mac can show. This puts the real app on a simulated iPhone, presses both, and takes pictures. No signing, no upload to Apple.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: 'popups, or live for the workout card on the Lock Screen'
+        default: popups
   push:
     branches-ignore: [main]
-    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', '.github/workflows/popup-check.yml', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/**']
+    paths: ['ios-wrapper/native/PopUps/**', 'ios-wrapper/native/popup-check.*', 'ios-wrapper/capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/**']
 
 permissions:
   contents: read
@@ -16,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15]
+        os: ${{ fromJSON(inputs.what == 'live' && '["macos-latest"]' || '["macos-latest", "macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -25,7 +29,7 @@ jobs:
         with:
           node-version: 20
       - name: Press both, on a simulated iPhone
-        run: bash ios-wrapper/native/popup-check.sh "$RUNNER_TEMP/shots"
+        run: bash ios-wrapper/native/${{ inputs.what == 'live' && 'live-check' || 'popup-check' }}.sh "$RUNNER_TEMP/shots"
       # small copies in the log, for reading them where the artifact's own host cannot be reached
       - name: The pictures, in the log
         if: always()
