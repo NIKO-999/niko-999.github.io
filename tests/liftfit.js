@@ -583,6 +583,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const n1 = (await all()).length; await rt('lfSaveAct(); lfSaveAct();'); await p.waitForTimeout(700); ok('and the same thing is never sent twice', (await all()).length === n1);
     await tick('bench', 1, 85, 6); const d = await last(); ok('A RECORD IS ITS OWN BAR, by the app\u2019s own judging', d.sets.join() === '1,2,0,0' && d.at === 2 && d.now === '85 kg \u00d7 6', d);
     ok('AND EVERY LINE IS AS TALL AS ITS SET IS HEAVY: the record the tallest, the lighter one under it, and those to come where the record is', a.hs.join() === '100,100,100,100' && d.hs.join() === '76,100,100,100', [a.hs, d.hs]);
+    await rt("lfSknSet('pink');"); await p.waitForTimeout(1900); const pk = await last(); ok('ANOTHER APP COLOUR PICKED IN THE MIDDLE OF A WORKOUT reaches the card, its background and all', pk.look === 'pink' && pk.k === 'set' && pk.sets.join() === d.sets.join(), pk); await rt("lfSknSet('teal');"); await p.waitForTimeout(1900);
     await p.click('#lfRestBtn'); await p.waitForTimeout(700); const e1 = await last(); ok('ending the rest ends it there too', e1.re === 0, e1);
     await tick('bench', 2, 80, 6); await tick('bench', 3, 80, 6); await p.waitForTimeout(600); const f = await last(); ok('an exercise finished hands the card to the next', f.name === nm[1] && f.sets.join() === '0,0,0,0' && f.at === 0 && f.done === 4, f);
     /* locked at once: what was waiting goes as the page is hidden */
@@ -607,8 +608,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     /* the iPhone half: every word the page sends is read, and the pictures are there and no larger than the card, or iOS draws nothing */
     const rd = (f) => fs.readFileSync(path.join(root, 'ios-wrapper', f), 'utf8'), pl = rd('capacitor-widget-bridge/ios/Sources/LiftWidgetsPlugin/LiftWidgetsPlugin.swift'), card = rd('native/LiftWidgets/WorkoutCard.swift'), body = pl.slice(pl.indexOf('func live('), pl.indexOf('Apple Health: a strength'));
     const want = [...new Set(Object.keys(b).concat(Object.keys(g)))], miss = want.filter((k) => !new RegExp('call\\.get\\w+\\("' + k + '"\\)').test(body)); ok('the iPhone half reads every word it is sent, and is registered', want.length === 15 && !/Next: /.test(card) && !miss.length && /CAPPluginMethod\(name: "live"/.test(pl), { want, miss });
-    const pics = ['sand-done-a', 'sand-done-b', 'sand-cut-a', 'sand-cut-b', 'sand-bed'].map((n) => { const q = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWidgets', n + '@3x.png')); return [q.readUInt32BE(16) / 3, q.readUInt32BE(20) / 3]; });
+    const pics = ['sand-done-a', 'sand-done-b', 'sand-done-s', 'sand-cut-a', 'sand-cut-b', 'sand-cut-s'].map((n) => { const q = fs.readFileSync(path.join(root, 'ios-wrapper/native/LiftWidgets', n + '@3x.png')); return [q.readUInt32BE(16) / 3, q.readUInt32BE(20) / 3]; });
     ok('the sand is there, and none of it is larger than the card', pics.every(([w, h]) => w <= 360 && h === 160) && /\.frame\(height: 160\)/.test(card), pics);
+    ok('the card stands on the same ground as the widgets on the Home Screen, whichever of the four it is', /NightGlow\(look: look\)/.test(card) && /struct NightGlow: View \{\s*var look: Look = Night\.now/.test(rd('native/LiftWidgets/Snapshot.swift')) && !/sand-bed/.test(card));
   }
   /* ── NOTIFICATIONS: one card, once, only where the phone can book them; what it books, and Settings turning each off ── */
   {

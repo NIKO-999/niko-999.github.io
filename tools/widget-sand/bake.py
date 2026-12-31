@@ -9,7 +9,7 @@ see-through layers with no colour in them, and the card tints them in whatever a
 writes into ios-wrapper/native/LiftWidgets, three pixels a point:
   sand-done-a / -b   the whole logo: the coloured grains, and the pale ones that catch the light
   sand-cut-a / -b    the same logo coming apart, for a workout that was cut short
-  sand-bed           the loose, faint grains lying over every card
+  sand-done-s / sand-cut-s   the shadow it stands on: the card is bright at its foot, and the gaps between the grains have to stay dark
 """
 import os, sys
 import numpy as np
@@ -109,16 +109,13 @@ def logo(cut):
         pk = keep & (r.random(xs.size) < np.clip((l - .6) * 1.1, .035, .5) * slope * .8)
         add(hi, nx[pk], ny[pk], rad[pk] * .9, np.clip((.2 + .75 * l[pk] ** 2) * slope[pk] * r.uniform(.6, 1.1, pk.sum()), 0, 1) * (np.exp(-away[pk] * 1.2)))
     J = lambda T: [np.concatenate(t) for t in T]
-    return paint((W, H), J(out)), paint((W, H), J(hi))
-
-
-def bed():
-    """what lies over the whole card: grains so faint they are only felt, thicker toward the light at the top right"""
-    r = np.random.default_rng(5); w, h = 360, 160; n = 5200
-    x, y = r.uniform(0, w, n), r.uniform(0, h, n); z = (x / w) * .8 + (1 - y / h) * .35
-    wave = .5 + .5 * np.sin(x / 31 + np.sin(y / 23) * 1.4 + 1)
-    v = r.uniform(.25, 1, n) ** 2 * np.clip(z, 0, 1) ** 1.6 * (.35 + .65 * wave); keep = v > .05
-    return paint((w, h), [x[keep], y[keep], r.uniform(.3, .75, n)[keep], v[keep] * .6])
+    A = J(out)
+    # only where the grains are still thick: under a loose one it is a smudge
+    thick = nd.gaussian_filter(paint((W, H), [A[0], A[1], A[2] * 1.5, (A[3] > .12) * 1.]).astype(float) / 255, 2.6 * S)
+    under = nd.gaussian_filter(np.clip((thick - .42) * 2.6, 0, 1), .9 * S)
+    # and nothing stops dead at the picture's own left edge
+    edge = np.clip(np.arange(W * S) / (16. * S), 0, 1)[None, :]
+    return (paint((W, H), A) * edge).astype(np.uint8), (paint((W, H), J(hi)) * edge).astype(np.uint8), (np.clip(under * edge, 0, 1) * 255).astype(np.uint8)
 
 
 if __name__ == '__main__':
@@ -126,5 +123,4 @@ if __name__ == '__main__':
     SHAPE.append([BAR, curve([(-92, 6), (-56, -26), (56, -26), (92, 6)])])
     for p in ((59, -6, 150, 42, 20), OUTER, INNER): SHAPE.extend(plates(*p))
     for nm, c in (('done', 0), ('cut', 1)):
-        a, b = logo(c); save('sand-%s-a' % nm, a); save('sand-%s-b' % nm, b)
-    save('sand-bed', bed())
+        for k, im in zip('abs', logo(c)): save('sand-%s-%s' % (nm, k), im)
