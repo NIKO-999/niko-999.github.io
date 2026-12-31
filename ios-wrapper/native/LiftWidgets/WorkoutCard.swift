@@ -25,7 +25,7 @@ struct WorkoutCard: View {
         .padding(.horizontal, 18).padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: 160)
-        .background { CardGlass(look: look, logo: over ? (s.k == "cut" ? "sand-cut" : "sand-done") : nil) }
+        .background { CardGlass(look: look, logo: over ? (s.k == "cut" ? "sand-cut" : "sand-done") : nil, rest: s.resting && !stale ? s.start...s.end : nil) }
         .foregroundColor(.white)
     }
 
@@ -40,7 +40,7 @@ struct WorkoutCard: View {
                 VStack(alignment: .trailing, spacing: 3) {
                     CardClock(s: s, stale: stale).font(.system(size: 23, weight: .semibold)).frame(width: 96, alignment: .trailing)
                     Text(s.resting ? (stale ? "Ready" : "Rest") : "\(s.done ?? 0) of \(s.of ?? 0) sets").font(.system(size: 14, weight: .medium))
-                        .foregroundColor(s.resting ? look.label : .white.opacity(0.55)).lineLimit(1)
+                        .foregroundColor(s.resting ? (stale ? look.label : .white.opacity(0.85)) : .white.opacity(0.55)).lineLimit(1)
                 }
             }
             Spacer(minLength: 0)
@@ -144,10 +144,12 @@ struct SetBars: View {
 struct CardGlass: View {
     let look: Look
     let logo: String?
+    var rest: ClosedRange<Date>? = nil
     var body: some View {
         ZStack(alignment: .trailing) {
             LinearGradient(stops: [.init(color: Color(white: 0.043), location: 0), .init(color: Color(white: 0.07), location: 0.4), .init(color: Color(white: 0.138), location: 0.64),
                                    .init(color: Color(white: 0.07), location: 0.85), .init(color: Color(white: 0.045), location: 1)], startPoint: UnitPoint(x: 0, y: 0.32), endPoint: UnitPoint(x: 1, y: 0.68))
+            if let r = rest { RestLight(range: r, look: look) }
             if logo != nil {
                 RadialGradient(colors: [look.ring.opacity(0.34), look.ring.opacity(0)], center: .center, startRadius: 0, endRadius: 120).frame(width: 260, height: 160)
             }
@@ -162,6 +164,31 @@ struct CardGlass: View {
     }
     func sand(_ n: String, _ w: CGFloat) -> some View {
         Image(uiImage: UIImage(named: n) ?? UIImage()).renderingMode(.template).resizable().frame(width: w, height: 160)
+    }
+}
+
+/// HOME'S OWN LIGHT WHILE YOU REST, on request ("a slight glow like we have on the top of the home screen ... which kind of moves around"):
+/// it hangs from the top in the app's colour, and as the rest runs a deep one draws back to the left while a paler one comes in from the right.
+/// iOS runs no animation of an app's on the Lock Screen. What it does keep moving by itself, with the phone locked, is a bar counting down,
+/// so each light is one of those, tall and blurred until nothing of a bar is left. It goes out when the rest is up.
+struct RestLight: View {
+    let range: ClosedRange<Date>
+    let look: Look
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .top) {
+                Ellipse().fill(look.ring).frame(width: g.size.width + 80, height: 120).blur(radius: 26).opacity(0.32).offset(y: -62)
+                bar(down: true, look.ring, g.size.width + 60).opacity(0.42)
+                bar(down: false, look.label, g.size.width + 60).scaleEffect(x: -1).opacity(0.26)
+            }
+            .frame(width: g.size.width, height: g.size.height, alignment: .top)
+        }
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.28), .init(color: .black.opacity(0.25), location: 0.58), .init(color: .clear, location: 0.88)], startPoint: .top, endPoint: .bottom))
+    }
+    /// the empty part of the bar is grey: tinted over, it is nearly nothing
+    func bar(down: Bool, _ c: Color, _ w: CGFloat) -> some View {
+        ProgressView(timerInterval: range, countsDown: down) { EmptyView() } currentValueLabel: { EmptyView() }
+            .progressViewStyle(.linear).tint(.white).frame(width: w, height: 4).scaleEffect(x: 1, y: 24).colorMultiply(c).blur(radius: 24)
     }
 }
 

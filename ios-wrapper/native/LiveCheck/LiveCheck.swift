@@ -18,6 +18,8 @@ final class LiveCheck: XCTestCase {
         XCUIDevice.shared.perform(lock); sleep(3); shot(n + "-dim"); XCUIDevice.shared.perform(lock); sleep(3)
         for t in ["Allow", "Always Allow"] { let a = phone.buttons[t].firstMatch; if a.exists && a.isHittable { shot(n + "-asks"); a.tap(); sleep(2) } }
         shot(n + "-lock")
+        // the light over a rest has to move with the phone locked and nothing sent to it: one rest, photographed as it goes
+        if n == "one" { for i in 1...4 { sleep(14); if i % 2 == 0 { XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.perform(lock); sleep(3) }; shot("rest-\(i)") } }
         // off the Lock Screen it comes back to the app: once more for the Home Screen, where the Dynamic Island has it
         XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(3); shot(n + "-home")
         phone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).press(forDuration: 1.4); sleep(1); shot(n + "-island"); XCUIDevice.shared.press(.home); sleep(1)
