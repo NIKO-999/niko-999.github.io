@@ -1915,7 +1915,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-mid .lf-su-r { padding-left: 0 !important; padding-right: 0 !important; gap: 10px; } .lf-mid .lf-su-r em { min-width: 0; text-align: right; }
 /* ON A SHELF THE GLOW IS A PLAIN PATCH OF LIGHT, on report ("super laggy", and black gaps while it was scrolled): three shadows cut to the shape of every medal were worked out again for each one that came into view, ninety on a page, and the phone could not keep up */
 .lf-bdg .lf-coin img, .lf-bdg .lf-coin.is-fx img { filter: none !important; animation: none !important; } .lf-bdg .lf-coin[class*="rar-"]::before { inset: -30%; filter: none !important; animation: none !important; -webkit-mask: none; mask: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 62%, transparent), color-mix(in srgb, var(--gc) 26%, transparent) 58%, transparent); }
-.lf-coin .lf-bdlive { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; pointer-events: none; }
+.lf-coin .lf-bdlive { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; pointer-events: none; } .lf-coin .lf-bdlive.is-turn { animation: lf-turnin .5s ease-out both; } @keyframes lf-turnin { from { opacity: 0; } } /* the light behind it was cut off straight along the top */ .fr-prof .lf-coin.is-cr img { -webkit-mask: linear-gradient(transparent, #000 9%); mask: linear-gradient(transparent, #000 9%); }
 .lf-coin.is-sc::after { content: ''; position: absolute; right: -2%; bottom: 2%; width: 22%; height: 22%; border-radius: 50%; background: var(--log-g, var(--log)); box-shadow: 0 0 0 2px var(--card);
   -webkit-mask: none; }
 .lf-cv-tier { display: inline-block; margin: 0 0 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
@@ -2148,11 +2148,9 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .fr-ban-t { min-width: 0; }
 .fr-ban-t b { display: block; font-size: 24px; font-weight: 650; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-ban-t .fr-ago { margin: 2px 0 0; }
-.fr-ban-sc { display: flex; justify-content: center; gap: 18px; margin-top: 18px; perspective: 600px; }
+.fr-ban-sc { display: flex; justify-content: center; gap: 18px; margin-top: 18px; }
 .fr-ban-c { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 82px; text-align: center; }
-.fr-ban-c > .lf-coin { animation: fr-turn 6s ease-in-out infinite; animation-delay: calc(var(--i) * -2s); transform-style: preserve-3d; }
 .fr-ban-c b { font-size: 11px; font-weight: 600; color: var(--dim); line-height: 1.25; }
-@keyframes fr-turn { 0%, 100% { transform: rotateY(-24deg) translateY(0); } 50% { transform: rotateY(24deg) translateY(-4px); } }
 /* HEAD TO HEAD */
 .fr-vs-h { display: flex; align-items: center; gap: 6px; }
 .fr-vs-h i { width: 9px; height: 9px; border-radius: 50%; background: var(--rc); }
@@ -2171,7 +2169,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .fr-vs-t i.is-me u { background: var(--me-c, #e1d4c2); }
 .fr-vs-duo { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); }
 .fr-vs-duo .lf-ic { width: 16px; height: 16px; color: var(--rc); flex: none; }
-@media (prefers-reduced-motion: reduce) { .fr-ban-c > .lf-coin, .fr-ban.is-live .fr-ban-av, .fr-sync-d i { animation: none; } .fr-vs-t u { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fr-ban.is-live .fr-ban-av, .fr-sync-d i { animation: none; } .fr-vs-t u { transition: none; } }
 .fr-open { position: absolute; inset: 0; z-index: 0; border-radius: 12px; }
 .fr-row > :not(.fr-open) { position: relative; pointer-events: none; }
 .fr-bgr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
@@ -19174,13 +19172,13 @@ function frSheet(f) {
   var fsk = frStickers(st);
   if (fsk.length) {
     var kc = el('<div class="fr-ban-sc" id="frStickers"></div>');
-    fsk.forEach(function (x) { var it = el('<div class="fr-ban-c"><b></b></div>'); it.insertBefore(lfCoinBtn(lfXmX(x.id, x.d, !f.me), 84), it.firstChild); $('b', it).textContent = x.n; kc.appendChild(it); });
+    fsk.forEach(function (x) { var it = el('<div class="fr-ban-c"><b></b></div>'); var xq = lfXmX(x.id, x.d, !f.me); xq.turn = 1; it.insertBefore(lfCoinBtn(xq, 84), it.firstChild); $('b', it).textContent = x.n; kc.appendChild(it); });
     $('.fr-ban', b).appendChild(kc);
   }
   var fbg = frBadges(st);
   if (fbg.length) {
     var bc = el('<div class="fr-ban-sc" id="frBadges"></div>');
-    fbg.forEach(function (x, i) { var it = el('<div class="fr-ban-c"><b></b></div>'); it.style.setProperty('--i', i); it.insertBefore(lfCoinBtn(x, 92), it.firstChild); $('b', it).textContent = x.b.n; bc.appendChild(it); });
+    fbg.forEach(function (x, i) { var it = el('<div class="fr-ban-c"><b></b></div>'); x.turn = 1; it.insertBefore(lfCoinBtn(x, 92), it.firstChild); $('b', it).textContent = x.b.n; bc.appendChild(it); });
     $('.fr-ban', b).appendChild(bc);
   }
   /* HEAD TO HEAD: you and them on the same five figures, a bar each way
@@ -24781,6 +24779,18 @@ function crBloom(src, lock) {
   var D = g.getImageData(0, 0, n >> 2, n >> 2), d = D.data; for (i = 0; i < d.length; i += 4) { var a = Math.max(d[i], d[i + 1], d[i + 2]); if (a) { d[i] = d[i] * 255 / a; d[i + 1] = d[i + 1] * 255 / a; d[i + 2] = d[i + 2] * 255 / a; } d[i + 3] = a; } g.putImageData(D, 0, 0);
   out.globalCompositeOperation = 'screen'; out.drawImage(g.canvas, 0, 0, n, n); return out.canvas;
 }
+/* THE SAME GLOW ON A MEDAL THAT MOVES, made by the graphics chip: crBloom reads its picture back, which is far too slow to do thirty times a second. What was just drawn is copied, squared and made small, and laid back over itself as light. Goes to nothing before the edge, so no box can be seen. */
+function crLive(r, n) {
+  var T = BD3, G = r.getContext(), tex = function (w, mip) { var x = new T.DataTexture(new Uint8Array(w * w * 4), w, w, T.RGBAFormat); x.magFilter = T.LinearFilter; x.minFilter = mip ? T.LinearMipmapLinearFilter : T.LinearFilter; x.generateMipmaps = !!mip; x.needsUpdate = true; return x; };
+  var A = tex(n), B = tex(128, 1), V = 'varying vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0.0, 1.0); }', sc = new T.Scene(), cam = new T.Camera();
+  var pass = function (f, U) { return new T.ShaderMaterial({ uniforms: U, vertexShader: V, fragmentShader: 'varying vec2 u; ' + f, depthTest: false, depthWrite: false, blending: T.NoBlending, extensions: { shaderTextureLOD: true } }); };
+  var one = pass('uniform sampler2D A; void main() { vec3 s = vec3(0.0); for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) { vec3 q = texture2D(A, u + vec2(float(i), float(j)) / ' + n + '.0).rgb; s += q * q; } gl_FragColor = vec4(s / 9.0, 1.0); }', { A: { value: A } });
+  var two = pass('uniform sampler2D A, B; vec3 at(float l, float w) { vec3 s = vec3(0.0); for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) s += texture2D(B, u + vec2(float(i), float(j)) / w, l).rgb * (i == 0 ? 2.0 : 1.0) * (j == 0 ? 2.0 : 1.0); return s / 16.0; }'
+    + ' void main() { vec4 a = texture2D(A, u); vec2 e = min(u, 1.0 - u); vec3 g = (at(0.0, 128.0) * .14 + at(1.0, 64.0) * .26 + at(2.0, 32.0) * .30 + at(3.0, 16.0) * .16); a *= smoothstep(0.0, .08, min(e.x, e.y)); g *= smoothstep(0.0, .1, min(e.x, e.y)); float k = max(g.r, max(g.g, g.b)); gl_FragColor = vec4(a.rgb + g * (1.0 - a.rgb), k + a.a * (1.0 - k)); }', { A: { value: A }, B: { value: B } });
+  var q = new T.Mesh(new T.PlaneGeometry(2, 2), one); q.frustumCulled = false; sc.add(q); r.initTexture(A); r.initTexture(B);
+  var take = function (x, w, mip) { r.state.activeTexture(G.TEXTURE0); r.state.bindTexture(G.TEXTURE_2D, r.properties.get(x).__webglTexture); G.copyTexSubImage2D(G.TEXTURE_2D, 0, 0, 0, 0, 0, w, w); if (mip) G.generateMipmap(G.TEXTURE_2D); };
+  return function () { take(A, n); q.material = one; r.setViewport(0, 0, 128, 128); r.render(sc, cam); take(B, 128, 1); q.material = two; r.setViewport(0, 0, n, n); r.render(sc, cam); };
+}
 BADGES.forEach(function (b) { if (BD_SCENE[b.id]) return; CR_OF.some(function (q) { if (!q[1].test(b.id)) return false; BD_SCENE[b.id] = crBuild(q[0]); CR_ID[b.id] = q[0]; return true; }); });
 /* ═══ END OF THE CRYSTAL MEDALS ═══ */
 function bdMake(b, m, n, pre) {
@@ -25008,7 +25018,7 @@ function bdLiveNext() {
   /* building one holds the page for a moment, so it never happens under the card that celebrates a badge, or in the first seconds of a finished workout: the medals on the summary held that card back by whole seconds */
   if (bdLiveBusy || !bdLiveQ.length || bdViewOn || bdBusy || performance.now() < bdLiveWait || document.querySelector('.lf-ul')) { if (bdLiveQ.length && !bdViewOn) bdLiveSoon(400); return; }
   if (!lfQuiet(600)) { bdLiveSoon(200); return; }
-  if (bdLiveMap.size >= BD_LIVEMAX) return;
+  if (bdLiveMap.size >= (bdLiveQ[0]._lx && bdLiveQ[0]._lx.turn ? 6 : BD_LIVEMAX)) return;
   if (bdScrolling()) { bdLiveSoon(180); return; }
   var coin = bdLiveQ.shift(); if (!coin || !coin.isConnected || !coin._lx) return bdLiveNext();
   bdLiveBusy = true;
@@ -25016,10 +25026,10 @@ function bdLiveNext() {
     if (!T) { bdLiveBusy = false; return; }
     var rest = 120;
     try {
-    var fresh = !bdLiveSt; if (fresh) { var r = bdRenderer(256, 256, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bdLiveSt = { r: r, sc: sc, cam: cam }; r.domElement.addEventListener('webglcontextlost', function (e) { /* the phone took the graphics away: let go of what was drawn on it, and start the same badges again on a new one a little later */ e.preventDefault(); var had = Array.from(bdLiveMap.keys()); bdLiveSt = null; had.forEach(bdLiveOff); had.forEach(function (c) { bdLiveQ.push(c); }); bdLiveWait = Math.max(bdLiveWait, performance.now() + 1200); bdLiveSoon(1300); }, false); }
+    var fresh = !bdLiveSt; if (fresh) { var r = bdRenderer(384, 384, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bdLiveSt = { r: r, sc: sc, cam: cam }; r.domElement.addEventListener('webglcontextlost', function (e) { /* the phone took the graphics away: let go of what was drawn on it, and start the same badges again on a new one a little later */ e.preventDefault(); var had = Array.from(bdLiveMap.keys()); bdLiveSt = null; had.forEach(bdLiveOff); had.forEach(function (c) { bdLiveQ.push(c); }); bdLiveWait = Math.max(bdLiveWait, performance.now() + 1200); bdLiveSoon(1300); }, false); }
       /* the room is made in one quiet moment and the medal in the next */ if (fresh) { bdLiveQ.unshift(coin); bdLiveBusy = false; bdLiveSoon(60); return; }
-      var sp = bdSpec(coin._lx); sp.live = true; var g = bdMake(sp, 'silver', 256), cv = document.createElement('canvas'), cs = parseFloat(coin.style.getPropertyValue('--cs')) || 80, px = Math.round(cs * 1.12 * Math.min(2, window.devicePixelRatio || 1));
-      cv.width = cv.height = px; cv.className = 'lf-bdlive'; coin.appendChild(cv); bdLiveMap.set(coin, { g: g, cv: cv, ctx: cv.getContext('2d'), ph: Math.random() * 6 });
+      var trn = coin._lx.turn ? (CR_ID[coin._lx.b.id] ? 2 : 1) : 0, sp = bdSpec(coin._lx); sp.live = true; if (trn > 1 && !bdLiveSt.glow) bdLiveSt.glow = crLive(bdLiveSt.r, 384); var g = bdMake(sp, 'silver', trn ? 384 : 256), cv = document.createElement('canvas'), cs = parseFloat(coin.style.getPropertyValue('--cs')) || 80, px = Math.round(cs * 1.12 * Math.min(trn ? 3 : 2, window.devicePixelRatio || 1));
+      cv.width = cv.height = px; cv.className = 'lf-bdlive'; coin.appendChild(cv); bdLiveMap.set(coin, { g: g, cv: cv, ctx: cv.getContext('2d'), ph: Math.random() * 6, turn: trn }); if (trn) cv.classList.add('is-turn');
       if (!coin.isConnected) bdLiveOff(coin); bdLiveBad = 0;
     } catch (e) { /* no graphics to be had just now: the badge keeps its still picture, and is tried again a few times */ if (!bdLiveSt && ++bdLiveBad < 5) { bdLiveQ.push(coin); rest = 1500; } }
     bdLiveBusy = false; if (!bdLiveRaf && bdLiveMap.size) bdLiveRaf = requestAnimationFrame(bdLiveFrame); bdLiveSoon(rest);
@@ -25031,14 +25041,18 @@ function bdLiveFrame(now) {
   if (bdViewOn || document.hidden || bdScrolling()) { bdLiveFrame.l = 0; return; }
   /* THE ONE THAT HAS WAITED LONGEST GOES FIRST, two in a frame at most (three where the page itself only comes round thirty times a second), and none more than thirty times a second. All four in the same frame, twenty-five times a second, was four frames' work landing at once. HOW LONG THE DRAWING TOOK SETS THE REST AFTER IT, so a phone that finds it hard is asked less often; it is never judged by the gap between frames, which a phone saving its battery makes long without being slow. */
   var F = bdLiveFrame, gap = F.l ? now - F.l : 16; F.l = now; if (now < (F.free || 0)) return;
-  var t = now / 1000, St = bdLiveSt, t0 = performance.now(), n = 0, most = 1;
+  var t = now / 1000, St = bdLiveSt, t0 = performance.now(), n = 0, most = 1; bdLiveMap.forEach(function (it) { if (it.turn) most = 2; }); /* its own clock, which stops while the page is scrolled: they go on from where they stood */ St.on = (St.on || 0) + Math.min(gap, 60) / 1000;
   Array.from(bdLiveMap.keys()).sort(function (a, b) { a = bdLiveMap.get(a); b = bdLiveMap.get(b); return (a.l || 0) - (b.l || 0) || (a.k || 0) - (b.k || 0); }).forEach(function (coin) {
     var it = bdLiveMap.get(coin); if (!it) return; if (!coin.isConnected) { bdLiveOff(coin); return; }
     if (n >= most || now - (it.l || 0) < 30 || (n && performance.now() - t0 > 7)) return; n++; it.l = now; it.k = (it.k || 0) + 1;
-    var g = it.g; g.rotation.set(.32, -.5 + Math.sin(t * .5 + it.ph) * .1, .04); if (g.userData.cr) g.userData.cr(t + it.ph);
-    St.sc.add(g); St.r.render(St.sc, St.cam); St.sc.remove(g);
-    it.ctx.clearRect(0, 0, it.cv.width, it.cv.height); it.ctx.drawImage(St.r.domElement, 0, 0, 256, 256, 0, 0, it.cv.width, it.cv.height);
-    var im = coin.querySelector('img'); if (im && im.style.visibility !== 'hidden') im.style.visibility = 'hidden';
+    var g = it.g, z = it.turn ? 384 : 256;
+    /* ON A PERSON'S PAGE THEY REALLY TURN, on request ("I don't like how it like hovers ... it looks like a stale picture"), where the picture itself was swung like a card and lifted: all of them together, eight seconds there and back, each starting from the very pose of its picture */
+    if (it.turn) { if (it.at === undefined) it.at = St.on; var a = Math.min(1, (St.on - it.at) / 1.6), sw = Math.sin(St.on / 8 * 6.28319) * .6 * a * a * (3 - 2 * a); if (it.turn > 1) g.rotation.set(.2, -.1 + sw, 0); else g.rotation.set(.32, -.5 + sw, .04); }
+    else g.rotation.set(.32, -.5 + Math.sin(t * .5 + it.ph) * .1, .04);
+    if (g.userData.cr) g.userData.cr((it.turn ? St.on : t) + it.ph);
+    St.r.setViewport(0, 0, z, z); St.sc.add(g); St.r.render(St.sc, St.cam); St.sc.remove(g); if (it.turn > 1) St.glow();
+    it.ctx.clearRect(0, 0, it.cv.width, it.cv.height); it.ctx.drawImage(St.r.domElement, 0, 384 - z, z, z, 0, 0, it.cv.width, it.cv.height);
+    var im = coin.querySelector('img'); if (im && im.style.visibility !== 'hidden' && (!it.turn || St.on - it.at > .52)) im.style.visibility = 'hidden';
   });
   var spent = performance.now() - t0; if (spent > 8) F.free = now + spent * 2.2;
 }
@@ -25058,8 +25072,8 @@ function lfCoinBtn(x, size) {
   b.setAttribute('aria-label', x.b.n + (x.b.lv ? ', level ' + x.b.lv : '') + (x.d ? ', earned ' + fmtDay(x.d) : ', not yet earned') + '. Open');
   bdStill(x, $('img', b));
   /* NOT ON THE FRIENDS LIST, where one is 36 points wide: nobody can see it turn at that size, and starting the 3D engine for it held the page. The picture is the same medal in the same pose with the same light behind it, and on a friend's page and the shelf it moves */
-  /* a crystal stays its picture here: it has a glow in it that the live one has only when it is opened, and a shelf of them would swap one for the other as it was scrolled */
-  if (x.d && size > 40 && !CR_ID[x.b.id] && x.b.k !== 'month' && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
+  /* a crystal stays its picture on the shelf: it has a glow in it that the live one has only when it is opened, and a shelf of them would swap one for the other as it was scrolled */
+  if (x.d && size > 40 && (x.turn || !CR_ID[x.b.id]) && x.b.k !== 'month' && (BD_SCENE[x.b.id] || ((x.b.t === 3 || x.b.t === 4) && x.b.fx))) bdLiveWatch(b, x);
   b.addEventListener('pointerdown', function () { bdBuildLive(x); }, { passive: true });
   b.addEventListener('click', function (e) { e.stopPropagation(); lfCoinView(x); });
   return b;

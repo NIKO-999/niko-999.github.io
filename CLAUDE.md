@@ -374,6 +374,8 @@ Single-file apps that share a design system:
   THE HEAVY WORK WAITS (`lfQuiet`), on report ("a delay to open up the friends part"): the 3D engine started a twelfth of a second after Friends was pressed, before the page was
   in. It waits for nothing pressed, scrolled or opening, is made a piece at a time, never in the countdown and in a workout only in a long rest. THE MEDALS ON THE FRIENDS LIST ARE
   STILL PICTURES (36 points wide; the light behind each stays): turning them took half the phone the whole time the tab was open. They move on a friend's page and the shelf.
+  ON A FRIEND'S PAGE THE REAL MEDALS TURN, on request ("I don't like how it like hovers like that and it looks like a stale picture"), picked off four (standing still, taking
+  turns, the best one large in front): all three together, eight seconds there and back (`x.turn`), a crystal with its glow made by the graphics chip (`crLive`). On the shelf crystals stay pictures.
   `lfBadges` is counted once a record (`lfBgMemo`), and the plans are measured all together (`plFillAll`).
   NOTHING MAY LAG, on report with a recording. The sand is one job for the graphics chip on one canvas that moves to the number on screen (`lfSand`),
   never thousands of `drawImage`; a medal on a shelf has a plain patch of light and no `drop-shadow`; no `backdrop-filter` on a black page; choosing an
