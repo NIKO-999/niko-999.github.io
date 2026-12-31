@@ -42,7 +42,6 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "notesSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthSave", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "healthWeight", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthReadAuth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthDay", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthWorkouts", returnType: CAPPluginReturnPromise),
@@ -687,8 +686,9 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
 
     @objc func healthAuth(_ call: CAPPluginCall) {
         #if canImport(HealthKit)
-        guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { NSLog("SolvaHealth: there is no Health on this device"); call.resolve(["ok": false]); return }
-        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [mass]) { ok, err in
+        guard HKHealthStore.isHealthDataAvailable() else { NSLog("SolvaHealth: there is no Health on this device"); call.resolve(["ok": false]); return }
+        // to write workouts and nothing more: body weight was asked for with it, and has not been read since it left the app
+        hs.requestAuthorization(toShare: [HKObjectType.workoutType()], read: []) { ok, err in
             // why Apple would not ask, in the phone's own log and nowhere else
             if let e = err as NSError? { NSLog("SolvaHealth: %@ %d %@", e.domain, e.code, e.localizedDescription) }
             // Apple gives its own sheet a few seconds to come up and then calls it off (100, "Authorization session timed out"): nobody has been asked anything, so the page is told that and asks again if it is still there to
@@ -721,19 +721,6 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         }
         #else
         call.resolve(["ok": false])
-        #endif
-    }
-
-    @objc func healthWeight(_ call: CAPPluginCall) {
-        #if canImport(HealthKit)
-        guard HKHealthStore.isHealthDataAvailable(), let mass = HKObjectType.quantityType(forIdentifier: .bodyMass) else { call.resolve([:]); return }
-        let q = HKSampleQuery(sampleType: mass, predicate: nil, limit: 1, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, r, _ in
-            guard let m = r?.first as? HKQuantitySample else { call.resolve([:]); return }
-            call.resolve(["kg": m.quantity.doubleValue(for: .gramUnit(with: .kilo)), "t": m.endDate.timeIntervalSince1970 * 1000])
-        }
-        hs.execute(q)
-        #else
-        call.resolve([:])
         #endif
     }
 

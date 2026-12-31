@@ -79,6 +79,11 @@ Single-file apps that share a design system:
   app no longer deletes anything, Settings, Backup ends on DELETE EVERYTHING (`lfErase`): the phone, the safe, iCloud and
   what friends see, and nothing at all with no signal and Friends on. Whatever saves or sends is stopped BEFORE it deletes:
   each of them sends once more as the page goes, and put the copy straight back. The privacy page says all of this.
+  PRIVACY IS SAID IN THREE PLACES AND THEY CHANGE TOGETHER, on request ("update all the privacy ... so when we upload it, there
+  can't be any issues"): `lift/privacy.html`, the file inside the app that Apple reads (`PrivacyInfo.xcprivacy`, one each for the app,
+  the widgets and the Watch; the build stops without them) and the App Store answers (`ios-wrapper/APP-STORE-LISTING.md`). The
+  suite holds them to each other. The page is linked from the first page and from the foot of Settings, More, at the address that
+  is really there: niko-999.github.io, never solvas.app, which has no such page. Apple Health is asked only for what is read.
   WHAT IS NOT ON A PHONE HAS NOT BEEN DELETED: only what somebody removed by hand on it (`lift.acct.del.v1`, `acDels`) ever leaves an account. A phone that lost its record, put an old backup back or signed out in between took workouts out of the account before that rule.
   Anything new that puts back or swaps the whole of `S` has to go through `lfSave`, and must not run while Undo is up.
   Turn on in the notifications card brings up Apple's own Allow box, on request, which an
