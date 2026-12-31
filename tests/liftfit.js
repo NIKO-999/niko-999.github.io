@@ -1109,6 +1109,8 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('and the summary counts the reps of both sides', /41\s*reps/.test(fin), fin.slice(0, 200));
     await page.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-ul').forEach((x) => x.parentNode && x.parentNode.removeChild(x)); });
     for (let i = 0; i < 5; i++) { if (!(await page.$('.lf-sheet'))) break; await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    /* the medal comes up once the summary has closed, and on a busy machine that is after a look for it */
+    await page.waitForSelector('.lf-ul', { state: 'attached', timeout: 6000 }).catch(() => {});
     await page.evaluate(() => { document.querySelectorAll('.lf-cv, .lf-ul').forEach((x) => x.parentNode && x.parentNode.removeChild(x)); });
     await page.click('button[data-v="cal"]'); await page.waitForTimeout(600);
     await page.locator('button[aria-label*=" 17 Dec"]').first().click(); await page.waitForTimeout(800);
