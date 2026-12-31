@@ -7,4 +7,4 @@ const { chromium } = require('playwright'), fs = require('fs'), R = require('pat
   const C = [['Day 24.', 'Don\u2019t miss today.'], ['3 of 4 done.', 'One to go.'], ['Ella\u2019s training now.', 'Join in.'], ['One tap.', 'You\u2019ve started.'], ['Phone locked.', 'Rest still counting.'], ['Leave early,', 'and it shows.'], ['Finish,', 'and so does that.']];
   for (let i = 0; i < 7; i++) for (const k of [0, 1]) await go('c' + i + 'ab'[k], 'font-size:84px;font-weight:680;letter-spacing:-.045em' + (k ? ';color:#ff7a45' : ''), C[i][k]);
   await go('w1', 'font-size:66px;font-weight:680;letter-spacing:-.045em', 'New widgets.');
-  await go('w2', 'font-size:66px;font-weight:680;letter-spacing:-.045em;color:' + (process.argv[2] || '#ff7a45'), process.argv[3] || 'Coming soon.'); await b.close(); })();
+  await b.close(); })();

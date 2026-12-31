@@ -1,4 +1,4 @@
-# The widgets: "New widgets. Coming soon."
+# The widgets: "New widgets."
 
 Asked for on 31 December 2026: "an advert of the cut short and the finishing one, the friend training now widget, the streaks widgets, workouts this week widget, and the like start widget ... and also the rest timer ... cinematic using the golden standard." Then: "Not all of them at once", "I wanted to make it like practical, like the reason why it's useful to see these things, not just showcasing them", and "that cinematic feel with the cinematic music, zoom in effect". Held to `docs/COMING-SOON-GOLD-STANDARD.md`. 36.3 seconds, 1080 x 1920, 30 a second.
 
@@ -15,5 +15,5 @@ One shot round the gold standard iPhone, never cut, told as one day of training.
 | 21.1 s | Finished. At 23.2 the logo's own sand comes off the glass and is the icon at 28.7 | Finish, and so does that. |
 
 - `screens.html` is what is on the glass by the film's clock, as iOS draws it; `film.py` the camera and the light (the phone and the sand are the first advert's own, `phone.py` and `shots.py`); `cut.py` the words and the ending; `music.py` the first advert's music with nine and a half seconds more in front, so its hits fall on this one.
-- **To draw it:** put `widgets` in `tools/advert/draw.json` and push. "Coming soon." is one line in `layers.js`.
+- **To draw it:** put `widgets` in `tools/advert/draw.json` and push. The ending is Solva and "New widgets." alone: "Remove the coming soon", on request.
 - Two lamps stand behind the phone, where only its metal sees them. No dust between the camera and the glass: a grain there is a black speck on a widget.
