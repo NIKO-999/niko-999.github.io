@@ -58,14 +58,13 @@ The widgets read the app's data through an App Group, and saving workouts to Hea
 
 Then run the workflow with **capabilities** ticked. Left unticked (the default) the build is signed without them: the widgets show no data and Health is not offered, and nothing else changes.
 
-## iCloud backup (once, by hand)
+## iCloud backup, and the iPhone's own safe
 
-1. developer.apple.com/account, Certificates, Identifiers & Profiles, Identifiers, open the app's own ID.
-2. Tick **iCloud** and Save. Leave CloudKit support as it is. No container is needed: the backup uses the key-value store.
+Nothing by hand: run the workflow with **capabilities** and **icloud** both ticked, and it turns iCloud on for the App ID itself, with the key it already has. Should Apple refuse that, it is one tick: developer.apple.com/account, Identifiers, the app's own ID, **iCloud**, Save (no container is needed: the backup uses the key-value store). Left unticked, the app is the same with no iCloud backup in it. Its section is in `lift/privacy.html`.
 
-The policy says nothing about iCloud while it is off: before the first release with it on, put its section back in `lift/privacy.html` (it is in commit 5ddeb13). Then run the workflow with **capabilities** and **icloud** both ticked. Left unticked, the app is the same with no iCloud backup in it.
+The safe needs no permission and is in every build: a copy in the iPhone's Keychain, which normally outlives the app being deleted (`safePut`, `safeGet` in `LiftWidgetsPlugin.swift`). `safe-check.yml` deletes the app and puts it back on, on a simulated iPhone. On a real one: open Solva, wait ten seconds, delete it, install it again and open it. It should open as it was left, with nothing asked. The safe gets there first on the same iPhone, so iCloud is tried on another one.
 
-Test it on a real iPhone before a release: log a workout, wait for "Sent to iCloud" under You, Settings, delete the app, install it again and open it. It should offer the workouts back.
+Test it on a real iPhone before a release: log a workout and wait for "Sent to iCloud" in Settings, Backup. On another iPhone with the same Apple Account it should offer the workouts back.
 
 ## Continue with Apple, and Google later
 

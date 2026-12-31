@@ -10,6 +10,7 @@ import ImageIO
 import PDFKit
 import Photos
 import UniformTypeIdentifiers
+import Security
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
@@ -62,6 +63,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
         CAPPluginMethod(name: "askRate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sparePut", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "spareGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "spareDrop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "caps", returnType: CAPPluginReturnPromise)
     ]
 
@@ -348,8 +350,12 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
     /// less: this one has fewer workouts in it than the last, so the last is put by even on the same day
     @objc func sparePut(_ call: CAPPluginCall) {
         guard let json = call.getString("json"), json.utf8.count > 2 else { call.resolve(["ok": false]); return }
-        let less = call.getBool("less") ?? false
+        let less = call.getBool("less") ?? false, n = call.getInt("n") ?? 0, take = call.getBool("take") ?? false
+        // often asked for as the app is put away: a few seconds are asked for so that both are finished
+        let hold = UIApplication.shared.beginBackgroundTask(withName: "solva.spare")
         spareLine.async { [weak self] in
+            defer { UIApplication.shared.endBackgroundTask(hold) }
+            let left = self?.safePut(json, n, take) ?? false
             guard let self = self, var a = self.spareFile(0), let b = self.spareFile(1), let c = self.spareFile(2) else { call.resolve(["ok": false]); return }
             let fm = FileManager.default
             if let d = (try? fm.attributesOfItem(atPath: a.path))?[.modificationDate] as? Date, less || !Calendar.current.isDateInToday(d) {
@@ -359,16 +365,78 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
                 try Data(json.utf8).write(to: a, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                 var v = URLResourceValues(); v.isExcludedFromBackup = true
                 try? a.setResourceValues(v)
-                call.resolve(["ok": true])
-            } catch { call.resolve(["ok": false]) }
+                call.resolve(["ok": true, "left": left])
+            } catch { call.resolve(["ok": false, "left": left]) }
         }
     }
     @objc func spareGet(_ call: CAPPluginCall) {
-        let i = max(0, min(2, call.getInt("i") ?? 0))
+        let i = max(0, min(3, call.getInt("i") ?? 0))
         spareLine.async { [weak self] in
+            if i == 3 {
+                let (json, why) = self?.safeGet() ?? (nil, "busy")
+                if let t = json { call.resolve(["ok": true, "json": t]) } else { call.resolve(["ok": false, "why": why]) }
+                return
+            }
             guard let f = self?.spareFile(i), let d = try? Data(contentsOf: f), let t = String(data: d, encoding: .utf8) else { call.resolve(["ok": false]); return }
             call.resolve(["ok": true, "json": t])
         }
+    }
+    /// Delete everything, pressed and answered: the three files and the safe. ok only once the safe is really empty.
+    @objc func spareDrop(_ call: CAPPluginCall) {
+        spareLine.async { [weak self] in
+            guard let self = self else { call.resolve(["ok": false]); return }
+            for i in 0..<3 { if let f = self.spareFile(i) { try? FileManager.default.removeItem(at: f) } }
+            let st = SecItemDelete(self.safeItem as CFDictionary)
+            let gone = st == errSecSuccess || st == errSecItemNotFound
+            if gone { UserDefaults.standard.set(true, forKey: Self.safeMine) }
+            call.resolve(["ok": gone])
+        }
+    }
+
+    // ── THE SAFE. The files above go when the app is deleted. The iPhone's Keychain normally keeps what is in it, so the same copy, packed small, is kept there too: put back on the same iPhone, Solva opens as it was left. It never leaves the phone (ThisDeviceOnly: not in iCloud Keychain, and not to a new phone from a backup).
+    // Apple has never promised that it outlives the app, so nothing here depends on it: no copy is a new phone, and starts as one.
+    // A COPY NOBODY HAS BROUGHT BACK YET IS NEVER WRITTEN OVER BY A SMALLER ONE. Read a moment too early the Keychain can say no, and somebody would then begin again on top of years of workouts. So until this install has written once, a copy with more workouts in it stays, and the page is told (left) and fetches it.
+    private static let safeMine = "solva.safe.mine"
+    private var safeItem: [String: Any] { [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "solva.safe", kSecAttrAccount as String: "all"] }
+    /// true: there is a copy here with more in it than this one, and it was left alone
+    private func safePut(_ json: String, _ n: Int, _ take: Bool) -> Bool {
+        let own = UserDefaults.standard.bool(forKey: Self.safeMine)
+        if !own && !take {
+            var q = safeItem, out: CFTypeRef?
+            q[kSecReturnAttributes as String] = true
+            switch SecItemCopyMatching(q as CFDictionary, &out) {
+            case errSecItemNotFound: break
+            case errSecSuccess:
+                let had = Int((out as? [String: Any])?[kSecAttrComment as String] as? String ?? "") ?? 0
+                if had > n { return true }
+            default: return false // it cannot be looked at just now, so it is not touched either
+            }
+        }
+        guard let packed = try? (Data(json.utf8) as NSData).compressed(using: .lzma), packed.length < 4_000_000 else { return false }
+        let what: [String: Any] = [kSecValueData as String: packed as Data, kSecAttrComment as String: "\(n)", kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        var st = SecItemUpdate(safeItem as CFDictionary, what as CFDictionary)
+        if st == errSecItemNotFound { st = SecItemAdd(safeItem.merging(what) { $1 } as CFDictionary, nil) }
+        if st == errSecSuccess { UserDefaults.standard.set(true, forKey: Self.safeMine) } else { NSLog("Solva: the safe said %d", Int(st)) }
+        return false
+    }
+    /// The copy, or why there is none: "none", or "busy" when the Keychain would not say. Handed out, it is not this install's to write over until the page has as many workouts as it had
+    private func safeGet() -> (String?, String) {
+        var q = safeItem
+        q[kSecReturnData as String] = true
+        for go in 0..<4 {
+            var out: CFTypeRef?
+            let st = SecItemCopyMatching(q as CFDictionary, &out)
+            if st == errSecItemNotFound { return (nil, "none") }
+            if st == errSecSuccess {
+                UserDefaults.standard.set(false, forKey: Self.safeMine)
+                guard let d = out as? Data, let raw = try? (d as NSData).decompressed(using: .lzma) else { return (nil, "spoiled") }
+                return (String(data: raw as Data, encoding: .utf8), "spoiled")
+            }
+            NSLog("Solva: the safe said %d", Int(st))
+            if go < 3 { usleep(180_000) }
+        }
+        UserDefaults.standard.set(false, forKey: Self.safeMine)
+        return (nil, "busy")
     }
 
     // ── SIGNING IN: Apple's box or Google's page, one at a time (SolvaSignIn.swift). The page is given what they signed and takes it to the server.

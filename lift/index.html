@@ -6184,9 +6184,9 @@ function lfOb() {
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function intro(me, back) {
-    var w = P.wel, h = $('h1', w), G = $$('span', h), on = function () { return me === run && !dead; }, D, mk = function () { D = lfObDust($('.ob-du', o), $('.ob-c .w', o), $('.ob-c .g', o), ico || lfAppIcon() || lfIcon()); $('.ob-c', o).style.setProperty('--nl', D.nl + 'px'); }, ff = Promise.all([Promise.race([document.fonts ? document.fonts.load('650 60px Inter').then(null, function () {}) : 0, wait(1500)]), ico || lfIcBig().then(function (i) { ico = i; })]);
+    var w = P.wel, h = $('h1', w), G = $$('span', h), on = function () { return me === run && !dead; }, D, mk = function () { D = lfObDust($('.ob-du', o), $('.ob-c .w', o), $('.ob-c .g', o), ico || lfAppIcon() || lfIcon()); $('.ob-c', o).style.setProperty('--nl', D.nl + 'px'); }, ff = Promise.all([Promise.race([document.fonts ? document.fonts.load('650 60px Inter').then(null, function () {}) : 0, wait(1500)]), ico || lfIcBig().then(function (i) { ico = i; }), spWait()]);
     var all = function () { w.classList.add('at', 'i1', 'i3', 'i4'); lfOb.t4 = lfOb.t4 || performance.now(); G.forEach(function (x) { x.classList.add('w'); }); A.classList.add('is-lit'); setTimeout(function () { w.classList.remove('at'); }, 60); };
-    if (back || calm) { mk(); D.end(); all(); if (!back) ff.then(function () { mk(); D.end(); }); return; } iv.M = []; iv.fast = 0; void w.offsetWidth; w.classList.remove('at');
+    if (back) { mk(); D.end(); all(); return; } if (calm) { spWait().then(function () { if (!on()) return; mk(); D.end(); all(); ff.then(function () { mk(); D.end(); }); }); return; } iv.M = []; iv.fast = 0; void w.offsetWidth; w.classList.remove('at');
     var hold = function (ms) { var n = Math.ceil(ms / 40), k = 0; return new Promise(function (r) { (function f() { if (!on() || iv.fast || k++ >= n) r(); else setTimeout(f, ms / n); })(); }); };
     var tap = function (x) { if (!iv.fast) buzz(x); }, seq = ff.then(function () { return new Promise(function (ok) { if (!on()) { ok(); return; } mk(); var t0 = 0, last = 0, tk = 0; du = function (T, dt) { if (!on()) { D.end(); du = null; ok(); return; } if (iv.fast) t0 = 9; t0 += dt; D.draw(t0 - .1, 201, H / 2 - 44, H, DP); var k = Math.floor((t0 - .6) / .085); if (k > tk && k < 6) { tk = k; tap(5); } if (!last && t0 > 1.08) { last = 1; tap(22); } if (t0 > 2.02) { w.classList.add('i1'); D.end(); du = null; ok(); } }; }); });
     seq = seq.then(function () { if (!on()) return; w.classList.add('i3'); A.classList.add('is-lit'); return hold(850); });
@@ -15797,6 +15797,7 @@ function lfBackupFill(w, shut) {
     : lfMoved() ? el('<div id="lfMoved" style="margin-top:12px"><p class="lf-lab" style="margin:0 0 8px;text-transform:none;letter-spacing:0;font-size:13px">Moved to the app. This copy has stopped sharing with friends, so it does not clash with the app.</p><button type="button" class="lf-btn is-full" id="lfMoveBack">Keep using this copy</button></div>')
     : el('<button type="button" class="lf-btn is-full lf-mvb" style="margin-top:10px">Move to the iPhone app</button>');
   w.appendChild(mvb);
+  if (LF_NATIVE && LF_WGT && LF_WGT.spareDrop) { var era = el('<button type="button" class="lf-btn is-full is-bad" id="lfErase" style="margin-top:10px">Delete everything</button>'); era.addEventListener('click', lfErase); w.appendChild(era); }
   if (LF_NATIVE) mvb.addEventListener('click', lfMoveIn);
   else if (lfMoved()) $('#lfMoveBack', w).addEventListener('click', function () { try { localStorage.removeItem(LF_MV); } catch (e) {} lfRender(); if (typeof frPushNow === 'function') frPushNow(); if (shut) shut(); else { var cl = w.closest('.lf-sheet'); cl = cl && $('.lf-x', cl); if (cl) cl.click(); } /* the Backup icon hands over no way to shut it */ });
   else mvb.addEventListener('click', lfMoveOut);
@@ -16573,14 +16574,16 @@ function acSync(pull) {
   return acGo;
 }
 /* ── THE SPARE: NOTHING LOGGED IS EVER LOST, and nobody is told there is anything to know, on request. An iPhone short of room may clear what a page has stored, and a record that cannot be read starts empty. So the app keeps a copy of all of it in a file of its own (LiftWidgetsPlugin.swift), written when nothing is being pressed and as the app is put away.
-   As it opens, fewer workouts than there were at the last save (ACN), or nothing at all, means some have gone missing: deleting one is a save. They are put back without a word. With nothing here everything goes back as it was, over whatever the page has just begun with; with something here only what is missing does, and whatever is here stays as it is. Until that has been looked at the spare is never written over */
-var spN = +localStorage.getItem(ACN) || 0, spMiss = S.wo.length < spN || !S.wo.length && !S.setup, spOk = 0, spT = 0, spDue = 0, spAt = 0, spLast = -1;
+   As it opens, fewer workouts than there were at the last save (ACN), or nothing at all, means some have gone missing: deleting one is a save. They are put back without a word. With nothing here everything goes back as it was, over whatever the page has just begun with; with something here only what is missing does, and whatever is here stays as it is. Until that has been looked at the spare is never written over.
+   AND IT OUTLIVES THE APP BEING DELETED, on request ("let's say they deleted it by accident ... I don't want it to reset all their progress"): the iPhone keeps the same copy, packed small, in its own safe (3 below), which normally stays when an app goes. Put Solva back on that iPhone and it opens as it was left, with nothing asked and nobody told. The start holds still while that is looked at (spWait), and what belongs to the iPhone and went with the app, its answer about notifications, is asked for again.
+   A copy in the safe with more in it than there is here is never written over: the phone says so (left) and what is missing is fetched (spLate) */
+var spN = +localStorage.getItem(ACN) || 0, spMiss = S.wo.length < spN || !S.wo.length && !S.setup, spOk = 0, spT = 0, spDue = 0, spAt = 0, spLast = -1, spTake = 0, spGone = 0;
 function spCan() { return !!(LF_NATIVE && LF_WGT && LF_WGT.sparePut && LF_WGT.spareGet); }
 function spPut() {
-  clearTimeout(spT); spT = 0; if (!spOk || !spDue || !S.wo.length && !S.setup) return; spDue = 0; spAt = Date.now();
+  clearTimeout(spT); spT = 0; if (spGone || !spOk || !spDue || !S.wo.length && !S.setup) return; spDue = 0; spAt = Date.now();
   var k = {}, i, q; try { for (i = 0; i < localStorage.length; i++) { q = localStorage.key(i); if (/^lift\./.test(q) && !/\.bad$/.test(q)) k[q] = localStorage.getItem(q); } } catch (e) { return; }
   if (!k[KEY]) return; var n = S.wo.length, less = spLast >= 0 && spLast - n >= 3; spLast = n;
-  try { var pr = LF_WGT.sparePut({ json: JSON.stringify({ v: 1, n: n, t: Date.now(), k: k }), less: less }); if (pr && pr.then) pr.then(null, function () { spDue = 1; }); } catch (e) { spDue = 1; }
+  try { var pr = LF_WGT.sparePut({ json: JSON.stringify({ v: 1, n: n, t: Date.now(), k: k }), less: less, n: n, take: !!spTake }); if (pr && pr.then) pr.then(function (r) { if (r && r.left) spLate(); else spTake = 0; }, function () { spDue = 1; }); } catch (e) { spDue = 1; }
 }
 /* in a workout every three minutes at most: a set ticked is no time to be copying years of them */
 function spSoon() { spDue = 1; if (!spOk || spT) return; spT = setTimeout(function w() { if (!lfQuiet(act ? 2500 : 900) || act && Date.now() - spAt < 180000) { spT = document.hidden ? 0 : setTimeout(w, act ? 5000 : 1500); return; } spPut(); }, 4000); }
@@ -16589,18 +16592,47 @@ function spLook() {
   if (!spCan()) return; if (!spMiss) { spOk = 1; spLast = S.wo.length; spSoon(); return; }
   var end = function () { spOk = 1; spLast = S.wo.length; if (S.setup || S.wo.length) spSoon(); };
   (function look(i) {
-    if (i > 2) { end(); return; }
+    if (i > 3) { end(); return; }
     LF_WGT.spareGet({ i: i }).then(function (r) {
       var o, was; try { o = JSON.parse(r.json); was = lfClean(JSON.parse(o.k[KEY])); } catch (e) {}
       if (!was || was.wo.length <= S.wo.length) { look(i + 1); return; }
       if (!S.wo.length && !S.setup) {
-        try { Object.keys(o.k).forEach(function (q) { if (/^lift\./.test(q) && typeof o.k[q] === 'string' && (q === KEY || !spN || localStorage.getItem(q) === null)) localStorage.setItem(q, o.k[q]); }); } catch (e) {}
-        /* only once it is really there: a phone with no room for it would open again for ever */ if (localStorage.getItem(KEY) === o.k[KEY]) { location.reload(); return; } look(i + 1); return;
+        try { Object.keys(o.k).forEach(function (q) { if (/^lift\./.test(q) && typeof o.k[q] === 'string' && !(i > 2 && q === LF_NT) && (q === KEY || !spN || localStorage.getItem(q) === null)) localStorage.setItem(q, o.k[q]); }); } catch (e) {}
+        /* only once it is really there: a phone with no room for it would open again for ever. Out of the safe it is the app being opened, so it opens with its own name as it does every time */ if (localStorage.getItem(KEY) === o.k[KEY]) { if (i > 2) try { sessionStorage.removeItem('lift.hello.v1'); } catch (e) {} location.reload(); return; } look(i + 1); return;
       }
-      ['wo', 'ex', 'rt', 'pg'].forEach(function (k) { var has = acIx(S[k]); (was[k] || []).forEach(function (x) { if (!has[x.id]) (S[k] = S[k] || []).push(x); }); });
-      S.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); }); lfProgSync(); lfSave(); lfRender(); end();
+      spAdd(was); end();
     }, function () { look(i + 1); });
   })(0);
+}
+/* what is in a copy and not here, and was never deleted here by hand */
+function spAdd(was) {
+  var got = 0; ['wo', 'ex', 'rt', 'pg'].forEach(function (k) { var has = acIx(S[k]); (was[k] || []).forEach(function (x) { if (!has[x.id] && !acDel[x.id]) { (S[k] = S[k] || []).push(x); got++; } }); });
+  if (!got) return; S.wo.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0); }); lfProgSync(); lfSave(); lfRender();
+}
+/* THE SAFE HAS MORE THAN THIS PHONE, which is an app that was put back on and could not read it as it opened. What is missing goes in, never in the middle of anything, and then this is the copy that is kept. One that cannot be read is given up for this one */
+function spLate() {
+  if (spLate.on) return; spLate.on = 1; var done = function () { spLate.on = 0; };
+  LF_WGT.spareGet({ i: 3 }).then(function go(r) {
+    if (act || !lfQuiet(900) && !document.hidden) { setTimeout(function () { go(r); }, 1500); return; }
+    var o, was; try { o = JSON.parse(r.json); was = lfClean(JSON.parse(o.k[KEY])); } catch (e) {}
+    if (!was && r && r.why === 'busy') { done(); return; } if (was) spAdd(was); done(); spTake = 1; spDue = 1; spSoon();
+  }).then(null, done);
+}
+/* the start is black until the iPhone has been asked, and never longer than this */
+function spWait() { return new Promise(function (ok) { var t = Date.now(); (function w() { if (spOk || spMiss !== undefined && !spCan() || Date.now() - t > 1500) ok(); else setTimeout(w, 30); })(); }); }
+/* DELETE EVERYTHING, since deleting the app no longer does: this iPhone, its safe, its iCloud copy, and what friends see. With no signal and Friends on nothing goes, or what friends see could never be taken down. Then it opens as it did the first time */
+function lfErase() {
+  var n = S.wo.length, fr = typeof FRS === 'object' && FRS && FRS.on && FRS.code;
+  lfAsk('Delete everything?', (n ? 'Your ' + acWos(n) + ', ' : 'Your ') + 'splits and medals go from this iPhone' + (iclCan() ? ' and from iCloud' : '') + ', and cannot be brought back.' + (acMe ? ' What is in your account stays there.' : ''), 'Delete everything', function () {
+    var off = function (at, key) { return fetch(FR_URL + at, { method: 'DELETE', headers: { Authorization: 'Bearer ' + key } }).then(function (q) { if (q.status >= 500) throw 0; }); };
+    Promise.all([fr && off('/v1/lift/' + FRS.code, FRS.key), FU.on && FU.code && off('/v1/fuel/' + FU.code, FU.key)]).then(function () { spGone = 1; return LF_WGT.spareDrop({}); }).then(function (q) {
+      if (!q || !q.ok) throw 1; var a = acMe ? acFetch('POST', 'out').catch(function () {}) : 0, c = iclCan() ? LF_WGT.cloudDrop({}).then(null, function () {}) : 0; try { if (LF_WGT.notesSet) LF_WGT.notesSet({ items: [] }).then(null, function () {}); } catch (e) {}
+      return Promise.race([Promise.all([a, c]), new Promise(function (ok) { setTimeout(ok, 2500); })]);
+    }).then(function () {
+      Object.keys(localStorage).forEach(function (q) { if (/^lift\./.test(q)) localStorage.removeItem(q); }); try { sessionStorage.clear(); indexedDB.deleteDatabase('lift.bd'); } catch (e) {}
+      /* what is still in memory must not save itself again on the way out */ Storage.prototype.setItem = function () {}; location.reload();
+    }).then(null, function (e) { spGone = 0; lfToast(e === 1 ? 'That did not work. Try again in a minute.' : 'No signal, so nothing was deleted. Try again in a minute.'); });
+  });
 }
 spLook();
 /* after a save, once nothing is being pressed or is moving. Never in a workout that is going: it is not in the record until it is finished */

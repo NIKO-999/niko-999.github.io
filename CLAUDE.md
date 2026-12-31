@@ -48,7 +48,8 @@ Single-file apps that share a design system:
   install made: that waits for Restore or Replace. Apple forbids health data in
   iCloud, so the cycle, body weight, the day's log and anything from Apple Health
   are left out by name (`ICL_NO`). In a build only with the `icloud` box ticked,
-  which needs iCloud ticked once for the App ID (`ios-wrapper/SETUP-CLOUD.md`).
+  which turns iCloud on for the App ID by itself (`signin-cap.mjs icloud`). It had
+  never been on in any build until 31 December 2026, when it was asked for.
   ACCOUNTS ARE BACK, on request (29 December 2026: "It's just so you can have the saved
   data, so when we do transfer it over to other devices, they can keep that account"), after
   being turned down for iCloud above. Continue with Apple and Skip straight under it on the
@@ -67,6 +68,14 @@ Single-file apps that share a design system:
   of room may clear what a page has stored; every save writes down how many workouts there are (`lift.acct.n.v1`), so
   fewer as it opens is a loss and never a deletion, and they are put back without a word; and the server keeps five
   older versions of an account, one a day and one before any save that takes three workouts or more away (`?old=`).
+  DELETING THE APP LOSES NOTHING EITHER, on request ("let's say they deleted it by accident ... I don't want it to reset
+  all their progress"), for everybody who has not signed in: the spare is also kept in the iPhone's KEYCHAIN, the safe
+  (`safePut`, `safeGet` in the plugin, 3 in `spLook`), which normally outlives the app. Put back on, Solva opens as it was
+  left, the start never seen (`spWait` holds it black) and nothing said. Apple has never promised it, so nothing depends on
+  it. A copy with more in it than the phone has is never written over (`left`, `spLate`). It never leaves that iPhone.
+  Seen on a simulated iPhone by `safe-check.yml`: forty workouts, the app deleted and put back on. And since deleting the
+  app no longer deletes anything, Settings, Backup ends on DELETE EVERYTHING (`lfErase`): the phone, the safe, iCloud and
+  what friends see, and nothing at all with no signal and Friends on. The privacy page says all of this.
   WHAT IS NOT ON A PHONE HAS NOT BEEN DELETED: only what somebody removed by hand on it (`lift.acct.del.v1`, `acDels`) ever leaves an account. A phone that lost its record, put an old backup back or signed out in between took workouts out of the account before that rule.
   Anything new that puts back or swaps the whole of `S` has to go through `lfSave`, and must not run while Undo is up.
   Turn on in the notifications card brings up Apple's own Allow box, on request, which an

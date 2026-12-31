@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       icloud:
-        description: 'iCloud backup. Needs iCloud ticked once for the App ID in the Apple Developer account (see ios-wrapper/SETUP-CLOUD.md) and the box above; without it the export fails.'
+        description: 'iCloud backup. Turns iCloud on for the App ID by itself, with the key the build already has. Needs the first box.'
         type: boolean
         default: false
       signin:
@@ -104,7 +104,13 @@ jobs:
         run: |
           # the server only believes a sign-in Apple made for this very app, so the two have to have the same ID
           grep -q "AC_APPLE = '${BUNDLE_ID}'" worker/index.js || { echo "The server does not expect this app's ID, so nobody could sign in"; exit 1; }
-          node ios-wrapper/native/signin-cap.mjs
+          node ios-wrapper/native/signin-cap.mjs signin
+
+      - name: iCloud is on for the App ID
+        if: ${{ inputs.capabilities && inputs.icloud }}
+        env:
+          P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: node ios-wrapper/native/signin-cap.mjs icloud
 
       - name: Portrait only, no encryption questions
         working-directory: ios-wrapper/ios/App/App
@@ -159,6 +165,11 @@ jobs:
           codesign --force --sign - --entitlements App/App.entitlements "$APP"
           echo "--- the app, after"; codesign -d --entitlements :- "$APP" 2>&1 | head -30
           echo "--- a widget, after"; codesign -d --entitlements :- "$APP"/PlugIns/*.appex 2>&1 | head -12
+          # and without this the copy never leaves the phone
+          if [ "${{ inputs.icloud }}" = true ]; then
+            codesign -d --entitlements :- "$APP" 2>/dev/null | grep -q com.apple.developer.ubiquity-kvstore-identifier || { echo "The app is not signed for iCloud"; exit 1; }
+            /usr/libexec/PlistBuddy -c "Print :LiftCloud" "$APP/Info.plist" | grep -qx true || { echo "The app does not know it can use iCloud"; exit 1; }
+          fi
           # without this Apple's sign-in box never opens on the phone, and nothing before the phone would say so
           if [ "${{ inputs.signin }}" = true ]; then
             codesign -d --entitlements :- "$APP" 2>/dev/null | grep -q com.apple.developer.applesignin || { echo "The app is not signed for Sign in with Apple"; exit 1; }
