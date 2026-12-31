@@ -192,6 +192,13 @@ Single-file apps that share a design system:
   in one colour. The Watch takes the look's own ring, never the page's accent: that is
   darkened for the light face and its screen is always black. The small Lock Screen
   widgets are iOS's own one colour and are left alone.
+  FIVE HOME SCREEN WIDGETS WERE PICKED BY NUMBER, on request, off a sheet of twenty-two drawings (31 December 2026):
+  small Streak (the flame and the days in a row), Weekly goal (a ring) and Start (today's workout and a button that starts
+  it), medium Muscles and Friends (`HomeWidgets.swift`). The small three took the place of the small sizes there were, so
+  nobody has to add them again. A WIDGET IS DRAWN WITH THE APP SHUT, so it is given what it needs to be right on another
+  day: the last day the streak stands (`lfStkLast`), what comes after today, and nought for a new week. Friends asks the
+  server itself, one small request for everybody and a record only when it has changed. A press goes to the page as
+  `solvaworkout://start` or `friends` (`lfOpenTo`). Seen in iOS's own gallery by `popup-check.yml` with `what=widgets`.
   THE FRIENDS TAB IS A RING EACH WITH THE NAMES BESIDE IT, AND ONE BAR UNDER EVERYBODY FOR THEIR
   WEEK, on request (29 December 2026), picked after some twenty looks. The five furthest ahead,
   you always one of them: thick, round ends, lit at the tip, whoever is winning outside and first

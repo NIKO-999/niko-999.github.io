@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'popups, or live for the workout card on the Lock Screen'
+        description: 'popups, live for the workout card on the Lock Screen, or widgets for the ones on the Home Screen'
         default: popups
   push:
     branches-ignore: [main]
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.what == 'live' && '["macos-latest"]' || '["macos-latest", "macos-15"]') }}
+        os: ${{ fromJSON((inputs.what == 'live' || inputs.what == 'widgets') && '["macos-latest"]' || '["macos-latest", "macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 20
       - name: Press both, on a simulated iPhone
-        run: bash ios-wrapper/native/${{ inputs.what == 'live' && 'live-check' || 'popup-check' }}.sh "$RUNNER_TEMP/shots"
+        run: bash ios-wrapper/native/${{ (inputs.what == 'live' || inputs.what == 'widgets') && 'live-check' || 'popup-check' }}.sh "$RUNNER_TEMP/shots" ${{ inputs.what == 'widgets' && 'widgets' || '' }}
       # small copies in the log, for reading them where the artifact's own host cannot be reached
       - name: The pictures, in the log
         if: always()

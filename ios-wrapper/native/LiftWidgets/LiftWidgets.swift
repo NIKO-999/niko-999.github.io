@@ -1,20 +1,6 @@
 import SwiftUI
 import WidgetKit
 
-/// One figure in the middle with a word under it: the week and the streak are the same drawing.
-struct NightFigure: View {
-    var figure: String
-    var word: String
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(figure).font(.system(size: 76, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5)
-            Text(word).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.9)).multilineTextAlignment(.center).lineLimit(2)
-        }
-        .foregroundColor(.white)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
 // MARK: Solvas
 
 /// SOLVAS HAS WIDGETS OF ITS OWN, on request, not the other looks' in green: the terraces, the flower, the frond and the
@@ -134,7 +120,7 @@ struct TodayView: View {
 
     var body: some View {
         let snap = entry.snap
-        let t = snap?.isToday == true ? snap?.today : nil
+        let t = snap?.d == Day.key(entry.date) ? snap?.today : nil
         switch family {
         case .accessoryInline:
             Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : (t!.done ? "Trained today" : t!.name)))
@@ -145,12 +131,14 @@ struct TodayView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         case .systemSmall where sv(snap), .systemMedium where sv(snap):
             SvToday(t: t, wide: family == .systemMedium, dark: svDark(snap?.mode, scheme))
+        case .systemSmall:
+            StartSmall(snap: snap, date: entry.date).liftBackground()
         default:
             VStack(alignment: .leading, spacing: 0) {
                 Text(t?.done == true ? "Trained" : "Today").font(.system(size: 13, weight: .bold)).foregroundColor(Night.label)
-                Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : t!.name)).font(.system(size: family == .systemSmall ? 28 : 30, weight: .heavy)).lineLimit(family == .systemSmall ? 3 : 1).minimumScaleFactor(0.6).padding(.top, 2)
+                Text(t == nil ? "Open Solva" : (t!.rest == true ? "Rest day" : (t!.done && !(t!.did ?? "").isEmpty ? t!.did! : t!.name))).font(.system(size: 30, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 2)
                 Spacer(minLength: 0)
-                if let w = snap?.week, family != .systemSmall { WeekDays(days: w.days) }
+                if let w = snap?.week(on: entry.date) { WeekDays(days: w.days) }
                 else if let sub = t?.sub, !sub.isEmpty, t?.rest != true { Text(sub).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.9)).lineLimit(2) }
             }
             .foregroundColor(.white)
@@ -164,7 +152,7 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LiftToday", provider: LiftProvider()) { entry in TodayView(entry: entry) }
             .configurationDisplayName("Today")
-            .description("Today's workout and whether you have trained.")
+            .description("Today's workout, and a button that starts it.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -177,7 +165,7 @@ struct WeekView: View {
     var entry: LiftEntry
 
     var body: some View {
-        let w = entry.snap?.week
+        let w = entry.snap?.week(on: entry.date)
         let n = w?.n ?? 0, goal = w?.goal ?? 0, fz = w?.fz ?? 0
         switch family {
         case .accessoryCircular:
@@ -214,8 +202,7 @@ struct WeekView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .liftBackground()
         default:
-            NightFigure(figure: "\(n)", word: (goal > 0 ? "of \(goal) this week" : "this week") + (fz > 0 ? "\n\(fz) frozen" : ""))
-                .liftBackground()
+            GoalSmall(n: n, goal: goal, fz: fz).liftBackground()
         }
     }
 }
@@ -248,8 +235,9 @@ struct StreakView: View {
         case .systemSmall where sv(entry.snap), .systemMedium where sv(entry.snap):
             SvStreak(streak: streak, badge: badge, wide: family == .systemMedium, dark: svDark(entry.snap?.mode, scheme))
         default:
+            // days in a row, as at the top right of Home, where it was weeks on goal
             HStack(spacing: 14) {
-                NightFigure(figure: "\(streak)", word: "week streak")
+                RunSmall(run: entry.snap?.run(on: entry.date) ?? 0)
                 if family != .systemSmall, let b = badge {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Latest badge").font(.system(size: 13, weight: .bold)).foregroundColor(Night.label)
@@ -267,7 +255,7 @@ struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LiftStreak", provider: LiftProvider()) { entry in StreakView(entry: entry) }
             .configurationDisplayName("Streak")
-            .description("Weeks in a row on goal and the latest badge you won.")
+            .description("Your days in a row, and the latest badge you won.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
@@ -359,6 +347,8 @@ struct LiftWidgetBundle: WidgetBundle {
         WeekWidget()
         StreakWidget()
         RestWidget()
+        MusclesWidget()
+        FriendsWidget()
         if #available(iOS 16.1, *) { WorkoutLiveActivity() }
     }
 }
