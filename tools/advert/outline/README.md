@@ -12,4 +12,4 @@ A cinematic film for Solva by Part 1 of the "Solva ad rules": 15.7 seconds, no v
 8. **10.95** The biggest hit: the sand is the icon. A last light goes once round its edge, Solva slides out, one line under it.
 9. **15.2** The first close-up comes up under the name, so the last frame runs into the first.
 
-`times.py` holds every moment and the drawing, the ending and the music all read it. `screens.js` films the real app (made-up record), `draw.py` draws, `cut.py` finishes, `score.py` makes the music out of Cathedral in `../sound`, which is kept as `sound.m4a`. To draw it sharp: put `outline` in `../draw.json` and push.
+`times.py` holds every moment and the drawing, the ending and the music all read it. `screens.js` films the real app (made-up record), `draw.py` draws, `cut.py` finishes, `sound.m4a` is its music, made by `score.py` out of an organ and choir score that is in commit 867f02d2 and has since been turned down ("those musics sound bad"). To draw it sharp: put `outline` in `../draw.json` and push.

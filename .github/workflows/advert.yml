@@ -56,7 +56,7 @@ jobs:
           # a film with a before.sh gets everything it needs by that, from the app as it is here
           if [ -f $D/before.sh ]; then timeout 1100 bash $D/before.sh scr; else
             git fetch -q --depth 1 origin $APP && git archive FETCH_HEAD fuel2 arc/fonts fuel2-ios/screenshots.js | tar -C $RUNNER_TEMP/app -xf -; ROOT=$RUNNER_TEMP/app timeout 900 node $D/screens.js scr 4; fi
-          ls scr | wc -l; test $(ls scr | wc -l) -gt 40
+          find scr -type f | wc -l; test $(find scr -type f | wc -l) -gt 40
       - uses: actions/upload-artifact@v4
         with:
           name: scr
@@ -92,7 +92,9 @@ jobs:
         run: |
           if [ -d scr ]; then export SCR=$PWD/scr; fi
           J() { jq -r .$1 $D/render.json; }; N=$(J jobs); P=$(J procs); export LOOSE=$(J loose)
-          for i in $(seq 0 $((P-1))); do python -W ignore $D/$(J script) $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*i )) $(J last) $((N*P)) 2>&1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW & done; wait
+          # now and then Blender falls over on a frame it draws perfectly well the next time, and its whole share was lost with it. So it is begun again, up to four times, and goes on from the first frame that is not there
+          share() { for go in 1 2 3 4; do python -W ignore $D/$(J script) $(J w) $(J h) $(J spp) f $(( $(J first) + ${{ matrix.k }} + N*$1 )) $(J last) $((N*P)) > log$1 2>&1 & w=$!; tail -n +1 -f --pid=$w log$1 | grep --line-buffered "DONE\|Error" | grep --line-buffered -v CUEW || true; wait $w && break || echo "it stopped, and goes on ($go)"; done; }
+          for i in $(seq 0 $((P-1))); do share $i & done; wait
           test $(ls f | wc -l) = $(( ( $(J last) - $(J first) - ${{ matrix.k }} + N - 1 ) / N ))
       - name: The film look and the ending
         run: |
