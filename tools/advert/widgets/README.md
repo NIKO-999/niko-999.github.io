@@ -14,6 +14,6 @@ One shot round the gold standard iPhone, never cut, told as one day of training.
 | 18.2 s | Cut short, in red | Leave early, and it shows. |
 | 21.1 s | Finished. At 23.2 the logo's own sand comes off the glass and is the icon at 28.7 | Finish, and so does that. |
 
-- `screens.html` is what is on the glass by the film's clock, as iOS draws it; `film.py` the camera and the light (the phone and the sand are the first advert's own, `phone.py` and `shots.py`); `cut.py` the words and the ending; `music.py` the first advert's music with nine and a half seconds more in front, so its hits fall on this one.
+- `screens.html` is what is on the glass by the film's clock, as iOS draws it; `film.py` the camera and the light (the phone and the sand are the first advert's own, `phone.py` and `shots.py`); `cut.py` the words and the ending; `music.py` the sound, made by what is on the screen (`../sound`).
 - **To draw it:** put `widgets` in `tools/advert/draw.json` and push. The ending is Solva and "New widgets." alone: "Remove the coming soon", on request.
 - Two lamps stand behind the phone, where only its metal sees them. No dust between the camera and the glass: a grain there is a black speck on a widget.

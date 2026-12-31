@@ -425,7 +425,7 @@ Single-file apps that share a design system:
   a mock-up: the live site is not replaced unless the owner says so.
   ANY COMING SOON VIDEO is held to the cinematic one, on request ("That should be the golden
   standard for coming soon videos"): READ `docs/COMING-SOON-GOLD-STANDARD.md` FIRST.
-  `tools/advert` makes it, with a score from `tools/advert/sound` that is not the last film's, on request. Slow, black, a few glimpses of the real app, one thing becoming the
+  `tools/advert` makes it, and its SOUND IS MADE BY WHAT IS ON THE SCREEN, on request (`tools/advert/sound`), never music laid on top. Slow, black, a few glimpses of the real app, one thing becoming the
   next until it is the icon, and "Coming soon." in plain type only at the very end.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,

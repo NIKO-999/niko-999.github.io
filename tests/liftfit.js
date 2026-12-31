@@ -3947,7 +3947,9 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     ok('left open over Sunday midnight, everybody is asked again as the week turns, and once more at six that Monday', JSON.stringify(who.turn) === '[1,1,2,2,3,3]', who.turn);
     ok('the month and the week in review wait for the finish, and then come up', JSON.stringify(who.month) === '[false,false,0,true,true]', who.month);
     /* WHICH MEDALS HAVE BEEN SEEN went missing with the app open (an old backup, another tab), and finishing a workout stopped on an error. It is made again, with what is won already seen */
-    const bs = await p.evaluate(() => { const o = []; for (const f of [() => lfBadgeNew(), () => lfUlPick('2026-12-16')]) { delete S.bseen; try { f(); o.push(S.bseen.first === 1 && S.bseen.v17 === 1); } catch (e) { o.push(e.message); } } return [...o, document.querySelectorAll('.lf-ul').length, JSON.parse(localStorage.getItem('lift.v1')).bseen.first]; });
+    const q2 = await c.newPage(); q2.on('pageerror', (e) => errors.push('medals seen: ' + e.message)); await q2.route(/\/lift\/(index\.html)?$/, (r) => { const fs = require('fs'), path = require('path'); let tx = fs.readFileSync(path.join(__dirname, '..', 'lift', 'index.html'), 'utf8'); const i = tx.lastIndexOf('})();'); r.fulfill({ body: tx.slice(0, i) + 'window.__b={get S(){return S},lfBadgeNew:lfBadgeNew,lfUlPick:lfUlPick};' + tx.slice(i), contentType: 'text/html' }); });
+    await q2.goto(BASE + '/lift/'); await q2.waitForTimeout(900);
+    const bs = await q2.evaluate(() => { const A = window.__b, o = []; for (const f of [() => A.lfBadgeNew(), () => A.lfUlPick('2026-12-16')]) { delete A.S.bseen; try { f(); o.push(A.S.bseen.first === 1 && A.S.bseen.v17 === 1); } catch (e) { o.push(e.message); } } return [...o, document.querySelectorAll('.lf-ul').length, JSON.parse(localStorage.getItem('lift.v1')).bseen.first]; }); await q2.close();
     ok('a record that has lost which medals were seen makes the list again, and calls nothing new', JSON.stringify(bs) === '[true,true,0,1]', bs);
     await c.close();
   }
