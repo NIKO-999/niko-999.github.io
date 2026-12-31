@@ -19,3 +19,4 @@
 - `cut.py` says the lines and draws the ending. `music.py` is the sound, and every sound in it is something on the screen (`../sound/README.md`). It is made in about seven minutes, then `../sound/lift.py` brings the quiet parts up so a phone speaker plays them.
 - Sand in the air is pale. Orange in the air, over the steps, read as a flame.
 - To draw it sharp: `five` in `../draw.json`, and push.
+- Drawn on two kinds of machine, the sand shimmered in the pour, the symptoms, the rings and everything after "Jump in.": `../alike.py` holds them all to the same sums, and each says in its log which sand it has. `only` in `render.json` is the frames that were drawn again for it; take it out to draw the whole film.

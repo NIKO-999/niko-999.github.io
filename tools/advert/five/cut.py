@@ -43,10 +43,10 @@ def end(o,t):
     return o
 TOPY=316; STEP=104
 def says(o,t):
-    """one line, and then its answer in the app's colour under it. The top of the picture is let go dark behind them, and they come and go softly"""
+    """one line, and then its answer in the app's colour under it. The top of the picture is let go dark behind them, and they come and go softly. Over the friend's page it is dark further down, or its own title (Ruby is training) stands in the words"""
     for (a,b,z),(la,lb) in zip(WORDS,SAID):
         if not a-.05<t<z+.6: continue
-        out=ss(z,z+.45,t); k=ss(a,a+.55,t)*(1-out); v_=np.clip((yy-330)/330,0,1); sh=1-.93*k*(1-v_*v_*(3-2*v_)); o=o*np.clip(sh,0,1)[...,None]
+        out=ss(z,z+.45,t); k=ss(a,a+.55,t)*(1-out); x_=170*ss(b-.05,b+.45,t) if la is SAID[4][0] else 0; v_=np.clip((yy-330-x_)/(330-x_),0,1); sh=1-.93*k*(1-v_*v_*(3-2*v_)); o=o*np.clip(sh,0,1)[...,None]
         for L,at,y in ((la,a,TOPY),(lb,b,TOPY+STEP)):
             e=ss(at,at+.60,t)*(1-out)
             if e<=0: continue

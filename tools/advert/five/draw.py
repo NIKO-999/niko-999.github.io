@@ -1,6 +1,6 @@
 """THE FIVE: Solva's best five in one shot of 44 seconds. Sand so close you cannot say what it is; then a set, a week, a cycle, the steps up and a friend, each turning into the next; three, two, one, black, and the icon.
    There is no colour in it until the first set is ticked.   python draw.py W H SPP out first last step        SCR=the filmed app"""
-import sys,time,os,json,gzip; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.dirname(HERE),HERE]; from grains import *
+import sys,time,os,json,gzip; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.dirname(HERE),HERE]; import alike; from grains import *
 from scipy.interpolate import Akima1DInterpolator as Aki
 from scipy.ndimage import distance_transform_edt as edt
 from mathutils import Matrix, Quaternion
@@ -68,7 +68,7 @@ def lit(d,i,box=(0,0,402,870),lo=80,white=False,w=.8,ring=None,n=None):
     if ring: yy,xx=np.mgrid[0:3480,0:1608]; d_=np.hypot(xx/4-ring[0],yy/4-ring[1]); q*=(d_>ring[2])&(d_<ring[3])
     j=np.flatnonzero(q>lo); p=(q.ravel()[j]/255)**w; j=g4.choice(j,size=n,p=p/p.sum()); y,x=np.divmod(j,1608); c=g[y,x]/255; c=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); y=y+g4.random(n); x=x+g4.random(n)
     return np.column_stack([x/1608-.5,(.5-y/3480)*2.163,GZ+.0014+.0022*g4.random(n)]),c
-def match(a,b,na=.0,nb=.0): m=np.empty(N,int); m[np.argsort(a+g4.normal(size=N)*na)]=np.argsort(b+g4.normal(size=N)*nb); return m      # which place each grain goes to, so that the order of one is the order of the other
+def match(a,b,na=.0,nb=.0): m=np.empty(N,int); k=lambda v,n:np.argsort(np.round(v+g4.normal(size=N)*n,7),kind='stable'); v=k(b,nb); m[k(a,na)]=v; return m      # which place each grain goes to, so that the order of one is the order of the other
 def up(A,B,h,wide=.12): return np.column_stack([(A[:,0]+B[:,0])/2+wide*jit[:,0],(A[:,1]+B[:,1])/2+wide*jit[:,1],GZ+h*(.65+.5*np.abs(jit[:,2]))])
 # ---- letters, each a slab of sand lying on the glass
 TH=.020
@@ -252,6 +252,7 @@ def pose(t,f):
     if w>0: fin=float(ss(BIG-.02,BIG+.5,t)); lt=float(ss(BIG-.03,BIG+.02,t)); up3=IC-np.array([0,.35,1.9]); [put(l,(0,0,3),(0,0,0),0) for l in REAL]; put(strip,np.array([-1.9+.5*fin,1.7,2.9])+up3,np.array([0,.3,1.6])+up3,lt*(150-93*fin)); put(emb,np.array([1.5-.3*fin,-1.1,2.0])+up3,np.array([0,.3,1.7])+up3,lt*(62+63*fin)); put(fill,np.array([.9,1.3,3.6])+up3,IC,lt*(24-9*fin))
     s.frame_set(1)
 if __name__=='__main__':
+    print('DONE the same sand on every machine:',alike.same(*[np.nan_to_num(np.asarray(v,dtype=float)) for q in SEG for v in (q['A'],q['t0'],q['d'])]),flush=True)
     for f in ([int(q) for q in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else range(FROM,UPTO,ST)):
         p=f'{OUT}/{f:04d}.exr'
         if os.path.exists(p): continue
