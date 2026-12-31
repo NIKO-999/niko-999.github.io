@@ -178,7 +178,7 @@ struct StartSmall: View {
     private var now: (What, String, Int) {
         guard let s = snap, let t = s.today else { return (.open, "Open Solva", 0) }
         if Day.key(date) == s.d {
-            if t.on == true { return (.carry, "Your workout", 0) }
+            if t.on == true { return (.carry, (t.act ?? "").isEmpty ? t.name : t.act!, 0) }
             if t.done { return (.done, (t.did ?? "").isEmpty ? t.name : t.did!, 0) }
             if t.off == true { return (.rest, "Rest day", 0) }
             if t.name.isEmpty { return (.open, "Your workout", 0) }
@@ -196,7 +196,13 @@ struct StartSmall: View {
                 Text(what == .done ? "Trained" : (what == .carry ? "Training now" : "Today")).font(.system(size: 13, weight: .semibold)).foregroundColor(Night.label)
                 if what == .done { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundColor(Night.label) }
             }
-            Text(name).font(.system(size: 22, weight: .bold)).tracking(-0.5).lineLimit(2).minimumScaleFactor(0.65).padding(.top, 1)
+            // one line where it can be, a little smaller if need be, so it is clear of the button
+            ViewThatFits(in: .horizontal) {
+                Text(name).font(.system(size: 22, weight: .bold)).tracking(-0.5).lineLimit(1)
+                Text(name).font(.system(size: 18, weight: .bold)).tracking(-0.4).lineLimit(1)
+                Text(name).font(.system(size: 20, weight: .bold)).tracking(-0.5).lineLimit(2).minimumScaleFactor(0.7)
+            }
+            .padding(.top, 1)
             if min > 0 { Text("About \(min) min").font(.system(size: 12.5, weight: .medium)).foregroundColor(.white.opacity(0.78)).lineLimit(1).padding(.top, 2) }
             Spacer(minLength: 4)
             if what == .start || what == .carry {
@@ -226,8 +232,8 @@ struct MusclesView: View {
                 Spacer()
                 if let t = tg, t.of > 0 { Text("\(old ? "0" : t.d) of \(t.of)").font(.system(size: 14, weight: .bold)).monospacedDigit() }
             }
-            Spacer(minLength: 4)
             if l.isEmpty {
+                Spacer(minLength: 4)
                 Text("Pick your muscles in Solva").font(.system(size: 20, weight: .bold)).tracking(-0.4)
                 Spacer(minLength: 4)
             } else {
@@ -251,7 +257,8 @@ struct MusclesView: View {
                         }
                     }
                 }
-                .frame(maxHeight: l.count > 4 ? CGFloat.infinity : (l.count > 2 ? 74 : 26))
+                .padding(.top, 13)
+                .frame(maxHeight: l.count > 4 ? CGFloat.infinity : (l.count > 2 ? 87 : 39))
                 if l.count <= 4 { Spacer(minLength: 0) }
             }
         }
@@ -377,7 +384,7 @@ struct FriendsView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
-                HStack(spacing: 22) {
+                HStack(spacing: 18) {
                     ZStack {
                         ForEach(Array(l.enumerated()), id: \.offset) { i, r in
                             LitRing(p: r.part, from: Day.color(r.h), to: Day.color(r.h), line: 5, glow: 0.55).padding(CGFloat(3 + 13 * i))
@@ -388,15 +395,23 @@ struct FriendsView: View {
                         ForEach(Array(l.enumerated()), id: \.offset) { i, r in
                             if i > 0 { Spacer(minLength: 0) }
                             let c = Day.color(r.h)
+                            let who = Text(r.n).font(.system(size: 15.5, weight: .semibold)).tracking(-0.2)
+                            let now = Text("Training now").font(.system(size: 11, weight: .semibold)).foregroundColor(c)
+                            let days = Text("\(r.w) \(r.w == 1 ? "day" : "days")").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundColor(.white.opacity(0.8))
                             HStack(alignment: .center, spacing: 0) {
                                 Circle().fill(c).frame(width: 7, height: 7).shadow(color: c, radius: 4).padding(.trailing, 9)
-                                Text(r.n).font(.system(size: 15.5, weight: .semibold)).tracking(-0.2)
-                                if r.training(date) { Text("Training now").font(.system(size: 11, weight: .semibold)).foregroundColor(c).padding(.leading, 6).layoutPriority(1) }
-                                Spacer(minLength: 6)
-                                Text("\(r.w) \(r.w == 1 ? "day" : "days")").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundColor(.white.opacity(0.8)).layoutPriority(2)
+                                // A NAME IS NEVER CUT TO MAKE ROOM. Where all three do not fit, Training now stands where the days were: their ring still says those
+                                if r.training(date) {
+                                    ViewThatFits(in: .horizontal) {
+                                        HStack(spacing: 0) { who.fixedSize(); now.fixedSize().padding(.leading, 6); Spacer(minLength: 8); days.fixedSize() }
+                                        HStack(spacing: 0) { who.fixedSize(); Spacer(minLength: 8); now.fixedSize() }
+                                        HStack(spacing: 0) { who; Spacer(minLength: 8); now.fixedSize() }
+                                    }
+                                } else { who; Spacer(minLength: 8); days.fixedSize() }
                             }
                             .lineLimit(1)
-                            .accessibilityElement(children: .combine)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(r.n), \(r.w) \(r.w == 1 ? "day" : "days") this week" + (r.training(date) ? ", training now" : ""))
                         }
                     }
                     .padding(.vertical, l.count > 3 ? 7 : 20)

@@ -634,7 +634,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const f1 = await a.press('friends'); ok('a press on the friends widget opens Friends', f1.v === 'fr' && !f1.act, f1.v);
     const n0 = await a.press('nowhere'); ok('and one that asks for nothing known does nothing', n0.v === 'fr' && !n0.act);
     const g1 = await a.press('start'); ok('a press on Start starts today\u2019s workout and opens it', g1.act && g1.act.n === s.today.name && g1.sess === 1, g1.act && g1.act.n);
-    const s2 = await a.sn(); ok('and the widget is told, so it says Carry on', s2.today.on === true && s2.today.go === true, s2.today);
+    const s2 = await a.sn(); ok('and the widget is told, so it says Carry on under that workout\u2019s name', s2.today.on === true && s2.today.act === s.today.name && s.today.act === '', s2.today);
     const g2 = await a.press('start'); ok('pressed again it is the same workout and not a second one', g2.act && g2.act.id === g1.act.id && g2.sess === 1); await a.c.close();
     const off = await open('2026-12-23', { rd: { '2026-12-23': 1, '2026-12-25': 1 } }), so = await off.sn(), go = await off.press('start'); ok('on a rest day the widget says so and Start starts nothing', so.today.off === true && so.today.rest === true && so.today.go === false && so.next.rd.join() === '2026-12-25' && !go.act && so.fr === null, [so.today, so.next]); await off.c.close();
     const dn = await open('2026-12-22'), sd = await dn.sn(), gd = await dn.press('start'); ok('once you have trained it is the workout you did, not the next one, and Start starts nothing', sd.today.done && sd.today.did === 'Upper' && !sd.today.go && sd.next.name && !gd.act, [sd.today, sd.next]); await dn.c.close();
