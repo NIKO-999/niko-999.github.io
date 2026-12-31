@@ -2803,14 +2803,14 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
         const inside = [...card.querySelectorAll('*')].filter((e) => !e.matches('canvas, .lf-cb b') /* the bloom behind a day fades out past it */ && R(e).width && (R(e).right > k.right + 0.5 || R(e).left < k.left - 0.5)).length;
         const grid = card.querySelector('#lfMonth'), fzb = card.querySelector('.lf-calz'), sk = card.querySelector('#lfSk');
         return {
-          cards: cal.querySelectorAll(':scope > .lf-card').length, after: [...cal.children].filter((e) => R(e).top > k.bottom - 1).length,
+          cards: cal.querySelectorAll(':scope > .lf-card').length, after: [...cal.children].filter((e) => R(e).top > k.bottom - 1 && e.id !== 'lfCalSh').length, sh: [...cal.querySelectorAll(':scope > #lfCalSh')].map((e) => [R(e).top >= R(sk).bottom - 1, R(e).left >= k.left && R(e).right <= k.right].join()).join('|'),
           inside, order: R(cal.querySelector('.lf-calnav b')).bottom <= R(card.querySelector('.lf-dows')).top && R(card.querySelector('.lf-dows')).bottom <= R(grid).top && R(grid).bottom <= R(sk).top + 1,
           tot: /\d (workouts|sets)|\dk? ?kg/.test(cal.textContent), rest: /rest day|freezes? ready/i.test(cal.innerText),
           dots: card.querySelectorAll('.lf-cell.is-on .lf-dots i').length, tile: cal.querySelectorAll('.lf-sum, .lf-sf-row, #lfSkR').length,
           fz: !!fzb.querySelector('svg') && fzb.closest('#lfSk') === sk, hit: Math.min(R(fzb).height, R(fzb).width), clear: R(fzb).left - Math.max(...[...sk.querySelectorAll('.lf-sk-w i')].map((e) => R(e).right)),
         };
       });
-      ok('at ' + w + 'px the month is one card with nothing under it, and nothing in it runs past its edge', m.cards === 1 && m.after === 0 && m.inside === 0 && m.tile === 0, m);
+      ok('at ' + w + 'px the month is one card with only Share under it, clear of the weeks in a row, and nothing in it runs past its edge', m.cards === 1 && m.after === 0 && m.sh === 'true,true' && m.inside === 0 && m.tile === 0, m);
       ok('at ' + w + 'px the card reads the month, its days, then the weeks in a row, in that order', m.order, m);
       ok('at ' + w + 'px nothing is counted under the name of the month, no words for rest days or freezes, and the freezes end the weeks in a row, clear of them and 44 across', !m.tot && !m.rest && m.fz && m.hit >= 44 && m.clear >= 0 && m.dots === 0, m);
       await pm.click('.lf-calz'); await settle(pm);
