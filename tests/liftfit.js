@@ -188,7 +188,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
       ok('a lift says the figure you train in, kilos or pounds', cr.lifts > 12 && cr.said.kg.every(Boolean) && cr.said.lb.every(Boolean), cr.said);
       const cs = await solid(cr.one);
       ok('one of each shape is solid, moves, answers a tap and settles back to where it was', cs.length > 30 && cs.every((x) => x.gone === true && x.tap > 1 && x.move > 0 && x.rest === 0 && x.deep > .3), cs.filter((x) => !(x.gone === true && x.tap > 1 && x.move > 0 && x.rest === 0 && x.deep > .3)));
-      ok('and light to draw: opened as the rest are, and for its picture, which is drawn once and never live on the shelf', cs.every((x) => x.small[0] <= 22 && x.small[1] <= 21000 && x.big[1] <= 60000) && await all.page.evaluate(() => /size > 40 && \(x\.turn \|\| !CR_ID\[x\.b\.id\]\)/.test(__fv('String(lfCoinBtn)'))), cs.filter((x) => x.small[0] > 22 || x.small[1] > 21000 || x.big[1] > 60000).map((x) => [x.id, ...x.small, ...x.big]));
+      ok('and light to draw: opened as the rest are, and for its picture, which is drawn once and never live on the shelf', cs.every((x) => x.small[0] <= 22 && x.small[1] <= 21000 && x.big[1] <= 60000) && await all.page.evaluate(() => /size > 40 && \(x\.turn \|\| !CR_ID\[x\.b\.id\]( && x\.b\.k !== 'month')?\)/.test(__fv('String(lfCoinBtn)'))), cs.filter((x) => x.small[0] > 22 || x.small[1] > 21000 || x.big[1] > 60000).map((x) => [x.id, ...x.small, ...x.big]));
       const mo = await all.page.evaluate(() => { const E = __fv, sq = (d, wk) => { const g = E('bdMake')(E('bdSpec')({ b: { id: 'm202611', n: 'November 2026', k: 'month', c: '#3b82f6', wk }, d }), 'silver', 256); let n = 0; g.traverse((m) => { if (m.isMesh) n += m.geometry.attributes.position.count; }); E('bdDrop')(g); return n; }, was = E('BD_SCENE').m202611; E('BD_SCENE').m202611 = E('crMonth'); const r = [0, 1, 2, 4].map((k) => sq('', [k, 4])); if (!was) delete E('BD_SCENE').m202611; return r; });
       ok('a month lights a square for every week on goal, and none for one that was not', mo[1] > mo[0] && mo[2] - mo[1] === mo[1] - mo[0] && mo[3] - mo[2] === 2 * (mo[1] - mo[0]), mo); }
     /* WHAT EACH ONE IS FOR, on request: a bare 4 on a stand said nothing. Every one has a line, a crystal a whole word on its stand as well, and a one of one neither */
@@ -1347,6 +1347,35 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const z = await saved();
     ok('pressing a volume is the one thing that puts the suggestions over all of them', z !== 'Quads:18-18 Hamstrings:9-9 Calves:15-15 Glutes:10-10 Chest:12-12 Back:12-16 Shoulders:20-20' && /Back:\d+-\d+/.test(z) && !/Back:12-16/.test(z), z);
     await o.c.close();
+  }
+
+  /* ── THE MONTH AS CARDS TO SHARE: the workout's own glass, with the calendar on it ── */
+  {
+    const days = [2, 3, 5, 6, 9, 10, 12, 14, 16, 17, 19, 21, 24, 26, 28, 31];
+    const wo = days.map((n, i) => { const d = '2026-10-' + String(n).padStart(2, '0'), s = new Date(2026, 9, n, 18).getTime(); return { id: 'c' + i, d, s, e: s + 62 * 60000, n: 'Push', x: [{ id: 'bench', n: 'Bench press', sets: [{ w: 100 + i, r: 10 }, { w: 100 + i, r: 10 }] }, { id: 'legpress', n: 'Leg press', sets: Array.from({ length: 5 }, () => ({ w: 400, r: 40 })) }] }; });
+    const c = await browser.newContext(PHONE); await c.addInitScript(freeze('2026-11-12T10:00:00'));
+    await c.addInitScript(`window.__lfNoIntro = 1; window.__lfNoXmas = 1; window.__lfNoCyAsk = 1; try { localStorage.setItem('lift.stk.v1', '99'); localStorage.setItem('lift.note.v1', '{"r":0,"d":0,"w":0}'); if (!localStorage.getItem('lift.v1')) localStorage.setItem('lift.v1', ${JSON.stringify(JSON.stringify({ unit: 'lb', goal: 3, tour: true, setup: true, cyQ: 2, sex: 'f', wkSum: '9999-12-31', moSum: '9999-12-31', wkDone: '9999-12-31', prog: 'ul', wo }))}); } catch (e) {}`);
+    await c.route(/^https:/, (r) => r.fulfill({ status: 503, body: '{}' }));
+    await c.route('**/lift/', async (r) => { const q = await r.fetch(), x = await q.text(), i = x.lastIndexOf('})();'); await r.fulfill({ response: q, body: x.slice(0, i) + 'window.__fv = function (s) { return eval(s); };' + x.slice(i) }); });
+    const p = await c.newPage(); p.on('pageerror', (e) => errors.push(String(e))); await p.goto(`${BASE}/lift/`); await p.waitForTimeout(2000);
+    await p.evaluate(() => __fv("(calMode = 'month', calAt = new Date(2026, 10, 1), lfGo('cal'))")); await settle(p);
+    ok('a month with nothing in it has nothing to share', await p.locator('#lfCalSh').count() === 0);
+    await p.evaluate(() => __fv("(calAt = new Date(2026, 9, 1), lfRenderCal())")); await settle(p);
+    ok('a month with workouts says Share and its name, a press the size of a finger', await p.evaluate(() => { const b = document.querySelector('#lfCalSh'); return b.textContent === 'Share October' && b.getBoundingClientRect().height >= 44; }));
+    await p.click('#lfCalSh'); await p.waitForFunction(() => { const b = document.querySelector('#lfCmAdd'); return b && !b.disabled; }, null, { timeout: 9000 }).catch(() => {}); await settle(p);
+    ok('it opens on the calendar, with eight cards and Copy and Add to story under them', await p.evaluate(() => { const g = [...document.querySelectorAll('.lf-cm-g button')]; return g.map((b) => b.dataset.n).join() === 'Calendar,Circles,Workouts,Points,By week,Line,Figures,Trained' && g[0].getAttribute('aria-pressed') === 'true' && /^Calendar card: October, 16 workouts/.test(document.querySelector('#lfCmPv').getAttribute('aria-label')) && !document.querySelector('#lfCmCopy').disabled; }));
+    const draws = () => p.evaluate(() => { const P = CanvasRenderingContext2D.prototype, was = P.fillText, out = {}; let W = 0, bad = [], say = []; P.fillText = function (s, x, y) { const w = this.measureText(s).width, l = this.textAlign === 'right' ? x - w : this.textAlign === 'center' ? x - w / 2 : x; if (l < 36 || l + w > W - 36) bad.push([s, Math.round(l), Math.round(l + w), W]); say.push(s); return was.apply(this, arguments); };
+      const d = __fv('lfCmData(new Date(2026, 9, 1))'), pal = __fv('lfPhPal()'), draw = __fv('lfCdDraw'), names = __fv('lfCmNames')(d); names.forEach((n) => { bad = []; say = []; W = 1e9; W = draw(n, d, pal, 0)[0]; bad = []; say = []; const cv = draw(n, d, pal, 1), t = cv.toDataURL(); out[n] = { bad, say: say.join('|'), n: t.length, t }; }); P.fillText = was; return out; });
+    const a = await draws(), k = Object.keys(a);
+    ok('every one is drawn dark and light, no two the same', k.length === 16 && new Set(k.map((n) => a[n].t)).size === 16 && k.every((n) => a[n].n > 9000), k.map((n) => [n, a[n].n]));
+    ok('and no word or figure on any runs past the glass, with a weight of seven figures on them', k.every((n) => !a[n].bad.length), k.filter((n) => a[n].bad.length).map((n) => [n, a[n].bad]));
+    ok('Solva, the year and the month are on all of them', k.every((n) => /^Solva\|/.test(a[n].say) && /2026/.test(a[n].say) && /October/.test(a[n].say)), k.map((n) => a[n].say.slice(0, 40)));
+    ok('the calendar has its thirty one days, and the weeks add up to the days trained', Array.from({ length: 31 }, (_, i) => String(i + 1)).every((n) => a.Calendar.say.split('|').includes(n) && a.Circles.say.split('|').includes(n)) && /Days trained\|16$/.test(a['By week'].say), a['By week'].say);
+    await p.evaluate(() => __fv("(S.cy = Object.assign(S.cy || {}, { on: 1, d: { '2026-10-05': 2, '2026-10-06': 2 }, sp: { '2026-10-20': 1 } }), S.rd['2026-10-08'] = 1)"));
+    const b = await draws(); ok('nothing about the cycle or a day off is on any of them', k.every((n) => a[n].t === b[n].t), k.filter((n) => a[n].t !== b[n].t));
+    await p.click('#lfCmLt'); await p.click('.lf-cm-g [data-n="By week"]'); await p.keyboard.press('Escape'); await settle(p); await p.evaluate(() => document.querySelector('#lfCalSh').click()); await settle(p);
+    ok('the one you picked is picked next time, the glass too', await p.evaluate(() => document.querySelector('.lf-cm-g [aria-pressed="true"]').dataset.n === 'By week' && document.querySelector('#lfCmLt').getAttribute('aria-pressed') === 'true'));
+    await c.close();
   }
 
   /* ── THE MONTH WRAPPED: a story of the month, and the photos it is shared as ── */

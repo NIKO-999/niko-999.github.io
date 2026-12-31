@@ -4083,6 +4083,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfHome .has-stk > span, #lfHome .lf-stk > span { color: rgba(255, 255, 255, .8) !important; }
 .lf-cyc-band { fill: url(#lfCcB); opacity: .1; } .lf-cyc-line { stroke: url(#lfCcL); stroke-width: 1.6; } .lf-cyc-dot { fill: url(#lfCcD); }
 /* ═══ end of the light ═══ */
+/* the month as a card to share: a line of the calendar's own, and eight small pictures, four to a line */
+.lf-calsh { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; min-height: 44px; margin: -8px 10px 0; padding: 0 12px 0 0; border: 0; background: none; font-family: inherit; font-size: 16px; font-weight: 500; line-height: 1; color: var(--ink); cursor: pointer; } .lf-calsh svg { width: 20px; height: 20px; fill: none; stroke: color-mix(in srgb, var(--log) 82%, #fff); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf-cm-g { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* THE MONTH, IN THE APP'S OWN LANGUAGE (lfMonthSheet) */
 .lf-sheet.lf-wrap > .lf-sh-bd { overflow: hidden; display: flex; flex-direction: column; } .lf-mo { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; } .lf-mo .lf-mw-st { position: relative; flex: 1; height: auto; max-width: none; aspect-ratio: auto; min-height: 0; border-radius: 0; overflow: visible; background: none; box-shadow: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .lf-mo-sd { position: absolute; left: -26px; top: 62px; width: calc(100% + 52px) !important; height: 168px !important; pointer-events: none; } .lf-mo .lf-agl { position: absolute; pointer-events: none; }
@@ -10264,6 +10267,7 @@ function lfCdDraw(name, d, P, k, cv) {
     /* every set of one exercise, over as many lines as that takes */
     var sets = function (r, x, y, px, mx) { var X = x, on = 0; (r.s || []).forEach(function (q) { q = q.replace(/\u00a0/g, ' '); var w = wide(q, px, 450); if (on && X + w > x + mx) { X = x; y += px * 1.3; } T(q, X, y, px, 450, dim); X += w + px * .8; on = 1; }); return y; };
     var gain = function (r) { return r.tag ? r.tag.replace(/^Record, /, '') : ''; };
+    if (d.cm) return lfCmDraw(look, d, { c: c, T: T, fit: fit, wide: wide, rule: rule, some: some, m: m, R: R, W: W, y: y, ink: ink, dim: dim, hair: hair, acc: acc, lt: lt });
     if (look === 'List' || look === 'No weights') {
       var nw = look !== 'List'; d.rows.forEach(function (r, i) { /* no numbers down the left, on request */
         var x = m, bw = r.k ? Math.min(21, 132 / r.k) * r.k + 26 : 0, tag = nw ? r.tag ? 'Record' : '' : gain(r), tw = tag ? wide(tag, 28, 600) + 18 : 0, y2, w = fit(r.n, x, y + 46, 36, 620, ink, R - x - bw - tw); if (tag) T(tag, x + w + 18, y + 46, 28, 600, acc);
@@ -10325,6 +10329,76 @@ function lfCdDraw(name, d, P, k, cv) {
   /* once on nothing, to learn how tall it is, and once for real */
   var H = Math.ceil(paint(document.createElement('canvas').getContext('2d'), 0)); cv = cv || document.createElement('canvas'); if (!k) return [W, H]; cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
   var c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(k, 0, 0, k, 0, 0); paint(c, H); c.setTransform(1, 0, 0, 1, 0, 0); return cv;
+}
+
+/* ═══════════ CARDS OF A MONTH ═══════════
+   The calendar as cards for a story, on request ("make a few for calendar just like we do on the days"): the same glass, head and switch as a workout's (`lfCdDraw`
+   draws them), with the month where the exercises go. A day you trained is the calendar's own point of light. Workouts only: nothing about the cycle, a rest
+   day or a freeze is on any of them. */
+var LF_CM = ['Calendar', 'Circles', 'Workouts', 'Points', 'By week', 'Line', 'Figures', 'Trained'];
+Object.assign(LF_CDW, { Calendar: [860, 54], Circles: [860, 54], Workouts: [800, 54], Points: [560, 44], 'By week': [820, 54], Line: [980, 48], Figures: [640, 44], Trained: [760, 50] });
+function lfCmData(m) {
+  var d = lfMonthData(m), t = today(), now = m.getFullYear() === t.getFullYear() && m.getMonth() === t.getMonth(), on = {}, full = function (v) { return Math.round(toDisp(v)).toLocaleString(); }; S.wo.forEach(function (w) { if (w.d >= d.a && w.d <= d.z) on[+w.d.slice(8)] = 1; });
+  var off = (d.f.getDay() + 6) % 7, nd = d.l.getDate(), wk = [], i; for (i = 1 - off; i <= nd; i += 7) wk.push([Math.max(1, i), Math.min(nd, i + 6)]);
+  var mu = Object.keys(d.mu).filter(function (x) { return x !== 'Cardio' && x !== 'Other' && d.mu[x] > 0; }).sort(function (x, y) { return d.mu[y] - d.mu[x]; }).slice(0, 6).map(function (x) { return [x, Math.round(d.mu[x])]; });
+  return { cm: 1, t: MON[m.getMonth()], over: now ? 'This month' : String(m.getFullYear()), wo: d.st.wo, days: d.days, on: on, off: off, nd: nd, last: now ? t.getDate() : nd, wk: wk, mus: mu, sets: d.st.sets, prs: d.prs.length, u: S.unit, kg: d.st.vol > 0 ? (d.st.vol >= 1e6 ? fmtBig(toDisp(d.st.vol)) : full(d.st.vol)) : '', time: d.mins > 0 ? fmtDur(d.mins * 60000) : '', wd: [] };
+}
+function lfCmNames(d) { var a = LF_CM.filter(function (n) { return n !== 'Trained' || d.mus.length > 0; }); return a.concat(a.map(function (n) { return n + ' light'; })); }
+function lfCmDraw(look, d, k) {
+  var c = k.c, T = k.T, m = k.m, R = k.R, y = k.y, ink = k.ink, dim = k.dim, acc = k.acc, wo = lfPhStat(d.wo, 'workout'), cw = (R - m) / 7, i, x, q = lfRgb(acc).join(',');
+  /* the calendar's own point of light: white in the middle on the dark glass, all colour on the pale */
+  var pt = function (x, y, r) { var g = c.createRadialGradient(x, y, 0, x, y, r * 3.4); g.addColorStop(0, 'rgba(' + q + ',' + (k.lt ? .34 : .62) + ')'); g.addColorStop(1, 'rgba(' + q + ',0)'); c.fillStyle = g; c.fillRect(x - r * 3.4, y - r * 3.4, r * 6.8, r * 6.8); c.fillStyle = acc; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); if (!k.lt) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, r * .52, 0, 7); c.fill(); } };
+  var speck = function (x, y, r, a) { c.globalAlpha = a || 1; c.fillStyle = k.lt ? 'rgba(23,19,15,.3)' : 'rgba(255,255,255,.34)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = 1; };
+  var amt = d.kg ? ['Weight', d.kg + ' ' + d.u] : null, tm = d.time ? ['Time', d.time] : null, dow = function (y, px) { 'MTWTFSS'.split('').forEach(function (s, j) { T(s, m + cw * (j + .5), y, px, 500, dim, 'center'); }); };
+  /* a month's weight is a long figure: the three are set by their own widths, and all go down a size together before one reaches the edge */
+  var foot = function (q, y) { var p = 46, ws, room; do { ws = q.map(function (r) { return Math.max(k.wide(r[1], p, 650, -.035), k.wide(r[0], 27, 500)); }); room = R - m - ws.reduce(function (a, b) { return a + b; }, 0); } while (room < 34 * (q.length - 1) && (p -= 2) > 26); var x = m, g = q.length > 1 ? room / (q.length - 1) : 0; k.rule(y, 4, ink); q.forEach(function (r, j) { T(r[0], x, y + 54, 27, 500, dim); T(r[1], x, y + 104, p, 650, ink, 'left', -.035); x += ws[j] + g; }); return y + 150; };
+  var big = function (px) { y += px * .73 + 4; T(wo[0], m - px * .05, y, px, 680, ink, 'left', -.06); T(' ' + wo[1], m - px * .05 + k.wide(wo[0], px, 680, -.06), y, px * .27, 600, ink, 'left', -.03); };
+  if (look === 'Calendar' || look === 'Circles') {
+    var rh = look === 'Calendar' ? 92 : 104, ro = 41; y += 10; dow(y + 20, 26); y += 46;
+    for (i = 1; i <= d.nd; i++) {
+      var p = d.off + i - 1, X = m + cw * (p % 7 + .5), Y = y + rh * Math.floor(p / 7) + rh / 2, o = !!d.on[i], ah = i > d.last;
+      if (look === 'Calendar') { c.globalAlpha = ah ? .45 : 1; T(String(i), X, Y + 2, 34, o ? 650 : 450, o ? ink : dim, 'center'); c.globalAlpha = 1; if (o) pt(X, Y + 26, 6.5); }
+      else { if (o) { c.fillStyle = ink; c.beginPath(); c.arc(X, Y, ro, 0, 7); c.fill(); } c.globalAlpha = ah ? .45 : 1; T(String(i), X, Y + 12, 34, o ? 650 : 450, o ? k.lt ? '#ffffff' : '#17130f' : dim, 'center'); c.globalAlpha = 1; }
+    }
+    y += rh * Math.ceil((d.off + d.nd) / 7) + 20; return foot(k.some([['Workouts', String(d.wo)], tm, amt]).slice(0, 3), y);
+  }
+  if (look === 'Workouts') {
+    big(168); y += 66; var g = (R - m) / d.nd; for (i = 1; i <= d.nd; i++) { x = m + g * (i - .5); if (d.on[i]) pt(x, y, 7); else speck(x, y, 3.2, i > d.last ? .5 : 1); } y += 44;
+    var f = k.some([tm, amt]); if (!f.length) return y + 10; k.rule(y, 1.5, k.hair); k.fit(k.some([d.time, d.kg ? d.kg + ' ' + d.u : '', d.sets > 0 ? lfPhStat(d.sets, 'set').join(' ') : '']).join(', '), m, y + 54, 32, 500, dim, R - m); return y + 92;
+  }
+  if (look === 'Points') {
+    y += 6; var r2 = 58; for (i = 1; i <= d.nd; i++) { var p2 = d.off + i - 1; x = m + cw * (p2 % 7 + .5); var y2 = y + r2 * Math.floor(p2 / 7) + r2 / 2; if (d.on[i]) pt(x, y2, 9); else speck(x, y2, 4, i > d.last ? .5 : 1); }
+    y += r2 * Math.ceil((d.off + d.nd) / 7) + 14; k.rule(y, 3.5, ink); T(wo.join(' '), m, y + 56, 38, 650, ink, 'left', -.035); return y + 92;
+  }
+  if (look === 'By week') {
+    var lw = 176, nw = 80, gw = (R - m - lw - nw) / 7; 'MTWTFSS'.split('').forEach(function (s, j) { T(s, m + lw + gw * (j + .5), y + 18, 26, 500, dim, 'center'); }); y += 42;
+    d.wk.forEach(function (w, j) { k.rule(y, j ? 1.5 : 4, j ? k.hair : ink); var n = 0, a = w[0] === 1 ? d.off : 0; T(w[0] + (w[1] > w[0] ? ' to ' + w[1] : ''), m, y + 50, 31, 550, ink); for (var e = w[0]; e <= w[1]; e++) { x = m + lw + gw * (a + e - w[0] + .5); if (d.on[e]) { n++; pt(x, y + 39, 8.5); } else speck(x, y + 39, 3.6, e > d.last ? .5 : 1); } T(String(n), R, y + 52, 38, 650, n ? ink : dim, 'right', -.03); y += 78; });
+    k.rule(y, 4, ink); T('Days trained', m, y + 58, 31, 500, dim); T(String(d.days), R, y + 62, 48, 680, ink, 'right', -.04); return y + 98;
+  }
+  if (look === 'Line') {
+    k.rule(y - 2, 4, ink); var wl = k.wide(wo[0], 84, 680, -.05); T(wo[0], m, y + 84, 84, 680, ink, 'left', -.05); T(wo[1], m + wl + 14, y + 84, 30, 500, dim); var x0 = m + wl + k.wide(wo[1], 30, 500) + 54, gl = (R - x0) / d.nd; for (i = 1; i <= d.nd; i++) { x = x0 + gl * (i - .5); if (d.on[i]) pt(x, y + 64, 6.5); else speck(x, y + 64, 3, i > d.last ? .5 : 1); } return y + 126;
+  }
+  if (look === 'Figures') {
+    var g4 = k.some([['Workouts', String(d.wo)], ['Days', d.days + ' of ' + d.last], tm, amt, d.sets > 0 ? ['Sets', String(d.sets)] : null, d.prs > 0 ? ['Records', String(d.prs)] : null]); g4 = g4.slice(0, g4.length > 5 ? 6 : g4.length > 3 ? 4 : 2); var h = 150, mid = k.W / 2; k.rule(y, 4, ink); c.fillStyle = k.hair; c.fillRect(mid, y + 22, 1.5, h * g4.length / 2 - 36);
+    g4.forEach(function (z, j) { var X2 = j % 2 ? mid + 32 : m, Y2 = y + Math.floor(j / 2) * h, p = 60, mx = mid - m - 28; if (j > 1 && !(j % 2)) { c.fillStyle = k.hair; c.fillRect(m, Y2, R - m, 1.5); } while (k.wide(z[1], p, 670, -.045) > mx && p > 28) p *= .96; T(z[0], X2, Y2 + 50, 27, 500, dim); T(z[1], X2, Y2 + 114, p, 670, ink, 'left', -.045); }); return y + h * g4.length / 2 + 12;
+  }
+  var mt = d.mus[0][1]; d.mus.forEach(function (z) { T(z[0], m, y + 34, 34, 600, ink); T(lfPhStat(z[1], 'set').join(' '), R, y + 34, 29, 500, dim, 'right'); c.fillStyle = k.hair; c.fillRect(m, y + 56, R - m, 2); var w = Math.max(12, (R - m) * z[1] / mt), gg = c.createLinearGradient(m, 0, m + w, 0); gg.addColorStop(0, 'rgba(' + q + ',.25)'); gg.addColorStop(1, acc); c.fillStyle = gg; c.fillRect(m, y + 55, w, 4); pt(m + w - 6, y + 57, 6); y += 88; });
+  return foot(k.some([['Workouts', String(d.wo)], tm, amt]).slice(0, 3), y + 8);
+}
+function lfCalShare(m) {
+  var d = lfCmData(m), P = lfPhPal(), ns = LF_CM.filter(function (n) { return lfCmNames(d).indexOf(n) >= 0; }), pick = '', lt = false, ready = false, dead = false; try { pick = localStorage.getItem('lift.calcard.v1') || ''; } catch (e) {} lt = / light$/.test(pick); pick = pick.replace(/ light$/, ''); if (ns.indexOf(pick) < 0) pick = 'Calendar';
+  var b = el('<div class="lf-tk"><div class="lf-tk-pv lf-cd-pv" id="lfCmPv" role="img"><canvas></canvas></div><div class="lf-seg lf-cd-t" role="group" aria-label="Glass"><button type="button" id="lfCmDk">Dark</button><button type="button" id="lfCmLt">Light</button></div><div class="lf-cd-g lf-cm-g" role="group" aria-label="Cards"></div></div>'), pv = $('.lf-cd-pv', b), g = $('.lf-cd-g', b);
+  var cp = el('<button type="button" class="lf-btn" id="lfCmCopy" disabled>Copy</button>'), add = el('<button type="button" class="lf-btn is-log lf-tk-add" id="lfCmAdd" disabled>Add to story</button>'), nm = function (n) { return n + (lt ? ' light' : ''); };
+  var said = [d.t, lfPhStat(d.wo, 'workout').join(' '), d.time, d.kg ? d.kg + ' ' + d.u : ''].filter(Boolean).join(', ');
+  var fit = function (n, cv, mw, mh) { var z0 = lfCdDraw(nm(n), d, P, 0), z = Math.min(mw / z0[0], mh / z0[1], 1), r = Math.min(3, window.devicePixelRatio || 1); lfCdDraw(nm(n), d, P, z * r, cv); cv.style.width = cv.width / r + 'px'; cv.style.height = cv.height / r + 'px'; };
+  var show = function () { fit(pick, $('canvas', pv), (pv.clientWidth || 320) - 28, (pv.clientHeight || 280) - 28); pv.setAttribute('aria-label', pick + ' card: ' + said); $$('button', g).forEach(function (q) { q.setAttribute('aria-pressed', String(q.dataset.n === pick)); }); $('#lfCmDk', b).setAttribute('aria-pressed', String(!lt)); $('#lfCmLt', b).setAttribute('aria-pressed', String(lt)); };
+  var all = function () { if (dead) return; $$('button', g).forEach(function (q) { fit(q.dataset.n, $('canvas', q), (q.clientWidth || 72) - 12, 74); }); show(); }, keep = function () { try { localStorage.setItem('lift.calcard.v1', nm(pick)); } catch (e) {} };
+  ns.forEach(function (n) { var q = el('<button type="button"><canvas aria-hidden="true"></canvas></button>'); q.dataset.n = n; q.setAttribute('aria-label', n); q.addEventListener('click', function () { pick = n; keep(); show(); }); g.appendChild(q); });
+  [['#lfCmDk', false], ['#lfCmLt', true]].forEach(function (z) { $(z[0], b).addEventListener('click', function () { if (lt === z[1]) return; lt = z[1]; keep(); all(); }); });
+  lfStkOut(cp, add, 'solva-' + d.t.toLowerCase() + '-' + m.getFullYear(), function () { return new Promise(function (res, rej) { lfCdDraw(nm(pick), d, P, 2).toBlob(function (q) { if (q) res(q); else rej(new Error('no picture')); }, 'image/png'); }); }, function () { return ready; });
+  var sh = lfSheet({ title: 'Share ' + d.t, body: b, foot: [cp, add], onClose: function () { dead = true; } }); show();
+  Promise.all([lfTkFonts(lfTkPal())].concat([450, 500, 600, 650, 680].map(function (q) { return document.fonts && document.fonts.load ? document.fonts.load(q + ' 40px Inter').catch(function () {}) : null; }))).then(function () { ready = true; cp.disabled = add.disabled = false; all(); });
+  return sh;
 }
 
 /* ═══════════ STICKERS FOR A STORY ═══════════
@@ -14757,6 +14831,8 @@ function lfRenderCal() {
     if (play) { g.classList.add('is-play'); setTimeout(function () { g.classList.remove('is-play'); }, lit * 55 + 760); }
     if (lfCyOn()) c.appendChild(lfCyLegend());
     root.appendChild(c);
+    /* the month as a card for a story, on request; one with nothing in it has nothing to share */
+    if (lfMonthHas(from)) { var shb = el('<button type="button" class="lf-calsh" id="lfCalSh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 8L12 3.500 16.500 8M5 12v7.500h14V12"/></svg><span></span></button>'); $('span', shb).textContent = 'Share ' + MON[from.getMonth()]; shb.addEventListener('click', function () { lfCalShare(from); }); root.appendChild(shb); }
   } else {
     var cn = lfCalNum(from); root.appendChild(cn); cn._go();
     var wc = el('<div class="lf-card lf-wkl" style="padding:4px 16px" id="lfWeekList"></div>'), plan = {}; if (!lfNew()) lfProg().days.forEach(function (d) { if (!d.choice) plan[d.dow] = d; });

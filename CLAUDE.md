@@ -589,6 +589,9 @@ Single-file apps that share a design system:
   RIGHT, with "Today's work" over it on the day and the date on any other. Quiet on purpose:
   six in holographic foil and rainbow were drawn first and were "terrible". The app's colour is
   only on that line, a bar a set and a record.
+  A MONTH IS CARDS TOO, on request ("make a few for calendar just like we do on the days"): Share November under the month
+  (`#lfCalSh`, `lfCalShare`), eight layouts dark and light (`LF_CM`, `lfCmDraw`), drawn by the same `lfCdDraw` on the same glass.
+  A day you trained is the calendar's own point of light. Workouts only: never the cycle, a day off or a freeze.
   THE EIGHTEEN STORY STICKERS (`LF_TK`, `lfTk`) take the app colour as an ACCENT, on
   request: each keeps colours of its own and the record above all is in the app's; only
   Fire and Chrome are lettered in it whole. The real icon is on the three a phone would
