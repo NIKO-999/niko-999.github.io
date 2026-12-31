@@ -177,9 +177,10 @@ struct RestLight: View {
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .top) {
-                Ellipse().fill(look.ring).frame(width: g.size.width + 80, height: 120).blur(radius: 26).opacity(0.32).offset(y: -62)
-                bar(down: true, look.ring, g.size.width + 60).opacity(0.42)
-                bar(down: false, look.label, g.size.width + 60).scaleEffect(x: -1).opacity(0.26)
+                Ellipse().fill(look.ring).frame(width: g.size.width + 80, height: 120).blur(radius: 26).opacity(0.2).offset(y: -62)
+                bar(down: true, look.ring.vivid(1.1, 1), g.size.width + 60).opacity(0.52)
+                // a paler shade of the same, never the palest: thin over black that is a brown
+                bar(down: false, look.ring.vivid(1.05, 1.1).mixed(look.label, 0.4), g.size.width + 60).scaleEffect(x: -1).opacity(0.42)
             }
             .frame(width: g.size.width, height: g.size.height, alignment: .top)
         }
