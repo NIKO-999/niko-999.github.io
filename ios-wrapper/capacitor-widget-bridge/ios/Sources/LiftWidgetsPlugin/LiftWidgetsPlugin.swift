@@ -558,7 +558,7 @@ public class LiftWidgetsPlugin: CAPPlugin, CAPBridgedPlugin, UIImagePickerContro
             let rs = call.getDouble("rs") ?? 0, re = call.getDouble("re") ?? 0, rest = re > rs && rs > 0 && re > Date().timeIntervalSince1970 * 1000
             var s = LiftRestAttributes.ContentState(end: rest ? Date(timeIntervalSince1970: re / 1000) : began, next: call.getString("next") ?? "", start: rest ? Date(timeIntervalSince1970: rs / 1000) : began)
             s.began = began; s.k = k; s.look = call.getString("look"); s.name = call.getString("name")
-            s.sets = (call.getArray("sets") ?? []).compactMap { ($0 as? NSNumber)?.intValue }; s.at = call.getInt("at"); s.now = call.getString("now")
+            s.sets = (call.getArray("sets") ?? []).compactMap { ($0 as? NSNumber)?.intValue }; s.hs = (call.getArray("hs") ?? []).compactMap { ($0 as? NSNumber)?.intValue }; s.at = call.getInt("at"); s.now = call.getString("now")
             s.time = call.getString("time"); s.sum = call.getString("sum"); s.prs = call.getInt("prs"); s.done = call.getInt("done"); s.of = call.getInt("of")
             let content = ActivityContent(state: s, staleDate: rest ? s.end : nil), before = liveLast
             liveLast = Task {

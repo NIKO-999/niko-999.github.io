@@ -4,7 +4,7 @@ import WidgetKit
 import ActivityKit
 
 /// THE LOCK SCREEN CARD, on request, laid out as in a recording the owner sent: dark glass with a sheen across it, a bar a set,
-/// and at the end the logo filling the right side. Ours is made of the app's sand and in its colour, and a workout cut short is
+/// and at the end the logo filling the right side. While you train it is Home's lines of light, a set each. Ours is made of the app's sand and in its colour, and a workout cut short is
 /// the same logo in red, blowing away. The grains are pictures (tools/widget-sand/bake.py) with no colour of their own, because
 /// a card on the Lock Screen is drawn once by iOS and cannot run the app's sand. Never larger than the card: iOS then draws nothing.
 @available(iOS 16.1, *)
@@ -31,20 +31,20 @@ struct WorkoutCard: View {
 
     // MARK: training
 
+    /// Words on the left, and the sets standing up on the right as Home's week does. Picked off five on request ("for the other cards let's do D").
     var live: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                // two lines before it is made smaller: there is no next exercise under it, on request, since everybody trains in their own order
-                Text(s.name ?? "Workout").font(.system(size: 21, weight: .semibold)).tracking(-0.4).lineLimit(2).minimumScaleFactor(0.75)
+        ZStack(alignment: .bottomTrailing) {
+            VStack(alignment: .leading, spacing: 0) {
+                // the name has the whole width: the lines never come up as far as it
+                Text(s.name ?? "Workout").font(.system(size: 20, weight: .semibold)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.75)
+                Text(s.now ?? "").font(.system(size: 16, weight: .medium)).foregroundColor(.white.opacity(0.85)).lineLimit(1).padding(.top, 3)
                 Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 3) {
-                    CardClock(s: s, stale: stale).font(.system(size: 23, weight: .semibold)).frame(width: 96, alignment: .trailing)
-                    Text(s.resting ? (stale ? "Ready" : "Rest") : "\(s.done ?? 0) of \(s.of ?? 0) sets").font(.system(size: 14, weight: .medium))
-                        .foregroundColor(s.resting ? (stale ? look.label : .white.opacity(0.85)) : .white.opacity(0.55)).lineLimit(1)
-                }
+                CardClock(s: s, stale: stale, side: .leading).font(.system(size: 34, weight: .semibold)).frame(width: 150, alignment: .leading)
+                Text(s.resting ? (stale ? "Ready" : "Rest") : "\(s.done ?? 0) of \(s.of ?? 0) sets").font(.system(size: 13, weight: .medium))
+                    .foregroundColor(s.resting && stale ? look.label : .white.opacity(0.6)).lineLimit(1)
             }
-            Spacer(minLength: 0)
-            SetBars(sets: s.sets ?? [], at: s.at, now: s.now ?? "", look: look).frame(height: 50)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            SetLines(sets: s.sets ?? [], hs: s.hs ?? [], at: s.at, look: look).frame(width: 168, height: 98)
         }
     }
 
@@ -77,66 +77,57 @@ struct WorkoutCard: View {
 struct CardClock: View {
     let s: LiftRestAttributes.ContentState
     let stale: Bool
+    var side = TextAlignment.trailing
     var body: some View {
         Group {
             if s.resting && !stale { Text(timerInterval: s.start...s.end, countsDown: true) }
             else { Text(s.began ?? s.start, style: .timer) }
         }
-        .monospacedDigit().multilineTextAlignment(.trailing).lineLimit(1).minimumScaleFactor(0.6)
+        .monospacedDigit().multilineTextAlignment(side).lineLimit(1).minimumScaleFactor(0.6)
     }
 }
 
-/// A BAR A SET: the app's colour at its fullest for one that is done ("brighter saturation", on request, where it was a paler tint going dark at the foot), and a record is the brightest, wide, lit from the top and glowing, on request.
-/// The set you are on is the long dark one. Many sets make the bars thinner, never the words.
-struct SetBars: View {
+/// A LINE OF LIGHT A SET, as tall as its weight: the app's colour for one that is done, a record nearly white and glowing the most with PR over it,
+/// white for the one you are on, a faint one for each still to come. More sets stand closer together, never shorter.
+struct SetLines: View {
     let sets: [Int]
+    let hs: [Int]
     let at: Int?
-    let now: String
     let look: Look
-    var h: CGFloat = 50
+    /// the word needs the room over the tallest line
+    var tag = true
 
     var body: some View {
         GeometryReader { g in
-            let n = sets.count, recs = sets.filter { $0 == 2 }.count, gap: CGFloat = n > 7 ? 4 : 6, pr: CGFloat = n > 7 ? 32 : 42
-            let open = at != nil
-            // what is left once the long one, the records and the gaps have theirs
-            let room = g.size.width - (open ? 152 : 0) - CGFloat(recs) * pr - CGFloat(max(0, n - 1)) * gap
-            let thin = max(1, n - recs - (open ? 1 : 0)), bar = max(3, min(open ? 12 : 200, room / CGFloat(thin)))
-            HStack(spacing: gap) {
+            let n = max(1, sets.count), step = min(36, g.size.width / CGFloat(n)), tall = g.size.height - (tag ? 17 : 4)
+            HStack(alignment: .bottom, spacing: 0) {
                 ForEach(Array(sets.enumerated()), id: \.offset) { i, k in
-                    if i == at { current(i, n) }
-                    else if k == 2 { record.frame(width: pr) }
-                    else { RoundedRectangle(cornerRadius: min(bar / 2, 14), style: .continuous).fill(k == 1 ? AnyShapeStyle(done) : AnyShapeStyle(Color.white.opacity(0.09))).frame(width: bar) }
+                    line(k, i == at, tall * CGFloat(i < hs.count ? max(20, min(100, hs[i])) : 100) / 100, step).frame(width: step, height: g.size.height, alignment: .bottom)
                 }
             }
+            .frame(width: g.size.width, height: g.size.height, alignment: .bottomTrailing)
         }
-        .frame(height: h)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(at.map { "Set \($0 + 1) of \(sets.count)" } ?? "\(sets.count) sets done")
     }
 
-    var done: LinearGradient { LinearGradient(colors: [look.ring.vivid(1.18, 1.12).mixed(look.label, 0.12), look.ring.vivid(1.22, 0.98)], startPoint: .top, endPoint: .bottom) }
-
-    var record: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 13, style: .continuous).fill(look.ring.vivid(1.15, 1.1)).blur(radius: 9).opacity(0.95)
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(LinearGradient(stops: [.init(color: look.white, location: 0), .init(color: look.label, location: 0.34), .init(color: look.ring.vivid(1.15, 1.1), location: 1)], startPoint: UnitPoint(x: 0.75, y: -0.1), endPoint: UnitPoint(x: 0.35, y: 1)))
-                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(LinearGradient(colors: [.white, .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 0.8))
-            VStack(spacing: 1) {
-                Image(systemName: "star.fill").font(.system(size: 13))
-                if h > 40 { Text("PR").font(.system(size: 13, weight: .heavy)) }
-            }.foregroundColor(look.base)
-        }
-    }
-
-    func current(_ i: Int, _ n: Int) -> some View {
-        HStack(spacing: 8) {
-            Text(now).font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.65).layoutPriority(1)
-            Spacer(minLength: 0)
-            Text("Set \(i + 1) of \(n)").font(.system(size: 14, weight: .medium)).foregroundColor(.white.opacity(0.68)).lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .padding(.horizontal, 14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(white: 0.17)))
+    @ViewBuilder func line(_ k: Int, _ here: Bool, _ h: CGFloat, _ step: CGFloat) -> some View {
+        let hot = look.ring.vivid(1.18, 1.12), near = min(1, step / 26)
+        if k == 2 {
+            VStack(spacing: 3) {
+                if tag { Text("PR").font(.system(size: 12, weight: .bold)).foregroundColor(look.label).fixedSize() }
+                ZStack {
+                    Capsule().fill(hot).frame(width: 18 * near, height: h).blur(radius: 7)
+                    Capsule().fill(hot).frame(width: 9 * near, height: h).blur(radius: 3)
+                    Capsule().fill(look.white).frame(width: 3.4, height: h)
+                }.frame(height: h)
+            }
+        } else if k == 1 {
+            ZStack {
+                Capsule().fill(hot).frame(width: 12 * near, height: h).blur(radius: 6).opacity(0.8)
+                Capsule().fill(hot.mixed(look.label, 0.2)).frame(width: 2.8, height: h)
+            }
+        } else { Capsule().fill(Color.white.opacity(here ? 1 : 0.2)).frame(width: 2.6, height: h) }
     }
 }
 
@@ -249,12 +240,15 @@ struct WorkoutLiveActivity: Widget {
                     }.padding(.trailing, 8).padding(.top, 2)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 9) {
-                        Text(card.over ? (s.k == "cut" ? "Cut short." : "Finished.") : (s.name ?? "Workout")).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
-                        if card.over { Text(s.sum ?? "").font(.system(size: 14)).foregroundColor(.white.opacity(0.6)) }
-                        else { SetBars(sets: s.sets ?? [], at: s.at, now: s.now ?? "", look: look, h: 38) }
+                    HStack(alignment: .bottom, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(card.over ? (s.k == "cut" ? "Cut short." : "Finished.") : (s.name ?? "Workout")).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                            Text(card.over ? (s.sum ?? "") : (s.now ?? "")).font(.system(size: 15, weight: .medium)).foregroundColor(.white.opacity(0.7)).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        if !card.over { SetLines(sets: s.sets ?? [], hs: s.hs ?? [], at: s.at, look: look, tag: false).frame(width: min(112, CGFloat(max(1, s.sets?.count ?? 1)) * 24), height: 50) }
                     }
-                    // in from the sides and up from the foot, or the island's round corners cut the first bar
+                    // in from the sides and up from the foot, clear of the island's round corners
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.bottom, 8)
                 }
             } compactLeading: {

@@ -275,8 +275,9 @@ Single-file apps that share a design system:
   THE WORKOUT IS ON THE LOCK SCREEN FROM THE FIRST SET TO THE LAST, on request, off a recording of another
   app's card ("copy the exact widgets ... make that our accent color and obviously our logo, and use the sand
   particles"), where it was the rest timer alone (`lfLiveNow`, `live` on the plugin, `WorkoutCard.swift`). The
-  exercise (no next one, on request: "we have no way to indicate or structure that"), the rest or the time so far, and a bar a set: the app colour at its
-  fullest for one done ("brighter saturation"), and a record brighter still, wide and glowing. At the end "Finished." with the logo in sand in the app
+  exercise (no next one, on request: "we have no way to indicate or structure that"), what the set is, the rest or the
+  time so far, and a line of light a set as tall as its weight (`lfLiveTall`), as Home's week is, picked off five where it
+  was a thick bar a set: the app colour, the one you are on white, a record nearly white and glowing. At the end "Finished." with the logo in sand in the app
   colour, or "Cut short." (more than a quarter of the sets left) with it in red and blowing away, left up an hour.
   A rest has Home's light along the top, drifting, on request (`RestLight`): iOS moves nothing of ours there but a
   countdown, so it is two countdown bars blurred until they are light.

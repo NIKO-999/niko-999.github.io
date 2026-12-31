@@ -31,7 +31,7 @@ final class LiveCheck: XCTestCase {
     }
     func testCard() {
         app.launch(); sleep(6); shot("0-open")
-        for n in ["one", "two", "three", "four"] { demo(n) }
+        for n in ["one", "two", "many", "three", "four"] { demo(n) }
         // the first card of all waits for iOS to start the widgets' own half, which a slow Mac takes a minute over. A second rest, with that running, shows how long the card itself takes: it has to be there at the first look
         app.activate(); let b = app.webViews.buttons["Demo one"].firstMatch; if b.waitForExistence(timeout: 20) { sleep(1); b.tap(); sleep(3) }
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(1); XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); usleep(900_000); shot("warm-1"); sleep(2); shot("warm-2"); sleep(45); XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(1); XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")); sleep(2); shot("warm-3")

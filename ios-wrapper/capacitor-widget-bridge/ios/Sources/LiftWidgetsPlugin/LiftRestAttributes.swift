@@ -21,8 +21,10 @@ public struct LiftRestAttributes: ActivityAttributes {
         public var look: String?
         /// the exercise, or the workout's name on the last card
         public var name: String?
-        /// a bar a set: 0 still to do, 1 done, 2 a record
+        /// a line a set: 0 still to do, 1 done, 2 a record
         public var sets: [Int]?
+        /// how tall each of them stands, out of a hundred
+        public var hs: [Int]?
         /// which of them is next, and what it is: "85 kg × 6"
         public var at: Int?
         public var now: String?

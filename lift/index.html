@@ -5499,9 +5499,15 @@ function lfWatchMsg(m) {
   }, 80);
 }
 function lfWatchSoon() { clearTimeout(lfWatchT); lfWatchT = setTimeout(lfWatchAct, 400); lfLiveSoon(); }
-/* ── THE WORKOUT ON THE LOCK SCREEN, on request, off a recording of another app's: one card from the first set to the last, in place of the rest timer alone. The exercise, with no next one named, on request, since everybody trains in their own order; a bar a set (the app colour, a record the brighter one that glows), the rest or the time you have been going, and at the end "Finished." or "Cut short." with the logo in sand, in your colour or in red and blowing away. Worded here, drawn by ios-wrapper/native/LiftWidgets/WorkoutCard.swift, sent nowhere.
+/* ── THE WORKOUT ON THE LOCK SCREEN, on request, off a recording of another app's: one card from the first set to the last, in place of the rest timer alone. The exercise, with no next one named, on request, since everybody trains in their own order; a line of light a set, as tall as its weight (the app colour, a record the nearly white one that glows), the rest or the time you have been going, and at the end "Finished." or "Cut short." with the logo in sand, in your colour or in red and blowing away. Worded here, drawn by ios-wrapper/native/LiftWidgets/WorkoutCard.swift, sent nowhere.
    It goes a moment after the last change and only when it says something new. The phone may be locked within a second of a tick, and a page that is hidden is stopped, so what is waiting goes at once then. */
 var lfLiveT = 0, lfLiveSig = '', lfLiveFin = null, lfLiveNo = 0;
+/* HOW TALL EACH SET STANDS: by its weight, or by its reps where none of them has one. Four times the difference, since a set 2.5 kg up is three hundredths taller and nobody could see it; never under a third. What is not done yet stands at what is typed in it, or at the set you are on. On an assisted lift the figure is help, so less of it is taller. */
+function lfLiveTall(e, c) {
+  var of = function (k, z) { var v = z[k]; return v !== '' && v != null ? +v || 0 : c ? +c[k] || 0 : 0; }, w = e.sets.map(function (z) { return of('w', z); }), k = w.some(function (v) { return v > 0; }), v = k ? w : e.sets.map(function (z) { return of('r', z); });
+  if (k && lfAst(e.id, e.n)) { var lo = Math.min.apply(null, v.filter(function (x) { return x > 0; })); v = v.map(function (x) { return x > 0 ? lo / x : 1; }); }
+  var hi = Math.max.apply(null, v.concat(0)); return v.map(function (x) { return hi > 0 ? Math.max(34, Math.round(100 - (1 - x / hi) * 400)) : 100; });
+}
 function lfLiveNow() {
   if (!act) return lfLiveFin || { k: '' };
   if (!act.x.length) return { k: '' };
@@ -5509,7 +5515,7 @@ function lfLiveNow() {
   var rs = act.rest && act.restEx && c ? act.rest : 0, re = rs ? rs + lfRestOf(act.restEx).lo * 1000 : 0, n = 0, of = 0;
   act.x.forEach(function (q) { q.sets.forEach(function (z) { of++; if (z.ok) n++; }); });
   var r = !c || !(c.r > 0) ? '' : lfHold(e) ? c.r + ' s' : c.r, bw = !(c && c.w > 0);
-  return { k: 'set', began: act.s, name: e.n, sets: e.sets.map(function (z) { return !z.ok ? 0 : z.pr ? 2 : 1; }), at: c ? c.i : null,
+  return { k: 'set', began: act.s, name: e.n, hs: lfLiveTall(e, c), sets: e.sets.map(function (z) { return !z.ok ? 0 : z.pr ? 2 : 1; }), at: c ? c.i : null,
     now: !c ? '' : r === '' ? (bw ? 'Next set' : fmtWS(c.w) + ' ' + S.unit) : bw ? r + (lfHold(e) ? '' : r === 1 ? ' rep' : ' reps') : fmtWS(c.w) + ' ' + S.unit + ' \u00d7 ' + r,
     rs: rs, re: re > Date.now() ? re : 0, done: n, of: of };
 }
