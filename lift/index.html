@@ -4069,6 +4069,16 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-fk-w .is-to i::before { opacity: .5; } .lf-fk-w .is-on.is-in i::before { transform: scale(2.4); background: #fff; } .lf-fk-w .is-on.is-in i::after { opacity: 1; transform: none; } .lf-fk-w .is-on.is-in u, .lf-fk-w .is-now u { color: var(--ink); } .lf-fk-w .is-fz i::before { content: none; } .lf-fk-w .is-fz i { opacity: .25; transition: opacity .5s; } .lf-fk-w .is-fz.is-in i { opacity: 1; } .lf-fk-w i svg { width: 15px; height: 15px; }
 .lf-fk-s { position: absolute; width: 0; height: 0; z-index: 2; } .lf-fk-s i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, #fff 0 22%, color-mix(in srgb, var(--log) 75%, transparent) 40%, transparent); }
 .lf-sheet.lf-fks .lf-sh-bd { overflow: visible; -webkit-mask: none !important; mask: none !important; } .lf-sheet.lf-fks .lf-sh-hd { position: relative; z-index: 1; } .lf-sheet.lf-fks .lf-sh-bd { padding-bottom: 6px !important; } .lf-sheet.lf-fks .lf-sh-ft { padding-top: 4px; padding-bottom: 14px !important; } .lf-sheet.lf-fks .lf-sh-ft .lf-btn.lf-fk-h { background: none; box-shadow: none; font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--ink) 82%, transparent); }
+/* THE THREE FLAMES (`lfStreakCard`). Every part takes the colour of its own flame, so each says it once */
+.lf-sheet.lf-fks { overflow: hidden; touch-action: pan-y; } .lf-fk.is-trio { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; outline: none; } .lf-fk.is-trio canvas { position: absolute; pointer-events: none; z-index: 3; } .lf-ft-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lf-ft-f { position: relative; height: 124px; } .lf-ft-f > u { position: absolute; left: 50%; top: 58%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 52%, transparent), color-mix(in srgb, var(--log) 17%, transparent) 48%, transparent); }
+.lf-ft-b { position: absolute; left: 50%; top: 0; width: 104px; height: 124px; margin-left: -52px; padding: 0; border: 0; background: none; transform-origin: 50% 96%; border-radius: 40px; } .lf-ft-b::before { content: ''; position: absolute; inset: -8px; } .lf-ft-b > i { position: absolute; inset: 0; transform-origin: 50% 96%; } .lf-ft-b svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 96%; } .is-mv .lf-ft-b, .is-mv .lf-ft-v, .is-mv .lf-ft-r > div, .is-mv .lf-ft-f > u { will-change: transform, opacity; }
+.lf-ft-b .is-dim stop { stop-color: color-mix(in srgb, var(--log) 26%, #0c0c0e); } .lf-ft-b .is-dim stop:nth-child(1) { stop-color: color-mix(in srgb, var(--log) 62%, #1a1a1d); } .lf-ft-b .is-dim stop:nth-child(2) { stop-color: color-mix(in srgb, var(--log) 55%, #161618); } .lf-ft-b .is-dim stop:nth-child(3) { stop-color: color-mix(in srgb, var(--log) 43%, #121214); }
+.lf-ft-b.is-at .is-lit svg { animation: lf-fkA 3.1s ease-in-out infinite; } .lf-ft-b.is-at .is-core svg { animation: lf-fkB 2.3s ease-in-out infinite; }
+.lf-ft-b s { position: absolute; left: 50%; top: 30%; width: 3px; height: 3px; border-radius: 50%; background: color-mix(in srgb, var(--log) 45%, #fff); opacity: 0; } .lf-ft-b.is-at s { animation: lf-fkC 3.4s linear infinite; } .lf-ft-b s:nth-of-type(2) { --x: 22px; animation-delay: .7s !important; } .lf-ft-b s:nth-of-type(3) { --x: -30px; animation-delay: 1.4s !important; } .lf-ft-b s:nth-of-type(4) { --x: 34px; animation-delay: 2.1s !important; } .lf-ft-b s:nth-of-type(5) { --x: -8px; animation-delay: 2.7s !important; }
+.lf-ft-s, .lf-ft-r { display: grid; pointer-events: none; } .lf-ft-s > div, .lf-ft-r > div { grid-area: 1 / 1; } .lf-ft-v b { display: block; margin-top: 14px; font-size: 76px; line-height: 1; font-weight: 650; letter-spacing: -.05em; color: color-mix(in srgb, var(--log) 9%, #fff); } .lf-ft-v span { display: block; margin-top: 5px; font-size: 16px; font-weight: 550; color: var(--ink); } .lf-ft-v em { display: block; margin-top: 2px; font-style: normal; font-size: 13.5px; color: var(--dim); }
+.lf-ft-r > .lf-fk-w { margin-top: 24px; width: 100%; justify-self: center; } .lf-ft-r > .lf-fk-w:nth-child(2) { padding: 0 14px; } .lf-ft-r .lf-fk-w u { white-space: nowrap; } .lf-fk-w .is-half.is-in i::before { transform: scale(1.8); background: color-mix(in srgb, var(--log) 70%, #fff); } .lf-fk-w .is-half.is-in i::after { opacity: .45; transform: scale(.8); }
+@media (max-width: 359px) { .lf-ft-v b { font-size: 64px; } .lf-fk-w i::after { left: -11px; top: -11px; width: 36px; height: 36px; } }
 @media (max-width: 359px) { .lf-fk > b { font-size: 64px; } .lf-fk-f { width: 90px; height: 107px; } }
 @media (prefers-reduced-motion: reduce) { .lf-fk *, .lf-fk *::before, .lf-fk *::after { animation: none !important; transition: none !important; } }
 /* weekly set targets: its line, and the list under it, always there */
@@ -7003,33 +7013,124 @@ function lfFreezeSheet() {
 /* YOUR STREAK, OPENED, on request ("have it come up with a card body with animation"), in the order they picked: the flame catches, the number counts up beside it, then this week's seven days light one by one, each by a spark thrown off the flame. A trained day is a point of light, a frozen one is ice, a day with nothing is a speck. Everything moves by transform and opacity alone, and with Reduce Motion it is simply there. How streaks work is a line of words under it */
 var LF_FLB = '<svg viewBox="3 1 18 21.5"><defs><radialGradient id="lfFk1" cx=".5" cy=".9" r=".98"><stop offset="0" stop-color="#fff"/><stop offset=".2" class="k1"/><stop offset=".5" class="k2"/><stop offset="1" class="k3"/></radialGradient></defs><path d="M13.6 1.6c.5 3.7 2.3 5.3 4 7.3 1.7 2 2.9 3.9 2.9 6.3 0 4-3.6 6.9-8.4 6.9-5 0-8.6-3-8.6-7.2 0-2.9 1.5-5.1 3.3-7.3.3 1.6.9 2.7 2 3.4C8.4 7.4 9.9 3.9 13.6 1.6z" fill="url(#lfFk1)"/></svg>',
   LF_FLC = '<svg viewBox="3 1 18 21.5"><defs><radialGradient id="lfFk2" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="12" cy="16" rx="4.6" ry="6.2" fill="url(#lfFk2)"/></svg>';
+/* DAYS TRAINED ONE AFTER THE OTHER, no rest between: the run you are on (today may still be to come) and the longest there has been. A freeze is not a day trained, so it is no part of this one */
+function lfB2B() {
+  var on = {}, a, best = 0, run = 0, was = '', n = 0; S.wo.forEach(function (w) { on[w.d] = 1; }); a = Object.keys(on).sort();
+  a.forEach(function (k) { run = was && ymd(addDays(parseYmd(was), 1)) === k ? run + 1 : 1; was = k; if (run > best) best = run; });
+  for (var i = on[ymd(today())] ? 0 : 1; on[ymd(addDays(today(), -i))]; i++) n++;
+  return { n: n, best: best };
+}
+/* THREE FLAMES, YOU SWIPE BETWEEN THEM, on request ("swipe the flame left ... other flames like blue and pink ... training consecutively and weekly streak"): the day streak in the app's colour, days back to back in blue, weeks on goal in pink (gold where the app is pink, or two would be the same). Each says in a line what comes next. BLUE IS A BEST TO BEAT AND NEVER A THING YOU LOST: it goes back to nothing on every rest day, and rest is part of it. With no weekly goal there are two. What can be 0 stays unlit */
+function lfFlames() {
+  var t = today(), tk = ymd(t), mon = monday(t), n = lfDayStreakNow(), q = lfB2B(), R = [], did = [], i, d, k, w = [];
+  for (i = 0; i < 7; i++) { d = addDays(mon, i); k = ymd(d); var c = ''; if (woOn(k).length) { c = 'is-on'; did.push(DOW_LONG[d.getDay()]); } else if (lfFz(k)) c = 'is-fz'; else if (k > tk) c = 'is-to'; w.push(['MTWTFSS'[i], c, k === tk]); }
+  R.push({ k: 'day', n: n, t: 'day streak', s: 'Rest days keep it going', w: w, say: did.length ? 'Trained ' + did.join(', ') + ' this week.' : 'Not trained yet this week.' });
+  /* seven points at most: the ones round where you are, and always one more to go for */
+  var top = Math.max(q.best, q.n + 1, 3), from = Math.max(1, Math.min(q.n - 4, top - 6)); w = []; for (i = from; i <= Math.min(top, from + 6); i++) w.push([i, i <= q.n ? 'is-on' : 'is-to', i === q.n]);
+  R.push({ k: 'b2b', c: '#3f8cff', n: q.n, t: q.n === 1 ? 'day back to back' : 'days back to back', s: q.n > 1 && q.n >= q.best ? 'Your best yet' : 'Your best is ' + q.best, w: w, say: '' });
+  if (S.goal > 0) {
+    var wn = lfStreakNow(), best = lfStreakBest(), left = lfGoalAt(mon) - lfWkCount(mon), can = 7 - (t.getDay() + 6) % 7 - (woOn(tk).length ? 1 : 0), s = 'Your best is ' + best; w = [];
+    if (left <= 0) s = 'This week is in'; else if (left <= can) s = left + ' more ' + (left === 1 ? 'workout' : 'workouts') + (can === 1 && t.getDay() === 0 ? ' today' : ' by Sunday') + (wn ? ' makes ' + (wn + 1) : ' starts it');
+    for (i = 5; i >= 0; i--) { d = addDays(mon, -7 * i); w.push([i ? d.getDate() + (i === 5 || d.getDate() < 8 ? ' ' + MON[d.getMonth()].slice(0, 3) : '') : 'Now', lfFzWk(d) ? 'is-fz' : lfWkOk(d) ? 'is-on' : !i && wkDays(d) ? 'is-half' : '', !i]); }
+    R.push({ k: 'week', c: !lfBali.on && lfSknKey() === 'pink' ? '#ffc04d' : '#ff4f9a', n: wn, t: wn === 1 ? 'week on goal' : 'weeks on goal', s: s, w: w, say: '' });
+  }
+  return R;
+}
+/* THE SWAP, on request ("a nice animation when you're swapping them"). It is one number, where you are between the flames, and everything is drawn from it, so it follows the finger and can be turned round half way: the flames go past each other and lean with the speed, one ember leaves the old flame and lands in the next, the light behind runs from one colour into the other and is never out, and the number and its row go across with it. The one it lands in catches: it jumps up from its foot, throws sparks and lights its row, and is felt. The next flame always stands small at the side, which is what says there is one; a press on it goes there too. By transform and opacity alone, with the sparks on one canvas, and nothing at all runs once it is still */
 function lfStreakCard() {
-  var n = lfDayStreakNow(), mon = monday(today()), tk = ymd(today()), calm = lfReduced() || !document.body.animate, off = {}, did = []; if (!n) { lfStreakHow(); return; }
-  lfProg().days.forEach(function (d) { off[d.dow] = 1; });
-  var b = el('<div class="lf-fk" role="img"><div class="lf-fk-f"><u></u><i>' + LF_FLB + '</i><i>' + LF_FLC + '</i><s></s><s></s><s></s><s></s><s></s></div><b class="lf-num"></b><span>day streak</span><div class="lf-fk-w"></div></div>'), num = $('b', b), wk = $('.lf-fk-w', b), fl = $('.lf-fk-f', b);
-  for (var i = 0; i < 7; i++) { var d = addDays(mon, i), k = ymd(d), x = el('<span><i></i><u></u></span>'); $('u', x).textContent = 'MTWTFSS'[i]; if (woOn(k).length) { x.className = 'is-on'; did.push(DOW_LONG[d.getDay()]); } else if (lfFz(k)) { x.className = 'is-fz'; $('i', x).innerHTML = lfFzI(); } else if (k > tk) x.className = 'is-to'; if (k === tk) x.classList.add('is-now'); wk.appendChild(x); }
-  b.setAttribute('aria-label', n + ' day streak. ' + (did.length ? 'Trained ' + did.join(', ') + ' this week.' : 'Not trained yet this week.'));
+  if (!lfDayStreakNow()) { lfStreakHow(); return; }
+  var F = lfFlames(), calm = lfReduced() || !document.body.animate, b = el('<div class="lf-fk is-trio" role="group" tabindex="-1" data-own><div class="lf-ft-f"></div><div class="lf-ft-s"></div><div class="lf-ft-r"></div><canvas aria-hidden="true"></canvas><span class="lf-ft-l" aria-live="polite"></span></div>');
+  var A = $('.lf-ft-f', b), cv = $('canvas', b), X = cv.getContext('2d'), last = F.length - 1, W, GAP, OX = 24, OY = 74, D = Math.min(2, window.devicePixelRatio || 1);
+  F.forEach(function (f, i) {
+    var id = 'lfFt' + i, col = function (e) { if (f.c) e.style.setProperty('--log', f.c); return e; };
+    f.g = col(el('<u></u>')); A.appendChild(f.g);
+    f.f = col(el('<button type="button" class="lf-ft-b"><i class="is-dim">' + LF_FLB.replace(/lfFk1/g, id + 'd') + '</i><i class="is-lit">' + LF_FLB.replace(/lfFk1/g, id + 'a') + '<s></s><s></s><s></s><s></s><s></s></i><i class="is-core">' + LF_FLC.replace(/lfFk2/g, id + 'b') + '</i></button>')); f.f.dataset.k = f.k; f.f.setAttribute('aria-label', f.n + ' ' + f.t);
+    f.v = col(el('<div class="lf-ft-v"><b class="lf-num"></b><span></span><em></em></div>')); $('b', f.v).textContent = f.n; $('span', f.v).textContent = f.t; $('em', f.v).textContent = f.s; $('.lf-ft-s', b).appendChild(f.v);
+    f.r = col(el('<div class="lf-fk-w" aria-hidden="true"></div>')); f.r.style.gridTemplateColumns = 'repeat(' + f.w.length + ', minmax(0, 1fr))'; f.w.forEach(function (w) { var x = el('<span><i></i><u></u></span>'); $('u', x).textContent = w[0]; if (w[1]) x.className = w[1]; if (w[1] === 'is-fz') $('i', x).innerHTML = lfFzI(); if (w[2]) x.classList.add('is-now'); f.r.appendChild(x); }); $('.lf-ft-r', b).appendChild(f.r);
+  });
+  F.forEach(function (f) { A.appendChild(f.f); });
   var how = el('<button type="button" class="lf-btn lf-fk-h">How streaks work</button>'), s = lfSheet({ title: 'Your streak', body: b, foot: [how], cls: 'is-mid lf-fks', key: 'streakc' }); /* no lamp from the side: the flame is the light in this one */
   how.addEventListener('click', function () { s.close(true); lfStreakHow(); });
-  var day = $$('.lf-fk-w > span', b); num.textContent = n; if (calm) { b.classList.add('is-lit'); day.forEach(function (x) { x.classList.add('is-in'); }); return; }
-  num.textContent = 0; setTimeout(function () { if (!b.isConnected) return; b.classList.add('is-lit'); buzz(14); }, 220);
-  var t0 = 0, ms = Math.min(1500, 620 + n * 60), tick = -1; function count(T) { if (!b.isConnected) return; if (!t0) t0 = T; var p = Math.min(1, (T - t0) / ms), v = Math.round(n * (1 - Math.pow(1 - p, 3))), q = Math.floor(Math.min(n, 12) * (1 - Math.pow(1 - p, 3))); if (+num.textContent !== v) num.textContent = v; if (q !== tick) { tick = q; buzz(4); } if (p < 1) requestAnimationFrame(count); else week(); }
-  setTimeout(function () { requestAnimationFrame(count); }, 420);
-  function week() { day.forEach(function (x, i) { setTimeout(function () { if (!b.isConnected) return; if (!x.classList.contains('is-on')) { x.classList.add('is-in'); return; } spark(x); }, 120 + i * 130); }); }
-  /* one spark: across at an even speed, up and over and then down, so it falls on the day it lights */
-  function spark(x) {
-    var a = $('i', fl).getBoundingClientRect(), z = $('i', x).getBoundingClientRect(), p = b.getBoundingClientRect(), X0 = a.left + a.width / 2 - p.left, Y0 = a.top + a.height * .62 - p.top, dx = z.left + z.width / 2 - p.left - X0, dy = z.top + z.height / 2 - p.top - Y0, o = el('<em class="lf-fk-s"><i></i></em>');
-    o.style.left = X0 + 'px'; o.style.top = Y0 + 'px'; b.appendChild(o);
-    o.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + dx + 'px,0,0)' }], { duration: 520, easing: 'linear', fill: 'forwards' });
-    $('i', o).animate([{ transform: 'translate3d(0,0,0) scale(.4)', opacity: 0, easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: 'translate3d(0,-26px,0) scale(1)', opacity: 1, offset: .3, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: 'translate3d(0,' + dy + 'px,0) scale(.8)', opacity: 1 }], { duration: 520, fill: 'forwards' });
-    setTimeout(function () { o.remove(); x.classList.add('is-in'); buzz(10); }, 520);
+  function size() { W = b.offsetWidth; GAP = Math.min(126, W / 2 - 38); cv.style.cssText = 'left:' + -OX + 'px;top:' + -OY + 'px;width:' + (W + OX * 2) + 'px;height:' + (b.offsetHeight + OY) + 'px'; cv.width = (W + OX * 2) * D; cv.height = (b.offsetHeight + OY) * D; }
+  size(); var C = F.map(function (f) { var h = (f.c || getComputedStyle(b).getPropertyValue('--log')).trim(); if (h[0] !== '#') return [255, 107, 53]; return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); });
+  var FY = 92, p = 0, v = 0, to = 0, drag = null, lean = 0, at = -1, P = [], raf = 0, was = 0, open = calm ? 1 : 0, clicked = 0;
+  function cl(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); } function sm(x) { x = cl(x, 0, 1); return x * x * (3 - 2 * x); }
+  function fx(d) { var a = Math.abs(d); return (d < 0 ? -1 : 1) * (Math.min(a, 1) * GAP + Math.max(0, a - 1) * GAP * .87); }
+  function run() { if (!raf) { was = 0; raf = requestAnimationFrame(draw); } }
+  function puff(x, y, vx, vy, l, r, c) { if (P.length < 150) P.push({ x: x, y: y, vx: vx, vy: vy, l: l, m: l, r: r, c: c }); }
+  function pose() {
+    lean += ((calm ? 0 : cl(-v * 7, -20, 20)) - lean) * .3;
+    F.forEach(function (f, i) {
+      var d = i - p, a = Math.abs(d), m = Math.min(a, 1), L = sm(1 - a * 1.06) * (f.n ? 1 : .16) * open, e = sm(m), sc = 1 - .6 * e, up = 1 + (calm ? 0 : Math.min(.13, Math.abs(v) * .035) * (1 - m * .5)), x = fx(d), o = sm(1 - a * 1.12);
+      f.f.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (4 * m - (calm ? 0 : 22 * Math.sin(Math.PI * m))).toFixed(2) + 'px,0) skewX(' + (lean * (1 - .35 * m)).toFixed(2) + 'deg) scale(' + (sc / Math.sqrt(up)).toFixed(4) + ',' + (sc * up).toFixed(4) + ')';
+      f.f.style.opacity = ((1 - .3 * m) * cl(2.35 - a * 1.35, 0, 1)).toFixed(3); f.f.style.zIndex = a < .5 ? 2 : 1; f.f.children[0].style.opacity = (1 - L * .98).toFixed(3); f.f.children[1].style.opacity = L.toFixed(3); f.f.children[2].style.opacity = (L * L).toFixed(3);
+      f.g.style.opacity = L.toFixed(3); f.g.style.transform = 'translate3d(' + (x * .55).toFixed(1) + 'px,0,0) scale(' + (.7 + .3 * L).toFixed(3) + ')';
+      f.v.style.opacity = f.r.style.opacity = o.toFixed(3); f.v.style.transform = 'translate3d(' + (d * W * .9).toFixed(1) + 'px,0,0)'; f.r.style.transform = 'translate3d(' + (d * (W + 20)).toFixed(1) + 'px,0,0)';
+    });
   }
+  function dot(x, y, r, c, o) { var g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,' + o + ')'); g.addColorStop(.22, 'rgba(255,255,255,' + o * .9 + ')'); g.addColorStop(.4, 'rgba(' + c + ',' + o * .6 + ')'); g.addColorStop(1, 'rgba(' + c + ',0)'); X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); }
+  function draw(T) {
+    raf = 0; if (!b.isConnected) return; var dt = was ? Math.min(.033, (T - was) / 1000) : .016; was = T;
+    if (!drag) { var K = calm ? 900 : 150, Z = calm ? 60 : 19; for (var j = 0; j < 4; j++) { v += ((to - p) * K - v * Z) * dt / 4; p += v * dt / 4; } if (Math.abs(to - p) < .0005 && Math.abs(v) < .004) { p = to; v = 0; } }
+    else { drag.s += (drag.v - drag.s) * .35; v = drag.s; drag.v *= .8; }
+    pose(); var near = Math.round(p); if (open && near !== at && Math.abs(near - p) < .42) light(near);
+    X.setTransform(D, 0, 0, D, OX * D, OY * D); X.clearRect(-OX, -OY, W + OX * 2, b.offsetHeight + OY); X.globalCompositeOperation = 'lighter';
+    var i0 = Math.floor(p), f = p - i0;
+    if (!calm && open) {
+      if (Math.abs(v) > .4 && Math.random() < Math.min(.9, Math.abs(v) * .16) && F[near] && F[near].n) puff(W / 2 + fx(near - p) + (Math.random() - .5) * 46, FY - 10 + (Math.random() - .5) * 60, v * 70 * Math.random(), -40 - Math.random() * 70, .4 + Math.random() * .6, .7 + Math.random() * 1.3, C[near]);
+      if (i0 >= 0 && i0 < last && f > .02 && f < .98) { var x0 = W / 2 + fx(-f), x1 = W / 2 + fx(1 - f), e = sm(f), q = Math.sin(Math.PI * f); dot(x0 + (x1 - x0) * e, FY + 14 - 78 * Math.sin(Math.PI * e), 8 + 17 * q, C[i0].map(function (k, j) { return Math.round(k + (C[i0 + 1][j] - k) * e); }), q); }
+    }
+    P = P.filter(function (s) {
+      s.l -= dt; var t = 1 - Math.max(0, s.l) / s.m;
+      if (s.hit) { if (s.l <= 0) { s.hit(); return false; } dot(s.x + (s.x1 - s.x) * t, s.y + (t < .3 ? -26 * Math.sin(t / .3 * Math.PI / 2) : -26 + (s.y1 - s.y + 26) * Math.pow((t - .3) / .7, 1.7)), 10, s.c, Math.min(1, t * 6)); return true; }
+      if (s.l <= 0) return false; s.vx *= 1 - 1.8 * dt; s.vy = s.vy * (1 - 1.8 * dt) - 22 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      X.fillStyle = 'rgba(' + s.c.map(function (k) { return Math.round(k + (255 - k) * .5); }) + ',' + (Math.min(1, t * 8) * (1 - t) * cl((s.y + OY - 4) / 40, 0, 1)).toFixed(3) + ')'; X.beginPath(); X.arc(s.x, s.y, s.r, 0, 7); X.fill(); return true;
+    });
+    if (drag || P.length || v || p !== to) raf = requestAnimationFrame(draw); else b.classList.remove('is-mv');
+  }
+  function name(i) { var f = F[i], a = f.n + ' ' + f.t + '. ' + (f.say || f.s + '.'); b.setAttribute('aria-label', a); return a; }
+  function light(i, slow) {
+    var f = F[i], ps = $$('span', f.r).filter(function (x) { return x.parentNode === f.r; }), a = name(i); if (at >= 0) { $$('.is-in', F[at].r).forEach(function (x) { x.classList.remove('is-in'); }); $('.lf-ft-l', b).textContent = a; }
+    at = i; b.dataset.at = f.k; F.forEach(function (o, j) { o.f.classList.toggle('is-at', j === i); o.v.setAttribute('aria-hidden', j === i ? 'false' : 'true'); if (j === i) o.f.setAttribute('aria-current', 'true'); else o.f.removeAttribute('aria-current'); });
+    if (calm) { ps.forEach(function (x) { x.classList.add('is-in'); }); return; }
+    buzz(14); if (f.n) {
+      [1, 2].forEach(function (k) { f.f.children[k].animate([{ transform: 'scale(.72, .5)' }, { transform: 'scale(.93, 1.2)', offset: .34 }, { transform: 'scale(1.05, .94)', offset: .62 }, { transform: 'none' }], { duration: 620, delay: k * 40 - 40, easing: 'cubic-bezier(.3, .7, .3, 1)' }); });
+      for (var k = 0; k < 26; k++) { var r = -Math.PI / 2 + (Math.random() - .5) * 2.5, q = 70 + Math.random() * 190; puff(W / 2 + (Math.random() - .5) * 40, FY + (Math.random() - .5) * 30, Math.cos(r) * q, Math.sin(r) * q, .5 + Math.random() * .7, .8 + Math.random() * 1.5, C[i]); }
+      run();
+    }
+    if (!slow) row(i, ps, 200);
+  }
+  /* its row: a spark to each day that counts, the rest are simply there */
+  function row(i, ps, wait) {
+    ps.forEach(function (x, k) {
+      setTimeout(function () { if (at !== i || !b.isConnected) return; if (!/is-on|is-half/.test(x.className)) { x.classList.add('is-in'); return; }
+        P.push({ x: W / 2, y: FY + 6, x1: x.offsetLeft + x.offsetWidth / 2, y1: $('.lf-ft-r', b).offsetTop + x.offsetTop + 7, l: .46, m: .46, c: C[i], hit: function () { if (at === i) { x.classList.add('is-in'); buzz(10); } } }); run(); }, wait + k * (i ? 70 : 100));
+    });
+  }
+  function go(i) { i = cl(i, 0, last); to = i; b.classList.add('is-mv'); run(); }
+  /* the whole card is slid, its edges too, but for its head, which is pulled down, and its one button */
+  s.el.addEventListener('pointerdown', function (e) { if (!e.isPrimary || e.button || !open || e.target.closest('.lf-sh-hd, .lf-fk-h')) return; drag = { x: e.clientX, y: e.clientY, p: p, v: 0, s: 0, t: e.timeStamp, id: e.pointerId, far: 0 }; });
+  s.el.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x; if (!drag.far) { if (Math.abs(dx) < 7) return; drag.far = 1; drag.x += dx > 0 ? 7 : -7; dx = e.clientX - drag.x; try { s.el.setPointerCapture(e.pointerId); } catch (er) {} b.classList.add('is-mv'); }
+    var q = drag.p - dx / GAP / 1.15; if (q < 0) q *= .3; if (q > last) q = last + (q - last) * .3; drag.v = drag.v * .4 + (q - p) / (Math.max(4, e.timeStamp - drag.t) / 1000) * .6; drag.t = e.timeStamp; p = q; run();
+  });
+  function end(e) { if (!drag || e.pointerId !== drag.id) return; var d = drag; drag = null; if (!d.far) return; clicked = performance.now(); v = e.type === 'pointercancel' ? 0 : cl(d.s, -9, 9); var h = Math.round(d.p); go(cl(Math.round(p + v * .16), h - 1, h + 1)); }
+  s.el.addEventListener('pointerup', end); s.el.addEventListener('pointercancel', end);
+  F.forEach(function (f, i) { f.f.addEventListener('click', function () { if (open && performance.now() - clicked > 80) go(i); }); f.f.addEventListener('focus', function () { if (open && f.f.matches(':focus-visible')) go(i); }); });
+  document.addEventListener('keydown', function keys(e) { if (!b.isConnected) { document.removeEventListener('keydown', keys); return; } if (stack[stack.length - 1] !== s) return; if (e.key === 'ArrowRight') go(to + 1); else if (e.key === 'ArrowLeft') go(to - 1); });
+  pose(); name(0); if (calm) { b.classList.add('is-lit'); light(0); return; }
+  /* opened: the flame catches, the number counts up, then the week lights a day at a time */
+  var num = $('b', F[0].v), n = F[0].n, t0 = 0, ms = Math.min(1500, 620 + n * 60), tick = -1; num.textContent = 0;
+  setTimeout(function () { if (!b.isConnected) return; size(); b.classList.add('is-lit'); var z = performance.now(); (function up() { if (!b.isConnected) return; open = sm((performance.now() - z) / 420) || .001; if (!raf) pose(); if (open < 1) requestAnimationFrame(up); })(); light(0, 1); }, 220);
+  function count(T) { if (!b.isConnected) return; if (!t0) t0 = T; var q = Math.min(1, (T - t0) / ms), e = 1 - Math.pow(1 - q, 3), k = Math.floor(Math.min(n, 12) * e), w = Math.round(n * e); if (+num.textContent !== w) num.textContent = w; if (k !== tick) { tick = k; if (at === 0) buzz(4); } if (q < 1) requestAnimationFrame(count); else if (at === 0) row(0, [].slice.call(F[0].r.children), 0); }
+  setTimeout(function () { requestAnimationFrame(count); }, 420);
 }
 function lfStreakHow() {
   var g = S.goal > 0 ? S.goal : 4, b = el('<div class="lf-sf-hv"></div>'), sn = lfDayStreakNow(), wn = lfStreakNow();
   /* yours first: it is opened from the streak itself */
   if (sn) { var sm = lfSum([[sn, sn === 1 ? 'day trained' : 'days trained'], [wn, wn === 1 ? 'week on goal' : 'weeks on goal'], [lfFzAvail(), lfFzAvail() === 1 ? 'freeze' : 'freezes']]); sm.id = 'lfSkSum'; b.appendChild(sm); }
   [['Your days', 'Every day you train adds one. Rest days and freezes do not add to it, but they keep it going. A missed workout ends it, unless you still reach your goal that week.', '<path d="M12 4v8l5 3"/><circle cx="12" cy="12" r="9"/>'],
+   ['Back to back', 'Days you trained one after the other, with no rest between. It is a best to beat, not one to keep: rest days are part of training.', '<path d="M4 12h4M10 12h4M16 12h4"/><circle cx="6" cy="12" r=".5"/>'],
    ['Your weeks', 'Train on ' + g + ' different days in a week to meet your goal. More than one workout on a day counts as one training day.', '<path d="M5 12.500l4.500 4.500L19 7"/>'],
    ['One week, Monday to Sunday', 'Weeks follow your phone’s clock. Only workouts you have logged count.', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
    ['If you miss a week', 'A finished week below your goal breaks the streak unless freezes bring it up to the goal. You still have the rest of this week to reach your goal.', '<path d="M4 12h5M15 12h5M10.500 8.500l3 7"/>'],
