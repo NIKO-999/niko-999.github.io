@@ -520,11 +520,10 @@ Single-file apps that share a design system:
   lit on the front, the light inside it rising from its foot as the app's own light does. THE THING SAYS HOW IT IS WON
   (`CR_OF`, by id), THE COLOUR IS THE TIER, and a rarer one has more light in it and more on the stand.
   THEY ARE HELD TO THE FIRST PICTURES OF THEM, on
-  request ("I want it to look more like these"): soft light near white at the foot and nothing shining on it, clear glass that is
-  blown and not cut from a sheet, a plain black stand with two thin lit edges, black all round. Stones, metal rings and a disc of
+  request ("I want it to look more like these"): soft light near white at the foot and nothing shining on it, clear glass,
+  a plain black stand with two thin lit edges, black all round. Stones, metal rings and a disc of
   colour behind were each made and taken off. Their pictures have a glow (`crBloom`), so on the shelf they stay pictures.
-  Set beside those pictures again: the light at the foot glows in its own colour and never goes grey, the lines on the glass follow its
-  own edge (`shell`; a lamp looked for in it came back as scratches), WHAT STANDS ON THE STAND IS SEEN AGAIN IN ITS TOP (`crMirror`), and
+  Set beside those pictures again: the light at the foot glows in its own colour and never goes grey, WHAT STANDS ON THE STAND IS SEEN AGAIN IN ITS TOP (`crMirror`), and
   the back medal and the phoenix have real wings, an arm and five feathers, where a fan of them read as a leaf. ONE WON AGAIN HAS MORE IN
   IT, so no two next to each other are the same picture with another number: small flames for a longer run, a small gem a week,
   a heart, a star for every hundred workouts, a clock filled by its hours. Shoulders are cut boulders (balls read as bubbles),
@@ -532,6 +531,11 @@ Single-file apps that share a design system:
   One engine (`crKit`, `CR_IT`, `CR_DO`), a few plain draws each, the room worked out in its own shader; a new badge is a
   row in `CR_OF`. A month (`crMonth`) is its calendar, a square lit for every week on goal. Outlines come from
   `tools/crystal/outlines.py`. The solid 3D ones (festive, Mythic, Hidden, the figures, the rebuilt Legendaries) stay as they are, on request.
+  THE GLASS IS CUT AS A GEM IS AND ITS LIGHT HAS TWO COLOURS, on request ("1 and 10 build it"), picked off twenty looks drawn for them
+  (`tools/crystal/looks`), where it was blown smooth. `crGem` cuts any outline: a row of faces up from the edge, kites, a flat table;
+  `crCut` makes the faces of anything else flat. Each face is dark or alight by itself, so it sparkles as it turns, with a clean line where
+  two meet. The second colour (`CR_C2`) comes down from the top of the light only and is near the tier's own: a Rare that went purple
+  looked Epic. The glass is laid on as light on light (`glow`): added outright, gold ran to lemon and blue to cyan.
   EACH SAYS WHAT IT IS FOR, on request ("alot of them just have like 4 n u dont know what they're for"), picked off five: a whole word on its stand (4 weeks,
   2k reps) and a line under it on the shelf, in the colour of its rarity and glowing, on request, grey until it is won. `BD_SAY` and `bdSay` hold both; a new
   badge needs a row there, two short lines at most. The three one of ones and anything still hidden have none.
