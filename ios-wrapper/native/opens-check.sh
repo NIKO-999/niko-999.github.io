@@ -46,7 +46,8 @@ build() { xcodebuild build -workspace App.xcworkspace -scheme App -configuration
 build
 echo "--- what Xcode would rather we changed"; grep -E "warning:" "$DD/build.log" | grep -v "/Pods/\|node_modules" | sed 's/.*warning:/warning:/' | sort | uniq -c | sort -rn | head -20 || true
 A=$(ls -d "$DD"/Build/Products/Release-iphonesimulator/App.app); /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :DTSDKName" -c "Print :MinimumOSVersion" -c "Print :UIApplicationSceneManifest" "$A/Info.plist" || true
-xcrun simctl install "$D" "$A"
+# twice, just after the older system was fetched, the Mac's own simulator service fell over here ("Connection interrupted"). It comes back by itself, so the phone is switched on again and the app is put on it again
+for i in 1 2 3 4 5 6; do xcrun simctl install "$D" "$A" && break; [ $i = 6 ] && { echo "the app could not be put on it"; exit 1; }; echo "the simulator went away, and is asked again ($i)"; sleep 25; xcrun simctl boot "$D" 2>/dev/null || true; xcrun simctl bootstatus "$D" -b >/dev/null 2>&1 || true; done
 if [ -n "$TRY_RUN" ]; then . "$TRY_RUN"; exit 0; fi
 BAD=0
 # running is not enough: opened by a link it once ran with nothing on the screen but black. So the picture is read as well, below the clock
