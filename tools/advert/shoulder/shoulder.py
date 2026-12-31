@@ -1,10 +1,10 @@
 """OVER HIS SHOULDER: he presses Start, 3, 2, 1, puts the phone down on the bench and is gone; you hear the set and see it in the chalk. His hand comes back and ticks it, and over his shoulder again the rest runs down, until the sand comes off the glass and is the icon.
    Decimetres, y up, he faces +z.   python shoulder.py W H SPP out first last step"""
 import sys,time,os,json,gzip; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.dirname(HERE),HERE]; from grains import *
-from pose import *; from grip import place
+from pose import *; from grip import place; import hands
 from mathutils import Matrix,Quaternion,noise; from scipy.interpolate import Akima1DInterpolator as Aki
 SCR=os.environ.get('SCR',HERE+'/scr'); W,H,SPP,OUT,FROM,UPTO,ST=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],*map(int,sys.argv[5:8]); os.makedirs(OUT,exist_ok=True); FPS=30
-s=reset(W,H,SPP); s.cycles.max_bounces=4; s.cycles.transparent_max_bounces=8
+s=reset(W,H,SPP); s.cycles.use_light_tree=True; s.cycles.sampling_pattern='BLUE_NOISE'; s.cycles.max_bounces=4; s.cycles.transparent_max_bounces=8
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); sm=lambda u:(lambda u:u*u*u*(u*(u*6-15)+10))(np.clip(u,0,1))
 # ---- times, the film's own seconds (screens.js filmed the app by the same ones, music.py plays by them)
 PRESS=2.9; COUNT=(3.3,4.35,5.4,6.45); DOWN=8.15; WIPE1=8.95; LAID=9.55; TICK=17.3; WIPE2=19.0; LIFT=23.9; BIG=26.7; END=31.7; LATE=1.3      # LATE: from the bench on, the app was filmed this much later than the film shows it
@@ -18,8 +18,8 @@ def mesh(n,V,F_,m,sub=0,uv=None):
     return o
 def some(F_,keep): """the part of a mesh that is kept, and where its points were"""; idx,inv=np.unique(F_[keep],return_inverse=True); return idx,inv.reshape(-1,F_.shape[1])
 cen=REST[Q].mean(1); up=np.array([0,0,0.]); wt=lambda names:(SW*np.isin(SI,[IX[k+'____head'] for k in names])).sum(1)
-SKF=(cen[:,1]>1.5)&~((cen[:,0]>3.2)); sk_i,sk_f=some(Q,SKF); skin_m=mat('skin',(.42,.24,.165),.46); nt=skin_m.node_tree; b=nt.nodes['Principled BSDF']
-im=nt.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(D+'public/data/skins/young_caucasian_male/textures/young_lightskinned_male_diffuse.png'); hs=nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value=.80; hs.inputs['Saturation'].default_value=1.05; nt.links.new(im.outputs[0],hs.inputs['Color']); nt.links.new(hs.outputs[0],b.inputs['Base Color'])
+SKF=(cen[:,1]>1.5)&~((cen[:,0]>3.2))&~(hands.AF&(hands.down[Q].min(1)>1.26)); sk_i,sk_f=some(Q,SKF); skin_m=mat('skin',(.42,.24,.165),.46); nt=skin_m.node_tree; b=nt.nodes['Principled BSDF']
+im=nt.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(D+'public/data/skins/young_caucasian_male/textures/young_lightskinned_male_diffuse.png'); hs=nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value=.80; hs.inputs['Saturation'].default_value=1.05; nt.links.new(im.outputs[0],hs.inputs['Color']); n2=nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=2.6; n2.inputs['Detail'].default_value=5; n2.inputs['Roughness'].default_value=.62; ob_=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(ob_.outputs['Object'],n2.inputs['Vector']); rp=nt.nodes.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].position=.36; rp.color_ramp.elements[0].color=(.62,.50,.46,1); rp.color_ramp.elements[1].position=.66; rp.color_ramp.elements[1].color=(1,1,1,1); nt.links.new(n2.outputs[0],rp.inputs[0]); mx=nt.nodes.new('ShaderNodeVectorMath'); mx.operation='MULTIPLY'; nt.links.new(hs.outputs[0],mx.inputs[0]); nt.links.new(rp.outputs[0],mx.inputs[1]); nt.links.new(mx.outputs[0],b.inputs['Base Color'])
 b.inputs['Subsurface Weight'].default_value=.12; b.inputs['Subsurface Radius'].default_value=(.10,.035,.018); b.inputs['Subsurface Scale'].default_value=.10
 tc=nt.nodes.new('ShaderNodeTexCoord'); ns=nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=55; ns.inputs['Detail'].default_value=6; bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.20; bp.inputs['Distance'].default_value=.012; nt.links.new(tc.outputs['UV'],ns.inputs['Vector']); ns.inputs['Scale'].default_value=900; nt.links.new(ns.outputs['Fac'],bp.inputs['Height']); nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
 MANO=mesh('man',REST[sk_i],sk_f,skin_m,2,UV[QU[SKF]])
@@ -39,16 +39,30 @@ S0=REST[sh_i]; n0=normals(S0,sh_f); S1=relax(S0,sh_f,14); d_=((S0-S1)*n0).sum(1)
 cloth=mat('cloth',(.020,.020,.022),.86,0,.25); nt=cloth.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Sheen Weight'].default_value=.35; b.inputs['Sheen Roughness'].default_value=.45; tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.1,.55,1.1); n1=nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=1.5; n1.inputs['Detail'].default_value=3; n1.inputs['Distortion'].default_value=.8; bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.35; nt.links.new(tc.outputs['Object'],mp.inputs[0]); nt.links.new(mp.outputs[0],n1.inputs['Vector']); nt.links.new(n1.outputs['Fac'],bp.inputs['Height']); nt.links.new(bp.outputs[0],b.inputs['Normal'])
 SHO=mesh('shirt',SHV,sh_f,cloth,2); q=SHO.modifiers.new('t','SOLIDIFY'); q.thickness=.035; q.offset=0
 # short hair, on a scalp that nobody sees
-hd=HEAD[IX['head']]; r_=REST-np.array([0,9.35,.45]); hb=(REST[:,1]>8.60)&(wt(['head'])>.5)&~((REST[:,2]>1.35)&(REST[:,1]<9.95))&~((REST[:,2]>.62)&(REST[:,1]<9.30)); HRF=hb[Q].all(1); hr_i,hr_f=some(Q,HRF); hair_m=mat('hair',(.012,.008,.006),.45,0,.4)
-nh=normals(REST[hr_i],hr_f); HRV=REST[hr_i]+nh*(.045+.02*np.array([noise.noise(Vector(p*3.1)) for p in REST[hr_i]]))[:,None]; HRO=mesh('hair',HRV,hr_f,hair_m,2); hb_=hair_m.node_tree; n1=hb_.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=38; n1.inputs['Detail'].default_value=4; bp=hb_.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=1; bp.inputs['Distance'].default_value=.08; tc=hb_.nodes.new('ShaderNodeTexCoord'); hb_.links.new(tc.outputs['Object'],n1.inputs['Vector']); hb_.links.new(n1.outputs[0],bp.inputs['Height']); hb_.links.new(bp.outputs[0],hb_.nodes['Principled BSDF'].inputs['Normal'])
-for o_ in (MANO,): o_.shape_key_add(name='a'); o_.shape_key_add(name='b')
+hd=HEAD[IX['head']]; r_=REST-np.array([0,9.35,.45]); hb=(REST[:,1]>8.60)&(wt(['head'])>.5)&~((REST[:,2]>1.35)&(REST[:,1]<9.95))&~((REST[:,2]>.66)&(REST[:,1]<9.30))&~((REST[:,2]>.24)&(REST[:,1]<8.96))&~((np.abs(REST[:,0])>.5)&(((REST[:,2]-.50)/.25)**2+((REST[:,1]-9.07)/.37)**2<1)); HRA=hb[Q].all(1); ha_i,ha_f=some(Q,HRA); from scipy.spatial import cKDTree
+_c=np.unique(Q[HRA]); _o=np.setdiff1d(np.unique(Q[SKF]),_c); INL=np.full(len(REST),0.); INL[_c]=cKDTree(REST[_o]).query(REST[_c])[0]      # how far inside the hairline
+HRF=HRA&(INL[Q].min(1)>.34); hr_i,hr_f=some(Q,HRF); hair_m=mat('hair',(.012,.008,.006),.45,0,.4)
+nh=normals(REST[hr_i],hr_f); HRV=REST[hr_i]+nh*(.030+.02*np.array([noise.noise(Vector(p*3.1)) for p in REST[hr_i]]))[:,None]; HRO=mesh('hair',HRV,hr_f,hair_m,2); hb_=hair_m.node_tree; n1=hb_.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=38; n1.inputs['Detail'].default_value=4; bp=hb_.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=1; bp.inputs['Distance'].default_value=.08; tc=hb_.nodes.new('ShaderNodeTexCoord'); hb_.links.new(tc.outputs['Object'],n1.inputs['Vector']); hb_.links.new(n1.outputs[0],bp.inputs['Height']); hb_.links.new(bp.outputs[0],hb_.nodes['Principled BSDF'].inputs['Normal'])
+def haircut(n=26000):
+    g=np.random.default_rng(21); F_=ha_f; V=REST[ha_i]; X=V[F_]; ar=np.linalg.norm(cr(X[:,2]-X[:,0],X[:,3]-X[:,1]),axis=1); d=INL[ha_i][F_].mean(1); p=ar*(.12+.88*np.clip(d/.45,0,1)); k=g.choice(len(F_),n,p=p/p.sum()); u,v=g.random((2,n)); w=np.stack([(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],1)
+    root=(X[k]*w[...,None]).sum(1); di=(INL[ha_i][F_[k]]*w).sum(1); up=np.clip((root[:,1]-9.0)/1.4,0,1); L=(.030+.10*np.clip(di/.8,0,1)+.24*up**1.5)*g.uniform(.7,1.2,n)
+    N=nz2(cr(X[k][:,2]-X[k][:,0],X[k][:,3]-X[k][:,1])); N*=np.sign((N*(root-np.array([0,9.35,.35]))).sum(1,keepdims=True)); fall=np.array([0,-1.,0])*(1-up)[:,None]+np.array([.15,.1,1.])*up[:,None]; go=nz2(fall-N*(fall*N).sum(1,keepdims=True)+g.normal(size=(n,3))*.22); return k,w,N,go,L,g.uniform(.35,.8,n)
+nz2=lambda v:v/np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-9)
+def _tri(X): e=nz2(X[:,1]-X[:,0]); m=nz2(cr(e,X[:,3]-X[:,0])); return np.stack([e,m,cr(e,m)],1)
+CK,CW,CN,CG,CL,CU=haircut(); _T=_tri(REST[ha_i][ha_f][CK]); _cn,_cg=[np.einsum('nij,nj->ni',_T,q) for q in (CN,CG)]
+def locks(rot,p=5):
+    X=shaped(rot,REST[ha_i],ha_i)[ha_f][CK]; T_=_tri(X); n,g=[np.einsum('nji,nj->ni',T_,q) for q in (_cn,_cg)]; t=np.linspace(0,1,p)[None,:,None]; root=(X*CW[...,None]).sum(1); return root[:,None]+CL[:,None,None]*(n[:,None]*(CU[:,None,None]*t*(1.2-.7*t))+g[:,None]*t*(.4+.6*t))
+def growth(X,r0,m,name):
+    n,p=X.shape[:2]; h=bpy.data.hair_curves.new(name); h.add_curves([p]*n); h.position_data.foreach_set('vector',X.astype(np.float32).ravel()); a=h.attributes.get('radius') or h.attributes.new('radius','FLOAT','POINT'); a.data.foreach_set('value',np.tile(np.linspace(r0,r0*.35,p),n).astype(np.float32)); h.materials.append(m); o=bpy.data.objects.new(name,h); bpy.context.collection.objects.link(o); return o
+ARM=hands.make(hands.C0); HAIRS=hands.hairs(hands.C0); LOCKS=None       # his right arm, two hundred times finer than the rest of him
+for o_ in (MANO,ARM): o_.shape_key_add(name='a'); o_.shape_key_add(name='b')
 def linear(id_):
     act=id_.animation_data.action
     for f in (act.fcurves if hasattr(act,'fcurves') else act.layers[0].strips[0].channelbags[0].fcurves):
         for p in f.keyframe_points: p.interpolation='LINEAR'
 def slide(o):
     ka,kb=o.data.shape_keys.key_blocks; kb.value=0; kb.keyframe_insert('value',frame=0); kb.value=1; kb.keyframe_insert('value',frame=2); linear(o.data.shape_keys); return ka,kb
-MK=slide(MANO)
+MK=slide(MANO); AK=slide(ARM)
 def shaped(rot,V,idx):
     G,P=solve(rot); T_=P-np.einsum('nij,nj->ni',G,HEAD); O=np.zeros_like(V); w_,i_=SW[idx],SI[idx]
     for k in range(4): O+=w_[:,k:k+1]*(np.einsum('nij,nj->ni',G[i_[:,k]],V)+T_[i_[:,k]])
@@ -56,12 +70,17 @@ def shaped(rot,V,idx):
 def move(o,a,b):
     for f,v in ((0,a),(2,b)): o.location=v; o.keyframe_insert('location',frame=f)
     linear(o)
+LOCKS=growth(locks({}),.0011,mat('hairs',(.016,.010,.007),.36,0,.5),'his hair')
 def poseman(ra,rb,a=np.zeros(3),b=None):
     """between two moments, so that the film blurs what moves"""
     for k,q in zip(MK,(ra,rb)): k.data.foreach_set('co',shaped(q,REST[sk_i],sk_i).astype(np.float32).ravel())
-    MANO.data.update_tag()
+    MANO.data.update_tag(); A=[shaped(q,hands.C0,hands.ai) for q in (ra,rb)]
+    for k,q in zip(AK,A): k.data.foreach_set('co',hands.fine(q).astype(np.float32).ravel())
+    ARM.data.update_tag(); far=0 if b is None else np.abs(np.asarray(b)-np.asarray(a)).max(); quick=max(np.abs(A[1]-A[0]).max(),far)/2; HAIRS.hide_render=bool(quick>.05)
+    if not LOCKS.hide_render: LOCKS.data.position_data.foreach_set('vector',locks(ra).astype(np.float32).ravel()); LOCKS.data.update_tag()
+    if not HAIRS.hide_render: HAIRS.data.position_data.foreach_set('vector',hands.strands((A[0]+A[1])/2).astype(np.float32).ravel()); HAIRS.data.update_tag()
     for o,V,idx in ((SHO,SHV,sh_i),(HRO,HRV,hr_i)): o.data.vertices.foreach_set('co',shaped(ra,V,idx).astype(np.float32).ravel()); o.data.update()
-    b=a if b is None else b; [move(o,a,b) for o in (MANO,SHO,HRO)]
+    b=a if b is None else b; [move(o,a,b) for o in (MANO,ARM,HAIRS,LOCKS,SHO,HRO)]
 # ---- the phone, the gold standard one, and what is on its glass
 PM=[m for m in json.load(gzip.open(HERE+'/../food/phone.json.gz')) if not (m['tr'] and m['which']!='screen')]; A_=np.concatenate([np.array(m['p']).reshape(-1,3) for m in PM]); KP=PW/(A_[:,0].max()-A_[:,0].min()); GZ=max(np.array(m['p']).reshape(-1,3)[:,2].max() for m in PM if m['which']=='screen')
 PHO=bpy.data.objects.new('phone',None); bpy.context.collection.objects.link(PHO); scr=None
@@ -88,7 +107,7 @@ def putphone(ca,Fa,cb,Fb):
 floor=mat('floor',(.012,.012,.013),.42,0,.4); fl=mesh('floor',[(-90,-8.2,-40),(90,-8.2,-40),(90,-8.2,140),(-90,-8.2,140)],[(3,2,1,0)],floor)
 LAMPS=[]
 def lamp(p,r,col,e):
-    m=bpy.data.materials.new('l'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Emission Color'].default_value=(*col,1); b.inputs['Emission Strength'].default_value=e; bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=r,location=p); o=bpy.context.object; o.data.materials.append(m); LAMPS.append(o); return o
+    m=bpy.data.materials.new('l'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Emission Color'].default_value=(*col,1); b.inputs['Emission Strength'].default_value=e; bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=r,location=p); o=bpy.context.object; o.data.materials.append(m); m.cycles.emission_sampling='NONE'; LAMPS.append(o); return o
 g=np.random.default_rng(5); OR=(1.,.30,.085); WM=(1.,.80,.60)
 # ---- his pose over the shoulder: the phone in his hand, the arm that brings it there, and his breath
 GR={k:np.array(v) for k,v in json.load(open(HERE+'/grip.json')).items()}
@@ -194,7 +213,7 @@ S_=LIFT+.95*np.clip((870-LY)/870,0,1)**.8+.35*r.random(N); DD=1.30+.35*r.random(
 def flying(t):
     ph,Fp,_=held(min(t,END3)); A=ph+LXY@Fp.T; u=np.clip((t-S_)/DD,0,1); e=sm(u)*.6+.4*(u*u*(3-2*u)); k=e[:,None]; mid=(A+TOI)/2+BE[:,0]*side[:,None]+BE[:,1]*(.10+.18*np.abs(side))[:,None]+BE[:,2]*.22+wob; p=(1-k)**2*A+2*k*(1-k)*mid+k*k*TOI
     x=max(0,t-BIG); p[loose]+=(ld[loose]@BE.T)*(x*1.5*(1-.09*x)); return p,e
-SHOW1=[MANO,SHO,HRO,fl]; SHOW2=[PAD]
+SHOW1=[MANO,ARM,HAIRS,LOCKS,SHO,HRO,fl]; SHOW2=[PAD]
 def pose_(t,f):
     dt=1/30; sh=1 if t<8.98 else 2 if t<WIPE2 else 3; dk=1-float(ss(24.3,25.45,t)) if sh==3 else 1.; C=(C1,C2,C3)[sh-1]; m0,m1=t-dt,t+dt
     if sh==2: m0=max(m0,8.98)
@@ -219,16 +238,16 @@ def pose_(t,f):
     if sh!=2:
         ph,Fp,d=held(min(t,END3)); 
         if man: p0,F0,_=held(min(m0,END3)); p1,F1_,_=held(min(m1,END3)); poseman(manat(min(m0,END3)),manat(min(m1,END3))); putphone(p0,F0,p1,F1_)
-        fd=np.linalg.norm(P-ph); c.dof.aperture_fstop=c.lens*1e-3/(2*(.080 if t<LIFT else .080-.045*float(ss(LIFT,LIFT+.9,t)))); fo=fd-0.0; 
+        fd=np.linalg.norm(P-ph); c.dof.aperture_fstop=c.lens*1e-3/(2*(.062 if t<LIFT else .062-.030*float(ss(LIFT,LIFT+.9,t)))); fo=fd-0.0; 
         if sh==3 and t>LIFT: fp,fe=flying(t); go_n=(fe>0)&~loose; fo=float(np.mean((P-fp[go_n if go_n.sum()>50 else slice(None)])@BE[:,2])) if t<BIG-.2 else D0*(1+2.03/1.42*float(sm((t-BIG+.35)/3.4))); q_=float(ss(LIFT+.05,LIFT+.55,t)); fo=fd*(1-q_)+fo*q_
         c.dof.focus_distance=fo; ap=float(ss(-.1,1.6,t)) if sh==1 else 1.
-        RIM.location=(5,12,14); aim(RIM,(0,7.5,1)); RIM.data.energy=1350*dk*ap; RIM2.location=(-9,10,9); aim(RIM2,(-2,7,1)); RIM2.data.energy=620*dk*ap; TOP.location=(0,20,2); aim(TOP,(0,7,1)); TOP.data.energy=70*dk*ap; LOW.data.energy=0
+        RIM.location=(5,12,14); aim(RIM,(0,7.5,1)); RIM.data.energy=1350*dk*ap; RIM2.location=(-9,10,9); aim(RIM2,(-2,7,1)); RIM2.data.energy=620*dk*ap; TOP.location=(0,20,2); aim(TOP,(0,7,1)); TOP.data.energy=70*dk*ap; LOW.data.energy=0; SKIM.location=tuple(ph+np.array(SKP)); aim(SKIM,tuple(ph+np.array([-.35,-.1,-.25]))); SKIM.data.energy=SKE*dk*ap
         GLOW.matrix_world=Matrix(np.block([[Fp@np.diag([1,-1,-1.]),(ph+Fp@np.array([0,0,.13]))[:,None]],[np.zeros((1,3)),np.ones((1,1))]]).tolist()); GLOW.data.energy=gain*lum*22*dk
     else:
         jump=lambda x:sum(a*.020*math.exp(-(x-tk)*16)*abs(math.sin((x-tk)*46))*(x>=tk) for tk,a in HITS[1:]); dr=lambda x:.55*(1-float(ss(8.98,LAID,x)))**1.6
         putphone(PC+np.array([0,jump(m0)+dr(m0),0]),F2,PC+np.array([0,jump(m1)+dr(m1),0]),F2); back=t<16.2
-        if back: rb=RB2; u=lambda x:float(sm((x-9.02)/1.05)); w0=O2+np.array([-.25,-7.35,-3.45]); go=lambda x:w0+np.array([-3.4,-.6,-1.2])*0+np.array([-9.5,.2,2.6])*u(x); poseman(rb,rb,go(m0),go(m1)); [setattr(o_,'hide_render',t>10.4) for o_ in (MANO,SHO,HRO)]
-        else: cl=0; poseman(point(tipat(m0)-OM,cl),point(tipat(m1)-OM,cl),OM); SHO.hide_render=HRO.hide_render=True
+        if back: rb=RB2; u=lambda x:float(sm((x-9.02)/1.05)); w0=O2+np.array([-.25,-7.35,-3.45]); go=lambda x:w0+np.array([-3.4,-.6,-1.2])*0+np.array([-9.5,.2,2.6])*u(x); poseman(rb,rb,go(m0),go(m1)); [setattr(o_,'hide_render',t>10.4) for o_ in (MANO,ARM,LOCKS,SHO,HRO)]; HAIRS.hide_render=True
+        else: cl=0; poseman(point(tipat(m0)-OM,cl),point(tipat(m1)-OM,cl),OM); SHO.hide_render=HRO.hide_render=LOCKS.hide_render=True
         dust(chalk(m0),chalk(m1),DS,heat=np.full(ND,.010)); air(MOTE+MV*m0,MOTE+MV*m1,MS,heat=np.full(420,.03)); fk=float(ss(14.4,16.9,t)); F_=(PC+F2@PXY(201,470))*(1-fk)+(TK_+np.array([.05,0,0]))*fk; ax=np.array(Quaternion(was).to_matrix())[:,2]; c.dof.focus_distance=float(np.dot(P-F_,ax)); c.dof.aperture_fstop=c.lens*1e-3/(2*(.046-.031*fk))
         RIM.location=tuple(O2+np.array([3.2,3.4,9.])); aim(RIM,tuple(O2+np.array([.3,0,.8]))); RIM.data.energy=330; RIM2.location=tuple(O2+np.array([-5.,3.2,5.])); aim(RIM2,tuple(O2+np.array([-.2,.1,0]))); RIM2.data.energy=90; TOP.location=tuple(O2+np.array([.5,9,1])); aim(TOP,tuple(O2)); TOP.data.energy=16
         LOW.location=tuple(O2+np.array([2.4,.62,-.2])); aim(LOW,tuple(O2+np.array([0,0,0]))); LOW.data.energy=17; GLOW.matrix_world=Matrix(np.block([[F2@np.diag([1,-1,-1.]),(PC+np.array([0,.10,0]))[:,None]],[np.zeros((1,3)),np.ones((1,1))]]).tolist()); GLOW.data.energy=gain*lum*16
@@ -242,9 +261,11 @@ def pose_(t,f):
     s.render.motion_blur_shutter=.5; s.frame_set(1)
 lam=IS/.5; K1=area('k1',(0,0,0),(0,0,1),.12*lam,5*lam,0,(1,.86,.74)); K2=area('k2',(0,0,0),(0,0,1),.6*lam,5*lam,0,lin('#ff5a22')); K3=area('k3',(0,0,0),(0,0,1),2*lam,2*lam,0,(1,.7,.5))
 for l_ in (K1,K2,K3): l_.visible_camera=False
+SKIM=area('skim',(0,0,0),(0,0,1),.30,.30,0,(1,.56,.30)); SKIM.visible_camera=False      # a small light that skims his hand, so that the skin on it can be seen
 noglass=bpy.data.collections.new('noglass'); noglass.objects.link(scr); noglass.collection_objects[0].light_linking.link_state='EXCLUDE'
-for l_ in (RIM,RIM2,LOW,TOP): l_.light_linking.receiver_collection=noglass
+for l_ in (RIM,RIM2,LOW,TOP,SKIM): l_.light_linking.receiver_collection=noglass
 s.render.use_motion_blur=True; RB2=him(HP+np.array([.3,-2.4,.6]),yup(nz(np.array([0,.9,-.4]))),GR['rest'],.4,6)
+SKP=[float(q) for q in os.environ.get('SKP','-1.9,.5,.2').split(',')]; SKE=float(os.environ.get('SKE','14'))
 LP=np.array([o.location for o in LAMPS]); LR=np.array([o.dimensions[0]/2 for o in LAMPS])
 def balls():
     """where each lamp's round blur is in this picture: x and y across half the width, how wide, for cut.py to smooth"""
@@ -252,6 +273,7 @@ def balls():
     r=(ra*np.abs(d-fd)/d/fd+LR/d)*k; x,y=v[:,0]/d*k,v[:,1]/d*k; return [[round(float(q),4) for q in w] for w in np.stack([x,y,r],1) if w[2]>.02 and abs(w[0])<1+w[2] and abs(w[1])<16/9+w[2] and (abs(w[0])+abs(w[1])>1e-6)]
 if __name__=='__main__':
     os.makedirs(OUT+'.l',exist_ok=True)
+    if os.environ.get('PART'): x0,x1,y0,y1=map(float,os.environ['PART'].split(',')); s.render.use_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=x0,x1,1-y1,1-y0      # only a part of the picture, to look at something close
     for f in ([int(q) for q in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else range(FROM,UPTO,ST)):
         p=f'{OUT}/{f:04d}.exr'
         if os.path.exists(p): continue

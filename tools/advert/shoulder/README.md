@@ -13,7 +13,8 @@ Asked for on 31 December 2026: "like you're looking over someone's shoulder and 
 
 - **The screens are the real app**, filmed by `screens.js`.
 - `shoulder.py` is the scene, `human.py`, `pose.py` and `grip.py` the man and how he holds it (`grip.json`), `cut.py` the look and the ending, `music.py` every sound, made from nothing. The times at the top of each are the same ones.
+- **His hand is `hands.py`**, after the owner said of the first one "his hand just looks like too fake. Like he looks like a fake figure". The model's own arm is made 256 times finer and sculpted: nails, the folds over each joint, tendons, veins, palm lines, pores and prints, arm hair, and skin that is never one colour. Everything stands on the arm as it is posed, so it moves with him. His hair is hairs, cut round his ear. One small light skims his hand, or none of it can be seen.
 - **The man is not kept here.** `before.sh` fetches MakeHuman's base mesh (makehuman.org) from npm on the machine that draws, with the filmed app.
 - To draw it: `tools/advert/draw.json` says `shoulder`, pushed to a working branch.
 
-Things that cost a retake: a hard lamp in the glass looks like a sticker, so no lamp lights the screen; few samples leave the lamps behind him speckled, and speckle boils, so `cut.py` smooths inside each round alone; words want a small aperture.
+Things that cost a retake: a hard lamp in the glass looks like a sticker, so no lamp lights the screen; few samples leave the lamps behind him speckled, and speckle boils, so `cut.py` smooths inside each round alone; words want a small aperture; skin that is only in the light is cleaned away with the noise, so its lines are in its colour too, and pores worked out for every dot cost half the time and shimmered.
