@@ -142,7 +142,7 @@ struct NightGlow: View {
     }
 }
 
-/// The week as seven discs: white is a day you trained, a snowflake a frozen one, an outline a rest day.
+/// The week as seven discs: white is a day you trained, six points of light a frozen one, an outline a rest day.
 struct WeekDays: View {
     var days: [Int]
     var body: some View {
@@ -153,7 +153,7 @@ struct WeekDays: View {
                     ZStack {
                         Circle().fill(st == 1 ? Night.white : Color.white.opacity(0.14))
                         if st == 2 { Circle().strokeBorder(Color.white.opacity(0.45), lineWidth: 1.5) }
-                        if st == 3 { Image(systemName: "snowflake").font(.system(size: 14, weight: .bold)).foregroundColor(Night.white) }
+                        if st == 3 { FreezeMark(color: Night.white, size: 19) }
                     }
                     .frame(width: 32, height: 32)
                     Text(String(Array("MTWTFSS")[i])).font(.system(size: 10, weight: .bold)).foregroundColor(.white.opacity(0.85))

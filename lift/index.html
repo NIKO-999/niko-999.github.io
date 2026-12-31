@@ -195,7 +195,7 @@ svg { display: block; }
 .lf-sf-w b { font-size: 15px; } .lf-sf-w span { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lf-sf-w:disabled { opacity: .4; }
 .lf-sf-w.is-fz { opacity: 1; background: color-mix(in srgb, var(--log) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--log); }
-.lf-sf-hw svg, .lf-sf-c svg { width: 22px; height: 22px; fill: none; stroke: var(--log-i); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lf-sf-hw svg, .lf-sf-c svg { width: 22px; height: 22px; fill: none; color: var(--log-i); stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lf-sf-body > p { margin: 0 0 10px; font-size: 13px; color: var(--dim); }
 .lf-sf-hw { display: grid; gap: 12px; margin-top: 6px; }
 .lf-sf-hw > div { display: flex; gap: 12px; }
@@ -1024,8 +1024,7 @@ body.is-end .lf-bar::before { opacity: 0; }
 .lf-ac-own[hidden] { display: none; } .lf-ac-own { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .lf-ac-own .lf-field { width: 130px; }
 .lf-ac-own span { color: var(--dim); }
-.lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: #9fd8ff; }
-/* ice blue is for a dark page: on a light one it was close to invisible */
+.lf-fz-use { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: var(--ink); }
 .lf-fz-use .lf-fzi { width: 18px; height: 18px; }
 .lf-fz-use small { color: var(--dim); font-weight: 500; font-size: 13px; }
 .lf-fz-why { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; min-height: 44px; color: var(--dim); font-size: 13px; }
@@ -3263,27 +3262,9 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 /* a rest day is a half-lit square: part of the way to a trained one, never a miss */
 .lf-day.is-rest { background: color-mix(in srgb, var(--mark-on) 38%, transparent); display: grid; place-items: center; color: var(--ink); }
 .lf-day.is-rest .lf-ic { width: 11px; height: 11px; stroke-width: 2.4; }
-/* a rest day carries a moon where a workout carries its dots */
-.lf-cell.is-rest .lf-dots { justify-content: center; }
-/* A REST DAY IS THE SAME THIN BAR IN GREY: the row reads as one run of days, and only the colour says which were rest. The key in the foot keeps the moon that names it. */
-.lf-cb.is-rest b { width: 100%; background: color-mix(in srgb, var(--ink) 45%, transparent); box-shadow: 0 0 6px color-mix(in srgb, var(--ink) 30%, transparent); }
-.lf-cb.is-rest::after { background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--ink) 14%, transparent), transparent 78%); }
 /* A rest day reads at a glance: the cell is half lit, the same as in the
    30 days, and today's ring still shows over it. */
 .lf-cell.is-rest { color: var(--ink); }
-.lf-rd-l { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; color: var(--dim); }
-.lf-rd-l b { font-weight: 600; color: inherit; }
-.lf-rd-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.lf-rd-key i { width: 14px; height: 4px; border-radius: 2px; background: var(--log); box-shadow: 0 0 6px color-mix(in srgb, var(--log) 55%, transparent); }
-.lf-calf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin: 14px 4px 2px; padding-top: 12px; border-top: 1px solid var(--line); }
-.lf-calf-z { display: inline-flex; margin-left: auto; }
-.lf-calz { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; border: 0; color: var(--dim); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; position: relative; }
-.lf-calz::before { content: ''; position: absolute; inset: -14px -8px; }
-.lf-calz i { display: inline-flex; width: 13px; height: 13px; color: var(--log-i); }
-.lf-calz i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lf-calz b { font-weight: 600; }
-.lf-calz .lf-ic { width: 12px; height: 12px; flex: none; }
-.lf-rd-key .lf-ic { width: 13px; height: 13px; stroke-width: 2.2; }
 .lf-rd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .lf-wk.is-rd .lf-wn b { color: var(--ink); }
 .lf-rq-o { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -3798,13 +3779,13 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfCal[data-m="week"] .lf-calnav { margin-top: 0; } #lfCal[data-m="week"] .lf-calnav b { font-size: 15px; font-weight: 600; letter-spacing: -.016em; line-height: 44px; } #lfCal[data-m="week"] .lf-calnav.has-cy b { line-height: 1.3; }
 #lfCal > .lf-card:has(#lfMonth) { display: flex; flex-direction: column; margin-top: 2px; padding: 0 0 0 !important; }
 #lfCal .lf-dows { order: 1; font-size: 12px; font-weight: 400; } #lfCal .lf-month { order: 2; position: relative; gap: 4px 0; }
-#lfCal .lf-cell { aspect-ratio: auto; height: 52px; font-size: 14.5px; font-weight: 400; color: var(--quiet); } #lfCal .lf-cell.is-on { color: color-mix(in srgb, var(--log) 72%, #fff); font-size: 16px; font-weight: 750; text-shadow: 0 0 6px color-mix(in srgb, var(--log) 95%, transparent), 0 0 14px color-mix(in srgb, var(--log) 80%, transparent), 0 0 26px color-mix(in srgb, var(--log) 55%, transparent); } #lfCal .lf-cell.is-ahead { color: var(--ahead); } #lfCal .lf-cell.is-now { box-shadow: none; color: var(--ink); font-weight: 700; } #lfCal .lf-cell.is-now.is-on { font-weight: 750; text-shadow: 0 0 8px #fff, 0 0 18px var(--log), 0 0 34px var(--log); } #lfCal .lf-cell.is-now::before { content: ''; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 62%, transparent), color-mix(in srgb, var(--log) 24%, transparent) 52%, transparent); z-index: -1; } #lfCal .lf-cell.is-now .lf-cb.is-rest b { background: var(--ink); } #lfCal .lf-cell.is-now .lf-dots svg { color: var(--ink); stroke: currentColor; }
-/* A DAY YOU TRAINED IS ITS NUMBER LIT UP, on request ("The number glows looks good"), picked off four when the bloom behind a white number was too faint to see at a glance: the number is in the app's colour and gives off its own light, with a small bloom behind it, warmer the more you did. A line of light under each was "that strip under everything"; rings of ash, then flat bars and dots, were turned down before that. Today is white light, or the strongest of them once you have trained. They light one after the other as the month comes in, by opacity alone */
-#lfCal .lf-cell { z-index: 0; } #lfCal .lf-cell .lf-dots:has(.lf-cb:not(.is-rest)) { top: 0; bottom: 0; height: auto; } .lf-month.is-play .lf-cell.is-on .lf-cb:not(.is-rest) b { animation-name: lf-bloomin; } @keyframes lf-bloomin { from { opacity: 0; } } .lf-month.is-play .lf-cell.is-on .lf-num { animation: lf-numin .5s ease-out both; animation-delay: calc(var(--i) * 55ms + 80ms); } @keyframes lf-numin { from { opacity: .3; } } #lfCal .lf-cell .lf-cb:not(.is-rest) { --w: 60%; position: static; width: 0; height: 4px; border-radius: 0; background: none; } #lfCal .lf-cell .lf-cb:not(.is-rest) b { position: absolute; left: 50%; top: 50%; z-index: -1; width: 44px !important; height: 44px; border-radius: 0; box-shadow: none; transform: translate(-50%, -50%); background: radial-gradient(closest-side, color-mix(in srgb, var(--log) calc(22% + var(--w) * .2), transparent), color-mix(in srgb, var(--log) 10%, transparent) 55%, transparent); } #lfCal .lf-cell .lf-cb::after { display: none; }
+#lfCal .lf-cell { aspect-ratio: auto; height: 56px; font-size: 16px; font-weight: 400; color: var(--quiet); } #lfCal .lf-cell .lf-num { transform: translateY(-3px); } #lfCal .lf-cell.is-on { color: var(--ink); font-weight: 600; } #lfCal .lf-cell.is-ahead { color: var(--ahead); } #lfCal .lf-cell.is-now { box-shadow: none; color: var(--ink); font-weight: 700; } #lfCal .lf-cell.is-now::before { content: ''; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -35px 0 0 -32px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 62%, transparent), color-mix(in srgb, var(--log) 24%, transparent) 52%, transparent); z-index: -1; } #lfCal .lf-cell.is-now .lf-dots svg { color: var(--ink); stroke: currentColor; }
+/* A DAY YOU TRAINED HAS A POINT OF LIGHT UNDER ITS NUMBER, on request, picked off five drawn from the app's own light and sand: the same point as a day of your split in Quick actions and a week in a row below, its glow wider the more you did, the number plain white and a day off faint. The number itself lit up came before it, and in a month trained nearly every day all of them glowed and none stood out. Today is white light behind its number, the app's colour once you have trained. They light one after the other as the month comes in, by opacity alone */
+#lfCal .lf-cell { z-index: 0; } .lf-month.is-play .lf-cell.is-on .lf-cb b { animation-name: lf-bloomin; } @keyframes lf-bloomin { from { opacity: 0; } } #lfCal .lf-cell .lf-cb { --w: 60%; position: static; width: 0; height: 0; border-radius: 0; background: none; } #lfCal .lf-cell .lf-cb b { position: absolute; left: 50%; top: 50%; width: 20px !important; height: 20px; border-radius: 0; box-shadow: none; transform: translate(-50%, -50%); background: radial-gradient(circle at 50% 50%, #fff 0 1.3px, color-mix(in srgb, var(--log) 90%, #fff) 2.4px, color-mix(in srgb, var(--log) calc(26% + var(--w) * .3), transparent) 3.6px, transparent calc(5px + var(--w) * .15)); } #lfCal .lf-cell .lf-cb::after { display: none; }
 #lfCal .lf-cell.is-now:not(.is-on)::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 34%, transparent), color-mix(in srgb, var(--ink) 11%, transparent) 52%, transparent); }
 /* twelve points share the room beside the label, 15 px each at most: held at 15 they ran past the edge on a small phone */
-#lfCal .lf-sk-h .lf-sk-w { gap: 3px; flex: 0 1 213px; min-width: 0; grid-template-columns: repeat(12, minmax(0, 1fr)); } #lfCal .lf-sk-h .lf-lab { flex: none; } #lfCal .lf-sk-w i { width: auto; min-width: 0; height: 14px; aspect-ratio: auto; border-radius: 0; box-shadow: none; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ink) 38%, transparent) 0 1px, transparent 2px); } #lfCal .lf-sk-w i.is-on { background: radial-gradient(circle at 50% 50%, #fff 0 1.1px, var(--log) 2.3px, color-mix(in srgb, var(--log) 34%, transparent) 3.6px, transparent 6px); } #lfCal .lf-sk-w i.is-now { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--log) 70%, transparent) 0 1.4px, transparent 5px); } #lfCal .lf-cb.is-rest { width: 4px; height: 4px; } #lfCal .lf-cb.is-rest b { width: 4px; border-radius: 50%; opacity: .7; } #lfCal .lf-cb.is-rest::after { display: none; }
-#lfCal .lf-calf { order: 3; margin: 22px 10px 0; } #lfCal #lfSk { order: 4; margin: 0 10px; padding: 18px 0 0; border: 0; } #lfCal .lf-sk-h > svg { display: none; } #lfCal .lf-sk-h b { font-size: 15px; font-weight: 600; } #lfCal .lf-sk-h { align-items: center; } #lfCal .lf-sk-h .lf-lab { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); } #lfCal .lf-cy-key, #lfCal .lf-cyl { order: 5; }
+#lfCal .lf-sk-h .lf-sk-w { gap: 3px; flex: 0 1 213px; min-width: 0; grid-template-columns: repeat(12, minmax(0, 1fr)); } #lfCal .lf-sk-h .lf-lab { flex: none; } #lfCal .lf-sk-w i { width: auto; min-width: 0; height: 14px; aspect-ratio: auto; border-radius: 0; box-shadow: none; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ink) 38%, transparent) 0 1px, transparent 2px); } #lfCal .lf-sk-w i.is-on { background: radial-gradient(circle at 50% 50%, #fff 0 1.1px, var(--log) 2.3px, color-mix(in srgb, var(--log) 34%, transparent) 3.6px, transparent 6px); } #lfCal .lf-sk-w i.is-now { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--log) 70%, transparent) 0 1.4px, transparent 5px); }
+#lfCal #lfSk { order: 4; margin: 0 10px; padding: 18px 0 0; border: 0; } #lfCal .lf-sk-h > svg { display: none; } #lfCal .lf-sk-h b { font-size: 15px; font-weight: 600; } #lfCal .lf-sk-h { align-items: center; } #lfCal .lf-sk-h .lf-lab { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); } #lfCal .lf-cy-key, #lfCal .lf-cyl { order: 5; } #lfCal .lf-cy-key { margin: 0 10px; }
 .lf-cn { text-align: center; margin: -22px 0 0; } .lf-cn canvas { display: block; width: 100%; height: 230px; touch-action: pan-y; } .lf-cn b { display: block; font-size: 19px; font-weight: 640; letter-spacing: -.026em; } .lf-cn span { display: block; margin-top: 3px; font-size: 13px; color: var(--quiet); }
 #lfCal #lfWeekList { padding: 0 10px !important; } #lfCal .lf-wk { min-height: 56px; grid-template-columns: 58px minmax(0, 1fr) auto auto; } #lfCal .lf-wk .lf-wd { text-align: left; } #lfCal .lf-wk.is-plan .lf-wn b { color: var(--ink); font-weight: 550; } #lfCal .lf-wk .lf-wn b { font-size: 15px; } #lfCal .lf-wk .lf-wn span:empty { display: none; }
 .lf-turn { position: fixed; inset: 0; z-index: 15; pointer-events: none; } .lf-turn canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } #lfCal > * { transition: opacity .28s; } #lfCal.is-turn > :not(.lf-seg):not(.lf-h1) { opacity: 0; transition: opacity .1s; } #lfCal.is-ink, #lfCal.is-ink * { animation: none !important; transition: none !important; }
@@ -3813,11 +3794,11 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 :root { --dropf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6c3.4 4.3 6.6 8 6.6 12a6.6 6.6 0 0 1-13.2 0c0-4 3.2-7.7 6.6-12z' /%3E%3C/svg%3E"); --dropo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6c3.4 4.3 6.6 8 6.6 12a6.6 6.6 0 0 1-13.2 0c0-4 3.2-7.7 6.6-12z' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E"); }
 /* lit from inside like the line under a day: white at its heart, the app's colour at its edge, and its own light round it, drawn on the cell because a mask cuts off anything outside the drop */
 #lfCal .lf-cell > .lf-cym, #lfCal .lf-cy-key .lf-cym { width: 12px; height: 12px; border: 0; border-radius: 0; background: radial-gradient(62% 62% at 50% 66%, color-mix(in srgb, var(--log) 18%, #fff), color-mix(in srgb, var(--log) 88%, #fff) 52%, color-mix(in srgb, var(--log) 82%, var(--cy))); -webkit-mask: var(--dropf) center / contain no-repeat; mask: var(--dropf) center / contain no-repeat; }
-#lfCal .lf-cell > .lf-cym { top: 2px; right: auto; bottom: auto; left: calc(50% - 6px); z-index: 1; } #lfCal .lf-cell > .lf-cym.is-pr, #lfCal .lf-cy-key .lf-cym.is-pr { border: 0; background: linear-gradient(color-mix(in srgb, var(--log) 45%, #fff), color-mix(in srgb, var(--log) 85%, transparent)); -webkit-mask-image: var(--dropo); mask-image: var(--dropo); }
-#lfCal .lf-cell.is-cyp::after, #lfCal .lf-cell.is-cypr::after { content: ''; position: absolute; left: 50%; top: 8px; width: 40px; height: 34px; margin: -17px 0 0 -20px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 46%, transparent), color-mix(in srgb, var(--log) 13%, transparent) 55%, transparent); } #lfCal .lf-cell.is-cypr::after { opacity: .42; }
-/* a rest day and its key are a small white light, not a grey dot */
-#lfCal .lf-cell .lf-cb.is-rest { width: 14px; background: none; } #lfCal .lf-cell .lf-cb.is-rest b { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; border-radius: 0; opacity: 1; box-shadow: none; transform: translate(-50%, -50%); background: radial-gradient(2px 2px at 50% 50%, #fff, transparent), radial-gradient(closest-side, color-mix(in srgb, var(--ink) 11%, transparent), transparent); }
-#lfCal .lf-cell .lf-dots { position: absolute; left: 0; right: 0; bottom: 10px; justify-content: center; }
+/* THE DROP IS OVER ITS NUMBER AND THE POINT OF LIGHT UNDER IT, on request, and with the cycle on a day is taller, so the drop stays clear of the light of the week above and the letters of the days. Spotting is a small faint drop in the same place */
+#lfCal .lf-card:has(.lf-cy-key) .lf-cell { height: 66px; } #lfCal .lf-card:has(.lf-cy-key) .lf-cell .lf-num { transform: translateY(1px); } #lfCal .lf-card:has(.lf-cy-key) .lf-cell .lf-dots { bottom: 3px; } #lfCal .lf-card:has(.lf-cy-key) .lf-cell.is-now::before { margin-top: -31px; }
+#lfCal .lf-cell > .lf-cym, #lfCal .lf-cell > .lf-cysp { inset: 8px auto auto calc(50% - 6px); z-index: 1; } #lfCal .lf-cell > .lf-cysp, #lfCal .lf-cy-key .lf-cysp { width: 12px; height: 12px; border-radius: 0; background: color-mix(in srgb, var(--log) 80%, transparent); -webkit-mask: var(--dropf) center / 8px no-repeat; mask: var(--dropf) center / 8px no-repeat; } #lfCal .lf-cell > .lf-cym.is-pr, #lfCal .lf-cy-key .lf-cym.is-pr { border: 0; background: linear-gradient(color-mix(in srgb, var(--log) 45%, #fff), color-mix(in srgb, var(--log) 85%, transparent)); -webkit-mask-image: var(--dropo); mask-image: var(--dropo); }
+#lfCal .lf-cell.is-cyp::after { content: ''; position: absolute; left: 50%; top: 2px; width: 24px; height: 24px; margin-left: -12px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--log) 42%, transparent), transparent); }
+#lfCal .lf-cell .lf-dots { position: absolute; left: 0; right: 0; bottom: 2px; height: 16px; align-items: center; justify-content: center; }
 #lfCal[data-m="month"] .lf-calnav.has-cy { align-items: flex-start; }
 /* the longest month and its arrow stay on one line, so no month stands lower than the next */
 #lfCal[data-m="month"] .lf-calnav b { white-space: nowrap; font-size: clamp(27px, calc((100vw - 60px) * .0895), 34px); }
@@ -3857,8 +3838,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfCal .lf-wk .lf-wd em { font-size: 13.5px; font-weight: 400; letter-spacing: -.008em; color: var(--quiet); text-transform: none; } #lfCal .lf-wk .lf-wd em { width: 31px; flex: none; } #lfCal .lf-wk .lf-wd b { font-size: 13.5px; font-weight: 550; color: var(--ink); } #lfCal .lf-wk.is-now .lf-wd em { color: var(--ink); }
 #lfCal .lf-wk { min-height: 50px; } #lfCal .lf-wk .lf-li-r { font-size: 13px; font-weight: 400; color: var(--quiet); } #lfCal .lf-wk .lf-wn b { font-weight: 550; letter-spacing: -.016em; } #lfCal .lf-wk.is-did .lf-wn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lf-wk-ok { width: 17px; height: 17px; grid-column: 4; fill: none; stroke: var(--log-i); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-#lfCal .lf-calf { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 0; padding: 0; border: 0; } #lfCal .lf-calf .lf-calf-l, #lfCal .lf-calf > :first-child { min-height: 52px; display: flex; align-items: center; font-size: 15px; color: var(--ink); } #lfCal .lf-calf-z { border-top: 1px solid var(--line); } #lfCal .lf-calz { width: 100%; min-height: 52px; padding: 0; justify-content: flex-start; } #lfCal .lf-calz > i { display: none; } #lfCal .lf-calz b { flex: 1; display: flex; justify-content: space-between; font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); } #lfCal .lf-calz em { font-style: normal; font-weight: 600; margin-right: 8px; }
-#lfCal #lfSk { min-height: 52px; padding: 0; border-top: 1px solid var(--line); display: grid; align-items: center; } #lfCal .lf-sk-h { width: 100%; } #lfCal .lf-sk-h .lf-sk-w { margin-left: auto; }
+/* THE FREEZES ARE AT THE END OF THE WEEKS IN A ROW, on request, the freeze and how many, since a freeze is what saves a week; the row that said it in words and the count of rest days over it were taken off */
+.lf-calz { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 44px; min-height: 52px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; } .lf-calz svg { width: 17px; height: 17px; fill: none; color: var(--log-i); stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#lfCal #lfSk { min-height: 52px; margin-top: 12px; padding: 0; display: grid; align-items: center; } #lfCal .lf-sk-h { width: 100%; } #lfCal .lf-sk-h .lf-sk-w { margin-left: auto; }
 /* the light behind a medal, said once: the Badges page and Friends have the same */
 .lf-coin[class*="rar-"] { --bgl: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 74%, transparent) 40%, color-mix(in srgb, var(--gc) 62%, transparent) 52%, color-mix(in srgb, var(--gc) 26%, transparent) 68%, color-mix(in srgb, var(--gc) 9%, transparent) 84%, transparent); }
 /* EVERY MEDAL ON FRIENDS STANDS IN ITS OWN TIER'S LIGHT, on request, on the list and on a profile, as strong as on the Badges page, on request too. One still patch each: no blur and nothing that moves, so a long list stays smooth */
@@ -3878,7 +3860,6 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* and it fades out under the way back, where it was cut off in a straight line. It comes in as the page's own light leaves (lfBadgeCard) */
 .lf-bfade { display: block; position: sticky; top: 0; z-index: 3; height: 0; opacity: 0; pointer-events: none; } .lf-bfade::before { content: ''; position: absolute; left: -26px; right: -26px; top: -14px; height: 50px; background: linear-gradient(var(--bg) 14px, transparent); }
 .lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
-#lfCal .lf-calf > * { width: 100%; min-width: 0; } #lfCal .lf-calf .lf-calz { display: flex; } #lfCal .lf-calf .lf-rd-key:first-child, #lfCal .lf-calf .lf-rd-key svg { display: none; } #lfCal .lf-calf .lf-rd-key, #lfCal .lf-calf .lf-rd-key b { font-size: 15px; font-weight: 550; letter-spacing: -.016em; color: var(--ink); }
 /* your profile, from Friends */
 .fr-hd-b { display: flex; gap: 2px; } #lfFr .fr-hd-b .fr-plus { margin-top: 6px; } #frMeEd { position: relative; margin-right: 0; } #frMeEd .lf-ic { width: 22px; height: 22px; } #frMeEd.is-nk::after { content: ''; position: absolute; right: 7px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--log); }
 #lfMe { display: grid; gap: 34px; } #lfMe .lf-nmb, #lfMe .lf-cu-r { margin: 0; } #lfMe .lf-cu-pv { padding: 0 2px 6px; } #lfMe .lf-cu-pv b { font-size: 23px; letter-spacing: -.032em; }
@@ -3979,7 +3960,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-wks span { gap: 2px; } .lf-ws-days > div { position: relative; z-index: 0; padding: 12px 0; } .lf-ws-days i, .lf-ws-days .is-rest i { position: absolute; left: 50%; top: 50%; width: 52px; height: 44px; margin: -22px 0 0 -26px; z-index: -1; border-radius: 0; box-shadow: none; background: none; } .lf-ws-days .is-on i { background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 60%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 52%, transparent); } #lfLib .lf-qwk span { gap: 3px; }
 .lf-wks span:not(.is-fz) i { background: none; } .lf-wks .is-on { color: var(--ink); } .lf-wks .is-now { background: none; } .lf-wks .is-off:not(.is-now) { opacity: .55; }
 /* HOME'S WEEK STANDS UP, on request, where a bloom sat behind each letter as it does behind a date: a thin line of light a day, as tall as what you moved (--h). Today, not trained yet, is a short white one */
-#lfWkS span { position: relative; align-content: end; height: 92px; padding-bottom: 4px; } #lfWkS span:not(.is-fz) i { position: absolute; left: 50%; bottom: 25px; width: 44px; height: 0; margin-left: -22px; }
+#lfWkS span { position: relative; align-content: end; height: 92px; padding-bottom: 4px; } #lfWkS .is-fz i { position: absolute; left: 50%; bottom: 29px; margin: 0; transform: translateX(-50%); } #lfWkS .is-fz .lf-fzi { width: 14px; height: 14px; } #lfWkS span:not(.is-fz) i { position: absolute; left: 50%; bottom: 25px; width: 44px; height: 0; margin-left: -22px; }
 #lfWkS .is-on:not(.is-fz) i { height: calc(26px + var(--h, 0) * 38px); background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--log) 55%, transparent) 22%, color-mix(in srgb, var(--log) 95%, #fff) 82%, color-mix(in srgb, var(--log) 20%, #fff) 97%, transparent) 50% 0 / 2px 100% no-repeat, radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 44%, transparent), transparent); }
 #lfWkS .is-now:not(.is-on):not(.is-fz) i { height: 18px; background: linear-gradient(0deg, transparent, #fff 80%, transparent) 50% 0 / 2px 100% no-repeat; }
 /* a choice */
@@ -4031,8 +4012,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 .lf-tgn-r circle:first-child { stroke-width: 1; } .lf-tgn-f { stroke-width: 2; filter: none; } .lf-tgn-r path { stroke: color-mix(in srgb, var(--log) 25%, #fff); stroke-width: 2.4; }
 /* somebody's page: their week, their days in a row and the two of you side by side, all in their colour */
 .lf-sheet.fr-prof .lf-wks .is-on, .lf-sheet.fr-prof .lf-wks .is-now { background: none; } .lf-sheet.fr-prof .lf-wks span:not(.is-fz):not(.is-off) i { background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 42%, transparent), transparent); } .lf-sheet.fr-prof .lf-wks span.is-on:not(.is-fz):not(.is-off) i { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--rc) 30%, #fff), color-mix(in srgb, var(--rc) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc) 46%, transparent), transparent); } .lf-sheet.fr-prof .lf-wks span.is-now { background: radial-gradient(50% 38% at 50% 38%, color-mix(in srgb, var(--rc) 34%, transparent), transparent); }
-#frGrid .lf-days { gap: 6px 2px; } #frGrid .lf-day:not(.is-fz) { height: 18px; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 42%, transparent), transparent); } #frGrid .lf-day.is-on:not(.is-fz) { background: radial-gradient(50% 1.2px at 50% 50%, color-mix(in srgb, var(--rc) 30%, #fff), color-mix(in srgb, var(--rc) 92%, #fff) 45%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc) 46%, transparent), transparent); }
-#frGrid .lf-day.is-now:not(.is-fz), #frGrid .lf-day.is-now.is-on:not(.is-fz) { box-shadow: none; } #frGrid .lf-day.is-now:not(.is-fz) { background: radial-gradient(50% .8px at 50% 50%, color-mix(in srgb, var(--ink) 42%, transparent), transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--ink) 26%, transparent), transparent); } #frGrid .lf-day.is-now.is-on:not(.is-fz) { background: radial-gradient(50% 1.4px at 50% 50%, #fff 60%, transparent), radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--rc) 85%, transparent), transparent); }
+/* NINETY POINTS OF LIGHT, on request, the calendar's own in their colour, where each day was a short line: lit for a day trained, a speck for one that was not, and today in white light */
+#frGrid .lf-days { gap: 4px 0; } #frGrid .lf-day.is-fz { border-width: 0; box-shadow: none; } #frGrid .lf-day:not(.is-fz) { height: 20px; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ink) 34%, transparent) 0 1px, transparent 2px); } #frGrid .lf-day.is-on:not(.is-fz) { background: radial-gradient(circle at 50% 50%, #fff 0 1.3px, color-mix(in srgb, var(--rc) 90%, #fff) 2.4px, color-mix(in srgb, var(--rc) 44%, transparent) 3.6px, transparent 9px); }
+#frGrid .lf-day.is-now:not(.is-fz), #frGrid .lf-day.is-now.is-on:not(.is-fz) { box-shadow: none; } #frGrid .lf-day.is-now:not(.is-fz) { background: radial-gradient(circle at 50% 50%, #fff 0 1.2px, rgba(255, 255, 255, .3) 2.6px, transparent 10px); } #frGrid .lf-day.is-now.is-on:not(.is-fz) { background: radial-gradient(circle at 50% 50%, #fff 0 2px, color-mix(in srgb, var(--rc) 80%, transparent) 4px, transparent 10px); }
 .fr-vs-t { gap: 5px; } .fr-vs-t i { height: 2px; border-radius: 0; overflow: visible; background: linear-gradient(color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 13%, transparent)) 0 50% / 100% 1px no-repeat; }
 .fr-vs-t u, .fr-vs-t i.is-me u { --lc: var(--rc); position: relative; height: 2px; border-radius: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 12%, transparent), var(--lc) 58%, color-mix(in srgb, var(--lc) 25%, #fff)); } .fr-vs-t i.is-me u { --lc: var(--me-c, #e1d4c2); transform: scaleX(-1); }
 .fr-vs-t u::after { content: ''; position: absolute; right: -11px; top: -8px; width: 34px; height: 18px; pointer-events: none; background: radial-gradient(38% 50% at 62% 50%, color-mix(in srgb, var(--lc) 58%, transparent), transparent); }
@@ -6894,10 +6876,10 @@ function lfStreakBest() {
   for (var m = first; m <= today(); m = addDays(m, 7)) { if (lfWkOk(m)) { run++; if (run > best) best = run; } else if (ymd(addDays(m, 6)) < ymd(today())) run = 0; }
   return best;
 }
-/* the snowflake that marks a frozen day wherever a day is drawn */
+/* A FREEZE IS SIX POINTS OF LIGHT ROUND A WHITE ONE, on request, picked off five in place of a flat snowflake, everywhere a freeze is drawn: here, and FreezeMark in SolvasViews.swift for the widgets and the Watch */
 function lfFzI() { return FZ_ICE.replace('<svg ', '<svg class="lf-fzi" '); }
 var FZ_MILES = [[4, 1], [12, 1], [26, 1], [52, 2], [104, 2]];
-var FZ_ICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.500 7l17 10M3.500 17l17-10M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500M3 10l3.500 1L5 14.500M21 10l-3.500 1 1.500 3.500"/></svg>';
+var FZ_ICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" opacity=".12"/><circle cx="12" cy="12" r="5.500" fill="currentColor" stroke="none" opacity=".34"/><path d="M12.00 3.40v.01M19.45 7.70v.01M19.45 16.30v.01M12.00 20.60v.01M4.55 16.30v.01M4.55 7.70v.01" fill="none" stroke="currentColor" stroke-width="3.800" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="#fff" stroke="none"/></svg>';
 /* One a month, kept up to two, and a bonus for every milestone the streak has reached. A freeze used takes from whatever was banked then, so the count is worked out in order rather than stored. */
 function lfFzAvail() {
   var first = S.wo.length ? S.wo.reduce(function (a, w) { return !a || w.d < a ? w.d : a; }, '') : ymd(today());
@@ -6977,22 +6959,17 @@ function lfFzUse(k) {
   S.fz = was.concat([k]).sort(); S.fzAv = lfFzAvail(); lfSave(); lfRender();
   lfToast('Freeze used', function () { if (was.length) S.fz = was; else delete S.fz; S.fzAv = lfFzAvail(); lfSave(); lfRender(); });
 }
-/* THE STREAK IS TWO PARTS of the Month view: the weeks in a row at the top of the calendar card (part 'top') and the freeze count in its foot (part 'foot'). The Home card only changes the goal. */
-function lfStreakView(b, part) {
-  /* THE FREEZE COUNT, as the right-hand end of the calendar card's foot: what is ready, and the way into the freezes and how a streak works. It is a button of its own, never a card inside the card. */
-  if (part === 'foot') {
-    var av0 = lfFzAvail(), fb = el('<button type="button" class="lf-calz"><i></i><b></b>' + IC.chev + '</button>');
-    $('i', fb).innerHTML = FZ_ICE; $('b', fb).innerHTML = '<span>' + (av0 === 1 ? 'Freeze ready' : 'Freezes ready') + '</span><em class="lf-num">' + av0 + '</em>';
-    fb.setAttribute('aria-label', av0 + (av0 === 1 ? ' streak freeze ready' : ' streak freezes ready') + '. Open freezes and how streaks work');
-    fb.addEventListener('click', function () { lfFreezeSheet(); });
-    b.appendChild(fb); return;
-  }
+/* THE STREAK UNDER THE MONTH: the weeks in a row, and at its end the freezes you have and the way into them. The Home card only changes the goal. */
+function lfStreakView(b) {
   var m0 = monday(today()), goal = S.goal > 0 ? S.goal : 0;
   b.id = 'lfSk';
   var streak = lfStreakNow(), top = el('<div class="lf-sk-h">' + LF_FLAME + '<b class="lf-num"></b><span class="lf-lab"></span><span class="lf-sk-w"></span></div>');
   $('b', top).textContent = streak;
   $('.lf-sk-h .lf-lab', top).innerHTML = goal ? (streak === 1 ? 'week' : 'weeks') + '<u> in a row</u>' : 'set a goal to start one';
   for (var i = 11; i >= 0; i--) { var mm = addDays(m0, -7 * i), sq = el('<i></i>'); if (goal && lfWkOk(mm)) { var gm = lfGoalAt(mm); sq.classList.add(wkDays(mm) >= gm ? 'is-on' : 'is-fz'); if (wkDays(mm) < gm) sq.innerHTML = lfFzI(); } else if (i === 0) sq.classList.add('is-now'); sq.setAttribute('title', mm.getDate() + ' ' + MON[mm.getMonth()].slice(0, 3)); $('.lf-sk-w', top).appendChild(sq); }
+  var av0 = lfFzAvail(), fb = el('<button type="button" class="lf-calz">' + FZ_ICE + '<span class="lf-num"></span></button>');
+  $('span', fb).textContent = av0; fb.setAttribute('aria-label', av0 + (av0 === 1 ? ' streak freeze ready' : ' streak freezes ready') + '. Open freezes and how streaks work');
+  fb.addEventListener('click', function () { lfFreezeSheet(); }); top.appendChild(fb);
   b.appendChild(top);
 }
 /* THE FREEZES SHEET: freeze a day, how freezes are earned, and the way into how streaks work. Built when it opens, so it is never a copy of the day before. */
@@ -9537,7 +9514,7 @@ var LF_UL_RANK = { m: 4, x: 3.5, h: 3, l: 2, e: 1 };
 /* A FESTIVE ONE LEADS ONLY ON ITS OWN DAY. One won on the 24th and never shown, because the app updated in between, goes under the badge today's workout won, never over it. Of two won today, the whole season is the harder. */
 function lfUlRank(x, d) { return x.b.r !== 'x' ? LF_UL_RANK[x.b.r] : (d && x.d !== d ? .5 : LF_UL_RANK.x) + (x.b.id === 'festive' ? .1 : 0); }
 function lfUlPick(d) {
-  var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && !S.bseen[x.b.id]; });
+  lfBSeen(); var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && !S.bseen[x.b.id]; });
   var big = fresh.filter(function (x) { return LF_UL_RANK[x.b.r]; }).sort(function (a, c) { return lfUlRank(c, d) - lfUlRank(a, d) || (a.b.r === 'x' && c.b.r === 'x' ? (c.d > a.d ? 1 : -1) : 0); });
   return big.length ? { x: big[0], fresh: fresh } : null;
 }
@@ -9719,7 +9696,7 @@ function lfSummary(w, prs, review) {
     });
     b.appendChild(kl);
   }
-  var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && (review ? x.d === w.d : !S.bseen[x.b.id]); });
+  lfBSeen(); var fresh = lfBadges().concat(lfMedals()).filter(function (x) { return x.d && (review ? x.d === w.d : !S.bseen[x.b.id]); });
   if (fresh.length) {
     var bl = el('<div class="lf-fin-l" id="lfFinBg"><div class="lf-cap">Badges earned</div><div class="lf-tags"></div></div>');
     fresh.forEach(function (x) { var g = el('<span class="lf-tag"><span></span></span>'); $('span', g).textContent = x.b.n; $('.lf-tags', bl).appendChild(g); });
@@ -14772,17 +14749,13 @@ function lfRenderCal() {
   var nmB = $('b', nav); nmB.setAttribute('role', 'button'); nmB.tabIndex = 0; nmB.setAttribute('aria-label', label + (calMode === 'month' ? '. Show this week' : '. Show the whole month'));
   var flip = function (e) { if (e.target.closest('button')) return; var tm = calMode === 'month' ? 'week' : 'month'; buzz(8); lfAshTurn(function () { calMode = tm; calAt = today(); lfRenderCal(); }); };
   nmB.classList.add('is-turn'); nmB.addEventListener('click', flip); nmB.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } });
-  /* HOW MANY REST DAYS YOU TOOK, beside what you trained, so a light
-     week reads as recovery chosen rather than days gone missing. */
   var rdN = Object.keys(S.rd).filter(function (k) { return k >= ymd(from) && k <= ymd(to) && !woOn(k).length; }).length;
-  var rdl = el('<div class="lf-rd-l" id="lfRdCount"><span class="lf-rd-key"><i></i>Workout</span><span class="lf-rd-key">' + IC.moon + '<b class="lf-num"></b></span></div>');
-  $('b', rdl).textContent = rdN === 1 ? '1 rest day' : rdN + ' rest days';
   var tk = ymd(t), playK = calMode + ymd(from), play = calPlayed !== playK, lit = 0;
   calPlayed = playK;
   if (calMode === 'month') {
     var c = el('<div class="lf-card" style="padding:12px"><div></div><div class="lf-dows" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="lf-month" id="lfMonth"></div></div>');
-    /* the streak is the first line of the calendar card: the weeks in a row, and the twelve weeks as dots */
-    lfStreakView(c.firstChild, 'top');
+    /* the weeks in a row, drawn under the days */
+    lfStreakView(c.firstChild);
     /* the month's workouts, sets and weight stood under its name and were taken off on request; the month's own recap has them */
     var g = $('#lfMonth', c), pad = (from.getDay() + 6) % 7, calMax = 1;
     for (var q = 1; q <= to.getDate(); q++) calMax = Math.max(calMax, woOn(ymd(new Date(from.getFullYear(), from.getMonth(), q))).reduce(function (a, w) { return a + woSets(w); }, 0));
@@ -14794,18 +14767,15 @@ function lfRenderCal() {
       $('.lf-num', cell).textContent = d;
       if (ws.length || S.rd[k] || lfFz(k)) cell.style.setProperty('--i', lit++);
       if (ws.length) {
-        /* A TRAINED DAY HAS A LINE OF LIGHT UNDER THE DATE: its length and its light are that day's sets
-           against the month's biggest day */
+        /* its point of light glows wider by that day's sets against the month's biggest day */
         cell.classList.add('is-on');
-        var sn = ws.reduce(function (a, w) { return a + woSets(w); }, 0), rn = 1;
-        while (rn < 7 && woOn(ymd(addDays(day, -rn))).length) rn++;
+        var sn = ws.reduce(function (a, w) { return a + woSets(w); }, 0);
         var cb = el('<span class="lf-cb" aria-hidden="true"><b></b></span>');
         cb.style.setProperty('--w', Math.max(30, Math.round(sn / calMax * 100)) + '%');
-        cell.style.setProperty('--l', ((rn - 1) / 6).toFixed(2));
         $('.lf-dots', cell).appendChild(cb);
       }
       else if (lfFz(k)) { cell.classList.add('is-fz'); $('.lf-dots', cell).innerHTML = lfFzI(); }
-      else if (S.rd[k]) { cell.classList.add('is-rest'); $('.lf-dots', cell).innerHTML = '<span class="lf-cb is-rest" aria-hidden="true"><b></b></span>'; }
+      else if (S.rd[k]) cell.classList.add('is-rest'); /* nothing drawn: a day off is a faint number, and pressing it says so */
       if (k === tk) cell.classList.add('is-now');
       if (k > tk) { cell.classList.add('is-ahead'); cell.disabled = !(lfFzCan(k) || lfFzBack(k) || (S.goal > 0 && monday(day) <= monday(today()))); }
       cell.setAttribute('aria-label', fmtDay(k) + (ws.length ? ', ' + ws.map(function (w) { return w.n; }).join(', ') : lfFz(k) ? ', streak freeze' : S.rd[k] ? ', rest day taken' : lfCyOn() && (S.cy.d[k] != null || S.cy.sx[k] || lfCySpot(k)) ? '' : ', nothing logged'));
@@ -14814,9 +14784,6 @@ function lfRenderCal() {
       g.appendChild(cell);
     }
     if (play) { g.classList.add('is-play'); setTimeout(function () { g.classList.remove('is-play'); }, lit * 55 + 760); }
-    /* THE FOOT: what a filled day is, the rest days you took, and the freezes, in one line at the bottom of the card */
-    var ft = el('<div class="lf-calf"></div>'); ft.appendChild(rdl); var fzh = el('<span class="lf-calf-z"></span>'); lfStreakView(fzh, 'foot'); ft.appendChild(fzh);
-    c.appendChild(ft);
     if (lfCyOn()) c.appendChild(lfCyLegend());
     root.appendChild(c);
   } else {
@@ -19066,7 +19033,7 @@ function frSheet(f) {
     b.appendChild(vs);
     setTimeout(function () { $$('.fr-vs u', vs).forEach(function (u) { u.style.width = u.dataset.w + '%'; }); }, 260);
   }
-  /* NINETY DAYS IN A ROW, on request, picked off sixteen layouts: a square a day in their own colour, today last. A phone that has not updated sends thirty, and the card draws those */
+  /* NINETY DAYS IN A ROW, on request, picked off sixteen layouts: a point of light a day in their own colour, today last. A phone that has not updated sends thirty, and the card draws those */
   var g = el('<div class="lf-card" id="frGrid"><div class="lf-hd"><span class="lf-lab"></span><span class="lf-lab lf-num"></span></div><div class="lf-days" aria-hidden="true"></div></div>');
   var dstr = /^[01rf]{90}$/.test(st.d90 || '') ? st.d90 : st.d || '0'.repeat(30), on = 0;
   $('.lf-lab', g).textContent = 'Last ' + dstr.length + ' days'; if (dstr.length === 90) $('.lf-days', g).classList.add('is-90');
@@ -25156,10 +25123,15 @@ function bdArriveOn(box, stage, x, land, flat) {
   }).catch(fail);
   return { end: function () { over = true; away(); } };
 }
+/* WHICH MEDALS HAVE BEEN SEEN CAN GO MISSING WHILE THE APP IS OPEN: an old backup put back, or another tab that never had it (lfTwoTabs). It was only ever made as the app opened, so finishing a workout then stopped on an error. Made here, whatever is won already counts as seen, as at the first open */
+function lfBSeen() {
+  if (S.bseen) return S.bseen; var o = S.bseen = {}, n = 0, i; for (i = 2; i < 18; i++) o['v' + i] = 1;
+  lfBadges().concat(lfMedals()).forEach(function (x) { if (x.d) { o[x.b.id] = 1; n++; } }); if (n) lfSave(); return S.bseen || (S.bseen = o);
+}
 /* ── announced once: whatever has been won and not yet seen ── */
 function lfBadgeNew() {
   if (lfCvOpen || document.querySelector('.lf-cv, .lf-ul')) return;
-  var all = lfBadges().concat(lfMedals()), fresh = all.filter(function (x) { return x.d && !S.bseen[x.b.id]; });
+  lfBSeen(); var all = lfBadges().concat(lfMedals()), fresh = all.filter(function (x) { return x.d && !S.bseen[x.b.id]; });
   if (!fresh.length) return;
   fresh.forEach(function (x) { S.bseen[x.b.id] = 1; }); lfSave();
   /* the rarest makes the entrance and the rest are named under it */
@@ -25809,7 +25781,7 @@ if (!S.mseen) { S.mseen = lfMsNow(); lfSave(); }
 /* MARKS BEGIN HERE: everything already earned is counted as seen, so only what comes after wears New */
 if (!S.nk) { S.nk = {}; lfBadges().forEach(function (x) { if (x.d) S.nk['b:' + x.b.id] = 1; }); lfNkCosKeys().forEach(function (k) { S.nk[k] = 1; }); S.nkth = true; lfSave(); }
 else if (!S.nkth) { lfNkColKeys().forEach(function (k) { S.nk[k] = 1; }); S.nkth = true; lfSave(); }
-if (!S.bseen) { S.bseen = { v2: 1, v3: 1, v4: 1, v5: 1, v6: 1, v7: 1, v8: 1, v9: 1, v10: 1 }; var bsN = 0; lfBadges().concat(lfMedals()).forEach(function (x) { if (x.d) { S.bseen[x.b.id] = 1; bsN++; } }); if (bsN) lfSave(); }
+if (!S.bseen) lfBSeen();
 /* AND THE SAME FOR BADGES A LATER BUILD ADDED: the week goal and the four
    target badges arrived after people had already earned them, and a goal
    you hit in August is not news in November. `v2` marks the record as

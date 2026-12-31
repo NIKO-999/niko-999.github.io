@@ -229,7 +229,7 @@ Single-file apps that share a design system:
   month in review wait for the finish (`frWinOn`). Being told on the phone
   that somebody passed you was asked for too and is NOT built: it needs a push key from the
   owner's Apple account, and nothing here can send to an iPhone yet.
-  The last ninety days, a square a day
+  The last ninety days, a point of light a day, on request,
   in a row in their colour (`d90`, picked off sixteen layouts; a phone that has not updated
   sends thirty and those are drawn), and the weeks you have both kept are on their page. `frWk7` finds where a friend's thirty days end from
   their last workout, because they end on the day their phone sent them.
@@ -369,12 +369,14 @@ Single-file apps that share a design system:
   THE SAND IS CHECKED AND STARTED AGAIN (`lfSand.ink`, `drop`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
   waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.
   NOTHING IS COUNTED UNDER THE NAME OF THE MONTH, on request: workouts, sets and weight stood there.
-  A DAY YOU TRAINED IS ITS NUMBER LIT UP, on request ("The number glows looks good"), in the app's
-  colour and giving off its own light, picked off four when a bloom behind a white number was too faint;
-  the small bloom left behind it is warmer the more you did. The weeks in a row are twelve points of light. Rings of ash, flat bars and dots, then a line of light under each were turned down.
+  A DAY YOU TRAINED HAS A POINT OF LIGHT UNDER ITS NUMBER, on request ("Points of light"), picked off five drawn from the app's own light and
+  sand: the point a day of your split has in Quick actions, its glow wider the more you did, the number plain white. The number itself lit up came before,
+  and with nearly every day trained all of them glowed. Rings of ash, flat bars and dots, a line of light under each, squares, joined bands and a patch of heat were turned down.
+  The weeks in a row are twelve points of light, AND THE FREEZES ARE AT THE END OF THAT LINE (`.lf-calz`), on request, the mark and how many. A freeze is SIX POINTS OF LIGHT round a white one (`FZ_ICE`), on request, picked off five
+  in place of a flat snowflake, and `FreezeMark` in `SolvasViews.swift` is the same one for the widgets and the Watch. Nothing counts rest days.
   Today is a soft light behind its number, a day of the period has a small drop over its
-  number, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
-  expected; a flat pill, then a band of light, came first. A rest day is a small white light. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
+  number, on request, with the point under it if you trained; a day is 66 tall while the cycle is on, so it stays clear of the week above. Spotting is a smaller faint one, lit from inside (a flat orange one was not enough of the theme), filled when logged and an outline when
+  expected; a flat pill, then a band of light, came first. A rest day is a faint number and nothing else. And the week has its dates, today lit, and the weight moved beside each tick. In the week in review red is only for a week
   short of its workouts; workouts done and sets short is not red.
   NOTHING SWITCHES IN ONE FRAME, on request ("I want everything to have smooth transitions from page to page or opening or closing something"),
   asked of Weekly set targets first, held by `tests/smooth.js` at the first frame of each. A fold is `lfDrawer`, measured with its clip on, or what is under it
@@ -393,7 +395,7 @@ Single-file apps that share a design system:
   as one line with light under it (`lfPvAll`, real figures, never drawn under four weeks); a tab is lit from the floor. THE CALENDAR WAS LEFT ALONE, on request: its
   month as one patch of heat was drawn and turned down. Before putting the oval on something new, ask what that area is about.
   NO STRIP UNDER THINGS, on request ("I don't like how we have that like strip under like everything ... that little bloom effect, but behind it"). What is picked
-  is white with a soft bloom BEHIND it (a day you trained is its own number lit up, above); one of a row (a week, a day of ninety) is a
+  is white with a soft bloom BEHIND it (a day you trained is a white number over a point of light, above); one of a row (a week, a day of ninety) is a
   small point of light and a speck when unlit. Friends is a smooth bar a person now, never a line a day (above). Today, not trained yet, is white light. A bar is still a hair-thin track and a line white where it has got to. One
   block at the end of the styles, THE LIGHT: gradients only, so it cannot lag, and `--lc` for a thing with a colour of its own.
   A new mark joins that block. Friends' ring, share cards and medals keep theirs.
@@ -423,7 +425,7 @@ Single-file apps that share a design system:
   a mock-up: the live site is not replaced unless the owner says so.
   ANY COMING SOON VIDEO is held to the cinematic one, on request ("That should be the golden
   standard for coming soon videos"): READ `docs/COMING-SOON-GOLD-STANDARD.md` FIRST.
-  `tools/advert` makes it. Slow, black, a few glimpses of the real app, one thing becoming the
+  `tools/advert` makes it, and its SOUND IS MADE BY WHAT IS ON THE SCREEN, on request (`tools/advert/sound`), never music laid on top. Slow, black, a few glimpses of the real app, one thing becoming the
   next until it is the icon, and "Coming soon." in plain type only at the very end.
   ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
   ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,

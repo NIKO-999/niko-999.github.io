@@ -281,7 +281,7 @@ struct WeekScreen: View {
             .accessibilityLabel("\(n) of \(goal) workouts this week" + ((snap?.streak ?? 0) > 0 ? ", \(snap?.streak ?? 0)-week streak" : ""))
     }
     @ViewBuilder private func day(_ d: Int, _ i: Int) -> some View {
-        if d == 3 { Image(systemName: "snowflake").font(.system(size: 13, weight: .bold)).foregroundColor(sk.ink) }
+        if d == 3 { FreezeMark(color: sk.ac, size: 16) }
         else if sk.solvas {
             if d == 1 { Leaf().fill(sk.ac) } else if i == now { Leaf().stroke(sk.warm, lineWidth: 1.5).padding(1) } else { Leaf().fill(sk.off) }
         } else if d == 1 { Circle().fill(sk.ac).padding(1) } else { Circle().strokeBorder(i == now ? Looks.rgb(0xC9C9CE) : sk.off, lineWidth: 2).padding(1) }
