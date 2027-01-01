@@ -16,11 +16,12 @@ Since 1 January 2027 every medal that is a *thing* (the Mythics, the holiday and
 | 4 | A galaxy inside | Deep violet glass with a turning galaxy and stars in it |
 | 5 | Broken free | Crystal in its own colours that has burst up out of the stand, shards floating round it |
 
-- **Which look each has was drawn from a hat once** and is written down (`MX` in `lift/index.html`), so it is the same on every phone and never changes. Armour hides a face and a busy scene, so it was only drawn for what is plain and solid.
+- **Which look each has was drawn from a hat once** and is written down (`MX` in `lift/index.html`), so it is the same on every phone and never changes. Armour hides a face and a busy scene, so it was only drawn for what is plain and solid. Twelve were given another look by hand after a second pair of eyes went over them, because the one drawn hid what they were: an elephant and a polar bear with no face, a red and white Santa hat in black wire. Ask that of any new one.
 - **Each has a move of its own. None of them only jumps.** In their words: "also their own animation. Like, I don't want it to just jump in the air like all the other ones." The thing does what it does (the dragon breathes fire, the lifter does a rep, the calendar loses its pages) and its look answers as well: a glint runs over the crystal, the colours run, the plates part, the galaxy turns, the shards fly out and come back. The frog and the Santa hat only hopped, and were given something to do.
+- **Not won, it is grey all over**: fire, a candle and lightning too.
 - **The one of ones are never touched**: The Eye, Owner and the koi, not even in a mock-up. The Eye inside Giant Slayer is the old one too, with everything round it new.
 - **The crystals keep their own look** (below): a crystal's colour is its rarity.
-- **Words and numbers are never cut.** Cut into faces, "365" could not be read. Whatever is a word has `userData.word` on its shape (`K.word` does it by itself) and is drawn whole and lit.
+- **Words and numbers are drawn whole and lit**, or they can't be read: whatever is a word has `userData.word` on its shape (`K.word` does it by itself). **The 365 calendar is the one exception**, and the owner's choice: its letters are cut into the gem with the rest ("I prefer that").
 
 A new medal is done when it can be put in this picture and nobody would pick it out as the newer or cheaper one. This is a standard for **quality**, not a theme: a summer medal should not have snow on it.
 
