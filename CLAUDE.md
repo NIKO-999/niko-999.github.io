@@ -452,9 +452,17 @@ Single-file apps that share a design system:
   standard for coming soon videos"): READ `docs/COMING-SOON-GOLD-STANDARD.md` FIRST.
   `tools/advert` makes it, and its SOUND IS MADE BY WHAT IS ON THE SCREEN, on request (`tools/advert/sound`), never music laid on top. Slow, black, a few glimpses of the real app, one thing becoming the
   next until it is the icon, and "Coming soon." in plain type only at the very end.
-  ANY NEW MEDAL OR BADGE, festive or not, is held to the festive ones, on request
-  ("those will be a gold standard"): READ `docs/MEDALS-GOLD-STANDARD.md` FIRST,
-  and judge it beside them with `tools/badge-compare.js`.
+  ANY NEW MEDAL OR BADGE is held to the gold standard, which since 1 January 2027 is THE FIVE LOOKS, on
+  request ("change the golden standard into this now, because these are the best"): READ
+  `docs/MEDALS-GOLD-STANDARD.md` FIRST, and judge it beside them with `tools/badge-compare.js`.
+  ALL 75 MEDALS THAT ARE THINGS ARE CUT LIKE GEMS AND DRAWN IN ONE OF FIVE LOOKS, on request ("Just build all of
+  them ... randomized in one of these looks out of the 5"), picked off five shown: 1 crystal in gold, 2 every colour,
+  3 black armour, 4 a galaxy inside, 5 broken free. `MX` has which, drawn from a hat once and never again. `mxLook` builds
+  the same model its scene always did (what is said of each below still holds: what it is, how it is won, its move), cuts
+  it (`mxCut`) and puts it on its look's stand with the whole line round it, in place of the stands, plates and plaques
+  the kits make (`A.mx`). EACH HAS A MOVE OF ITS OWN AND NONE ONLY JUMPS, on request, and its look answers a tap too. THE
+  ONE OF ONES ARE NEVER TOUCHED, on request ("don't ever change those"), nor the Eye in Giant Slayer. The crystals are as they
+  were: there the colour is the rarity. A word is never cut (`userData.word`), or "365" could not be read.
   THE FESTIVE BADGES ARE THINGS, NOT PINS, on request ("rare badges for days
   like Christmas Eve, Christmas Day and New Year's, with their own rare look"):
   a tier of their own (`x`, Festive) in `BD_SCENE`, drawn whole in 3D. A snow
@@ -466,7 +474,7 @@ Single-file apps that share a design system:
   takes a third of the studio's light (`K.mat`) or it comes out a pastel, and a
   point's size ignores the lens, so it is written 4.5 times up (`K.dots`).
   Change one and redraw its picture: `ONLY=` on `tools/badge-stills-render.js`,
-  `MERGE=1` on `make-badge-stills.py`, and the `s1` in `bdKey` and
+  `MERGE=1` on `make-badge-stills.py`, and the `m1` in `bdKey` and
   `bdStaticUrl` goes up, never `BD_VER`, which fetches every badge again.
   THE EIGHT MYTHICS ARE THINGS TOO, on request (`MY_SCENE`, `myKit`), made to be
   "cleaner and not laggy": parts that never move are welded into one (`bdWeld`),
@@ -533,7 +541,7 @@ Single-file apps that share a design system:
   abs a stomach drawn in to the waist (six squares read as screens), a row its bar with the back's wings whole behind it.
   One engine (`crKit`, `CR_IT`, `CR_DO`), a few plain draws each, the room worked out in its own shader; a new badge is a
   row in `CR_OF`. A month (`crMonth`) is its calendar, a square lit for every week on goal. Outlines come from
-  `tools/crystal/outlines.py`. The solid 3D ones (festive, Mythic, Hidden, the figures, the rebuilt Legendaries) stay as they are, on request.
+  `tools/crystal/outlines.py`. The solid 3D ones are not crystals: they have the five looks, above.
   THE GLASS IS CUT AS A GEM IS AND ITS LIGHT HAS TWO COLOURS, on request ("1 and 10 build it"), picked off twenty looks drawn for them
   (`tools/crystal/looks`), where it was blown smooth. `crGem` cuts any outline: a row of faces up from the edge, kites, a flat table;
   `crCut` makes the faces of anything else flat. Each face is dark or alight by itself, so it sparkles as it turns, with a clean line where

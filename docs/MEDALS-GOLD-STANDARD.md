@@ -2,27 +2,33 @@
 
 Read this before making or changing any medal or badge in Solva, festive or not.
 
-The six holiday badges and the eleven Christmas medals, made in December 2026, are the standard. The owner said:
+## The standard is the five looks
 
-> "those will be a gold standard. That is the standard that we want to keep, even when bringing in new medals. Like, those are some of the best medals I've ever seen."
+Since 1 January 2027 every medal that is a *thing* (the Mythics, the holiday and Christmas ones, the Hidden ones, every lift's figures and the rebuilt Legendaries, 75 of them) is cut into flat faces as a gem is, lit from inside, and drawn in one of five looks. The owner's words: "I love them. Just build all of them", and then **"change the golden standard into this now, because these are the best."**
 
-![All seventeen](medals-standard.webp)
+![All seventy-five](looks-standard.webp)
 
-The eight Mythic badges were rebuilt to it the same month, and the owner's words were "I LOVE THEM":
+| | Look | What it is |
+|---|---|---|
+| 1 | Crystal in gold | Clear crystal in its own colours, real gold parts, a gold stand with beads |
+| 2 | Every colour | One rainbow run through the whole thing, and round its stand |
+| 3 | Black armour | Nearly black plates with hot light in the gaps between them |
+| 4 | A galaxy inside | Deep violet glass with a turning galaxy and stars in it |
+| 5 | Broken free | Crystal in its own colours that has burst up out of the stand, shards floating round it |
 
-![The eight Mythics](mythics-standard.webp)
+- **Which look each has was drawn from a hat once** and is written down (`MX` in `lift/index.html`), so it is the same on every phone and never changes. Armour hides a face and a busy scene, so it was only drawn for what is plain and solid.
+- **Each has a move of its own. None of them only jumps.** In their words: "also their own animation. Like, I don't want it to just jump in the air like all the other ones." The thing does what it does (the dragon breathes fire, the lifter does a rep, the calendar loses its pages) and its look answers as well: a glint runs over the crystal, the colours run, the plates part, the galaxy turns, the shards fly out and come back. The frog and the Santa hat only hopped, and were given something to do.
+- **The one of ones are never touched**: The Eye, Owner and the koi, not even in a mock-up. The Eye inside Giant Slayer is the old one too, with everything round it new.
+- **The crystals keep their own look** (below): a crystal's colour is its rarity.
+- **Words and numbers are never cut.** Cut into faces, "365" could not be read. Whatever is a word has `userData.word` on its shape (`K.word` does it by itself) and is drawn whole and lit.
 
-The thirteen Hidden ones are the pattern for a medal that is about training and shows how it is won:
+A new medal is done when it can be put in this picture and nobody would pick it out as the newer or cheaper one. This is a standard for **quality**, not a theme: a summer medal should not have snow on it.
 
-![The thirteen Hidden medals](hidden-standard.webp)
+**How one is made.** Build the thing first, as the rest of this guide says: what it is, how it says it was won, its move. Then give it a row in `MX` with a number from 1 to 5. `mxLook` does the rest: it builds the thing, cuts every part, draws it in its look and puts it on that look's stand, with the whole line round it. So the stand, name plate and plaque of the old kits are not built at all (`A.mx`). If its move takes it out of the frame, add it to `MX_BACK`, which steps back while it happens.
 
-A new medal is done when it can be put in these pictures and nobody would pick it out as the newer or cheaper one.
+What was first called the standard, in December 2026, was how these things were shaped ("those are some of the best medals I've ever seen"), and that still holds: it is the same models that are cut.
 
-This is a standard for **quality**, not a theme. A summer medal should not have snow on it. It should be as solid, as rich and as alive as these.
-
-The ten squat badges are the pattern for a lift: a figure doing the lift, under exactly the weight it is for. "Absolutely love these":
-
-![The squat ladder](squat-standard.webp)
+## The crystals
 
 The crystals are every other badge and the monthly medals, made on 30 December 2026: "I absolutely love this design". Dark crystal with its light inside, on a black stand with the number lit on it. The thing says how it is won and the colour is the rarity, with a second colour near it coming down from the top of the light and smoke curling in it ("1 and 10 and smoke in the light", 31 December 2026). Four things make one look right, and a new one is held to all four: the light glows at its foot in its own colour, the glass is cut like a gem, flat faces with a clean line between them and a few of them alight, the stand is polished black and shows the light again in its top, and the shape is known at a glance (a fan of feathers read as a leaf, so the wings are wings):
 
@@ -43,7 +49,7 @@ Of the Mythics they asked for "cleaner and not laggy". Clean means the object is
 
 They also asked for time to be taken over it, and for a second agent to check the quality. Do both.
 
-## The look
+## The thing itself, before it is cut
 
 1. **A solid object.** Modelled all the way round, worth turning, with real depth. No flat cards and no pictures stuck on a coin.
 2. **One clear idea.** You know what it is from its outline at shelf size (76 px), before you see any detail.
@@ -116,8 +122,6 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 
 `BP_SCENE` holds the bench (120 to 200) and the shoulder press (100, 120, 140, 150), and `bpKit` what they are made with, on top of `sqKit`:
 
-![The bench and the press](bench-press-standard.webp)
-
 - **`K.two`** bends any two bones between two places, and **`K.arms`** is a pair of arms holding a bar. The elbow is worked out, so a rep is a rep: a test checks that it bends past square and locks out.
 - **`K.bencher`** and **`K.presser`** are the whole lifter, given a width, a colour and feet. Then make the head, which is what makes it somebody.
 - **`K.lean`** tips the bench towards whoever is looking, whichever way it has been turned. From straight on, a bench press is the soles of two feet.
@@ -138,7 +142,7 @@ Everything is in `lift/index.html`, in three.js, with no model files and no down
 A phone pays for every separate part it draws, over and over. Up to four badges move on the shelf at once.
 
 - **Mark what moves, weld the rest.** Wrap each part that turns or lifts in `K.mv(...)` and finish with `bdWeld(A.g)`, as `MY_SCENE` does. It melts everything else of one material into a single piece. The sea serpent went from 51 parts to 21 and looks the same. **A part that moves but isn't marked will stand still**, so check it moves.
-- **Aim for 22 parts or fewer**, 16,000 triangles on the shelf and 60,000 opened. A test holds the Mythics and the Hidden ones to this.
+- **Aim for 34 parts or fewer with the stand**, 16,000 triangles on the shelf and 60,000 opened. A test holds them to this. Cut, a thing has far fewer triangles than it was built with, and no light but its own, so one costs a phone less than it did.
 - **Let the graphics card do the moving** where it can: the fire and the pearl live in the shader and cost the page nothing.
 - **No blur, glow or filter in the page that changes every frame.** That was most of the old lag.
 - **Nothing on the shelf is built or drawn while it is being scrolled** (`bdScrolling`), and two are drawn a frame, turn about. Leave that in.
@@ -173,7 +177,7 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 
    Look at the picture. Then do it again from the side (`--turn 1.57`), the back (`--turn 3.4`), on white (`--bg '#ffffff'`), during a tap (`--tap 0.5`) and at every tenth of a turn or so, for white flashes.
 4. **Fix it and look again** until it belongs. Expect several rounds.
-5. **Have another agent review it** against this file. Ask it to score each medal with the snow globe as a 9. Anything under 8 goes back.
+5. **Have another agent review it** against this file. Ask it to score each medal with the snow globe in `looks-standard.webp` as a 9. Anything under 8 goes back.
 6. **Make its shelf pictures**, won and not yet won. A Hidden or a holiday one has **no** not-yet-won picture: its slot says ???, and a picture would give it away (put `[]` in `locked.json`). This makes them for that one badge only:
 
    ```
@@ -184,9 +188,9 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 
    Then its glow, which is a picture too (`lift/bd/g/`): `ONLY='^YOUR_ID$' node tools/badge-glow.js`. If you changed one that people have, raise `BD_GLV`.
 
-   If you changed one that people already have, also raise its `s1` or `s2` in both `bdKey` and `bdStaticUrl`. Never raise `BD_VER` for this: it makes every phone fetch every badge again.
+   If you changed one that people already have, also raise its `m1` (or `s1`, `s2`) in both `bdKey` and `bdStaticUrl`. Never raise `BD_VER` for this: it makes every phone fetch every badge again.
 7. **Test it.** `tests/liftfit.js` checks that the festive ones and the medals are solid, move, answer a tap and settle. Add the new one there. Raise the cache number in `lift/sw.js`.
-8. **Show the owner a picture beside the snow globe** before it goes live, and say plainly if it hasn't been tried on a real iPhone.
+8. **Show the owner a picture beside the ones at the top** before it goes live, and say plainly if it hasn't been tried on a real iPhone.
 
 ## Ready to show?
 
@@ -196,14 +200,15 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
 - [ ] The number is in the scene where it can be (on the calendar, down the side of the ship), and it does not lean on a stand that others have
 - [ ] It is not only a sign, a chart or a board. That got "trash"; the ones that are loved have somebody or something alive in them
 - [ ] You can tell what it is at 76 px
-- [ ] It belongs beside the snow globe, on black and on white
-- [ ] Deep colour, real gold, dark shadows
+- [ ] It belongs in the picture at the top
+- [ ] You can name its look at a glance, and its stand matches
 - [ ] Good from the side, and the back is as finished as the front
 - [ ] No white flash anywhere in a full turn
 - [ ] Nothing pokes through, has a hole in it or is cut off by the frame, at rest or tapped
-- [ ] It has its own tap, and it settles back
+- [ ] It has its own tap, which is not only a jump, and it settles back
+- [ ] Every word and number on it can be read, won and not
 - [ ] The not-yet-won picture is fully grey
-- [ ] 22 parts or fewer, about 60,000 triangles opened and 16,000 on the shelf (some Christmas medals use more; new ones shouldn't)
+- [ ] 34 parts or fewer with the stand, about 60,000 triangles opened and 16,000 on the shelf (some Christmas medals use more; new ones shouldn't)
 - [ ] Another agent has scored it 8 or more
 
 ## Don't break these
