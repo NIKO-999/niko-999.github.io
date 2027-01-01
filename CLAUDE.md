@@ -468,6 +468,9 @@ Single-file apps that share a design system:
   NO ANIMALS ("I'm kind of sick of animals"), no clocks or trains, and EVERY ONE HAS COLOURS AND A STAND METAL OF ITS OWN (`DMET`):
   a set that was all red, blue and gold was sent back. THE GOALS ARE REALISTIC: 300 swings and 5,000 kg squatted were "really
   unrealistic", so each is one good workout, or two or three ordinary ones, for somebody who trains three times a week.
+  THEN GYM MACHINES, on request ("No more characters", "actual gym machines", "in maybe the galaxy effect"), six so far: each
+  does its own exercise when it is pressed (`gmKit`), is won by using that machine, a run or a row included, and is the
+  galaxy look in colours of its own (`MX_GAL`). Tiny places, planets and weapons were drawn and not picked.
   ALL 75 MEDALS THAT ARE THINGS ARE CUT LIKE GEMS AND DRAWN IN ONE OF FIVE LOOKS, on request ("Just build all of
   them ... randomized in one of these looks out of the 5"), picked off five shown: 1 crystal in gold, 2 every colour,
   3 black armour, 4 a galaxy inside, 5 broken free. `MX` has which, drawn from a hat once and never again (twelve changed by hand, where the draw hid what the thing was). `mxLook` builds

@@ -41,6 +41,8 @@ The Dares (1 January 2027) are characters in the same five looks: a robot doing 
 - **The character does the lift the dare asks for**, and its tap is a few reps of it.
 - **Nothing hangs between the legs**, and nothing glows below the belt.
 
+**Gym machines** came next (six, 1 January 2027), after more people, tiny places, planets and weapons were drawn and not picked: "No more characters", "What about actual gym machines", "I want it in maybe the galaxy effect", "Push it". All of them are look 4, and since a whole set in one violet would all look the same, **each has a galaxy of its own colours** (`MX_GAL`: near its heart, the arms, the edge, far off). Each **does its own exercise** as it is pressed, the stack rising or the seat sliding, and is won by using that machine, cardio ones too. `gmKit` has the square tube, the pad, the stack, the cable and the pulley they are built from.
+
 To add one: a row in `DARES` (id of `dr` and letters only, name, the two halves of its line, one plain sentence, look, days), what counts in `DR_DO`, its scene in `LG_SCENE` built on `dpKit`, its metal in `DMET`. Then its pictures, a row in the Dare test in `tests/liftfit.js` with a log that wins it and one that just doesn't, and the owner's yes to a picture of the whole batch before any of it goes in.
 
 ## The crystals
