@@ -1907,7 +1907,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
    IT IS A PICTURE AND NEVER A FILTER: drop-shadow does the same and was worked out again for every medal that came into view, ninety on a page ("super laggy"). bd/g/ holds one for each picture (tools/badge-glow.js), and what a phone draws itself gets its own once (bdAura). Nothing gives a kind of medal a light of its own again */
 .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; z-index: -1; inset: -62%; /* twice its picture, which is 112% of it */ pointer-events: none; background: var(--bga, none) center / 100% 100% no-repeat; } .lf-ws-coins, .lf-fin-stk, .lf-mom, .lf-bdg, .fr-ban-sc, #frBoard .fr-bg { isolation: isolate; }
 .lf-mid .lf-su-r { padding-left: 0 !important; padding-right: 0 !important; gap: 10px; } .lf-mid .lf-su-r em { min-width: 0; text-align: right; }
-.lf-coin .lf-bdlive { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; pointer-events: none; } .lf-coin .lf-bdlive.is-turn { animation: lf-turnin .5s ease-out both; } @keyframes lf-turnin { from { opacity: 0; } } /* the light behind it was cut off straight along the top */ .fr-prof .lf-coin.is-cr img { -webkit-mask: linear-gradient(transparent, #000 9%); mask: linear-gradient(transparent, #000 9%); }
+.lf-coin .lf-bdlive { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; pointer-events: none; } .lf-coin .lf-bdlive.is-turn { animation: lf-turnin .5s ease-out both; } @keyframes lf-turnin { from { opacity: 0; } } .lf-coin .lf-bdlive.is-now { animation: none; } .lf-coin.is-soon > img { opacity: 0; } /* the light behind it was cut off straight along the top */ .fr-prof .lf-coin.is-cr img { -webkit-mask: linear-gradient(transparent, #000 9%); mask: linear-gradient(transparent, #000 9%); }
 .lf-coin.is-sc::after { content: ''; position: absolute; right: -2%; bottom: 2%; width: 22%; height: 22%; border-radius: 50%; background: var(--log-g, var(--log)); box-shadow: 0 0 0 2px var(--card);
   -webkit-mask: none; }
 .lf-cv-tier { display: inline-block; margin: 0 0 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
@@ -19173,7 +19173,7 @@ function frSheet(f) {
   /* while they are training the one white button is the way in to it */
   if (!f.me && !f.gone && frLive(st)) { var tw = el('<button type="button" class="lf-btn is-ink" id="frWith"></button>'); tw.textContent = 'Train with ' + nm; tw.addEventListener('click', function () { frLiveSheet(f); }); foot = [tw]; }
 
-  var dg = null, dt = 0, frSh = { c: f.c }, s = lfSheet({ title: '', body: b, foot: foot, full: true, page: 1, cls: 'fr-prof', onClose: function () { clearTimeout(dt); if (dg) dg.stop(); if (frSheetOpen === frSh) frSheetOpen = null; } });
+  var dg = null, dt = 0, frSh = { c: f.c }, s = lfSheet({ title: '', body: b, foot: foot, full: true, page: 1, cls: 'fr-prof', onClose: function () { clearTimeout(dt); if (dg) dg.stop(); if (frSheetOpen === frSh) frSheetOpen = null; } }); bdLiveNow($$('.fr-ban-sc .lf-coin', b));
   /* WHAT IS OPEN FOLLOWS THEM: their workouts and whether they are training are drawn again when their record moves, and opening it asks for the latest at once */
   frSh.paint = function () { frWoPaint(); $('.fr-ban', b).classList.toggle('is-live', frLive(f.s || {})); }; frSheetOpen = frSh;
   if (!f.me) frPullOne(f);
@@ -19501,7 +19501,7 @@ function frRings(rows) {
   /* the arcs move to where they stand on the next frame, so the move is drawn */
   requestAnimationFrame(function () { requestAnimationFrame(function () { $$('.fr-rg-a', c).forEach(function (a) { a.setAttribute('stroke-dasharray', a.dataset.to + ' 999'); }); }); });
   if (grew.length && !arrive) buzz(10);
-  var bd = $('#frBoard', c), rk = {};
+  var bd = $('#frBoard', c), rk = {}, rdy = [];
   ls.forEach(function (x, i) {
     var f = x.f, st = f.s || {}, key = frKey(f), wi = frBdPrev[key]; rk[key] = i;
     var row = el('<div class="fr-row"><button type="button" class="fr-open"></button><div class="fr-t"><i class="fr-dt" aria-hidden="true"></i><b></b><span></span></div></div>');
@@ -19532,7 +19532,7 @@ function frRings(rows) {
     /* their week and their latest badges */
     if (!f.gone) {
       /* the badge column is always there, so every count lines up */
-      var bg = frBadges(st), sk = frStickers(st), cw = bg.length + sk.length > 3 ? 28 : 36, ch = el('<div class="fr-bg"></div>');
+      var bg = frBadges(st), sk = frStickers(st), cw = bg.length + sk.length > 3 ? 28 : 36, ch = el('<div class="fr-bg"></div>'); rdy = rdy.concat(sk.map(function (x) { return lfXmX(x.id, x.d, !f.me); }), bg);
       bg.forEach(function (b) { ch.appendChild(lfCoinBtn(b, cw)); }); sk.forEach(function (x) { ch.appendChild(lfCoinBtn(lfXmX(x.id, x.d, !f.me), cw)); }); row.appendChild(ch);
       /* full at their goal, and past it is still full: the words say how many */
       var k0 = arrive ? 0 : was0[key], br = el('<div class="fr-bar" aria-hidden="true"></div>'); br.style.setProperty('--k', Math.max(0, x.k).toFixed(3));
@@ -19543,6 +19543,7 @@ function frRings(rows) {
     $('.fr-open', row).addEventListener('click', function () { if (f.me) frSheet({ n: FRS.name || 'You', s: st, me: 1 }); else frSheet(f); });
     bd.appendChild(row);
   });
+  bdReadySoon(rdy);
   rk['#'] = wkN; frBdPrev = rk; try { localStorage.setItem('lift.bdrk.v1', JSON.stringify(rk)); } catch (e) {}
   /* TEN AT A TIME, YOU ALWAYS. Two hundred rows is a page nobody reads; the top ten is the board, Show more opens twenty-five further, and a search finds anyone by name. Your own row is never hidden. */
   var rowsAll = $$('.fr-row', bd);
@@ -25044,14 +25045,14 @@ function bdPump() {
 var bdLiveIO = null, bdLiveMap = new Map(), bdLiveSt = null, bdLiveRaf = 0, bdLiveQ = [], bdLiveBusy = false, BD_LIVEMAX = 4;
 function bdLiveWatch(coin, x) {
   if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-  if (!bdLiveIO) bdLiveIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) bdLiveOn(e.target); else bdLiveOff(e.target); }); }, { rootMargin: '0px' });
+  if (!bdLiveIO) bdLiveIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) bdLiveOn(e.target); else { var q = bdLiveMap.get(e.target); if (q && q.turn && e.target.isConnected && performance.now() - q.t0 < 900) return; /* its page is still on its way in */ bdLiveOff(e.target); } }); }, { rootMargin: '0px' });
   coin._lx = x; bdLiveIO.observe(coin);
 }
 function bdLiveOff(coin) {
   var it = bdLiveMap.get(coin); bdLiveQ = bdLiveQ.filter(function (c) { return c !== coin; });
   if (!it) return; bdLiveMap.delete(coin);
   if (it.cv.parentNode) it.cv.parentNode.removeChild(it.cv); var im = coin.querySelector('img'); if (im) im.style.visibility = '';
-  bdDrop(it.g); bdLiveSoon(100);
+  if (it.k0 && bdLiveSt && view === 'fr') bdReadyPut(it.k0, it.g); else bdDrop(it.g); bdLiveSoon(100);
 }
 /* one timer for the whole queue: when every waiting badge started its own they were built one on top of another the moment a scroll stopped */
 var bdLiveT = 0, bdLiveBad = 0;
@@ -25061,10 +25062,58 @@ var bdLiveWait = 0, bdScrollAt = -9e9;
 document.addEventListener('scroll', function () { bdScrollAt = performance.now(); }, { capture: true, passive: true });
 function bdScrolling() { return performance.now() - bdScrollAt < 160; }
 function bdLiveOn(coin) { if (bdLiveMap.has(coin) || bdLiveQ.indexOf(coin) >= 0) return; bdLiveQ.push(coin); bdLiveSoon(20); }
+function bdLiveRoom(T) { if (bdLiveSt) return false; var r = bdRenderer(384, 384, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bdLiveSt = { r: r, sc: sc, cam: cam, n: 384 }; r.domElement.addEventListener('webglcontextlost', function (e) { /* the phone took the graphics away: let go of what was drawn on it, and start the same badges again on a new one a little later */ e.preventDefault(); var had = Array.from(bdLiveMap.keys()); bdLiveSt = null; had.forEach(bdLiveOff); had.forEach(function (c) { bdLiveQ.push(c); }); bdLiveWait = Math.max(bdLiveWait, performance.now() + 1200); bdLiveSoon(1300); }, false); return true; }
+/* A PERSON'S PAGE OPENS WITH ITS MEDALS ALREADY TURNING, on request ("I want it to load immediately, like ... in its best form possible", where "it's like a split second where they stale images and then it starts spinning"). Two things. While you look at the Friends list and do nothing, the medals of whoever is at the top of it are built, one in a quiet moment, and kept (bdReady): their page then has the real ones in its very first frame. And one that is not ready is never shown as its picture first: its light is there, and the medal comes up in it, moving. The picture is only for a phone that cannot draw it */
+var bdReady = new Map(), bdReadyQ = [], bdReadyT = 0, BD_READYMAX = 15;
+function bdReadyKey(x, cs) { return bdKey(x) + (cs > 130 ? '|768' : '|384'); }
+/* the medal for a person's page */
+function bdLiveSet(sp, x, cs) { var St = bdLiveSt; if (cs > 130 && St.n < 640) { St.n = 640; St.glow = null; St.r.setSize(640, 640, false); } if (crIs(x.b) && !St.glow) St.glow = crLive(St.r, St.n); return bdMake(sp, 'silver', cs > 130 ? 768 : 384); }
+function bdLiveDraw(it, t) { var St = bdLiveSt, z = it.turn ? St.n : 256, g = it.g; if (g.userData.cr) g.userData.cr(t); St.r.setViewport(0, 0, z, z); St.sc.add(g); St.r.render(St.sc, St.cam); St.sc.remove(g); if (it.turn > 1) St.glow(); if (it.ctx) { it.ctx.clearRect(0, 0, it.cv.width, it.cv.height); it.ctx.drawImage(St.r.domElement, 0, St.n - z, z, z, 0, 0, it.cv.width, it.cv.height); } }
+function bdReadyPut(k, g) { var o = bdReady.get(k); if (o && o !== g) bdDrop(o); bdReady.delete(k); bdReady.set(k, g); while (bdReady.size > BD_READYMAX) { var f = bdReady.keys().next().value; bdDrop(bdReady.get(f)); bdReady.delete(f); } bdReadyTick(); }
+function bdReadySoon(list) { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; bdReadyQ = list.slice(0, BD_READYMAX); bdReadyTick(); }
+function bdReadyTick() { if (!bdReadyT) bdReadyT = setTimeout(bdReadyNext, bdReadyQ.length ? 160 : 4000); }
+function bdReadyNext() {
+  bdReadyT = 0; var here = view === 'fr' && !document.hidden;
+  /* away from Friends they are given back */
+  if (!here && !document.querySelector('.fr-prof')) { bdReadyQ = []; bdReady.forEach(bdDrop); bdReady = new Map(); return; }
+  if (!bdReadyQ.length) { if (bdReady.size) bdReadyTick(); return; }
+  if (!lfQuiet(BD3 ? 450 : 900) || bdLiveBusy || bdLiveQ.length || bdViewOn || bdBusy || bdScrolling() || performance.now() < bdLiveWait || document.querySelector('.lf-ul, .lf-sheet, .lf-cv')) { bdReadyTick(); return; }
+  bdThree().then(function (T) {
+    if (!T) { bdReadyQ = []; return; }
+    if (!lfQuiet(200)) { bdReadyTick(); return; }
+    try {
+      if (bdLiveRoom(T)) { bdReadyTick(); return; }
+      /* and one frame of it drawn, so nothing is left for the phone to work out when it is wanted */
+      var x = bdReadyQ.shift(), k = x && bdReadyKey(x, 92);
+      if (x && x.d && BD_SCENE[x.b.id] && !bdReady.has(k)) { var sp = bdSpec(x); sp.live = true; var g = bdLiveSet(sp, x, 92); g.rotation.set(.2, -.1, 0); bdLiveDraw({ g: g, turn: crIs(x.b) ? 2 : 1 }, 1); bdReadyPut(k, g); }
+    } catch (e) { bdReadyQ = []; }
+    if (bdReadyQ.length || bdReady.size) bdReadyTick();
+  });
+}
+/* the medals of a page that has just opened: what is ready is on it and turning before it is first seen, and the rest wait as a light */
+function bdLiveNow(coins) {
+  var wait = [];
+  coins.forEach(function (c) {
+    var x = c._lx; if (!x || !x.turn || bdLiveMap.has(c)) return;
+    var cs = parseFloat(c.style.getPropertyValue('--cs')) || 80, k = bdReadyKey(x, cs), g = bdReady.get(k);
+    if (g && bdLiveSt) {
+      try { bdReady.delete(k); bdLiveQ = bdLiveQ.filter(function (q) { return q !== c; }); var it = bdLiveOnto(c, g, cs, crIs(x.b) ? 2 : 1); it.at = (bdLiveSt.on || 0) - 1.6; bdLivePose(it); bdLiveDraw(it, (bdLiveSt.on || 0) + it.ph); it.cv.classList.add('is-now'); $('img', c).style.visibility = 'hidden'; return; } catch (e) { bdLiveOff(c); }
+    }
+    c.classList.add('is-soon'); wait.push(c);
+  });
+  /* no 3D to be had: the pictures, at once. Otherwise only if it has come to nothing after a good while */
+  var pics = function () { wait.forEach(function (c) { if (bdLiveMap.has(c)) $('img', c).style.visibility = 'hidden'; c.classList.remove('is-soon'); }); }; if (wait.length) { bdThree().then(function (T) { if (!T) pics(); }); setTimeout(pics, 4500); }
+  if (!bdLiveRaf && bdLiveMap.size) bdLiveRaf = requestAnimationFrame(bdLiveFrame);
+}
+function bdLiveOnto(coin, g, cs, trn) {
+  var cv = document.createElement('canvas'), px = Math.round(cs * 1.12 * Math.min(trn ? 3 : 2, window.devicePixelRatio || 1)); cv.width = cv.height = px; cv.className = 'lf-bdlive'; if (trn) cv.classList.add('is-turn'); coin.appendChild(cv);
+  var it = { g: g, cv: cv, ctx: cv.getContext('2d'), ph: Math.random() * 6, turn: trn, t0: performance.now(), k0: trn ? bdReadyKey(coin._lx, cs) : '' }; bdLiveMap.set(coin, it); return it;
+}
+function bdLivePose(it) { var on = bdLiveSt.on || 0, a = Math.min(1, (on - it.at) / 1.6), sw = Math.sin(on / 8 * 6.28319) * .6 * a * a * (3 - 2 * a); if (it.turn > 1) it.g.rotation.set(.2, -.1 + sw, 0); else it.g.rotation.set(.32, -.5 + sw, .04); }
 function bdLiveNext() {
   /* building one holds the page for a moment, so it never happens under the card that celebrates a badge, or in the first seconds of a finished workout: the medals on the summary held that card back by whole seconds */
   if (bdLiveBusy || !bdLiveQ.length || bdViewOn || bdBusy || performance.now() < bdLiveWait || document.querySelector('.lf-ul')) { if (bdLiveQ.length && !bdViewOn) bdLiveSoon(400); return; }
-  if (!lfQuiet(600)) { bdLiveSoon(200); return; }
+  var tq = bdLiveQ[0]._lx && bdLiveQ[0]._lx.turn; if (!lfQuiet(tq ? 30 : 600)) { bdLiveSoon(tq ? 40 : 200); return; }
   if (bdLiveMap.size >= (bdLiveQ[0]._lx && bdLiveQ[0]._lx.turn ? 6 : BD_LIVEMAX)) return;
   if (bdScrolling()) { bdLiveSoon(180); return; }
   var coin = bdLiveQ.shift(); if (!coin || !coin.isConnected || !coin._lx) return bdLiveNext();
@@ -25073,10 +25122,11 @@ function bdLiveNext() {
     if (!T) { bdLiveBusy = false; return; }
     var rest = 120;
     try {
-    var fresh = !bdLiveSt; if (fresh) { var r = bdRenderer(384, 384, true), sc = new T.Scene(); sc.environment = bdEnv(r); bdLights(sc); var cam = new T.PerspectiveCamera(22, 1, .1, 50); cam.position.set(0, 0, 6.1); bdLiveSt = { r: r, sc: sc, cam: cam, n: 384 }; r.domElement.addEventListener('webglcontextlost', function (e) { /* the phone took the graphics away: let go of what was drawn on it, and start the same badges again on a new one a little later */ e.preventDefault(); var had = Array.from(bdLiveMap.keys()); bdLiveSt = null; had.forEach(bdLiveOff); had.forEach(function (c) { bdLiveQ.push(c); }); bdLiveWait = Math.max(bdLiveWait, performance.now() + 1200); bdLiveSoon(1300); }, false); }
+    var fresh = bdLiveRoom(T);
       /* the room is made in one quiet moment and the medal in the next */ if (fresh) { bdLiveQ.unshift(coin); bdLiveBusy = false; bdLiveSoon(60); return; }
-      var trn = coin._lx.turn ? (crIs(coin._lx.b) ? 2 : 1) : 0, sp = bdSpec(coin._lx); sp.live = true; var cz = parseFloat(coin.style.getPropertyValue('--cs')) || 80; /* a large one is drawn larger */ if (trn && cz > 130 && bdLiveSt.n < 640) { bdLiveSt.n = 640; bdLiveSt.glow = null; bdLiveSt.r.setSize(640, 640, false); } if (trn > 1 && !bdLiveSt.glow) bdLiveSt.glow = crLive(bdLiveSt.r, bdLiveSt.n); var g = bdMake(sp, 'silver', trn ? cz > 130 ? 768 : 384 : 256), cv = document.createElement('canvas'), cs = parseFloat(coin.style.getPropertyValue('--cs')) || 80, px = Math.round(cs * 1.12 * Math.min(trn ? 3 : 2, window.devicePixelRatio || 1));
-      cv.width = cv.height = px; cv.className = 'lf-bdlive'; coin.appendChild(cv); bdLiveMap.set(coin, { g: g, cv: cv, ctx: cv.getContext('2d'), ph: Math.random() * 6, turn: trn }); if (trn) cv.classList.add('is-turn');
+      var trn = coin._lx.turn ? (crIs(coin._lx.b) ? 2 : 1) : 0, sp = bdSpec(coin._lx), cs = parseFloat(coin.style.getPropertyValue('--cs')) || 80; sp.live = true; /* a large one is drawn larger */
+      var kk = trn && bdReadyKey(coin._lx, cs), g = kk && bdReady.get(kk); if (g) bdReady.delete(kk); else g = trn ? bdLiveSet(sp, coin._lx, cs) : bdMake(sp, 'silver', 256);
+      bdLiveOnto(coin, g, cs, trn); if (trn) rest = 16;
       if (!coin.isConnected) bdLiveOff(coin); bdLiveBad = 0;
     } catch (e) { /* no graphics to be had just now: the badge keeps its still picture, and is tried again a few times */ if (!bdLiveSt && ++bdLiveBad < 5) { bdLiveQ.push(coin); rest = 1500; } }
     bdLiveBusy = false; if (!bdLiveRaf && bdLiveMap.size) bdLiveRaf = requestAnimationFrame(bdLiveFrame); bdLiveSoon(rest);
@@ -25092,13 +25142,11 @@ function bdLiveFrame(now) {
   Array.from(bdLiveMap.keys()).sort(function (a, b) { a = bdLiveMap.get(a); b = bdLiveMap.get(b); return (a.l || 0) - (b.l || 0) || (a.k || 0) - (b.k || 0); }).forEach(function (coin) {
     var it = bdLiveMap.get(coin); if (!it) return; if (!coin.isConnected) { bdLiveOff(coin); return; }
     if (n >= most || now - (it.l || 0) < 30 || (n && performance.now() - t0 > 7)) return; n++; it.l = now; it.k = (it.k || 0) + 1;
-    var g = it.g, z = it.turn ? St.n : 256;
+    var g = it.g;
     /* ON A PERSON'S PAGE THEY REALLY TURN, on request ("I don't like how it like hovers ... it looks like a stale picture"), where the picture itself was swung like a card and lifted: all of them together, eight seconds there and back, each starting from the very pose of its picture */
-    if (it.turn) { if (it.at === undefined) it.at = St.on; var a = Math.min(1, (St.on - it.at) / 1.6), sw = Math.sin(St.on / 8 * 6.28319) * .6 * a * a * (3 - 2 * a); if (it.turn > 1) g.rotation.set(.2, -.1 + sw, 0); else g.rotation.set(.32, -.5 + sw, .04); }
+    if (it.turn) { if (it.at === undefined) it.at = St.on; bdLivePose(it); }
     else g.rotation.set(.32, -.5 + Math.sin(t * .5 + it.ph) * .1, .04);
-    if (g.userData.cr) g.userData.cr((it.turn ? St.on : t) + it.ph);
-    St.r.setViewport(0, 0, z, z); St.sc.add(g); St.r.render(St.sc, St.cam); St.sc.remove(g); if (it.turn > 1) St.glow();
-    it.ctx.clearRect(0, 0, it.cv.width, it.cv.height); it.ctx.drawImage(St.r.domElement, 0, St.n - z, z, z, 0, 0, it.cv.width, it.cv.height);
+    bdLiveDraw(it, (it.turn ? St.on : t) + it.ph);
     var im = coin.querySelector('img'); if (im && im.style.visibility !== 'hidden' && (!it.turn || St.on - it.at > .52)) im.style.visibility = 'hidden';
   });
   var spent = performance.now() - t0; if (spent > 8) F.free = now + spent * 2.2;
