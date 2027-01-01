@@ -145,7 +145,7 @@ const freeze = (at) => `(() => {
   await page.click('.lf-bar [data-v="you"]'); await setFocus('Calves', 15);
   /* Add one, make it a priority, and it leads the week's card. */
   await page.click('#lfFocusAdd'); await settle(page);
-  await top(page).locator('.lf-pill', { hasText: /^Core$/ }).click();
+  await page.click('#lfFoNow'); await settle(page); await top(page).locator('#lfFoL [data-m="Core"]').click(); await settle(page);
   await top(page).locator('#lfFoLo').fill('10'); await top(page).locator('#lfFoHi').fill('14');
   await top(page).locator('button', { hasText: 'Save' }).click(); await settle(page);
   await page.click('.lf-bar [data-v="home"]');
