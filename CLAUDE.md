@@ -460,6 +460,14 @@ Single-file apps that share a design system:
   request ("change the golden standard into this now, because these are the best"): READ
   `docs/MEDALS-GOLD-STANDARD.md` FIRST, and judge it beside them with `tools/badge-compare.js`.
   Five more looks, 6 to 10, were drawn on request and are NOT in the app: `tools/crystal/looks/five-more.py`.
+  THE DARES ARE A RARITY OF THEIR OWN, WON ANOTHER WAY, on request ("a different type of rarity and a different way to obtain
+  it"), 1 January 2027: fifteen characters so far (`DARES`, tier `d`), of about a hundred to come in batches of fifteen, EACH
+  BATCH SHOWN AND SAID YES TO BEFORE IT GOES IN. Nothing already done wins one: you take one from its page, it runs 7 days
+  (30 for Worthy), and only a workout started after that counts (`S.dr`, `lfDareAt`, `DR_DO`). One at a time; out of time it
+  goes back and nothing is held against you (`S.drw` is what was won, for good). A line on Home only while you are on one.
+  NO ANIMALS ("I'm kind of sick of animals"), no clocks or trains, and EVERY ONE HAS COLOURS AND A STAND METAL OF ITS OWN (`DMET`):
+  a set that was all red, blue and gold was sent back. THE GOALS ARE REALISTIC: 300 swings and 5,000 kg squatted were "really
+  unrealistic", so each is one good workout, or two or three ordinary ones, for somebody who trains three times a week.
   ALL 75 MEDALS THAT ARE THINGS ARE CUT LIKE GEMS AND DRAWN IN ONE OF FIVE LOOKS, on request ("Just build all of
   them ... randomized in one of these looks out of the 5"), picked off five shown: 1 crystal in gold, 2 every colour,
   3 black armour, 4 a galaxy inside, 5 broken free. `MX` has which, drawn from a hat once and never again (twelve changed by hand, where the draw hid what the thing was). `mxLook` builds

@@ -1878,9 +1878,9 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-coin[data-m="lock"], .lf-cv-stage[data-m="lock"] { --ca: #5a5c63; --cb: #2c2d31; }
 .lf-coin img { position: absolute; inset: -6%; width: 112%; height: 112%; display: block; transition: transform .2s var(--ease); }
 .lf-coin img:not([src]) { display: none; }
-:root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; --rt-x: #ffd27a; --rt-o: #ff9a4a; --rt-g: #4fe39a; }
+:root { --rt-h: #e879f9; --rt-c: #c9ced8; --rt-u: #5ff0a0; --rt-r: #6db4ff; --rt-e: #b99cff; --rt-l: #ffc94a; --rt-m: #ff7ab8; --rt-x: #ffd27a; --rt-d: #4ff0e2; --rt-o: #ff9a4a; --rt-g: #4fe39a; }
 /* A BADGE'S NAME WEARS ITS TIER, so the title and the glow say the same thing. Earned ones only: an unearned name stays plain. */
-.lf-bdi[data-r="c"] b, .lf-cv[data-r="c"] .lf-cv-n { color: var(--rt-c); } .lf-bdi[data-r="u"] b, .lf-cv[data-r="u"] .lf-cv-n { color: var(--rt-u); } .lf-bdi[data-r="r"] b, .lf-cv[data-r="r"] .lf-cv-n { color: var(--rt-r); }
+.lf-bdi[data-r="c"] b, .lf-cv[data-r="c"] .lf-cv-n { color: var(--rt-c); } .lf-bdi[data-r="d"] b, .lf-cv[data-r="d"] .lf-cv-n { color: var(--rt-d); } .lf-bdi[data-r="u"] b, .lf-cv[data-r="u"] .lf-cv-n { color: var(--rt-u); } .lf-bdi[data-r="r"] b, .lf-cv[data-r="r"] .lf-cv-n { color: var(--rt-r); }
 .lf-bdi[data-r="e"] b, .lf-cv[data-r="e"] .lf-cv-n { color: var(--rt-e); } .lf-bdi[data-r="h"] b, .lf-cv[data-r="h"] .lf-cv-n { color: var(--rt-h); } .lf-bdi[data-r="l"] b, .lf-cv[data-r="l"] .lf-cv-n { color: var(--rt-l); } .lf-bdi[data-r="m"] b, .lf-cv[data-r="m"] .lf-cv-n { color: var(--rt-m); } .lf-bdi[data-r="x"] b, .lf-cv[data-r="x"] .lf-cv-n { color: var(--rt-x); } .lf-bdi[data-r="o"] b, .lf-cv[data-r="o"] .lf-cv-n { color: var(--rt-o); } .lf-bdi[data-r="g"] b, .lf-cv[data-r="g"] .lf-cv-n { color: var(--rt-g); }
 /* LEVELS: the card on Home, the emblem beside a name, and the sheet that says how XP works */
 .lf-lvc { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 6px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
@@ -1902,7 +1902,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-lvs-f { margin-top: 12px; padding: 0 16px; } .lf-lvs-f .lf-fold-b { padding: 0; } .lf-lvs-f .lf-cap { font-size: 15px; font-weight: 600; color: var(--ink); } .lf-lvs-how[hidden] { display: none; } .lf-lvs-how { padding-bottom: 8px; }
 .lf-lvs-s { margin: 18px 0 6px; } .lf-lvs-l > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; font-size: 15px; } .lf-lvs-l > div + div { border-top: 1px solid var(--hair); } .lf-lvs-l span { min-width: 0; } .lf-lvs-l b { flex: none; font-weight: 600; white-space: nowrap; }
 .lf-coin.rar-c { --gc: #9aa0aa; } .lf-coin.rar-u { --gc: #2ee68a; } .lf-coin.rar-r { --gc: #3d9bff; }
-.lf-coin.rar-e { --gc: #a259ff; } .lf-coin.rar-l { --gc: #ffc02e; } .lf-coin.rar-m { --gc: #ff4f8b; } .lf-coin.rar-x { --gc: #f2b94a; } .lf-coin.rar-h { --gc: #d946ef; } .lf-coin.rar-o { --gc: #ff7a1a; } .lf-coin.rar-g { --gc: #19e07c; } .lf-coin.is-cr.rar-u { --gc: #1fdc7c; } .lf-coin.is-cr.rar-r { --gc: #3b9dff; } .lf-coin.is-cr.rar-e { --gc: #8f6bff; } .lf-coin.is-cr.rar-l { --gc: #ffb52e; } /* a crystal's own colour exactly, or an epic stood blue in a pink light */
+.lf-coin.rar-e { --gc: #a259ff; } .lf-coin.rar-l { --gc: #ffc02e; } .lf-coin.rar-m { --gc: #ff4f8b; } .lf-coin.rar-x { --gc: #f2b94a; } .lf-coin.rar-d { --gc: #19e3d2; } .lf-coin.rar-h { --gc: #d946ef; } .lf-coin.rar-o { --gc: #ff7a1a; } .lf-coin.rar-g { --gc: #19e07c; } .lf-coin.is-cr.rar-u { --gc: #1fdc7c; } .lf-coin.is-cr.rar-r { --gc: #3b9dff; } .lf-coin.is-cr.rar-e { --gc: #8f6bff; } .lf-coin.is-cr.rar-l { --gc: #ffb52e; } /* a crystal's own colour exactly, or an epic stood blue in a pink light */
 /* THE MEDAL ITSELF GLOWS, THE SAME ON EVERY MEDAL AND EVERYWHERE ONE IS SHOWN, on request ("Make them all even everywhere", then number 8 of eight glows): a bright edge cut to its own shape and a softer light round that, in its tier's colour, where there were a dozen patches of light of different strengths and a crystal's could hardly be seen.
    IT IS A PICTURE AND NEVER A FILTER: drop-shadow does the same and was worked out again for every medal that came into view, ninety on a page ("super laggy"). bd/g/ holds one for each picture (tools/badge-glow.js), and what a phone draws itself gets its own once (bdAura). Nothing gives a kind of medal a light of its own again */
 .lf-coin[class*="rar-"]::before { content: ''; display: block; position: absolute; z-index: -1; inset: -62%; /* twice its picture, which is 112% of it */ pointer-events: none; background: var(--bga, none) center / 100% 100% no-repeat; } .lf-ws-coins, .lf-fin-stk, .lf-mom, .lf-bdg, .fr-ban-sc, #frBoard .fr-bg { isolation: isolate; }
@@ -2146,7 +2146,7 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
   padding: calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 24px); }
 .lf-cv.is-up { opacity: 1; }
 .lf-cv[data-r] { --rv: #9aa0aa; background: radial-gradient(80% 58% at 50% 36%, color-mix(in srgb, var(--rv) 46%, transparent), color-mix(in srgb, var(--rv) 14%, transparent) 55%, transparent 80%), var(--bg); }
-.lf-cv[data-r="u"] { --rv: #2ee68a; } .lf-cv[data-r="r"] { --rv: #3d9bff; } .lf-cv[data-r="e"] { --rv: #a259ff; } .lf-cv[data-r="l"] { --rv: #ffc02e; } .lf-cv[data-r="m"] { --rv: #ff4f8b; } .lf-cv[data-r="x"] { --rv: #f2b94a; } .lf-cv[data-r="h"] { --rv: #d946ef; } .lf-cv[data-r="o"] { --rv: #ff7a1a; } .lf-cv[data-r="g"] { --rv: #12c46c; }
+.lf-cv[data-r="u"] { --rv: #2ee68a; } .lf-cv[data-r="r"] { --rv: #3d9bff; } .lf-cv[data-r="e"] { --rv: #a259ff; } .lf-cv[data-r="l"] { --rv: #ffc02e; } .lf-cv[data-r="m"] { --rv: #ff4f8b; } .lf-cv[data-r="x"] { --rv: #f2b94a; } .lf-cv[data-r="d"] { --rv: #19e3d2; } .lf-cv[data-r="h"] { --rv: #d946ef; } .lf-cv[data-r="o"] { --rv: #ff7a1a; } .lf-cv[data-r="g"] { --rv: #12c46c; }
 .lf-cvb { position: fixed; inset: 0; z-index: 69; background: var(--bg); opacity: 0; transition: opacity .22s; pointer-events: none; }
 .lf-cvb.is-up { opacity: 1; }
 .lf-cv-x { justify-self: end; width: 44px; height: 44px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; }
@@ -2171,6 +2171,13 @@ svg.is-draw { animation: lf-reveal 1s var(--ease) both; }
 .lf-cv:focus, .lf-cv-stage:focus { outline: none; }
 .lf-cv-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: 24px; }
 .lf-cv-h { color: var(--dim); font-size: 12px; margin-top: 14px; }
+/* A DARE, on its medal's page: take it, or how far along it is. And the line on Home while you are on one: a point of its light, its name, how far and how long */
+.lf-dr { margin: 18px auto 0; width: min(300px, 100%); } .lf-dr .lf-btn { width: 100%; } .lf-dr small { display: block; margin-top: 10px; color: var(--dim); font-size: 13px; line-height: 1.4; }
+.lf-dr-n { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; } .lf-dr-n span { color: var(--dim); font-weight: 500; }
+.lf-dr-b { display: block; height: 2px; margin: 11px 0 6px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); } .lf-dr-b i { display: block; height: 100%; border-radius: 2px; background: #fff; box-shadow: 0 0 10px 1px var(--rt-d); min-width: 2px; }
+.lf-dr-x { min-height: 44px; padding: 0 14px; background: none; border: 0; color: var(--dim); font: inherit; font-size: 14px; }
+.lf-drl { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 13px; width: 100%; min-height: 56px; padding: 6px 2px; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; }
+.lf-drl img { width: 46px; height: 46px; object-fit: contain; } .lf-drl b { display: block; font-size: 15px; font-weight: 600; } .lf-drl small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; } .lf-drl em { font-style: normal; font-size: 13px; color: var(--rt-d); text-shadow: 0 0 12px color-mix(in srgb, var(--rt-d) 50%, transparent); }
 .lf-cv-nx { margin: 14px auto 0; width: min(240px, 80%); color: var(--quiet); font-size: 12px; }
 .lf-cv-nx b { color: var(--ink); font-weight: 650; } .lf-cv-nx span { font-variant-numeric: tabular-nums; }
 .lf-cv-bar { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
@@ -3685,7 +3692,7 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* Badges and medals */
 .lf-sheet.is-page .lf-bdg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 6px; } .lf-sheet.is-page .lf-bdi > b, .lf-sheet.is-page .lf-bdi > span:not(.lf-nkp), .lf-sheet.is-page .lf-bdi > em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lf-bds { display: none; } .lf-sheet.is-page .lf-bdi { align-content: start; } .lf-sheet.is-page .lf-bds { display: block; position: relative; z-index: 1; margin-top: -1px; padding: 0 4px; font-size: 11px; line-height: 1.25; font-weight: 550; letter-spacing: -.01em; text-wrap: balance; color: var(--dim); } .lf-sheet.is-page .lf-bds.is-w { color: var(--tn); text-shadow: 0 0 7px color-mix(in srgb, var(--tn) 85%, transparent), 0 0 16px color-mix(in srgb, var(--tn) 70%, transparent), 0 0 28px color-mix(in srgb, var(--tn) 45%, transparent); }
-.lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; } .lf-sheet.is-page .lf-bdg .lf-coin.is-cl img { opacity: .62; } /* dark glass is darker than grey stone: as faint as each other to look at */
+.lf-sheet.is-page .lf-bdg .lf-bdr { display: none; } .lf-sheet.is-page .lf-bdg .lf-coin[data-m="lock"] img { opacity: .42; } .lf-sheet.is-page .lf-bdg .lf-coin.is-cl img { opacity: .62; } .lf-sheet.is-page .lf-bdg .lf-bdi.is-dr .lf-coin[data-m="lock"] img { opacity: .95; filter: brightness(1.35); } /* dark glass is darker than grey stone: as faint as each other to look at */
 .lf-sheet.is-page .lf-bcol { margin: 40px 0 6px; } .lf-sheet.is-page .lf-bcol > i { display: none; } .lf-sheet.is-page .lf-bcol h4 { font-size: 16px; font-weight: 600; letter-spacing: -.022em; text-transform: none; color: var(--ink); } .lf-sheet.is-page .lf-bcol-t span { font-size: 13px; }
 /* Settings */
 #lfYou .lf-h1 { margin-top: 66px; } #lfYou .lf-menu.is-ic { gap: 22px 10px; padding: 10px 0; } #lfYou .st-i { width: 54px; height: 54px; border-radius: 18px; background: var(--card3) linear-gradient(var(--tile), var(--tile)); } #lfYou .st-i .lf-ic { width: 20px; height: 20px; stroke-width: 1.8; }
@@ -4922,6 +4929,24 @@ var LB = 0.45359237;
 /* the most a set can be — see capW / capR. Up here because the load cleans stored sets before the rest of the script runs */
 var REP_MAX = 50, W_MAX = 500, HOLD_MAX = 600;
 /* A HOLD IS TIMED: its figure is seconds, so it is never told to find a weight or do more reps, and fifty is not the most it can be. A carry is metres and mountain climbers are seconds in a plan, so those run past fifty too. Told by the id or by the name, because a stored set carries nothing else to say so */
+/* ═══ DARES ═══ on request ("a different type of rarity and a different way to obtain it"), 1 January 2027. Nothing already done wins one: you take a dare on, the days start, and it is yours only if you do it in time (S.dr, lfDareTick). Each is a character doing the very thing it dares you to ("I love this one", after a set of animals and a set of things were turned down). NO ANIMALS, and EVERY ONE HAS COLOURS AND A METAL OF ITS OWN, on request ("so they all stand out"). id, name, the line round its stand in two parts, how it is won, which of the five looks, and how many days there are. */
+var DARES = [
+  ['drrobot', 'Same Again', '5\u00d710', 'One lift, one weight', 'Five sets of ten on one lift, never changing the weight.', 1, 7],
+  ['drreap', 'Dead Serious', '30 deadlifts', 'In one workout', 'Thirty deadlifts in one workout.', 3, 7],
+  ['drking', 'Triple Crown', '3 big lifts', 'In one workout', 'Squat, bench and deadlift, all in one workout.', 1, 7],
+  ['drwitch', 'Trouble Brewing', '100 swings', 'In one week', 'A hundred kettlebell swings in one week.', 5, 7],
+  ['drastro', 'Weightless', '60 reps', 'Bodyweight only', 'Sixty bodyweight reps in one workout.', 1, 7],
+  ['drfrank', "It's Alive", '60 raises', 'In one workout', 'Sixty front or side raises in one workout.', 5, 7],
+  ['drphar', 'The Pyramid', '5 sets', 'Up, then back down', 'Three sets, each heavier, then two back down.', 1, 7],
+  ['drsumo', 'Ground Shaker', '2,000 kg', 'Squatted in a day', 'Squat 2,000 kg in one day, all your sets added up.', 4, 7],
+  ['drball', 'On Your Toes', '100 calf raises', 'In one week', 'A hundred calf raises in one week.', 1, 7],
+  ['drpirate', 'Off the Hook', '40 reps', 'One arm at a time', 'Forty one-arm reps in one workout.', 5, 7],
+  ['drknight', 'Worthy', 'Your own weight', 'On one barbell lift', 'Lift your own body weight on a barbell, once.', 1, 30],
+  ['drdrop', 'Drop Zone', '3 drop sets', 'In one workout', 'Three drop sets in one workout.', 1, 7],
+  ['drninja', 'Silent Steps', '80 lunges', 'In one week', 'Eighty lunges in one week.', 5, 7],
+  ['drjest', 'Juggling Act', '6 supersets', 'In one workout', 'Six supersets in one workout.', 2, 7],
+  ['drsarge', 'Give Me Twenty', '100 push-ups', 'In one week', 'A hundred push-ups in one week.', 5, 7]
+];
 var LF_HOLD = { plank: 1, sideplank: 1, hollow: 1, superman: 1, deadhang: 1, wallsit: 1, lsit: 1, copen: 1 };
 var LF_LONG = { mtnclimb: 1, farmer: 1 }, LF_LONG_RE = /\b(?:planks?|holds?|isometric|wall[- ]?sits?|l-?sits?|dead[- ]?hangs?|carry|carries|farmer'?s?|crawls?|climbers?|battle ropes?|skipping|jump rope|jumping jacks|sled)\b/i;
 function lfMx(e) { return lfRepMax(e.id, exName(e.id, e.n)); }
@@ -5050,6 +5075,9 @@ function lfClean(o) {
   if (o.nk && typeof o.nk === 'object') { d.nk = {}; Object.keys(o.nk).slice(0, 2000).forEach(function (k) { if (/^(b|ti|fl|fm|m|sk|th):[A-Za-z0-9_-]{1,40}$/.test(k)) d.nk[k] = 1; }); }
   if (typeof o.slay === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.slay)) d.slay = o.slay;
   if (typeof o.koi === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.koi)) d.koi = o.koi;
+  /* THE DARE you are on (which, the moment you took it, its last day) and the days the ones you won were won */
+  if (o.dr && typeof o.dr === 'object' && lfDareOf(o.dr.id) && +o.dr.s > 1e11 && /^\d{4}-\d\d-\d\d$/.test(o.dr.e)) d.dr = { id: o.dr.id, s: +o.dr.s, e: o.dr.e };
+  if (o.drw && typeof o.drw === 'object') { var dw = {}; DARES.forEach(function (q) { if (/^\d{4}-\d\d-\d\d$/.test(o.drw[q[0]])) dw[q[0]] = o.drw[q[0]]; }); if (Object.keys(dw).length) d.drw = dw; }
   if (o.tgd && typeof o.tgd === 'object' && /^\d{4}-\d\d-\d\d$/.test(String(o.tgd.w))) {
     var tgm = {}; Object.keys(o.tgd.m && typeof o.tgd.m === 'object' ? o.tgd.m : {}).slice(0, 40).forEach(function (k) { if (/^[A-Za-z ]{2,24}$/.test(k)) tgm[k] = 1; });
     d.tgd = { w: String(o.tgd.w), m: tgm };
@@ -7240,7 +7268,7 @@ function lfRenderHome() {
   else if (cyn || cys) root.appendChild(cyn || cys);
   /* FOOD IS HIDDEN FOR NOW: the pill and Fuel's door stay in the code and come back by turning LF_FOOD on. The suite turns it on with window.__lfFood to keep its checks running. */
   var tc = lfTodayCard(); root.appendChild(LF_FOOD || window.__lfFood ? lfFoodPill(tc) : tc);
-  lfStkTop(tc); lfCdRow(tc); root.appendChild(lfWkStrip());
+  lfStkTop(tc); lfCdRow(tc); root.appendChild(lfWkStrip()); var drc = lfDareLine(); if (drc) root.appendChild(drc);
   var lvc = lfLvCard(); if (lvc) root.insertBefore(lvc, root.firstChild);
   setTimeout(lfLvCheck, 600);
   /* THE HOME SCREEN IS NEVER COLLAPSIBLE: everything is on it, and it is made roomier rather than shorter. Each card is larger, so a screen holds fewer of them and none of it reads as a wall. */
@@ -9586,7 +9614,7 @@ function lfCelebrate(big) {
   setTimeout(function () { if (wr.isConnected) wr.remove(); }, 8000);
 }
 /* THE UNLOCK MOMENT, the one entrance every medal makes. An Epic, Legendary, Mythic, Festive or Hidden badge has it the moment the workout ends; a Christmas medal, a month's medal and everything commoner when the summary is put away. The rarest one plays and the rest are named under it; every badge in it is marked seen when it closes, so the viewer does not announce them a second time. */
-var LF_UL_RANK = { m: 4, x: 3.5, h: 3, l: 2, e: 1 };
+var LF_UL_RANK = { m: 4, d: 3.8 /* one you chose comes before one that came by itself, but for a Mythic */, x: 3.5, h: 3, l: 2, e: 1 };
 /* A FESTIVE ONE LEADS ONLY ON ITS OWN DAY. One won on the 24th and never shown, because the app updated in between, goes under the badge today's workout won, never over it. Of two won today, the whole season is the harder. */
 function lfUlRank(x, d) { return x.b.r !== 'x' ? LF_UL_RANK[x.b.r] : (d && x.d !== d ? .5 : LF_UL_RANK.x) + (x.b.id === 'festive' ? .1 : 0); }
 function lfUlPick(d) {
@@ -9672,7 +9700,7 @@ function lfFinish(endAt, auto) {
   clearInterval(tick);
   if (sessSheet) sessSheet.close(true); sessSheet = null;
   lfWkHold = 1; lfRender(); buzz([15, 50, 15]);
-  var ul = lfUlPick(w.d); bdLiveWait = performance.now() + 2600;
+  lfDareTick(); var ul = lfUlPick(w.d); bdLiveWait = performance.now() + 2600;
   setTimeout(function () { lfSummary(w, prs); }, 260);
   if (auto) setTimeout(function () { lfToast('Finished for you. It ended at ' + lfClockAt(w.e) + ', your last set'); }, 700);
   /* an Epic or rarer badge takes the place of the confetti, and the milestone moments wait for it to close */
@@ -19938,7 +19966,9 @@ var BD_RET = {newyear:1,dec31:1,abs10:1,abs200:1,abs400:1,abs50:1,arm100:1,arm40
 var BD_RT = { c: { n: 'Common', c: '#9aa0aa', m: '#bfc5cf', fx: '', t: 1 }, u: { n: 'Uncommon', c: '#2ee68a', m: '#4fe08f', fx: 'emerald', t: 2 }, r: { n: 'Rare', c: '#4aa8ff', m: '#8cc2ff', fx: 'storm', t: 2 },
   e: { n: 'Epic', c: '#8b7cff', m: '#b88cff', fx: 'galaxy', t: 2 }, l: { n: 'Legendary', c: '#ffc94a', m: '#f0b93a', fx: 'molten', t: 2 }, m: { n: 'Mythic', c: '#ff4f8b', m: '#ff5fa2' }, h: { n: 'Hidden', c: '#d946ef', m: '#e879f9', fx: '', t: 4 },
   /* FESTIVE: five days a year and all of them together. Not a rung either: each is an object of its own (BD_SCENE) */
-  x: { n: 'Festive', c: '#f2b94a', m: '#f2b94a', fx: '', t: 1 } };
+  x: { n: 'Festive', c: '#f2b94a', m: '#f2b94a', fx: '', t: 1 },
+  /* DARE: one you took on and did in time (DARES) */
+  d: { n: 'Dare', c: '#19e3d2', m: '#19e3d2', fx: '', t: 1 } };
 /* ONE MEDAL, ONE COLOUR, on request: its tier's, in the pill, the line over the name, the name, the day, the light behind it and the bar under it. A one of one is a tier of its own here ('o', orange), though the record keeps it as a Mythic; the koi, made green for one person, are green all through ('g'). */
 function bdTone(b) { return b.id === 'koi' ? 'g' : b.t === 5 ? 'o' : b.r || 'r'; }
 function bdGlow(b) { return b.id === 'koi' ? '#19e07c' : b.t === 5 ? '#ff7a1a' : BD_RT[b.r || 'r'].c; }
@@ -20162,7 +20192,7 @@ function lfLiftHit(L, e) {
 }
 /* A BADGE IS WHAT YOU LIFTED, never the unit it is shown in. The volume ones are kilos for everybody and say the pounds beside them; judged at the same number of pounds they were less than half the work, and pressing kg took five away. The lift ones have a round number in each unit, so a set is held to the one it was loaded in: 310 lb is not The 315 for being over 140 kg, and 140 kg is still The 140 on a phone that reads pounds */
 function lfLiftOn(L, i, v) { return v >= L.lb[i] * LB - .05 || (v >= L.kg[i] - .05 && Math.abs(v * 20 - Math.round(v * 20)) < 1e-3); }
-var BD_KG = { ton10: 1e4, ton15: 1.5e4, ton20: 2e4, ton25: 2.5e4, colossus: 4e4, wkvol: 5e4, v100k: 1e5, v500k: 5e5, v1m: 1e6, stormc: 2e6, v5m: 5e6, v10m: 1e7, leviathan: 25e6 };
+var BD_KG = { ton10: 1e4, ton15: 1.5e4, ton20: 2e4, ton25: 2.5e4, colossus: 4e4, wkvol: 5e4, v100k: 1e5, v500k: 5e5, v1m: 1e6, stormc: 2e6, v5m: 5e6, v10m: 1e7, leviathan: 25e6, drsumo: 2000 };
 function lfLiftTh(L) { return S.unit === 'lb' ? L.lb.map(function (v) { return v * LB; }) : L.kg.slice(); }
 /* the name, the words and the mark on a lift badge follow the unit you train in */
 var SHORTN = { fb: 'Bench', ib: 'Incline', oh: 'Press', dl: 'Deadlift', rw: 'Row', sq: 'Squat' };
@@ -20396,6 +20426,7 @@ var BADGES = [
   if (BD_FX[a[0]]) { o.fx = BD_FX[a[0]]; o.t = a[0] === 'owner' || a[0] === 'creator' || a[0] === 'koi' ? 5 : BD_MYTH[a[0]] ? 4 : BD_HALO[a[0]] ? 3 : 2; } else if (BD_SHEEN[a[0]]) o.sn = 1;
   o.r = BD_RAR[a[0]] || 'r'; if (o.r !== 'm') { delete o.fx; o.sn = 0; o.t = 1; } else if (o.t < 4) o.t = 4;
   return o; });
+DARES.forEach(function (d) { BADGES.push({ id: d[0], n: d[1], k: 'dare', d: d[4], r: 'd', t: 1 }); BD_RAR[d[0]] = 'd'; });
 var BADGE = {}; BADGES.forEach(function (b) { BADGE[b.id] = b; });
 var BARBELL = { squat: 1, bench: 1, deadlift: 1, rdl: 1, frontsq: 1, inclbb: 1, bbrow: 1, hipthrust: 1, sldl: 1, rackpull: 1, ohp: 1 };
 /* every badge, with the day it was won or how far along it is */
@@ -20447,9 +20478,59 @@ function lfLunar() { var o = {}; ['2023-01-22', '2024-02-10', '2025-01-29', '202
 var lfBgMemo = { k: '', s: '', v: null };
 function lfBadges() {
   var n = 0; S.wo.forEach(function (w) { n += w.x.length * 1000; w.x.forEach(function (e) { n += e.sets.length; e.sets.forEach(function (q) { n += (+q.w || 0) * 1.37 + (+q.r || 0) * .013; }); }); });
-  var k = [ymd(today()), S.wo.length, n, S.unit, S.goal, S.prog, S.fz, S.fx, S.slay, S.koi, lfOwner(), window.__lfPrMin].map(function (v) { return JSON.stringify(v); }).join();
+  var k = [ymd(today()), S.wo.length, n, S.unit, S.goal, S.prog, S.fz, S.fx, S.slay, S.koi, S.dr, S.drw, lfOwner(), window.__lfPrMin].map(function (v) { return JSON.stringify(v); }).join();
   if (!lfBgMemo.v || lfBgMemo.k !== k || lfBgMemo.s !== lfSeen) { lfBgMemo.v = lfBadgesOf(); lfBgMemo.k = k; lfBgMemo.s = lfSeen; } else lfLiftRefresh();
   return lfBgMemo.v.map(function (x) { return { b: x.b, d: x.d, p: x.p && x.p.slice() }; });
+}
+/* ═══ A DARE ═══ the one medal you choose. One at a time; only a workout STARTED after you took it, and on or before its last day, counts; what was won stays won whatever is edited after. Out of time it goes back and can be taken again, and nothing is held against you. Everything is read off the log, by name, so an exercise of your own counts too. */
+function lfDareOf(id) { return DARES.filter(function (d) { return d[0] === id; })[0] || null; }
+var DR_IS = { dead: /dead ?-?lift/i, squat: /squat/i, big: [/^(?!.*(split|sissy|jump|bodyweight|cossack|pistol|shrimp)).*squat/i, /bench press/i, /^(?!.*(romanian|stiff|single|b-stance)).*dead ?-?lift/i], swing: /swing/i, raise: /(front|side|lateral|lat|plate|delt) raise/i, calf: /calf (raise|press)/i, lunge: /lunge/i, push: /push-?\s?ups?\b/i, arm: /(single|one)[- ]arm/i };
+/* the reps of an exercise, drops and both sides with them */
+function drReps(e) { return e.sets.reduce(function (a, q) { return a + (q.rl ? +q.rl + +q.rr : +q.r || 0) + (q.ds || []).reduce(function (c, d) { return c + (+d.r || 0); }, 0); }, 0); }
+function drSum(w, re) { return w.x.reduce(function (a, e) { return a + (re.test(e.n || exName(e.id, '')) ? drReps(e) : 0); }, 0); }
+/* up three sets, each heavier, then down two, each lighter: how many of the five are in a row. Any three of a longer climb will do, since it is looked for from every set */
+function drPyr(sets) { var best = 0; for (var i = 0; i < sets.length; i++) { var n = 1, j = i; while (n < 3 && j + 1 < sets.length && +sets[j + 1].w > +sets[j].w) { n++; j++; } if (n === 3) while (n < 5 && j + 1 < sets.length && +sets[j + 1].w < +sets[j].w) { n++; j++; } if (+sets[i].w > 0) best = Math.max(best, n); } return best; }
+/* one: the best single workout. all: everything since you took it. day: the best day */
+var DR_DO = {
+  drrobot: [5, 'sets', 'one', function (w) { return w.x.reduce(function (a, e) { var by = {}; e.sets.forEach(function (q) { if (+q.r >= 10) by[q.w] = (by[q.w] || 0) + 1; }); return Math.max(a, Object.keys(by).reduce(function (c, k) { return Math.max(c, by[k]); }, 0)); }, 0); }],
+  drreap: [30, 'deadlifts', 'one', function (w) { return drSum(w, DR_IS.dead); }],
+  drking: [3, 'lifts', 'one', function (w) { return DR_IS.big.filter(function (re) { return w.x.some(function (e) { return e.sets.length && re.test(e.n || exName(e.id, '')); }); }).length; }],
+  drwitch: [100, 'swings', 'all', function (w) { return drSum(w, DR_IS.swing); }],
+  drastro: [60, 'reps', 'one', function (w) { return w.x.reduce(function (a, e) { var x = exById(e.id); return a + (x && x.t === 'bw' && lfRepMax(e.id, e.n) < 600 ? drReps(e) : 0); }, 0); }],
+  drfrank: [60, 'raises', 'one', function (w) { return drSum(w, DR_IS.raise); }],
+  drphar: [5, 'sets', 'one', function (w) { return w.x.reduce(function (a, e) { return lfAst(e.id, e.n) ? a : Math.max(a, drPyr(e.sets)); }, 0); }],
+  drsumo: [2000, 'kg', 'day', function (w) { return w.x.reduce(function (a, e) { return a + (DR_IS.squat.test(e.n || exName(e.id, '')) ? e.sets.reduce(function (c, q) { return c + (+q.w || 0) * (+q.r || 0) + (q.ds || []).reduce(function (y, d) { return y + (+d.w || 0) * (+d.r || 0); }, 0); }, 0) : 0); }, 0); }],
+  drball: [100, 'raises', 'all', function (w) { return drSum(w, DR_IS.calf); }],
+  drpirate: [40, 'reps', 'one', function (w) { return drSum(w, DR_IS.arm); }],
+  drknight: [1, 'x', 'one', function (w) { var b = lfDareBw(); return !b ? 0 : w.x.reduce(function (a, e) { return BARBELL[e.id] ? Math.max(a, e.sets.reduce(function (c, q) { return q.r > 0 ? Math.max(c, +q.w || 0) : c; }, 0) / b) : a; }, 0); }],
+  drdrop: [3, 'drop sets', 'one', function (w) { return w.x.reduce(function (a, e) { return a + e.sets.filter(function (q) { return q.ds && q.ds.length; }).length; }, 0); }],
+  drninja: [80, 'lunges', 'all', function (w) { return drSum(w, DR_IS.lunge); }],
+  /* a superset is once round the pair */
+  drjest: [6, 'supersets', 'one', function (w) { var g = {}; w.x.forEach(function (e) { if (e.ss) (g[e.ss] = g[e.ss] || []).push(e.sets.length); }); return Object.keys(g).reduce(function (a, k) { return a + (g[k].length > 1 ? Math.min.apply(null, g[k]) : 0); }, 0); }],
+  drsarge: [100, 'push-ups', 'all', function (w) { return drSum(w, DR_IS.push); }]
+};
+function lfDareBw() { return S.bw && S.bw.length ? +S.bw[S.bw.length - 1].kg || 0 : 0; }
+/* how far along it is: [so far, how many, the day it was done or ''] */
+function lfDareAt(o) {
+  var q = DR_DO[o.id], from = ymd(new Date(o.s)), n = 0, by = {}, out = [0, q[0], ''];
+  woSorted().forEach(function (w) {
+    if (w.d < from || w.d > o.e || !(w.s > 1e11 ? w.s >= o.s : w.d > from)) return;
+    var v = q[3](w); n = q[2] === 'all' ? n + v : q[2] === 'day' ? (by[w.d] = (by[w.d] || 0) + v) : v;
+    if (n > out[0]) out[0] = n; if (!out[2] && n >= q[0] - 1e-9) out[2] = w.d;
+  });
+  return out;
+}
+/* looked at as a workout ends, as the app opens and as it is come back to. Says what happened: won, late or nothing */
+function lfDareTick() {
+  var o = S.dr; if (!o) return ''; var a = lfDareAt(o);
+  if (a[2]) { S.drw = S.drw || {}; if (!S.drw[o.id]) S.drw[o.id] = a[2]; delete S.dr; lfSave(); return 'won'; }
+  if (ymd(today()) <= o.e || act) return '';
+  var nm = lfDareOf(o.id)[1]; delete S.dr; lfSave(); lfToast('Time ran out on ' + nm + '. You can take it again'); return 'late';
+}
+function lfDareLeft(o) { var n = Math.round((parseYmd(o.e) - today()) / 864e5) + 1; return n <= 1 ? 'Last day' : n + ' days left'; }
+function lfDareNum(o) { var a = lfDareAt(o), q = DR_DO[o.id], v = Math.min(a[0], a[1]); if (q[1] === 'x') { var bw = lfDareBw(); return (Math.floor(toDisp(v * bw) * 2 + 1e-6) / 2) + ' of ' + (Math.ceil(toDisp(bw) * 2 - 1e-6) / 2) + ' ' + S.unit; } if (q[1] === 'kg') return Math.floor(toDisp(v) + 1e-6).toLocaleString() + ' of ' + Math.ceil(toDisp(q[0]) - 1e-6).toLocaleString() + ' ' + S.unit; return v + ' of ' + q[0] + ' ' + q[1]; }
+function lfDareTake(id) {
+  var d = lfDareOf(id); S.dr = { id: id, s: Date.now(), e: ymd(addDays(today(), d[6] - 1)) }; lfSave(); buzz([15, 50, 15]);
 }
 function lfBadgesOf() {
   lfLiftRefresh();
@@ -20724,6 +20805,7 @@ function lfBadgesOf() {
   });
   var own = lfOwner(); if (own) { won('owner', LF_BORN); won('creator', LF_BORN); }
   if (S.slay) won('slayer', S.slay);
+  Object.keys(S.drw || {}).forEach(function (k) { won(k, S.drw[k]); });
   if (S.koi && /^\d{4}-\d\d-\d\d$/.test(S.koi)) won('koi', S.koi);
   if (vol >= 1e7) { var vv = 0; ws.some(function (w) { vv += woVol(w); if (vv >= 1e7) { won('v10m', w.d); return true; } return false; }); }
   var stBest = 0, stRun = 0;
@@ -20790,6 +20872,7 @@ function lfBadgesOf() {
   return BADGES.filter(function (b) { return !BD_RET[b.id] && ((b.id !== 'owner' && b.id !== 'creator' && b.id !== 'slayer' && b.id !== 'koi') || out[b.id]); }).map(function (b) { return { b: b, d: out[b.id] ? out[b.id].d : '', p: prog[b.id] }; });
 }
 function lfBadgeProg(x) {
+  if (x.b.r === 'd') return S.dr && S.dr.id === x.b.id ? lfDareLeft(S.dr) : lfDareOf(x.b.id)[6] === 30 ? 'A month' : '7 days';
   var p = x.p; if (!p || p[1] === 1) return 'Locked';
   /* past this unit's number and not won: it was loaded in the other unit, so it is said in that one, 310 / 315 lb rather than a full 140 / 140 kg */
   if (BD_LIFTID[x.b.id]) {
@@ -20831,7 +20914,8 @@ var BD_KIND = {
   friends: { n: 'Versus friends', c: '#6366f1' },
   mile: { n: 'Milestones', c: '#64748b' },
   rare: { n: 'Rare', c: '#c084fc' },
-  month: { n: 'Monthly medal', c: '#84cc16' }
+  month: { n: 'Monthly medal', c: '#84cc16' },
+  dare: { n: 'Done in time', c: '#19e3d2' }
 };
 /* A MONTH WEARS ITS OWN COLOUR, so a year of medals is twelve different things */
 /* a month's finish, for the exotic and the mythic medal: the colour of the month, in the finish nearest it */
@@ -24290,6 +24374,234 @@ LG_SCENE.v1m = function (A, b) { var K = lgKit(A, b), T = K.T, E = K.E, C = K.C,
     AM.forEach(function (a, i) { lv.set(a.s * .145, .3, .01); if (a.s < 0) a1.set(-.052, .275, .165); else a1.set(-.004, .175, .19); pl.set(a.s * 1, -.75, -.1); K.two(a.up, a.lo, lv, a1, .14, .15, pl); });
     /* from the ring on her bow to where it goes over him */
     SH.updateMatrix(); J.updateMatrix(); LN.updateMatrix(); a1.set(BR[0] + .05, BR[1], 0).applyMatrix4(SH.matrix); a2.set(SHR[0], SHR[1], SHR[2]).applyMatrix4(J.matrix).applyMatrix4(LN.matrix); hpv.copy(a2).sub(a1); RP.position.copy(a1); RP.scale.set(1, hpv.length() / .5, 1); RP.quaternion.setFromUnitVectors(uy, hpv.normalize()); }); };
+/* ═══ THE DARES ═══ fifteen characters, each doing what it dares you to do. drKit is what any of them uses (an eye, a limb of two bones, a dumbbell, a plate lying flat) and dpKit a whole person. A dare's metal is its own (DMET), and so is its stand's. */
+var DMET = { drdrop: '#d9713a', drastro: '#f0a08c', drknight: '#e6ecf4', drrobot: '#7b8594', drball: '#34363f' };
+/* what the dares share, on top of lgKit */
+function drKit(A, b) { var K = lgKit(A, b), T = K.T, hi = A.hi, V = K.V, E = K.E, C = K.C; K.hiq = hi;
+  K.sk = function (p, c, to, o) { o = o || {}; return K.sculpt(p, c, to, Object.assign({ h: hi ? .0135 : .018, deep: .64, ao: .42 }, o)); };
+  /* an eye: white, a black middle and a light in it. d is the way it looks */
+  K.eye = function (to, x, y, z, r, o) { o = o || {}; var d = new T.Vector3().fromArray(o.d || [x * 2, 0, 1]).normalize(), g = K.group(x, y, z, to); K.dot(r, o.c || '#ffffff', 0, 0, 0, g); K.dot(r * (o.p || .66), '#06060a', d.x * r * .5, d.y * r * .5, d.z * r * .5, g); K.dot(r * .24, '#ffffff', d.x * r * 1.02 + r * .25, d.y * r * 1.02 + r * .36, d.z * r * 1.02, g); return g; };
+  /* two bones and the joint between them, worked out from where the ends are */
+  K.limb = function (to, a, c, r, col, o) { o = o || {}; var up = K.mv(K.group(0, 0, 0, to)), lo = K.mv(K.group(0, 0, 0, to)), oo = { h: o.h || (hi ? .012 : .016), paint: o.p1 }; K.sk([C(0, 0, 0, r[0], 0, -a, 0, r[1], .03)].concat(o.up || []), col, up, oo); K.sk([C(0, 0, 0, r[1], 0, -c, 0, r[2], .03)].concat(o.lo || []), o.c2 || col, lo, { h: oo.h, paint: o.p2 }); return { up: up, lo: lo, set: function (from, at, B) { var d = from.clone().sub(at), D = Math.min(d.length(), a + c - .002), e = d.normalize(), q = (c * c - a * a + D * D) / (2 * D), h = Math.sqrt(Math.max(1e-6, c * c - q * q)), P = B.clone().addScaledVector(e, -B.dot(e)).normalize(), end = from.clone().addScaledVector(e, -D), k = end.clone().addScaledVector(e, q).addScaledVector(P, h); [[up, from, k], [lo, k, end]].forEach(function (w) { var yy = w[1].clone().sub(w[2]).normalize(), zz = P.clone().addScaledVector(yy, -P.dot(yy)).normalize(), xx = yy.clone().cross(zz); w[0].position.copy(w[1]); w[0].quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(xx, yy, zz)); }); return end; } }; };
+  /* a dumbbell along x */
+  K.bell = function (to, L, r, col, o) { o = o || {}; var g = K.group(0, 0, 0, to), m = K.enam(col, { roughness: .35 }); K.rod([-L / 2, 0, 0], [L / 2, 0, 0], r * (o.g || .22), K.gold, g, 14); [1, -1].forEach(function (s) { K.add(K.hex(r, L * (o.w || .3), r * .14), m, s * L * .4, 0, 0, g); K.add(new T.TorusGeometry(r * .62, r * .07, hi ? 6 : 3, hi ? 24 : 10), K.gold, s * (L * .4 + L * (o.w || .3) / 2), 0, 0, g).rotation.y = Math.PI / 2; }); return g; };
+  /* a weight plate lying flat, y up */
+  K.flatp = function (to, r, th, col, x, y, z) { var g = K.group(x || 0, y || 0, z || 0, to), d = K.add(K.disk(52, 22), K.enam(col, { roughness: .34 }), 0, 0, 0, g); d.scale.set(r, th / .19, r); K.ring(r * .86, r * .022, K.gold, 0, th * .5, 0, g); K.add(new T.CylinderGeometry(r * .3, r * .3, th * 1.02, hi ? 30 : 12), K.gold, 0, 0, 0, g); return g; };
+  K.e3 = function (u) { return u < 0 ? 0 : u > 1 ? 1 : u * u * (3 - 2 * u); }; /* out, stay, home */ K.out = function (s, a, h, c) { return s < a ? K.e3(s / a) : s < a + h ? 1 : s < a + h + c ? 1 - K.e3((s - a - h) / c) : 0; };
+  return K; }
+/* ═══ what the people share: a body with a big head, built standing on y = 0. Hips at hy, arms in the body's own space, legs planted on the ground ═══ */
+function dpKit(A, b, mt) { var K = drKit(A, b); if (mt) K.gold = K.goldS = K.mat(mt, 1, .2); var T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, hi = A.hi;
+  /* rings and plates of few sides: real gold is not cut, so it is drawn as it is built */
+  K.ring = function (r, w, m, x, y, z, to) { var h = K.add(new T.TorusGeometry(r, w, hi ? 5 : 3, hi ? (r < .1 ? 14 : 26) : 12), m, x, y, z, to); h.rotation.x = Math.PI / 2; return h; };
+  K.disc = function (r, w, mat, x, to) { var h = w / 2, n = hi ? 24 : 14; K.lx([[.02, -h * .6], [r * .7, -h * .5], [r * .77, -h], [r - .015, -h], [r, 0], [r - .015, h], [r * .77, h], [r * .7, h * .5], [.02, h * .6]], mat, x, to, n); [1, -1].forEach(function (d) { K.add(new T.TorusGeometry(r * .745, .011, hi ? 4 : 3, n), K.gold, x + d * h * .8, 0, 0, to).rotation.y = Math.PI / 2; }); };
+  /* o: to, hy, w (shoulders), bl (belly), skin, top, leg, shoe, hand, sl (how far down the arm the sleeve goes, 0 to 1), ua fa th sh, am (arm thickness), lg (leg thickness), foot (half stance), fz, toe (turned out), hz (head height), paint, torso [] */
+  K.hum = function (o) { var w = o.w || 1, bl = o.bl || 1, am = o.am || 1, lg = o.lg || 1, sk = o.skin, top = o.top || sk, leg = o.leg || top, hand = o.hand || sk, ua = o.ua || .23, fa = o.fa || .23, th = o.th || .3, sh = o.sh || .28, hy = o.hy || .68, root = o.to || K.group(0, 0, 0), F = { root: root, hy: hy };
+    var B = F.body = K.mv(K.group(0, hy, 0, root)), P = o.paint || [];
+    F.torso = K.sk([E(0, .0, 0, .155 * w, .115, .13 * Math.sqrt(bl), .05), E(0, .14, .02 * bl, .15 * w * bl, .15, .135 * bl, .08), E(0, .3, .0, .185 * w, .13, .135, .08), E(.17 * w, .37, 0, .085 * am, .075, .085 * am, .06, M), C(0, .4, 0, .075, 0, .52, .01, .06, .05)].concat(o.torso || []), top, B, { paint: [[function (x, y) { return .435 - y; }, 0, sk, .02]].concat(leg !== top && !o.robe ? [[function (x, y) { return y - .02; }, 0, leg, .02]] : []).concat(P) });
+    F.head = K.mv(K.group(0, o.hz || .54, .015, B));
+    F.sh = [.2 * w, .37, 0];
+    var sl = o.sl === undefined ? 1 : o.sl, cut = sl * (ua + fa);
+    F.arm = [1, -1].map(function (s) { var l = K.limb(B, ua, fa, [.072 * am, .06 * am, .046 * am], top, { c2: top, p1: cut < ua ? [[function (x, y) { return y + cut; }, 0, sk, .01]] : [], p2: [[function (x, y) { return y + Math.max(0, cut - ua); }, 0, sl >= 1 ? hand : sk, .01]], lo: (typeof o.nohand === 'function' ? o.nohand(s) : o.nohand) ? [] : [E(0, -fa, .0, .056 * (o.hs || 1), .058 * (o.hs || 1), .056 * (o.hs || 1), .02)] }); return l; });
+    /* where each hand goes, in the body's own space; B the way the elbow points */
+    F.hands = function (p, q, e1, e2) { F.arm[0].set(V(F.sh[0], F.sh[1], F.sh[2]), p, e1 || V(1, -.6, -.4)); F.arm[1].set(V(-F.sh[0], F.sh[1], F.sh[2]), q, e2 || V(-1, -.6, -.4)); };
+    F.hip = [.085 * w, -.02, 0]; F.foot = [1, -1].map(function (s) { var g = K.mv(K.group(s * (o.foot || .13), 0, o.fz || 0, root)); g.rotation.y = s * (o.toe === undefined ? .35 : o.toe); if (!o.nofeet) { if (o.feet) o.feet(g, s); else K.sk([E(0, .05, .055, .07, .052, .125, .03), E(0, .09, -.02, .058, .07, .065, .04), E(0, .02, .045, .078, .022, .14, .01)], o.shoe || '#7a3a14', g, { h: hi ? .0125 : .018 }); } return g; });
+    F.leg = [1, -1].map(function (s) { return K.limb(root, th, sh, [.092 * lg, .07 * lg, .052 * lg], leg, o.bare ? { p2: [[function (x, y) { return y + .01; }, 0, sk, .01]] } : {}); });
+    /* the knees are worked out from where the hips are; fw how far they go outwards */
+    F.legs = function (out) { B.updateMatrix(); F.leg.forEach(function (l, i) { var s = i ? -1 : 1, f = F.foot[i], an = V(0, .095, -.015).applyEuler(f.rotation).add(f.position); l.set(V(s * F.hip[0], F.hip[1], F.hip[2]).applyMatrix4(B.matrix), an, V(s * (out === undefined ? .5 : out), 0, 1)); }); };
+    return F; };
+  /* a plain round head with ears, and whatever is added to the clay */
+  K.face = function (H, skin, o) { o = o || {}; var k = o.k || 1, m = K.sk([E(0, .12 * k, 0, .155 * k, .165 * k, .155 * k, .05), E(0, .04 * k, .025 * k, .115 * k, .08 * k, .115 * k, .05), E(0, .095 * k, .165 * k, .03 * k, .036 * k, .034 * k, .02), E(.155 * k, .1 * k, 0, .024 * k, .042 * k, .032 * k, .015, M)].concat(o.add || []), skin, H, { h: hi ? .012 : .017, paint: o.paint }); if (!o.noeye) [1, -1].forEach(function (s) { K.eye(H, s * .06 * k, .14 * k, .135 * k, (o.e || .034) * k, { d: [s * .25, .02, 1], c: o.ec, p: o.ep }); }); return m; };
+  /* a strip that bends: a brow, a smile, a moustache */
+  K.line = function (to, pts, r, c, d) { return K.pt(K.tube(pts, r, K.hide, to, 16), c, d || .7); };
+  /* a bar with plates on it, along x. P: [[r, w, colour], ...] from the inside out, x0 where they start */
+  K.brb = function (to, x0, half, P, o) { o = o || {}; var g = K.group(0, 0, 0, to); K.rod([-half, 0, 0], [half, 0, 0], o.r || .022, o.m || K.silver, g, 14); [1, -1].forEach(function (s) { var x = x0; P.forEach(function (p) { K.disc(p[0], p[1] * .94, typeof p[2] === 'string' ? K.enam(p[2], { roughness: .4 }) : p[2], s * (x + p[1] / 2), g, 3); x += p[1]; }); K.collar(s * (x + .03), g, .05); }); return g; };
+  return K; }
+/* DEADLIFTS: who else */
+LG_SCENE.drreap = function (A, b) { var K = dpKit(A, b), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, rb = '#1a1626', hi = A.hi;
+  var Y = K.group(0, 0, 0); Y.rotation.y = .25;
+  /* the robe: a bell that stands still, and the man from the waist up */
+  K.add(K.turn(K.smooth([[0, 0], [.4, 0], [.42, .02], [.33, .2], [.24, .42], [.2, .6], [0, .66]], 30), hi ? 22 : 12), K.enam('#3a1e6a'), 0, 0, 0, Y).scale.z = .82;
+  var F = K.hum({ to: Y, hy: .6, skin: rb, top: '#3a1e6a', w: 1.15, am: 1.25, ua: .25, fa: .25, nofeet: 1, th: .01, sh: .01, lg: .1, hand: '#f2ead0' }); F.leg.forEach(function (l) { l.up.visible = l.lo.visible = false; }); var W = F.body, H = F.head;
+  /* the hood, and nobody in it but two eyes */
+  K.sk([E(0, .12, -.03, .22, .25, .21, .06), C(0, .3, -.06, .09, 0, .4, -.17, .02, .06), E(0, -.02, 0, .24, .12, .19, .08), E(0, .09, .17, .125, .16, .15, .03, { n: 1 })], '#3a1e6a', H); K.sk([E(0, .1, .03, .11, .125, .1, .03), E(0, .0, .05, .07, .05, .07, .03)], '#0a0a0e', H); [1, -1].forEach(function (s) { var e = K.add(K.pip(.05, 10, 8), K.lit('#ffcf4a'), s * .062, .115, .165, H); e.scale.set(1.1, .85, .5); e.rotation.z = s * .35; });
+  /* the scythe on his back */
+  var S = K.group(0, .2, -.2, W); S.rotation.z = .5; K.rod([0, -.55, 0], [0, .78, 0], .024, K.gold, S, 12); var q = new T.Shape(); q.moveTo(.03, .8); q.bezierCurveTo(-.2, .9, -.5, .82, -.66, .46); q.bezierCurveTo(-.45, .68, -.2, .7, .03, .66); q.closePath(); K.cut(q, .02, .014, K.silver, 0, S);
+  var R = K.mv(K.group(0, 0, 0, Y)); K.brb(R, .42, .72, [[.225, .07, '#7a1020'], [.225, .07, '#7a1020'], [.15, .05, K.gold]]);
+  K.hold(3); A.add(function (t) { var s = K.hit(t), z = s < 2.9 ? s : 0, u = z ? .5 - .5 * Math.cos(z / 2.9 * 2 * 6.28319) : 0, br = .012 * Math.sin(t * 1.5); W.rotation.x = .08 + u * .95; W.position.set(0, .6 + br - u * .05, -u * .1); H.rotation.set(-.02 - u * .5, z ? 0 : Math.sin(t * .6) * .18, 0); var y = .56 - u * .33, zz = .3 + .02 * u; R.position.set(0, y + br, zz); W.updateMatrix(); var inv = W.matrix.clone().invert(); F.hands(V(.27, y + br, zz).applyMatrix4(inv), V(-.27, y + br, zz).applyMatrix4(inv), V(1, 0, -.6), V(-1, 0, -.6)); }); };
+/* KETTLEBELLS: a witch, and what she is brewing in is one */
+LG_SCENE.drwitch = function (A, b) { var K = dpKit(A, b, '#e6ecf4'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#6fd81a', pr = '#8a10d8', hi = A.hi;
+  var P = K.mv(K.group(.3, 0, .26)), bk = K.enam('#14151d', { roughness: .35 }); K.add(K.turn(K.smooth([[0, 0], [.16, 0], [.25, .05], [.32, .17], [.32, .28], [.27, .37], [.285, .42], [.25, .43], [.22, .38], [0, .36]], 40), hi ? 30 : 14), bk, 0, 0, 0, P); K.ring(.28, .022, K.gold, 0, .42, 0, P); K.tube([[-.27, .4, 0], [-.3, .58, 0], [-.19, .73, 0], [0, .765, 0], [.19, .73, 0], [.3, .58, 0], [.27, .4, 0]], .036, bk, P, 36); K.word('32', .15, .03, K.gold, 0, .22, .315, P);
+  K.add(new T.CylinderGeometry(.25, .25, .03, hi ? 24 : 12), K.lit('#5dff3a'), 0, .4, 0, P); K.loose(new T.IcosahedronGeometry(1, 1), K.lit('#8dff5a'), 7, function (i, o, t) { var a = i * 2.4, r = .05 + (i % 3) * .07, s = K.hit(t), q = s < 2.9 ? K.out(s, .4, 1.8, .6) : 0; o.position.set(Math.cos(a) * r, .415 + .01 * i % .03, Math.sin(a) * r); o.scale.setScalar((.03 + .022 * Math.abs(Math.sin(t * (1.2 + i * .17) + i * 1.9))) * (1 + q * .9)); }, P);
+  var Y = K.group(-.2, 0, -.14); Y.rotation.y = .55;
+  K.add(K.turn(K.smooth([[0, 0], [.34, 0], [.36, .02], [.28, .2], [.19, .45], [.15, .62], [0, .68]], 30), hi ? 20 : 11), K.enam(pr), 0, 0, 0, Y);
+  var F = K.hum({ to: Y, hy: .6, skin: sk, top: pr, w: .92, ua: .22, fa: .22, sl: .8, nofeet: 1, th: .01, sh: .01, lg: .1 }); F.leg.forEach(function (l) { l.up.visible = l.lo.visible = false; }); var W = F.body, H = F.head; K.ring(.155, .026, K.gold, 0, .05, .01, W);
+  K.face(H, sk, { add: [C(0, .09, .16, .034, 0, .05, .29, .012, .02), C(0, -.0, .11, .05, 0, -.045, .17, .022, .03)] }); [1, -1].forEach(function (s) { K.line(H, [[s * .02, .175, .165], [s * .07, .2, .15], [s * .12, .215, .11]], .012, '#15151c'); }); K.line(H, [[-.05, .022, .135], [0, .005, .155], [.06, .035, .13]], .009, '#3a0a14');
+  K.sk([C(.14, .2, -.04, .06, .19, -.1, -.02, .03, .04, M), E(0, .1, -.1, .16, .2, .1, .05), E(.1, -.05, -.09, .07, .12, .07, .05, M)], '#15151c', H);
+  /* the hat */
+  var ht = K.group(0, .215, -.01, H); ht.rotation.x = -.14; K.add(K.turn([[0, 0], [.33, -.015], [.345, .0], [.33, .02], [.15, .04], [0, .05]], hi ? 28 : 14), K.enam(pr), 0, 0, 0, ht); K.pt(K.body([[0, .01, 0], [0, .16, 0], [.02, .3, -.03], [.09, .4, -.05], [.17, .42, -.04]], function (u) { return .165 * (1 - u) + .012; }, K.hide, ht, 26, 12), pr, .6); K.ring(.155, .026, K.gold, 0, .055, 0, ht);
+  /* stirred with a bar */
+  var R = K.mv(K.group(0, 0, 0)); K.rod([0, -.12, 0], [0, .74, 0], .022, K.silver, R, 12); K.add(K.hex(.085, .07, .012), K.enam('#8a10d8'), 0, .76, 0, R).rotation.z = Math.PI / 2; K.ball(.035, K.gold, 0, .82, 0, R);
+  K.hold(3); A.add(function (t) { var s = K.hit(t), z = s < 2.9 ? s : 0, u = z ? K.out(z, .3, 2, .5) : 0, a = t * 1.2 + (z ? K.e3(z / 2.9) * 18.85 : 0), r = .09 + u * .05, px = .3 + Math.cos(a) * r, pz = .26 + Math.sin(a) * r, tx = .1 + Math.cos(a) * r * .7, tz = .14 + Math.sin(a) * r * .5; var lo = V(px, .36, pz), hi2 = V(tx, 1.02, tz), d = hi2.clone().sub(lo).normalize(); R.position.copy(lo); R.quaternion.setFromUnitVectors(V(0, 1, 0), d); W.position.y = .6 + .008 * Math.sin(t * 1.6); W.rotation.set(.12 + u * .05 * Math.sin(a), u * .12 * Math.cos(a), 0); W.updateMatrix(); Y.updateMatrix(); var inv = Y.matrix.clone().multiply(W.matrix).invert(); F.hands(lo.clone().addScaledVector(d, .55).applyMatrix4(inv), lo.clone().addScaledVector(d, .38).applyMatrix4(inv), V(.8, -.8, -.2), V(-.8, -.8, .2)); H.rotation.set(.1, .1 + Math.sin(t * .6) * .14 * (1 - u), .03); P.rotation.z = u * .035 * Math.sin(z * 15); }); };
+/* DROP SETS: dropped in */
+LG_SCENE.drdrop = function (A, b) { var K = dpKit(A, b, '#d9713a'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, hi = A.hi, cols = ['#ff5a14', '#ffffff'];
+  var X = K.mv(K.group(0, 0, 0)), CN = K.mv(K.group(0, 1.35, 0, X)), N = 12, R = .78;
+  /* the canopy, a gore at a time */
+  cols.forEach(function (c, q) { var pos = [], ix = [], m = hi ? 7 : 4, n = hi ? 6 : 3; for (var g = q; g < N; g += 2) { var b0 = pos.length / 3; for (var j = 0; j <= m; j++) for (var i = 0; i <= n; i++) { var v = j / m, u = i / n, a = (g + u) / N * 6.28319, ph = v * 1.5, bul = 1 + .07 * Math.sin(u * Math.PI) * v, r = Math.sin(ph) * R * bul, y = Math.cos(ph) * .46 * bul - (v > .99 ? -.05 * Math.sin(u * Math.PI) : 0); pos.push(Math.sin(a) * r, y, Math.cos(a) * r); if (i && j) { var k = b0 + j * (n + 1) + i; ix.push(k - n - 2, k - 1, k, k - n - 2, k, k - n - 1); } } } var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); e.setIndex(ix); e.computeVertexNormals(); K.add(e, K.enam(c, { side: T.DoubleSide }), 0, 0, 0, CN); }); K.ball(.05, K.gold, 0, .47, 0, CN);
+  var F = K.hum({ to: X, hy: .5, skin: '#f0b088', top: '#15151c', leg: '#15151c', hand: '#f0b088', shoe: '#f4f6ff', th: .22, sh: .2, foot: .15, ua: .2, fa: .2 }), W = F.body, H = F.head; H.scale.setScalar(1.08);
+  K.face(H, '#f0b088', { e: .042 }); K.sk([E(0, .16, -.02, .185, .165, .18, .03), E(0, .08, .17, .15, .13, .13, .02, { n: 1 })], '#f4f6ff', H); K.ring(.19, .016, K.gold, 0, .2, -.015, H).rotation.x = 1.75; K.line(H, [[-.05, .035, .145], [0, .015, .158], [.05, .035, .145]], .01, '#8a1420');
+  [1, -1].forEach(function (s) { K.tube([[s * .1, .46, .07], [s * .12, .3, .15], [s * .09, .08, .14], [0, .03, .15]], .024, K.enam('#ff5a14'), W, 18); }); K.sk([E(0, .24, -.17, .14, .17, .08, .05)], '#ff5a14', W);
+  /* the lines */
+  var ln = K.loose(new T.CylinderGeometry(.007, .007, 1, 5), K.gold, N, function (i, o) { var a = i / N * 6.28319, top = V(Math.sin(a) * R * .99 * CN.scale.x, CN.position.y + .04 * CN.scale.y, Math.cos(a) * R * .99 * CN.scale.x), s = Math.sin(a) >= 0 ? 1 : -1, bt = V(s * .13, W.position.y + .42, 0), d = top.clone().sub(bt); o.position.copy(bt).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); o.scale.set(1, d.length(), 1); }, X);
+  var D = [1, -1].map(function (s) { var g = K.mv(K.group(0, 0, 0, W)); K.bell(g, .34, .105, '#ff5a14').rotation.y = -s * .35; return g; });
+  K.hold(3); A.add(function (t) { var s = K.hit(t), z = s < 2.9 ? s : 0, k = z ? Math.abs(Math.sin(z / 2.9 * 3 * 3.14159)) * (1 - z / 4) : 0, sq = z ? Math.pow(Math.max(0, Math.cos(z / 2.9 * 6 * 3.14159)), 4) * K.out(z, .2, 2.4, .2) : 0; F.foot.forEach(function (f) { f.position.y = k * .07; f.rotation.x = k * .5; }); W.position.y = .5 + k * .07 - sq * .07 + .006 * Math.sin(t * 1.7); CN.position.y = 1.35 - sq * .06 + k * .03 + .01 * Math.sin(t * 1.3) ; CN.scale.set(1 + sq * .05 + .012 * Math.sin(t * 1.3), 1 - sq * .12, 1 + sq * .05); X.rotation.z = Math.sin(t * .8) * .0 ; CN.rotation.z = Math.sin(t * .9) * .04; F.legs(.6); var q = .1 + k * .12; F.hands(V(.33, .06 + q, .08), V(-.33, .06 + q, .08), V(.6, -.2, -1), V(-.6, -.2, -1)); D[0].position.set(.33, .05 + q, .08); D[1].position.set(-.33, .05 + q, .08); H.rotation.set(-.05 - k * .2, z ? 0 : Math.sin(t * .6) * .25, 0); }); };
+/* ONE ARM AT A TIME: a pirate, who has no choice */
+LG_SCENE.drpirate = function (A, b) { var K = dpKit(A, b), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#f0a468', rd = '#c8142c', hi = A.hi;
+  var Y = K.group(-.08, 0, 0); Y.rotation.y = .22; var F = K.hum({ to: Y, hy: .6, w: 1.18, bl: 1.12, skin: sk, top: rd, leg: '#f0f2fa', hand: sk, shoe: '#1a1a22', am: 1.15, th: .27, sh: .25, foot: .15, sl: .86, nohand: function (s) { return s > 0; }, feet: function (g, s) { if (s < 0) K.sk([E(0, .06, .06, .08, .06, .135, .03), E(0, .13, -.02, .075, .11, .075, .04), E(0, .02, .05, .088, .022, .15, .01)], '#15151c', g); else { K.add(K.turn([[0, 0], [.04, 0], [.045, .02], [.05, .24], [.075, .3], [.085, .36], [0, .38]], hi ? 14 : 8), K.gold, 0, 0, 0, g); } }, paint: [[function (x, y, z) { return Math.abs(x) - .055 + (z > .02 ? 0 : 1); }, 0, '#fff4e0', .015]] }), W = F.body, H = F.head; F.leg[0].lo.visible = false;
+  K.ring(.185, .034, K.enam('#16161e'), 0, .03, .01, W).scale.y = .92; K.add(K.block(.11, .095, .04, .014), K.gold, 0, .03, .185, W);
+  /* coat tails */
+  [1, -1].forEach(function (s) { K.sk([E(s * .12, -.1, -.05, .1, .2, .12, .05), E(s * .16, -.22, -.06, .09, .1, .1, .05)], rd, W); });
+  H.scale.setScalar(1.12); K.face(H, sk, { noeye: 1 }); K.eye(H, -.062, .14, .135, .038, { d: [.1, 0, 1] }); K.add(K.pip(.055, 12, 8), K.enam('#15151c'), .064, .14, .13, H).scale.z = .5; K.line(H, [[.13, .2, .06], [.06, .17, .16], [-.05, .215, .14], [-.14, .24, .03]], .01, '#15151c');
+  K.sk([E(0, -.02, .1, .125, .1, .075, .04), E(0, -.13, .11, .075, .1, .05, .05), C(.0, .05, .165, .035, .11, .03, .13, .016, .03, M), E(.12, .04, .05, .045, .1, .06, .04, M), E(0, .03, .17, .045, .014, .03, .01, { n: 1 })], '#15151c', H);
+  /* the hat: three cocked sides, and a skull on the front of it */
+  var ht = K.group(0, .215, 0, H); K.sk([E(0, .07, -.01, .155, .12, .15, .04), E(.17, .05, .03, .15, .06, .1, .05, { m: 1, r: [0, .3, .42] }), E(0, .1, .125, .2, .12, .03, .04, { r: [-.18, 0, 0] }), E(0, .05, -.13, .2, .1, .04, .05)], '#16161e', ht, { h: hi ? .0125 : .018 }); K.tube([[-.31, .13, .05], [-.2, .13, .13], [0, .22, .145], [.2, .13, .13], [.31, .13, .05]], .015, K.gold, ht, 24); K.sk([E(0, .12, .0, .05, .048, .03, .01), E(0, .075, .0, .03, .028, .024, .015)], '#ffffff', K.group(0, -.0, .155, ht)); [1, -1].forEach(function (s) { K.dot(.015, '#08080c', s * .02, .118, .186, ht); });
+  /* the hook, and what it is for */
+  var lo = F.arm[0].lo; K.add(K.turn([[0, -.02], [.07, -.02], [.074, .0], [.06, .07], [0, .075]], 14), K.gold, 0, -.25, 0, lo); K.tube([[0, -.25, 0], [0, -.3, 0], [0, -.335, .02], [0, -.38, .05], [0, -.42, .02], [0, -.4, -.04], [0, -.355, -.055]], .02, K.silver, lo, 30);
+  var P = K.mv(K.group(0, 0, 0, Y)), kt = K.kettle(.78, K.enam('#c8142c', { roughness: .3 }), 0, -.455, 0, P); K.ring(.206, .014, K.gold, 0, .17, 0, kt).scale.setScalar(1.28);
+  K.hold(3.1); A.add(function (t) { var s = K.hit(t), z = s < 3 ? s : 0, u = z ? .5 - .5 * Math.cos(z / 3 * 3 * 6.28319) : .03 + .03 * Math.sin(t * 1.4); W.position.set(0, .6 + .006 * Math.sin(t * 1.6), 0); W.rotation.z = -.03 + (z ? .05 * u : 0); F.legs(.5); F.leg[0].lo.visible = false;
+    var a = 1.05 * (1 - u) + 2.5 * u, hx = .42, sh = V(.24, .37, 0), h = V(hx - .02 * u, .37 - .1 - Math.cos(a) * .0 - .24 * (1 - u) + .1 * u, .2 + .08 * Math.sin(u * 3.14)); F.hands(h, V(-.33, .1, .04), V(.3, -1, -.5), V(-1, -.2, -.6)); W.updateMatrix(); var l = F.arm[0].lo; l.updateMatrix(); var q = V(0, -.4, .01).applyMatrix4(l.matrix).applyMatrix4(W.matrix); P.position.copy(q); P.rotation.z = Math.sin(t * 1.2) * .05 + (z ? Math.sin(z * 7) * .09 : 0); H.rotation.set(-.03, (z ? .35 * K.out(z, .3, 2.2, .4) : .1 * Math.sin(t * .6)), 0);}); };
+/* UP THE PYRAMID AND DOWN AGAIN: the pharaoh, and each step has the weight for it */
+LG_SCENE.drphar = function (A, b) { var K = dpKit(A, b), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#c8742e', bl = '#08b8b0', hi = A.hi, i;
+  var st = K.enam('#e8b860', { roughness: .5 }), ST = [[1.78, .15], [1.14, .3], [.5, .45]]; ST.forEach(function (q, i) { K.add(K.block(q[0], .15, .66 - i * .09, .012), st, 0, q[1] - .075, 0); K.add(K.block(q[0] + .02, .024, .68 - i * .09, .008), K.gold, 0, q[1] - .006, 0); });
+  [[-.73, .15, .075, '#08b8b0'], [-.41, .3, .1, '#f4f6ff'], [.41, .3, .1, '#f4f6ff'], [.73, .15, .075, '#08b8b0']].forEach(function (q) { var g = K.group(q[0], q[1] + .012 + q[2] * .87, .05); g.rotation.y = Math.PI / 2 - .0; K.bell(g, q[2] * 3.5, q[2], q[3]); });
+  var F = K.hum({ to: K.group(0, .455, 0), hy: .5, skin: sk, top: sk, sl: 0, w: 1.1, am: 1.05, ua: .21, fa: .21, th: .22, sh: .21, foot: .1, toe: .3, leg: sk, shoe: '#b06a10', lg: .92 }), W = F.body, H = F.head;
+  K.add(K.turn([[0, .05], [.155, .05], [.17, .03], [.2, -.14], [.205, -.17], [0, -.17]], hi ? 22 : 12), K.enam('#ffffff'), 0, 0, 0, W).scale.z = .88; K.ring(.16, .026, K.gold, 0, .045, .0, W).scale.y = .9; var ap = K.add(K.block(.085, .2, .02, .008), K.enam(bl), 0, -.06, .175, W); ap.rotation.x = -.12;
+  K.add(K.turn(K.smooth([[.09, .43], [.14, .4], [.2, .33], [.205, .3], [.19, .3]], 12), hi ? 26 : 14), K.gold, 0, .02, 0, W).scale.z = .84;
+  /* the headcloth, a stripe at a time */
+  H.scale.setScalar(1.12); K.face(H, sk, { e: .036 }); K.line(H, [[-.045, .035, .142], [0, .025, .155], [.045, .035, .142]], .009, '#7a1a10'); [1, -1].forEach(function (s) { K.line(H, [[s * .03, .2, .155], [s * .075, .21, .14], [s * .125, .19, .1]], .01, '#15151c'); }); K.rod([0, -.03, .14], [0, -.17, .16], .024, K.enam(bl), H, 10);
+  K.sk([E(0, .18, -.03, .2, .16, .175, .04), C(.2, .12, -.01, .05, .245, -.14, .05, .085, .05, M), E(0, .0, -.12, .2, .2, .07, .05), E(0, .09, .18, .135, .125, .1, .02, { n: 1 })], bl, H); K.pt(K.tube([[-.17, .2, .06], [-.1, .255, .125], [0, .27, .145], [.1, .255, .125], [.17, .2, .06]], .024, K.hide, H, 20), '#ffb52e', .8); [1, -1].forEach(function (s) { [0, 1, 2, 3].forEach(function (k) { var q = K.add(new T.TorusGeometry(.075 + k * .0045, .013, hi ? 5 : 3, hi ? 16 : 9), K.gold, s * (.212 + k * .0085), .06 - k * .062, .005 + k * .014, H); q.rotation.set(Math.PI / 2 - .2, s * -.16, 0); }); }); K.add(K.pip(.05, 12, 9), K.gold, 0, .31, .145, H).scale.z = .5;
+  var R = K.mv(K.group(0, 0, 0, W)); K.brb(R, .31, .5, [[.17, .06, '#08b8b0'], [.17, .06, '#08b8b0']]);
+  K.hold(3); A.add(function (t) { var s = K.hit(t), z = s < 2.9 ? s : 0, u = z ? .5 - .5 * Math.cos(z / 2.9 * 2 * 6.28319) : .03 + .03 * Math.sin(t * 1.4), a = -.2 + 2.3 * u, y = .2 - Math.cos(a) * .19, zz = .1 + Math.sin(Math.max(0, a)) * .2; W.position.y = .5 + .004 * Math.sin(t * 1.5); W.rotation.x = -.03 * u; R.position.set(0, y, zz); F.hands(V(.24, y, zz - .01), V(-.24, y, zz - .01), V(.25, -.6, -1), V(-.25, -.6, -1)); F.legs(.4); H.rotation.set(-.03, z ? 0 : Math.sin(t * .6) * .16, 0); }); };
+/* NOTHING BUT YOURSELF: an astronaut on the moon, being the flag */
+LG_SCENE.drastro = function (A, b) { var K = dpKit(A, b, '#f0a08c'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, wh = '#eef2ff', hi = A.hi, px = -.62;
+  /* a bit of the moon, and the pole in it */
+  var mn = [E(.14, .0, 0, .68, .3, .46, .03), E(0, -.25, 0, 1.2, .25, 1, .01, { n: 1 })]; K.sk(mn, '#9aa8dc', null, { h: hi ? .018 : .03 }); [[.36, .27, .125], [-.12, .27, .1], [.62, .1, .075], [.2, -.24, .13], [-.25, -.1, .09], [.52, -.2, .08]].forEach(function (q) { var X = (q[0] - .14) / .68, Z = q[1] / .46, y = .3 * Math.sqrt(Math.max(.02, 1 - X * X - Z * Z)), g = K.group(q[0], y + .004, q[1]); g.quaternion.setFromUnitVectors(V(0, 1, 0), V(X / .68, y / .09, Z / .46).normalize()); K.ring(q[2], q[2] * .3, K.enam('#9aa8dc'), 0, 0, 0, g); K.add(new T.CylinderGeometry(q[2] * .9, q[2] * .9, .03, 12), K.enam('#15161e'), 0, .012, 0, g); });
+  K.rod([px, .08, 0], [px, 1.5, 0], .028, K.gold, null, 14); K.ball(.055, K.gold, px, 1.53, 0); K.flatp(null, .2, .07, '#15161e', px, .04, 0);
+  var X = K.mv(K.group(px, .92, 0)), U = K.group(1.16, 0, .03, X); U.rotation.z = Math.PI / 2;
+  var F = K.hum({ to: U, hy: .56, w: 1.24, bl: 1.1, am: 1.42, lg: 1.35, skin: wh, top: wh, hs: 1.25, ua: .25, fa: .25, th: .25, sh: .24, foot: .13, toe: .25, feet: function (g) { K.sk([E(0, .06, .05, .095, .065, .14, .03), E(0, .12, -.02, .085, .07, .085, .04)], '#15161e', g); } }), W = F.body, H = F.head;
+  H.scale.setScalar(1.18); K.sk([E(0, .1, 0, .215, .215, .21, .02), E(0, .1, .16, .15, .125, .12, .02, { n: 1 })], wh, H); var vz = K.add(K.pip(.19, 16, 11), K.gold, 0, .1, .035, H); vz.scale.set(.86, .72, .84); K.ring(.15, .035, K.enam('#15161e'), 0, -.07, .0, H); [1, -1].forEach(function (s) { K.add(new T.CylinderGeometry(.055, .055, .05, 10), K.gold, s * .215, .1, 0, H).rotation.z = Math.PI / 2; });
+  K.add(K.block(.3, .4, .17, .03), K.enam('#15161e'), 0, .24, -.21, W); K.add(K.block(.19, .13, .05, .012), K.enam('#15161e'), 0, .24, .15, W); K.many(K.pip(.02, 8, 6), K.gold, 3, function (i, o) { o.position.set((i - 1) * .055, .25, .18); }, W); [0, 1].forEach(function (i) { K.ring(.085, .018, K.enam('#15161e'), 0, -.19, 0, F.arm[i].lo); K.ring(.09, .018, K.enam('#15161e'), 0, -.2, 0, F.leg[i].lo); });
+  /* hold on: one hand pulls and the other pushes */
+  K.hold(3.2); A.add(function (t) { var s = K.hit(t), z = s < 3.1 ? s : 0, u = z ? K.out(z, .3, 2.2, .5) : 0, w = Math.sin(t * 1.1) * .035 - (z ? .62 * (.5 - .5 * Math.cos(z / 3.1 * 3 * 6.28319)) : 0); X.rotation.z = w; X.rotation.y = 0; var k = Math.sin(t * 1.1 - 1) * .04 + (z ? Math.sin(z * 6.2 - 1.1) * .22 * u : 0); [1, -1].forEach(function (q, i) { var sp = .13 + (i ? .05 : .1) + .03 * Math.sin(t * .9); F.foot[i].position.set(q * sp + k, 0, 0); F.foot[i].rotation.set(.9, 0, -k * .8); }); W.updateMatrix(); U.updateMatrix(); X.updateMatrix(); var m = X.matrix.clone().multiply(U.matrix).multiply(W.matrix).invert(); F.hands(V(px, 1.26, .03).applyMatrix4(m), V(px, .54, .03).applyMatrix4(m), V(.4, 0, 1), V(-.4, 0, 1)); F.legs(.3); H.rotation.set(-.05, Math.sin(t * .6) * .15 * (1 - u), .1); }); };
+/* CALF RAISES: a ballerina, with a bar */
+LG_SCENE.drball = function (A, b) { var K = dpKit(A, b, '#34363f'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#f0b088', pk = '#f04a9a', hi = A.hi, dk = '#14141c';
+  var X = K.mv(K.group(0, 0, 0)); var F = K.hum({ to: X, hy: .82, w: .88, am: .82, lg: .82, skin: sk, top: dk, sl: 0, leg: sk, ua: .23, fa: .23, th: .34, sh: .32, feet: function (g) { K.sk([C(0, .1, -.01, .05, 0, .02, .015, .03, .02)], dk, g); } }), W = F.body, H = F.head;
+  /* the tutu: a plate of net, in three */
+  [[.5, .03, pk, 0], [.43, .075, '#ffffff', .2], [.34, .115, pk, .4]].forEach(function (q) { var n = hi ? 44 : 22, m = 4, pos = [], ix = [], i, j; for (j = 0; j <= m; j++) for (i = 0; i <= n; i++) { var a = i / n * 6.28319, v = j / m, r = .11 + (q[0] - .11) * v; pos.push(Math.sin(a) * r, q[1] - .05 * v * v + (i % 2 ? .028 : -.028) * v, Math.cos(a) * r); if (i && j) { var k = j * (n + 1) + i; ix.push(k - n - 2, k - 1, k, k - n - 2, k, k - n - 1); } } var e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); e.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); e.setIndex(ix); e.computeVertexNormals(); e.userData.min = 170; K.add(e, K.enam(q[2], { side: T.DoubleSide }), 0, 0, 0, W); });
+  H.scale.setScalar(1.06); K.face(H, sk, { e: .036 }); K.line(H, [[-.05, .04, .14], [0, .012, .155], [.05, .04, .14]], .013, '#0a0a10'); K.sk([E(0, .19, -.03, .175, .12, .165, .04), E(0, .1, -.09, .15, .14, .09, .05), E(0, .36, -.03, .075, .065, .075, .02), E(0, .08, .17, .13, .11, .1, .03, { n: 1 })], dk, H); K.ring(.06, .016, K.gold, 0, .305, -.03, H);
+  var R = K.mv(K.group(0, 0, 0, W)); K.brb(R, .4, .6, [[.17, .06, pk], [.13, .05, dk]]);
+  K.hold(3.4); A.add(function (t) { var s = K.hit(t), z = s < 3.3 ? s : 0, up = z ? (z < 1.35 ? 1 - Math.pow(Math.sin(z / 1.35 * 2 * 3.14159), 2) : 1) : 1, sp = z > 1.35 ? K.e3((z - 1.35) / 1.8) * 12.56637 : 0; X.rotation.y = -.12 + sp; F.foot[0].position.set(.0, 0, 0); F.foot[0].rotation.set(-(1 - up) * .9 + .0, 0, 0); var hy = .82 - (1 - up) * .075 + .003 * Math.sin(t * 2); W.position.set(-.03, hy, 0); W.rotation.z = .02 * Math.sin(t * 1.1); W.updateMatrix(); F.leg[0].set(V(.045, -.02, 0).applyMatrix4(W.matrix), V(0, .1 - (1 - up) * .05, -.01 - (1 - up) * .05), V(0, 0, 1));
+    F.foot[1].position.set(-.065, hy - .46, .07); F.foot[1].rotation.set(.35, 0, 1.0); F.leg[1].set(V(-.075, -.02, 0).applyMatrix4(W.matrix), V(-.145, hy - .4, .05), V(-1, .1, .55)); R.position.set(0, .88 + .01 * Math.sin(t * 1.3), .0); F.hands(V(.27, .87, 0), V(-.27, .87, 0), V(1, .1, .1), V(-1, .1, .1)); H.rotation.set(-.05, Math.sin(t * .7) * .12, .05); }); };
+/* RAISES: Frankenstein's monster, whose arms do nothing else */
+LG_SCENE.drfrank = function (A, b) { var K = dpKit(A, b, '#e6ecf4'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#12b048', jk = '#16161e', hi = A.hi;
+  var Y = K.group(-.1, 0, -.16); Y.rotation.y = .62; var F = K.hum({ to: Y, hy: .66, w: 1.36, am: 1.2, lg: 1.15, skin: sk, top: jk, leg: '#eef0fa', hand: sk, sl: .74, hs: 1.3, ua: .25, fa: .25, th: .28, sh: .27, foot: .17, toe: .2, hz: .5, feet: function (g) { K.add(K.block(.2, .1, .32, .03), K.enam('#16161e'), 0, .05, .04, g); K.add(K.block(.18, .1, .2, .03), K.enam('#16161e'), 0, .13, -.01, g); }, paint: [[function (x, y, z) { return Math.abs(x) - .07 - (y - .1) * .1 + (z > .02 ? 0 : 1); }, 0, '#eef0fa', .012]] }), W = F.body, H = F.head;
+  K.sk([E(.25, .385, 0, .115, .06, .105, .03, M)], jk, W); K.ring(.2, .026, K.gold, 0, .01, .0, W).scale.y = .86;
+  /* a square head, hair like a lid, bolts, stitches */
+  H.scale.setScalar(1.2); K.add(K.block(.29, .3, .25, .05), K.enam(sk), 0, .14, .0, H); K.add(K.block(.31, .055, .09, .02), K.enam(sk), 0, .215, .105, H); K.sk([E(0, .1, .14, .032, .045, .035, .02)], sk, H); K.add(K.block(.32, .09, .28, .03), K.enam('#15151c'), 0, .305, -.005, H); K.many(new T.ConeGeometry(.035, .08, 4), K.enam('#15151c'), 5, function (i, o) { o.position.set((i - 2) * .062, .25 - (i % 2) * .015, .135); o.rotation.x = Math.PI; }, H); K.add(K.block(.32, .2, .07, .02), K.enam('#15151c'), 0, .2, -.115, H);
+  [1, -1].forEach(function (s) { K.eye(H, s * .068, .155, .128, .034, { c: '#ffe14a', p: .55, d: [s * .1, -.05, 1] }); K.rod([s * .1, .0, 0], [s * .215, .0, 0], .025, K.gold, H, 10); K.add(K.hex(.045, .035, .006), K.gold, s * .215, .0, 0, H); }); K.add(K.block(.14, .022, .03, .005), K.enam('#15151c'), 0, .035, .122, H); [-.04, .0, .04].forEach(function (x) { K.add(K.block(.01, .045, .02, .003), K.enam('#15151c'), x, .035, .13, H); });
+  var D = [1, -1].map(function (s) { var g = K.mv(K.group(0, 0, 0, W)); K.bell(g, .38, .12, '#12b048'); return g; });
+  K.hold(3.1); A.add(function (t) { var s = K.hit(t), z = s < 3 ? s : 0, c = z ? .5 - .5 * Math.cos(z / 3 * 2 * 6.28319) : 0; [1, -1].forEach(function (s, i) { var a = 1.52 - c * 1.2 + (z ? 0 : .05 * Math.sin(t * 1.3 + i * 2)), L = .485, x = s * .2, y = F.sh[1] - Math.cos(a) * L, zz = Math.sin(a) * L; D[i].position.set(x, y - .01, zz); F.arm[i].set(V(s * F.sh[0], F.sh[1], 0), V(x, y, zz), V(s, -.5, -.2)); }); W.position.set(.012 * Math.sin(t * 1.1), .66, 0); W.rotation.set(-.03, 0, .025 * Math.sin(t * 1.1)); F.legs(.3); H.rotation.set(.0, z ? 0 : .12 * Math.sin(t * .7), .05 * Math.sin(t * 1.1) + (z ? .03 * Math.sin(z * 30) * K.out(z, .1, .5, .3) : 0)); }); };
+/* TEN BY TEN, ALL THE SAME: a robot */
+LG_SCENE.drrobot = function (A, b) { var K = dpKit(A, b, '#7b8594'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, c1 = K.enam('#ffc400'), c2 = K.enam('#15161e'), hi = A.hi;
+  var Y = K.group(0, 0, 0); Y.rotation.y = .2; var W = K.mv(K.group(0, .62, 0, Y)), H = K.mv(K.group(0, .56, 0, W));
+  /* feet, legs in rings */
+  [1, -1].forEach(function (s) { K.add(K.block(.24, .1, .36, .03), c1, s * .17, .05, .04, Y); K.add(K.block(.25, .03, .37, .01), K.gold, s * .17, .03, .04, Y); K.many(new T.CylinderGeometry(.075, .075, .05, hi ? 14 : 8), K.silver, 6, function (i, o) { o.position.set(s * .15, .15 + i * .075, 0); o.scale.set(i % 2 ? .82 : 1, 1, i % 2 ? .82 : 1); }, Y); });
+  K.add(K.block(.44, .14, .28, .03), c2, 0, .0, 0, W); K.add(K.block(.56, .42, .34, .05), c1, 0, .28, 0, W); K.add(K.block(.42, .22, .03, .012), K.gold, 0, .29, .17, W); K.add(K.block(.38, .18, .03, .01), c2, 0, .29, .18, W); K.word('5\u00d710', .1, .03, K.gold, 0, .29, .195, W); K.many(K.pip(.02, 8, 6), K.gold, 8, function (i, o) { o.position.set((i & 1 ? 1 : -1) * .235, i & 2 ? .44 : .12, (i & 4 ? 1 : -1) * .168); }, W);
+  /* a key in its back */
+  var ky = K.mv(K.group(0, .28, -.17, W)); K.rod([0, 0, 0], [0, 0, -.14], .028, K.gold, ky, 10); [1, -1].forEach(function (s) { K.add(new T.TorusGeometry(.065, .024, hi ? 6 : 4, hi ? 16 : 9), K.gold, s * .075, 0, -.16, ky); });
+  K.many(new T.CylinderGeometry(.07, .07, .03, 12), K.silver, 2, function (i, o) { o.position.y = -.05 + i * .045; }, H); K.add(K.block(.4, .3, .3, .05), c1, 0, .16, 0, H); K.add(K.block(.34, .15, .03, .02), c2, 0, .18, .145, H); [1, -1].forEach(function (s) { K.add(new T.CylinderGeometry(.06, .06, .05, 12), K.gold, s * .215, .16, 0, H).rotation.z = Math.PI / 2; var e = K.add(new T.CylinderGeometry(.05, .05, .025, 14), K.lit('#ffffff'), s * .082, .18, .165, H); e.rotation.x = Math.PI / 2; K.add(new T.CylinderGeometry(.02, .02, .03, 10), c2, s * .082, .18, .172, H).rotation.x = Math.PI / 2; }); K.many(K.block(.03, .045, .02, .005), K.silver, 5, function (i, o) { o.position.set((i - 2) * .04, .055, .148); }, H);
+  K.rod([0, .3, 0], [0, .42, 0], .014, K.silver, H, 8); var lm = K.lit('#ffb000'); K.add(K.pip(.045, 12, 8), lm, 0, .45, 0, H);
+  /* arms in silver, hands that only close */
+  [1, -1].forEach(function (s) { K.add(K.pip(.095, 14, 9), K.gold, s * .32, .4, 0, W); }); var arm = [1, -1].map(function (s) { var up = K.mv(K.group(0, 0, 0, W)), lo = K.mv(K.group(0, 0, 0, W)); K.rod([0, 0, 0], [0, -.22, 0], .038, K.silver, up, 12); K.add(K.block(.11, .15, .11, .02), c1, 0, -.12, 0, up); K.add(K.pip(.055, 12, 8), K.gold, 0, 0, 0, lo); K.rod([0, 0, 0], [0, -.24, 0], .036, K.silver, lo, 12); K.add(K.block(.12, .12, .12, .02), c1, 0, -.12, 0, lo); K.add(new T.TorusGeometry(.045, .026, hi ? 6 : 4, hi ? 14 : 8), K.gold, 0, -.24, 0, lo).rotation.y = Math.PI / 2; return { up: up, lo: lo }; });
+  var R = K.mv(K.group(0, 0, 0, W)); K.brb(R, .42, .64, [[.2, .07, '#15161e'], [.2, .07, '#15161e']]);
+  K.hold(3.2); A.add(function (t) { var s = K.hit(t), z = s < 3.1 ? s : 0, n = z ? z / 3.1 * 5 : 0, f = n % 1, u = z ? (f < .25 ? K.e3(f / .25) : f < .5 ? 1 : f < .75 ? 1 - K.e3((f - .5) / .25) : 0) : 0, a = .75 + 1.5 * u + (z ? 0 : .04 * Math.sin(t * 1.4)), y = .17 - Math.cos(a) * .24, zz = .02 + Math.sin(a) * .24; R.position.set(0, y, zz); R.rotation.x = -a; arm.forEach(function (q, i) { var s = i ? -1 : 1; K.two(q.up, q.lo, V(s * .34, .4, 0), V(s * .34, y, zz), .23, .24, V(0, -.4, -1)); }); H.rotation.y = z ? [0, .35, 0, -.35, 0][Math.floor(n) % 5] : .16 * Math.sin(t * .6); H.position.y = .56 + .012 * (z ? Math.abs(Math.sin(n * 6.28)) : 0); lm.color.copy(K.col('#ffb000')).multiplyScalar(z ? .5 + 1.4 * u : .7 + .25 * Math.sin(t * 2)); ky.rotation.z = -t * .8; W.position.y = .62 - (z ? .012 * u : 0); }); };
+/* THE TRIPLE CROWN: squat, bench and deadlift, and a crown for each */
+LG_SCENE.drking = function (A, b) { var K = dpKit(A, b), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#f0a870', rb = '#2a1cf0', br = '#f4f6ff', hi = A.hi;
+  var F = K.hum({ hy: .6, w: 1.24, bl: 1.25, am: 1.15, skin: sk, top: rb, hand: sk, hs: 1.15, sl: .86, ua: .23, fa: .23, nofeet: 1, th: .01, sh: .01, lg: .1, robe: 1, paint: [[function (x, y, z) { return Math.abs(x) - .05 + (z > .02 ? 0 : 1); }, 0, '#f4f6ff', .012]] }), W = F.body, H = F.head; F.leg.forEach(function (l) { l.up.visible = l.lo.visible = false; });
+  /* the robe, its hem, and the cape behind */
+  K.add(K.turn(K.smooth([[0, .04], [.34, .04], [.33, .15], [.25, .36], [.2, .56], [0, .64]], 30), hi ? 20 : 11), K.enam(rb), 0, 0, 0).scale.z = .84; var hm = K.add(K.turn([[0, 0], [.37, 0], [.385, .03], [.385, .09], [.36, .11], [0, .11]], hi ? 20 : 11), K.enam('#f4f6ff'), 0, 0, 0); hm.scale.z = .84; K.add(K.block(.13, .5, .05, .015), K.enam('#f4f6ff'), 0, .33, .235).rotation.x = -.19; K.ring(.2, .034, K.gold, 0, .0, .015, W).scale.y = .88;
+  K.sk([E(0, .41, .0, .27, .075, .18, .04)], '#f4f6ff', W);
+  H.scale.setScalar(1.14); K.face(H, sk, { e: .034 }); K.sk([E(0, .0, .09, .14, .09, .08, .04), E(0, -.12, .1, .095, .12, .055, .05), C(0, .055, .165, .03, .1, .03, .135, .016, .03, M), E(.14, .07, .02, .04, .12, .07, .04, M), E(0, .1, -.1, .16, .16, .08, .05), E(0, .035, .175, .04, .013, .03, .01, { n: 1 })], br, H); [1, -1].forEach(function (s) { K.line(H, [[s * .025, .195, .155], [s * .065, .215, .15], [s * .115, .2, .12]], .014, br); });
+  /* three of them, each on the last */
+  var cr = [[.178, .0], [.152, .125], [.126, .24]].map(function (q, k) { var g = K.mv(K.group(0, .225 + q[1], -.01, H)), r = q[0], n = 7; K.add(K.turn([[r * .9, 0], [r, 0], [r * 1.06, .07], [r * .98, .07], [r * .9, 0]], hi ? 24 : 12), K.gold, 0, 0, 0, g); K.many(new T.ConeGeometry(r * .36, .1, 4), K.gold, n, function (i, o) { var a = i / n * 6.28319; o.position.set(Math.sin(a) * r * 1.03, .105, Math.cos(a) * r * 1.03); o.rotation.y = a + .785; o.scale.z = .5; }, g); K.many(K.pip(.02, 8, 6), K.enam(rb), n, function (i, o) { var a = (i + .0) / n * 6.28319; o.position.set(Math.sin(a) * r * 1.07, .05, Math.cos(a) * r * 1.07); }, g); K.add(new T.CylinderGeometry(r * .86, r * .86, .06, 14), K.enam(rb), 0, .03, 0, g); return { g: g, y: .225 + q[1] }; });
+  var R = K.mv(K.group(0, 0, 0, W)); K.brb(R, .4, .66, [[.2, .065, rb], [.165, .055, '#f4f6ff'], [.12, .05, K.gold]]);
+  K.hold(3.3); A.add(function (t) { var s = K.hit(t), z = s < 3.2 ? s : 0, n = z / 3.2 * 3, u = z ? .5 - .5 * Math.cos(n * 6.28319) : .03 + .03 * Math.sin(t * 1.4), a = -.1 + 2.2 * u, y = .2 - Math.cos(a) * .22, zz = .17 + Math.sin(Math.max(0, a)) * .16; W.position.y = .6 + .005 * Math.sin(t * 1.5); R.position.set(0, y, zz); F.hands(V(.3, y, zz), V(-.3, y, zz), V(.6, -.6, -1), V(-.6, -.6, -1)); H.rotation.set(-.03, z ? 0 : Math.sin(t * .6) * .14, .0); cr.forEach(function (c, k) { var f = n - k - .25, h = z && f > 0 && f < .7 ? Math.sin(f / .7 * 3.14159) : 0, over = 0; cr.slice(0, k).forEach(function (q, j) { var e = n - j - .25; if (z && e > 0 && e < .7) over += Math.sin(e / .7 * 3.14159) * .05; }); c.g.position.y = c.y + h * .05 + over; c.g.rotation.y = f > 0 && z ? K.e3(f / .9) * 6.28319 : 0; c.g.rotation.z = (z ? 0 : .025 * Math.sin(t * 1.1 + k)) ; }); }); };
+/* SUPERSETS: two things at once, on one wheel */
+LG_SCENE.drjest = function (A, b) { var K = dpKit(A, b), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#f0b088', dk = '#14141c', hi = A.hi, wy = .3;
+  var Y = K.group(0, 0, 0), X = K.mv(K.group(0, 0, 0, Y)), WH = K.mv(K.group(0, wy, 0, X)); Y.rotation.y = .62; K.disc(.3, .1, K.enam(dk), 0, WH); K.lx([[0, -.07], [.06, -.07], [.06, .07], [0, .07]], K.gold, 0, WH, 12); [1, -1].forEach(function (s) { K.rod([s * .06, 0, 0], [s * .12, 0, 0], .018, K.gold, WH, 8); K.add(K.block(.03, .17, .035, .01), K.gold, s * .12, s * .075, 0, WH); });
+  [1, -1].forEach(function (s) { K.rod([s * .085, wy, 0], [s * .05, .66, 0], .02, K.gold, X, 10); }); K.rod([0, .64, 0], [0, .8, 0], .03, K.gold, X, 10); K.sk([E(0, .82, .0, .11, .045, .13, .03)], dk, X);
+  var F = K.hum({ to: X, hy: .9, w: .98, am: .9, lg: .86, skin: sk, top: '#c81ec8', leg: '#1f9ad8', hand: '#ffffff', hs: 1.15, ua: .22, fa: .22, th: .32, sh: .3, feet: function (g) { K.sk([E(0, .05, .03, .055, .05, .09, .03), C(0, .05, .08, .04, 0, .1, .17, .012, .03)], dk, g); K.ball(.02, K.gold, 0, .115, .18, g); } }), W = F.body, H = F.head;
+  /* a ruff, and a collar of points */
+  K.many(new T.ConeGeometry(.055, .15, 4), K.enam('#ffc21a'), 9, function (i, o) { var a = i / 9 * 6.28319; o.position.set(Math.sin(a) * .16, .38, Math.cos(a) * .13); o.rotation.set(Math.cos(a) * -.5 + 3.14159, 0, Math.sin(a) * .5); }, W); K.ring(.1, .04, K.enam('#ffffff'), 0, .445, 0, W);
+  H.scale.setScalar(1.1); K.face(H, sk, { e: .042, ep: .7 }); K.line(H, [[-.07, .05, .135], [0, .005, .16], [.07, .05, .135]], .014, dk); K.dot(.034, '#e0182c', 0, .1, .2, H);
+  /* the hat with three ends and a bell on each */
+  K.sk([E(0, .2, -.02, .175, .11, .17, .05), E(0, .1, -.08, .165, .14, .1, .05), E(0, .1, .17, .13, .11, .09, .02, { n: 1 })], dk, H); var hr = [[1, 0], [-1, 0], [0, -1]].map(function (q, i) { var g = K.group(q[0] * .07, .25, q[1] * .05, H); K.pt(K.body(q[0] ? [[0, -.03, 0], [q[0] * .1, .1, 0], [q[0] * .23, .1, .02], [q[0] * .29, -.02, .04]] : [[0, -.03, 0], [0, .15, 0], [.03, .24, .03], [.1, .25, .09]], function (u) { return .1 * (1 - u) + .018; }, K.hide, g, 24, 10), i ? '#1fb34a' : '#e0182c', .7); K.ball(.042, K.gold, q[0] ? q[0] * .29 : .11, q[0] ? -.05 : .24, q[0] ? .045 : .11, g); return g; });
+  var D = [0, 1].map(function (i) { var g = K.mv(K.group(0, 0, 0, W)); K.bell(g, .36, .115, i ? '#1f4fd8' : '#e0182c'); return g; });
+  K.hold(3.4); A.add(function (t) { var s = K.hit(t), z = s < 3.3 ? s : 0, u = z ? K.out(z, .2, 2.6, .4) : 0, rk = z ? 0 : Math.sin(t * 1.3), th = rk * .22 + (z ? K.e3(z / 3.3) * 12.56637 : 0); WH.rotation.x = th; X.rotation.z = Math.sin(t * .9) * .018; X.position.z = rk * .0;
+    F.foot.forEach(function (f, i) { var q = i ? -1 : 1, a = th; f.position.set(q * .15, wy + q * .15 * Math.cos(a) + .0, q * .15 * Math.sin(a)); f.rotation.set(.1, q * .25, 0); }); W.position.set(0, .9 + .004 * Math.sin(t * 2), 0); W.rotation.z = -Math.sin(t * .9) * .04; F.legs(.55);
+    /* across they go, one over the other */
+    var hL = [.34, .2, .2], P = function (i) { var n = z ? (z - .25) / .68 : -1, k = Math.floor(n), f = n - k, side = i; if (n < 0 || n >= 4) { side = i; return [side ? -1 : 1, 0, 0]; } side = (i + k) % 2; var x0 = side ? -1 : 1, g = f < .18 ? 0 : (f - .18) / .82; return [x0 + (-2 * x0) * g, Math.sin(g * 3.14159) * (i ? .5 : .36), g * 6.28319]; };
+    D.forEach(function (g, i) { var p = P(i); g.position.set(p[0] * hL[0], hL[1] + .06 + p[1] + .012 * Math.sin(t * 1.7 + i), hL[2]); g.rotation.set(0, 0, p[2]); }); [1, -1].forEach(function (q, i) { var dip = z ? .05 * Math.sin(z * 9.2 + i * 3.14) * u : .012 * Math.sin(t * 1.7 + i); F.arm[i].set(V(q * F.sh[0], F.sh[1], 0), V(q * hL[0], hL[1] + dip, hL[2]), V(q * .6, -1, -.6)); }); H.rotation.set(-.06 - .12 * u, z ? .15 * Math.sin(z * 9.2) * u : .15 * Math.sin(t * .7), 0); }); };
+/* THE ONE IN THE STONE: a knight, and it is a bar */
+LG_SCENE.drknight = function (A, b) { var K = dpKit(A, b, '#e6ecf4'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, ar = '#3a9af0', rd = '#f4f6ff', hi = A.hi, bx = .36, bz = .12;
+  /* the stone */
+  var g = new T.IcosahedronGeometry(.31, 1), p = g.attributes.position, i; for (i = 0; i < p.count; i++) { var k = 1 + .1 * Math.sin(p.getX(i) * 23 + p.getZ(i) * 17 + p.getY(i) * 9); p.setXYZ(i, p.getX(i) * k * 1.05, Math.max(-.2, p.getY(i) * .74 * k), p.getZ(i) * k * .95); } K.add(g, K.enam('#1c2130'), bx, .2, bz); K.many(new T.IcosahedronGeometry(.08, 0), K.enam('#1c2130'), 4, function (i, o) { o.position.set(bx + [.34, .28, -.1, .2][i], .05, bz + [.12, -.26, .34, .3][i]); o.scale.setScalar([1, 1.2, .8, .7][i]); });
+  var Y = K.group(-.16, 0, -.1); Y.rotation.y = 1.05;
+  var F = K.hum({ to: Y, hy: .62, w: 1.22, bl: 1.08, am: 1.22, lg: 1.18, skin: ar, top: ar, hs: 1.2, ua: .28, fa: .28, th: .27, sh: .26, foot: .17, feet: function (g) { K.sk([E(0, .05, .05, .085, .055, .12, .03), C(0, .05, .12, .05, 0, .03, .24, .012, .03), E(0, .1, -.02, .075, .07, .075, .04)], ar, g); } }), W = F.body, H = F.head;
+  /* plate, and not painted on: a tabard, shoulder caps, knees, elbows */
+  K.add(K.block(.25, .44, .03, .01), K.enam(rd), 0, .17, .16, W).rotation.x = .03; K.add(K.block(.25, .44, .03, .01), K.enam(rd), 0, .17, -.15, W); K.add(K.block(.045, .24, .03, .008), K.gold, 0, .22, .178, W); K.add(K.block(.16, .045, .03, .008), K.gold, 0, .26, .178, W); K.ring(.185, .032, K.gold, 0, .03, .005, W).scale.y = .88; K.add(K.turn(K.smooth([[.2, -.16], [.19, -.08], [.16, .02]], 8), hi ? 16 : 9), K.enam(rd), 0, 0, 0, W).scale.z = .88;
+  [1, -1].forEach(function (s) { K.sk([E(s * .255, .41, 0, .115, .09, .115, .02), E(s * .28, .34, 0, .1, .05, .11, .02)], ar, W); K.ring(.085, .014, K.gold, s * .275, .32, 0, W); }); [0, 1].forEach(function (i) { K.add(K.pip(.072, 10, 8), K.gold, 0, 0, .01, F.arm[i].lo); K.add(K.pip(.08, 10, 8), K.gold, 0, 0, .025, F.leg[i].lo); });
+  /* the helm: a slit, a cross of gold, and a plume */
+  H.scale.setScalar(1.14); K.add(K.turn(K.smooth([[0, -.02], [.15, -.02], [.17, .08], [.172, .2], [.13, .3], [.05, .345], [0, .35]], 26), hi ? 20 : 11), K.enam(ar), 0, -.02, 0, H); K.add(K.block(.25, .038, .05, .008), K.enam('#0c0c12'), 0, .17, .15, H); K.add(K.block(.03, .3, .03, .008), K.gold, 0, .13, .172, H); K.ring(.176, .016, K.gold, 0, .215, 0, H); K.ring(.16, .018, K.gold, 0, -.02, 0, H); K.many(K.pip(.011, 6, 5), K.enam('#0c0c12'), 8, function (i, o) { o.position.set((i & 1 ? 1 : -1) * (.045 + (i >> 1 & 1) * .035), .08 - (i >> 2) * .04, .168 - (i >> 1 & 1) * .018); }, H);
+  var PL = K.mv(K.group(0, .32, -.02, H)); K.pt(K.body([[0, -.03, .02], [0, .12, .0], [0, .17, -.13], [0, .06, -.28], [0, -.1, -.33]], function (u) { return .03 + .065 * Math.sin(Math.min(1, u * 1.25) * 3.14159 * .85); }, K.hide, PL, 26, 9), rd, .7);
+  /* the bar, with its plates for a guard */
+  var S = K.mv(K.group(bx, 0, bz)); K.rod([0, .1, 0], [0, 1.12, 0], .027, K.silver, S, 14); var gp = K.group(0, .66, 0, S); [[.21, .065, '#3a9af0', 0], [.16, .05, K.gold, .06]].forEach(function (q) { var g = K.group(0, q[3], 0, gp); g.rotation.z = Math.PI / 2; K.disc(q[0], q[1], typeof q[2] === 'string' ? K.enam(q[2]) : q[2], 0, g, 3); }); K.add(new T.CylinderGeometry(.05, .05, .05, 14), K.gold, 0, .58, 0, S); K.ball(.055, K.gold, 0, 1.15, 0, S); K.many(new T.TorusGeometry(.03, .008, hi ? 5 : 3, hi ? 12 : 7), K.gold, 6, function (i, o) { o.position.y = .8 + i * .055; o.rotation.x = Math.PI / 2; }, S);
+  var gl = K.lit('#ffffff'); K.add(new T.CylinderGeometry(.06, .05, .02, 12), gl, bx, .45, bz);
+  K.hold(3.4); A.add(function (t) { var s = K.hit(t), z = s < 3.3 ? s : 0, tug = z && z < 1.1 ? Math.sin(z * 30) * .006 : 0, up = z ? K.out(z - .95, .35, 1.0, .6) * (z > .95 ? 1 : 0) : 0, lean = z ? K.out(z, .3, .6, .3) : .03 + .03 * Math.sin(t * 1.3); S.position.set(bx + tug, up * .24, bz); S.rotation.z = tug * 2; gl.color.copy(K.col('#ffffff')).multiplyScalar(z ? .5 + 1.2 * up : .5); W.position.set(0, .62 - lean * .05, -lean * .09); W.rotation.set(.2 - lean * .3, 0, 0); W.updateMatrix(); Y.updateMatrix(); var m = Y.matrix.clone().multiply(W.matrix).invert(); F.hands(V(bx, .82 + up * .24, bz).applyMatrix4(m), V(bx, .96 + up * .24, bz).applyMatrix4(m), V(1, -.8, -.1), V(-1, -.8, -.1)); F.legs(.6); H.rotation.set(-.1 * up + .05, z ? 0 : Math.sin(t * .6) * .12 - .1, 0); PL.rotation.x = .05 * Math.sin(t * 1.5) + .15 * up; }); };
+/* LUNGES: a ninja, and nobody hears one */
+LG_SCENE.drninja = function (A, b) { var K = dpKit(A, b, '#e6ecf4'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, dk = '#17171f', rd = '#f4f6ff', hi = A.hi;
+  var Y = K.group(0, 0, 0); Y.rotation.y = .85; var F = K.hum({ to: Y, hy: .46, w: 1.12, am: 1.05, lg: 1.12, skin: dk, top: dk, hs: 1.15, ua: .24, fa: .24, th: .3, sh: .29, foot: .1, toe: .1, shoe: dk }), W = F.body, H = F.head;
+  H.scale.setScalar(1.14); K.sk([E(0, .11, 0, .175, .185, .175, .04), E(0, .135, .17, .135, .05, .08, .015, { n: 1 })], dk, H); K.sk([E(0, .135, .03, .145, .065, .135, .02)], '#f0a868', H); [1, -1].forEach(function (s) { K.eye(H, s * .062, .14, .135, .036, { d: [s * .2, 0, 1] }); K.line(H, [[s * .015, .165, .172], [s * .06, .185, .165], [s * .115, .21, .12]], .015, '#15151c'); });
+  var hb = K.ring(.178, .026, K.enam(rd), 0, .225, 0, H); hb.rotation.x = 1.62; var tl = [0, 1].map(function (i) { var g = K.mv(K.group(0, .22, -.17, H)); K.pt(K.body([[0, 0, .02], [.02, .03, -.1], [-.02, -.02 - i * .07, -.25], [.03, .02 - i * .1, -.4 + i * .06]], function (u) { return .024 + .018 * Math.sin(u * 3.1); }, K.hide, g, 22, 8), rd, .7); g.rotation.y = i ? .3 : -.15; return g; });
+  K.ring(.17, .03, K.enam(rd), 0, .03, .0, W).scale.y = .88;
+  /* across his back, where the sword would be */
+  var S = K.group(0, .27, -.21, W); S.rotation.z = -.85; K.rod([-.62, 0, 0], [.62, 0, 0], .022, K.silver, S, 10); [1, -1].forEach(function (s) { K.disc(.14, .05, K.enam(rd), s * .5, S); K.disc(.1, .04, K.enam(rd), s * .55, S); K.ball(.032, K.gold, s * .63, 0, 0, S); });
+  /* and what he throws */
+  var D = [0, 1].map(function () { var g = K.mv(K.group(0, 0, 0, W)); K.add(K.star(4, .18, .065, .022), K.silver, 0, 0, 0, g); K.add(new T.TorusGeometry(.05, .014, 5, 14), K.gold, 0, 0, 0, g); return g; });
+  K.hold(3.2); A.add(function (t) { var s = K.hit(t), z = s < 3.1 ? s : 0, n = z ? z / 3.1 * 2 : 0, f = n % 1, k = z ? Math.floor(n) : 0, sw = z ? K.e3((f - .12) / .55) : 0, a = z ? (k ? 1 - sw : sw) : 0, up = z ? Math.sin(sw * 3.14159) : 0;
+    /* the front foot and the back one change places, and he goes down on each */
+    var ft = [.34 - .74 * a, -.4 + .74 * a]; F.foot.forEach(function (g, i) { var mv = (k ? i === 0 : i === 1), bk = i ? 1 - a : a; g.position.set((i ? -1 : 1) * .1, mv ? up * .12 : 0, ft[i]); g.rotation.set(bk * .75 * (1 - up), (i ? -1 : 1) * .1, 0); if (bk > .01) g.position.y += bk * .0; });
+    W.position.set(0, .45 + up * .13 + .008 * Math.sin(t * 1.5), -.03); W.rotation.set(.1, .25 - .5 * a, 0); F.legs(.15); var r = [V(.24, .42, .4), V(-.42, .24, -.14)], q = [V(.42, .24, -.14), V(-.24, .42, .4)], p0 = r[0].clone().lerp(q[0], a), p1 = r[1].clone().lerp(q[1], a); F.hands(p0, p1, V(1, -.8, -.2), V(-1, -.8, -.2)); D[0].position.copy(p0).add(V(.03, .05, .09)); D[1].position.copy(p1).add(V(-.03, .05, .09)); D.forEach(function (g, i) { g.rotation.set(0, -.95, t * .5 + (z ? z * 9 : 0) * (i ? -1 : 1)); }); H.rotation.set(-.1, -.2 + .4 * a + (z ? 0 : .1 * Math.sin(t * .6)), 0); tl.forEach(function (g, i) { g.rotation.x = .12 * Math.sin(t * 2 + i) + up * .3; }); }); };
+/* SQUATS BY THE TONNE: a sumo wrestler, and the floor feels it */
+LG_SCENE.drsumo = function (A, b) { var K = dpKit(A, b), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, sk = '#f0a060', rd = '#2f3fe0', dk = '#15151c', hi = A.hi;
+  var F = K.hum({ hy: .46, w: 1.5, bl: 1.15, am: 1.6, lg: 1.85, skin: sk, top: sk, sl: 0, leg: sk, hs: 1.25, ua: .22, fa: .22, th: .29, sh: .24, foot: .42, toe: .75, hz: .5, torso: [E(0, .1, .06, .31, .23, .26, .08), E(.13, .31, .13, .14, .085, .09, .04, M), E(.24, .05, -.02, .12, .14, .15, .06, M)], feet: function (g) { K.sk([E(0, .06, .05, .095, .06, .14, .03), E(0, .11, -.02, .085, .08, .085, .04)], sk, g); } }), W = F.body, H = F.head; F.hip = [.17, -.04, 0];
+  /* the belt, as thick as an arm */
+  K.pt(K.add(new T.TorusGeometry(.285, .06, 8, 26), K.hide, 0, -.045, .02, W), rd, .62).rotation.x = Math.PI / 2 + .1; K.pt(K.add(new T.CylinderGeometry(.27, .2, .2, 20), K.hide, 0, -.13, .0, W), rd, .62).scale.z = .8; K.add(K.star(5, .055, .024, .012), K.gold, 0, -.045, .345, W); K.dot(.016, '#8a3a14', 0, .1, .318, W);
+  H.scale.setScalar(1.15); K.face(H, sk, { add: [E(0, .03, .03, .155, .1, .13, .05), E(0, -.04, .03, .15, .06, .12, .05)], e: .03 }); [1, -1].forEach(function (s) { K.line(H, [[s * .025, .18, .165], [s * .07, .215, .15], [s * .12, .225, .11]], .015, dk); }); K.line(H, [[-.05, .018, .155], [0, .032, .165], [.05, .018, .155]], .011, '#7a1a10');
+  K.sk([E(0, .19, -.03, .17, .115, .16, .04), E(0, .1, -.09, .15, .13, .09, .05), E(0, .32, -.05, .05, .05, .06, .03), E(0, .37, .0, .05, .028, .09, .02), E(0, .08, .18, .135, .115, .1, .02, { n: 1 })], dk, H); K.ring(.05, .014, K.gold, 0, .315, -.05, H);
+  var R = K.mv(K.group(0, .48, -.16, W)); K.brb(R, .56, .82, [[.27, .075, '#d3122e'], [.27, .075, '#d3122e'], [.17, .05, K.gold]]);
+  K.hold(3.3); A.add(function (t) { var s = K.hit(t), z = s < 3.2 ? s : 0, n = z / 1.55, k = Math.floor(n), f = n - k, on = z && k < 2, sd = k % 2 ? -1 : 1, up = on ? (f < .42 ? K.e3(f / .42) : f < .55 ? 1 : f < .66 ? 1 - Math.pow((f - .55) / .11, 2) : 0) : 0, im = on && f > .66 ? Math.exp(-(f - .66) * 9) * Math.cos((f - .66) * 42) : 0;
+    F.foot.forEach(function (g, i) { var me = i ? -1 : 1, v = on && me === sd ? up : 0; g.position.set(me * (.42 + .16 * v), v * .34, .05 + v * .05); g.rotation.set(v * .2, me * .75, me * v * .5); }); W.position.set(-sd * up * .16, .46 + up * .07 - im * .05 + .008 * Math.sin(t * 1.4), 0); W.rotation.set(.1, 0, -sd * up * .2 + im * .02); W.scale.set(1 + im * .03, 1 - im * .05, 1 + im * .03); F.legs(1.5); F.hands(V(.47, .49, -.13), V(-.47, .49, -.13), V(.2, -1, -.1), V(-.2, -1, -.1)); R.rotation.z = im * .05; H.rotation.set(-.1 + im * .1, z ? 0 : Math.sin(t * .6) * .14, sd * up * .12); }); };
+/* PUSH-UPS: a sergeant, who said twenty and meant two hundred */
+LG_SCENE.drsarge = function (A, b) { var K = dpKit(A, b, '#e6ecf4'), T = K.T, V = K.V, E = K.E, C = K.C, M = { m: 1 }, gr = '#5fae14', sk = '#f0a868', dk = '#15151c', hi = A.hi;
+  var Y = K.group(0, 0, 0); Y.rotation.y = 1.0; var U = K.mv(K.group(0, .09, -.78, Y));
+  /* one body, lying along z, turning about its toes */
+  var F = K.hum({ to: U, hy: .62, w: 1.3, am: 1.22, lg: 1.15, skin: sk, top: '#5fae14', leg: gr, hand: sk, sl: .42, ua: .24, fa: .24, th: .27, sh: .27, foot: .1, toe: 0, shoe: dk, hz: .5 }), W = F.body, H = F.head; F.foot.forEach(function (g) { g.rotation.x = .95; g.position.set(g.position.x, .03, -.0); });
+  K.ring(.185, .032, K.enam(dk), 0, .01, .0, W).scale.y = .86; K.add(K.block(.09, .07, .03, .01), K.gold, 0, .01, .17, W);
+  H.scale.setScalar(1.15); K.face(H, sk, { add: [E(0, -.0, .09, .09, .07, .07, .04)], e: .038 }); [1, -1].forEach(function (s) { K.line(H, [[s * .02, .17, .17], [s * .07, .2, .16], [s * .12, .205, .115]], .016, dk); }); K.sk([E(0, .0, .142, .045, .02, .02, .01)], '#5a0a14', H);
+  /* his helmet, its rim and the strap under his chin */
+  var cm = function (x, y, z) { return Math.sin(x * 19 + 1) * Math.sin(y * 17 + 2) * Math.sin(z * 19 + .6) * -1 + .12; }; K.sk([E(0, .215, -.02, .19, .145, .195, .03), E(0, .2, -.01, .222, .032, .232, .03, { r: [-.22, 0, 0] }), E(0, .12, -.1, .17, .1, .1, .05), E(0, .08, .15, .15, .1, .14, .02, { n: 1 })], '#5fae14', H, { paint: [[cm, 0, '#1f8a1a', .1]] }); [1, -1].forEach(function (s) { K.tube([[s * .165, .15, .03], [s * .15, .0, .07], [s * .07, -.075, .11], [0, -.085, .115]], .013, K.enam(dk), H, 12); }); K.add(K.star(5, .06, .026, .014), K.gold, 0, .265, .175, H).rotation.x = -.45;
+  var P = K.group(0, .2, -.205, W); P.rotation.x = Math.PI / 2; K.flatp(P, .25, .09, '#15151c', 0, 0, 0); K.flatp(P, .18, .07, '#5fae14', 0, -.08, 0);
+  K.hold(3.2); A.add(function (t) { var s = K.hit(t), z = s < 3.1 ? s : 0, u = z ? .5 - .5 * Math.cos(z / 3.1 * 3 * 6.28319) : .03 + .03 * Math.sin(t * 1.3), a = 1.13 + .3 * u; U.rotation.x = a; W.position.set(0, .62, 0); U.updateMatrix(); W.updateMatrix(); var m = U.matrix.clone().multiply(W.matrix).invert(); F.hands(V(.27, .06, .22).applyMatrix4(m), V(-.27, .06, .22).applyMatrix4(m), V(.8, -.7, -.3), V(-.8, -.7, -.3)); F.legs(.1); H.rotation.set(-1.12 - .15 * u, z ? 0 : Math.sin(t * .6) * .12, 0); }); };
 Object.keys(LG_SCENE).forEach(function (k) { BD_SCENE[k] = function (A, b) { LG_SCENE[k](A, b); bdWeld(A.g); if (b.lock) bpGrey(A.g); }; });
 /* ═══ THE CRYSTAL MEDALS, on request ("I love these but how can we translate that over to all medals besides the new ones", "I want them all on the app"): every medal that was a flat coin, hexagon, shield, octagon or cross, and the monthly ones. ONE FAMILY: black lacquer with its number lit on the front, a thing in dark crystal on it, and the light inside it rising from its foot as the app's own light does. THE THING SAYS HOW IT IS WON (`CR_OF`): a flame for a streak, a heart for cardio, a crown for a week in front. THE TIER IS THE COLOUR AND HOW MUCH THERE IS OF IT: plain steel, then stones round the stand, a second ring, sparks, and gold on a wider stand. A medal here is a row in `CR_OF`, and its figure in `CR_N` where it had only an icon. ═══
    CR_P: each outline twice, the glass and the light in it, worked out ahead (tools/crystal/outlines.py) because an outline cannot be drawn in from its edge on the phone without tearing at the tips. Four hundred to a unit. */
@@ -24329,7 +24641,7 @@ var CR_P = { flame: '-252 523 -279 484 -301 445 -311 423 -326 382 -332 358 -339 
   page: '360 578 359 593 355 606 348 618 335 633 324 640 312 645 290 648 -290 648 -305 647 -318 643 -335 633 -345 623 -352 612 -357 600 -360 578 -360 70 -359 55 -355 42 -348 30 -335 15 -324 8 -312 3 -290 0 299 0 312 3 324 8 335 15 345 25 352 36 357 48 360 70|-160 214 -158 207 -154 202 -146 200 146 200 153 202 158 206 160 214 160 434 158 441 154 446 146 448 -146 448 -156 444 -160 434',
   hex: '128 206 120 211 112 214 105 215 -105 215 -112 214 -120 211 -128 206 -134 198 -238 17 -242 8 -243 -2 -241 -10 -238 -17 -134 -198 -130 -204 -123 -210 -115 -213 -105 -215 105 -215 112 -214 120 -211 132 -201 238 -17 242 -8 243 2 241 10 134 198|-91 -144 -87 -149 -79 -151 79 -151 87 -149 91 -144 170 -7 172 1 170 7 91 144 87 149 79 151 -79 151 -87 149 -91 144 -170 7 -172 -1 -170 -7' };
 var CR_SLAB = { page: 1, st1: 1, st2: 1, st3: 1, col: 1, col2: 1, hex: 1, rod: 1, slash: 1 }; /* kit and calendars: these are flat things */
-var CR_ID = {}, CR_C = { c: '#aab3c2', u: '#1fdc7c', r: '#3b9dff', e: '#8f6bff', l: '#ffb52e', m: '#ff3d80', h: '#d93cf2', x: '#ff5a2a' };
+var CR_ID = {}, CR_C = { c: '#aab3c2', u: '#1fdc7c', r: '#3b9dff', e: '#8f6bff', l: '#ffb52e', m: '#ff3d80', h: '#d93cf2', x: '#ff5a2a', d: '#16e0cf' };
 function crShp(n) { var q = CR_P[n]; if (typeof q === 'string') q = CR_P[n] = q.split('|').map(function (s) { var a = s.split(' '), o = []; for (var i = 0; i < a.length; i += 2) o.push([a[i] / 400, a[i + 1] / 400]); /* where an outline closed on itself its last step was a short one, and the light along the glass had a nick in it there */ var z = o.length - 1, l = function (a, b) { return Math.hypot(o[a][0] - o[b][0], o[a][1] - o[b][1]); }, w = function (a, b, c) { var d = Math.atan2(o[c][1] - o[b][1], o[c][0] - o[b][0]) - Math.atan2(o[b][1] - o[a][1], o[b][0] - o[a][0]); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }; if (l(z, 0) < .6 * l(0, 1) && w(z - 1, z, 0) < .2 && w(z, 0, 1) < .2) o.pop(); return o; }); return q; }
 function crRound(n, sx, sy, e) { var o = []; for (var i = 0; i < n; i++) { var a = i / n * 6.28319, c = Math.cos(a), s = Math.sin(a), p = 2 / (e || 2); o.push([sx * Math.sign(c) * Math.pow(Math.abs(c), p), sy * Math.sign(s) * Math.pow(Math.abs(s), p)]); } return o; }
 /* A FACE CUT INTO TRIANGLES, the shortest cut first and every point of the edge used. three's own leaves out points that lie on a line, and where the glass swells there was a crack from each of them right across the medal. */
@@ -24660,6 +24972,7 @@ var BD_FIGN = { st12: 12, st26: 26, st52: 52, wo365: 365, wo500: 500 };
 var BD_XSAY = { tree: 'Trained in December', stocking: 'A PR in December', gingerbread: '3 days in a week', candycane: 'Hit your weekly goal', bauble: '5 days in December', wreath: 'Christmas Eve workout', hat: 'Christmas Day workout', gift: '10 days in December', bell: '3 days in a row', star: '100 sets in December', snowflake: 'PRs on 3 days' };
 function bdSay(b) {
   if (b.id === 'koi' || b.t === 5) return ['', '']; /* a one of one is its name and nothing else, and its shelf says the rest */
+  if (b.r === 'd') { var dq = DARES.filter(function (d) { return d[0] === b.id; })[0]; return [dq[2], dq[3]]; }
   if (b.sk) return ['', BD_XSAY[b.sk] || '']; if (b.k === 'month') return ['', b.wk ? b.wk[0] + ' of ' + b.wk[1] + ' weeks on goal' : ''];
   var q = null; BD_SAY.some(function (s) { if (!s[0].test(b.id)) return false; q = s; return true; }); if (!q) return ['', ''];
   var line = typeof q[2] === 'function' ? q[2](b) : q[2], cr = !!CR_ID[b.id], w = crWords(b).replace(/h$/, '');
@@ -24711,6 +25024,7 @@ function crLive(r, n) {
 BADGES.forEach(function (b) { if (BD_SCENE[b.id]) return; CR_OF.some(function (q) { if (!q[1].test(b.id)) return false; BD_SCENE[b.id] = crBuild(q[0]); CR_ID[b.id] = q[0]; return true; }); });
 /* ═══ THE FIVE LOOKS (docs/MEDALS-GOLD-STANDARD.md) ═══ on request ("Just build all of them ... randomized in one of these looks out of the 5"), 1 January 2027, and the gold standard since. Every medal that is a thing and not a crystal is cut into flat faces as a gem is, from its own parts, and drawn in one of five: 1 crystal in gold, 2 every colour, 3 black armour, 4 a galaxy inside, 5 broken free. Which one was drawn from a hat once and is written down here, so it is the same on every phone and never moves. Armour hides a face and a busy scene, so it was only drawn for what is solid and plain. THE ONE OF ONES ARE NEVER TOUCHED, on request: The Eye, Owner and the koi, and the Eye inside Giant Slayer is left as it is too. */
 var MX = { v5m: 3, v10m: 4, rp500k: 5, st52: 2, leviathan: 4, ouroboros: 1, slayer: 2, xmaseve: 1, xmas: 4, boxday: 1, nyeve: 5, nyday: 2, festive: 4, xmtree: 3, xmstocking: 5, xmgingerbread: 1, xmcandycane: 4, xmbauble: 2, xmwreath: 4, xmhat: 1, xmgift: 1, xmbell: 4, xmstar: 2, xmsnowflake: 5, valentine: 5, lunar: 1, easter: 3, halloween: 2, stpat: 1, witching: 5, marathon: 5, lucky7: 4, mirror: 5, piday: 2, clockwork: 1, eleven: 3, five5: 4, sq2: 5, sq3: 1, sq4: 2, sq6: 5, sq5: 1, sq7: 5, sq8: 1, sq9: 5, sq10: 1, sq11: 5, fb3: 2, fb4: 5, fb5: 1, fb6: 4, fb7: 2, oh4: 5, oh5: 1, oh6: 5, oh7: 4, atlas: 5, climb: 1, dawn: 5, dontmiss: 2, drakefire: 4, hr1000: 2, mo24: 1, night: 2, plate200: 5, plate4: 3, rp100k: 1, sets20k: 1, st12: 1, st26: 2, stormc: 5, v1m: 1, vein: 1, wo365: 4, wo500: 5 };
+DARES.forEach(function (d) { MX[d[0]] = d[5]; });
 /* the only ones in the air: a stocking, a flake of snow and two watches, which have nothing to stand on. Everything else is on its stand, on request ("actually connected to the stand") */
 var MX_FLOAT = { xmstocking: 1, xmsnowflake: 1, nyeve: 1, rp500k: 1 };
 /* where the ground is on those that were sunk into their old stand, as a part of their height: under the nuggets, under the dumbbell before the mirror, and under the feet of the one who hangs */
@@ -24794,7 +25108,7 @@ function mxLook(A, b, look, build, weld) {
   var lum = function (m) { return m.emissive ? Math.max(m.emissive.r, m.emissive.g, m.emissive.b) * m.emissiveIntensity : m.isMeshBasicMaterial ? Math.max(m.color.r, m.color.g, m.color.b) : 0; }, seen = [], pulse = [], was0 = [];
   if (!lock) { ups.forEach(function (f) { f(2); }); A.g.traverse(function (o) { var m = o.isMesh && o.material; if (m && !Array.isArray(m) && (m.emissive || m.isMeshBasicMaterial) && seen.indexOf(m) < 0) { seen.push(m); was0.push(lum(m)); } }); if (A.g.userData.tap) A.g.userData.tap(-50); [.4, .9, 1.5, 2.2].forEach(function (s) { ups.forEach(function (f) { f(s - 50); }); seen.forEach(function (m, i) { if (Math.abs(lum(m) - was0[i]) > .06 + was0[i] * .2 && !pulse.some(function (q) { return q.m === m; })) pulse.push({ m: m, b: was0[i], u: { value: 0 } }); }); }); add(function () { pulse.forEach(function (q) { q.u.value = Math.max(-.55, Math.min(.75, (lum(q.m) - q.b) / (q.b + .3))); }); }); }
   ups.forEach(function (f) { f(2); }); A.g.userData.mx = 0;
-  var X = new T.Group(); X.userData.thing = 1; var own = A.g.userData.tap, full = BADGE[b.id] || lfXmX(b.id.slice(2), '').b, say = bdSay(full), C2 = { x: '#ffb02a', h: '#7a5cff', m: '#ff8a2a', l: '#ff7a1c' }[tier] || '#ffb02a', col = new T.Color(CR_C[tier]), gold = look === 1, fl = look === 5 && MX_FLOAT[b.id], up = fl ? .30 : { ouroboros: -.045, boxday: -.032, nyday: -.032 }[b.id] || -.018; /* what has feet or a foot STANDS, a hair into the stand, on request */
+  var X = new T.Group(); X.userData.thing = 1; var own = A.g.userData.tap, full = BADGE[b.id] || lfXmX(b.id.slice(2), '').b, say = bdSay(full), C2 = { x: '#ffb02a', h: '#7a5cff', m: '#ff8a2a', l: '#ff7a1c', d: '#3f7bff' }[tier] || '#ffb02a', col = new T.Color(CR_C[tier]), gold = look === 1, fl = look === 5 && MX_FLOAT[b.id], up = fl ? .30 : { ouroboros: -.045, boxday: -.032, nyday: -.032 }[b.id] || -.018; /* what has feet or a foot STANDS, a hair into the stand, on request */
   A.g.children.slice().forEach(function (c) { X.add(c); });
   /* how large it is, by what is solid in it */
   A.g.updateMatrixWorld(true); X.updateMatrixWorld(true); var bx = new T.Box3(), v = new T.Vector3(), M = new T.Matrix4(), parts = [];
@@ -24824,6 +25138,7 @@ function mxLook(A, b, look, build, weld) {
   /* each look's own stand */
   var ring = function (r, w, m, y) { var q = K.add(new T.TorusGeometry(r, w, A.hi ? 10 : 6, A.hi ? 72 : 40), m, 0, y, 0, S.root); q.rotation.x = Math.PI / 2; return q; }, glow = function (c, k) { var q = new T.MeshBasicMaterial({ color: new T.Color(c).lerp(new T.Color('#fff'), k || 0), toneMapped: false }); q.color.convertSRGBToLinear(); return q; }, pool = function (c, r, k) { var q = K.add(new T.CircleGeometry(r, 40), new T.ShaderMaterial({ uniforms: { c: { value: new T.Color(c) }, k: { value: k }, e: S.U.e }, transparent: true, depthWrite: false, vertexShader: 'varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 c; uniform float k; uniform float e; varying vec2 q; void main() { float r = 1.0 - min(1.0, length(q)); gl_FragColor = vec4(c * e, pow(r, 1.6) * k); }' }), 0, -.893, 0, S.root); q.rotation.x = -Math.PI / 2; q.renderOrder = 1; return q; };
   if (!lock) {
+    if (DMET[b.id]) { K.gold = K.mat(DMET[b.id], 1, .18); K.goldS = K.mat(DMET[b.id], 1, .34); }
     if (look === 1) { K.add(K.turn([[R * .955, -.955], [R * .968, -.932], [R * .957, -.902], [R * .93, -.892], [0, -.892]], A.hi ? 72 : 40), K.goldS, 0, 0, 0, S.root); ring(R + .012, .026, K.gold, -1.345); K.many(new T.SphereGeometry(.026, A.hi ? 10 : 6, A.hi ? 8 : 5), K.gold, 60, function (i, o) { var a = i / 60 * 6.28319; o.position.set(R * .972 * Math.cos(a), -.925, R * .972 * Math.sin(a)); }, S.root); }
     if (look === 2) { var rb = new T.ShaderMaterial({ uniforms: { t: S.U.t, w: S.U.w, e: S.U.e }, vertexShader: 'varying vec3 o; void main() { o = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float t; uniform float w; uniform float e; varying vec3 o; ' + mxFrag(2, 0, 0, 0).match(/vec3 ro\(float x\) \{.*?\n/)[0] + 'void main() { float r = length(o.xy), s = w < 2.4 ? w : 0.0, x = .5 + o.x * .40 + .05 * sin(t * .5 + o.y * 2.0) + s * .0; vec3 g = mix(ro(x), vec3(1.0), .10); gl_FragColor = vec4(g * e * (r > 1.0 ? .95 : .16 + .74 * exp(-r * r * 1.2)), 1.0); }' }); ring(R + .012, .022, rb, -1.345); ring(R * .955, .020, rb, -.935); var dk = K.add(new T.CircleGeometry(R * .93, 56), rb, 0, -.890, 0, S.root); dk.rotation.x = -Math.PI / 2; }
     if (look === 3 || look === 5) { var ck = glow(look === 3 ? C2 : CR_C[tier], look === 3 ? .35 : .72), pt = [], id = []; for (i = 0; i < 9; i++) { var a0 = 6.28319 * i / 9 + .3, r0 = look === 3 ? .45 : .12; for (var j = 0; j <= 14; j++) { var r = r0 + (1.06 - r0) * j / 14, w = .0075 * (1 - .5 * j / 14) * 1.3, a = a0 + .18 * Math.sin(r * 7 + i), da = w / r; pt.push(r * Math.cos(a - da), -.892, r * Math.sin(a - da), r * Math.cos(a + da), -.892, r * Math.sin(a + da)); if (j) { var q = pt.length / 3; id.push(q - 4, q - 2, q - 3, q - 3, q - 2, q - 1); } } } var ce = new T.BufferGeometry(); ce.setAttribute('position', new T.Float32BufferAttribute(pt, 3)); ce.setIndex(id); ck.side = T.DoubleSide; K.add(ce, ck, 0, 0, 0, S.root); pool(look === 3 ? CR_C[tier] : CR_C[tier], 1.05, look === 3 ? .55 : .8); }
@@ -24992,7 +25307,7 @@ function bdDbPut(k, v) { bdDb().then(function (db) { if (db) try { db.transactio
 /* Don't Miss changed its look after phones had saved a picture of it: the suffix is its look's version, so only it is drawn again */
 function bdKey(x) { return x.b.id + (BD_LIFTID[x.b.id] ? ':' + S.unit : '') + (x.b.id === 'dontmiss' ? ':tm6' : '') + (x.b.id === 'unbeat' ? ':g2' : '') + (bdGold(x.b) ? ':g4' : '') + (MX[x.b.id] ? ':m1' : CR_ID[x.b.id] || x.b.k === 'month' ? ':c5' : x.b.sk || BD_SCENE[x.b.id] ? ':s4' : '') + (x.b.r ? ':' + x.b.r : '') + (BD_SPLIT[x.b.id] ? ':md1' : '') + (x.d ? ':' + x.d : ':lock') + (x.b.gl ? ':' + x.b.gl : '') + (x.p && x.b.k === 'month' ? ':' + x.p.join('/') : ''); }
 /* THE SHELF'S PICTURES ARE FILES, made ahead of time with the same code that draws the badge when it is opened (tools/make-badge-stills.py). Drawing 247 of them on each phone, one at a time, left most of the shelf as blank discs for a while, and the blank ones all looked alike until you opened one. A badge with a file shows it at once; one without (a month's medal, which carries its progress) is still drawn live, as it was. */
-var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","boxday","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","creator","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","fb5","fb6","fb7","festive","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koi","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","oh5","oh6","oh7","onfire","ouroboros","owl","owl75","owner","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","slayer","sq1","sq10","sq11","sq2","sq3","sq4","sq5","sq6","sq7","sq8","sq9","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","xmaseve","xmbauble","xmbell","xmcandycane","xmgift","xmgingerbread","xmhat","xmsnowflake","xmstar","xmstocking","xmtree","xmwreath","year","zero","zodiac"]/*END*/, bdStaticSet = null;
+var BD_STATIC = /*BD_STATIC*/["abs100","allmus","allmus2","allmus3","allmus4","arm200","atlas","back","bestwk","bk200","boxday","cardio100","cardio200","cardio25","cardio400","cardio50","cdh10","cdh25","cdh50","cdh75","cdwk","century","chest200","climb","clockwork","colossus","creator","d100","d200","d30","dawn","dec31","dl1","dl2","dl3","dl4","dontmiss","drakefire","drastro","drball","drdrop","drfrank","drjest","drking","drknight","drninja","drphar","drpirate","drreap","drrobot","drsarge","drsumo","drwitch","ds1","ds2","ds3","dsm","dsx","duo1","duo200","duo50","early","early75","easter","eleven","ex100","ex15","ex80","explore","fb1","fb2","fb3","fb4","fb5","fb6","fb7","festive","first","five5","forge","formback","friday13","fullbody","goal","halloween","hr1000","hr25","hr250","ib1","ib2","ib3","ib4","ice1","ice2","ice3","ice4","ice5","incl10","inclhr","ironwk","koi","koipond","lead1","lead10","lead52","leap","leg200","leviathan","long","lucky7","lunar","lungs","marathon","marb1","marb2","marb3","marb4","marb5","mirror","mo12","mo18","mo24","mo3","mo6","mon20","newyear","night","nyday","nyeve","oh1","oh2","oh3","oh4","oh5","oh6","oh7","onfire","ouroboros","owl","owl75","owner","pack","phoenix","piday","plan1","plan12","plan26","plan4","plan52","plate200","plate210","plate3","plate4","plateau","post200","pr","pr10","pr100","pr25","pr3","pr50","quad","rep1k","rep2k","rep300","rp100k","rp10k","rp500k","run21","run30","run60","rw1","rw2","rw3","rw4","sands","sets20k","sets30","sets40","sets500","sets5k","setwk100","seven","sh200","sig100","sig200","sig25","sig400","sig50","slayer","sq1","sq10","sq11","sq2","sq3","sq4","sq5","sq6","sq7","sq8","sq9","squad","ss1","ss2","ss3","ssm","ssx","st12","st26","st4","st52","stair10","stairhr","stormc","stpat","summit","tgt1","tgt12","tgt26","tgt4","tgtall","ton10","ton15","ton20","ton25","twice","unbeat","v100k","v10m","v1m","v500k","v5m","valentine","vein","wayf","week","winter","witching","wkend","wkvol","wo10","wo100","wo150","wo200","wo25","wo250","wo300","wo365","wo50","wo500","wo75","wu1","wu2","wu3","wum","wux","xmas","xmaseve","xmbauble","xmbell","xmcandycane","xmgift","xmgingerbread","xmhat","xmsnowflake","xmstar","xmstocking","xmtree","xmwreath","year","zero","zodiac"]/*END*/, bdStaticSet = null;
 function bdStaticUrl(x) {
   if (!bdStaticSet) { bdStaticSet = {}; BD_STATIC.forEach(function (k) { bdStaticSet[k] = 1; }); }
   /* the lift badges say their number in your unit, and the pictures were made in kg: a lb phone draws its own, but for the figures, which have one in each */
@@ -25212,13 +25527,33 @@ function lfBdNextLine(x) {
 
 /* ── the live award: drag to spin with momentum, tap to flip, it settles face-on.
    It is the one badge built at full size, and it is given back when it closes. */
+/* under a dare's medal: the button that takes it, or how it is going and the way out. Taking one while on another asks, since what was done on the first goes */
+function lfDareFoot(x, cap, shut) {
+  var id = x.b.id, d = lfDareOf(id), o = S.dr, on = o && o.id === id, f = el('<div class="lf-dr"></div>'), h = $('.lf-cv-h', cap); cap.insertBefore(f, h); h.hidden = true;
+  if (on) {
+    var a = lfDareAt(o); f.innerHTML = '<div class="lf-dr-n"><b></b><span></span></div><u class="lf-dr-b"><i></i></u><button type="button" class="lf-dr-x">Give up</button>';
+    $('b', f).textContent = lfDareNum(o); $('span', f).textContent = lfDareLeft(o); $('i', f).style.width = Math.min(100, a[0] / a[1] * 100) + '%';
+    $('.lf-dr-x', f).addEventListener('click', function () { lfAsk('Give up on ' + d[1] + '?', 'What you have done on it goes. You can take it again whenever you like.', 'Give it up', function () { delete S.dr; lfSave(); shut(); lfRender(); }, 'Keep going'); });
+    return;
+  }
+  f.innerHTML = '<button type="button" class="lf-btn is-ink" id="lfDrGo">Take the dare</button><small></small>';
+  var bw = id !== 'drknight' || lfDareBw() > 0, go = $('#lfDrGo', f); $('small', f).textContent = !bw ? 'Log your body weight first.' : (d[6] === 30 ? 'You get 30 days, starting now.' : 'You get 7 days, starting now.') + (act ? ' The workout you are in does not count.' : ''); go.disabled = !bw;
+  var take = function () { lfDareTake(id); shut(); lfRender(); lfToast(d[1] + '. ' + lfDareLeft(S.dr)); };
+  go.addEventListener('click', function () { if (!o) { take(); return; } lfAsk('Swap ' + lfDareOf(o.id)[1] + ' for this?', 'One dare at a time. What you have done on that one goes.', 'Swap', take); });
+}
+/* HOME, while you are on one and never otherwise: one line, and a press opens it */
+function lfDareLine() {
+  var o = S.dr; if (!o || !lfDareOf(o.id)) return null; var d = lfDareOf(o.id), c = el('<div class="lf-card lf-drc"><button type="button" class="lf-drl" id="lfDrHome"><img alt=""><span><b></b><small></small></span><em></em></button></div>'), x = { b: BADGE[o.id], d: '', p: null };
+  $('b', c).textContent = d[1]; $('small', c).textContent = lfDareNum(o); $('em', c).textContent = lfDareLeft(o); bdStill({ b: BADGE[o.id], d: ymd(today()) }, $('img', c));
+  $('button', c).addEventListener('click', function () { lfCoinView(x); }); return c;
+}
 var lfCvOpen = null;
 function lfCoinView(x) {
   /* ONE VIEWER AT A TIME. A second press, or an announcement landing while one is up, used to open another on top of it; the one already up is put away first. */
   if (lfCvOpen) lfCvOpen.close(true);
   var v = el('<div class="lf-cv" role="dialog" aria-modal="true"><button type="button" class="lf-cv-x" aria-label="Close">' + IC.x + '</button><div class="lf-cv-stage"></div>'
     + '<div class="lf-cv-cap"><div class="lf-cv-k"></div><div class="lf-cv-n"></div><p></p><div class="lf-cv-h">Drag to spin · tap to flip</div></div></div>');
-  var kd = $('.lf-cv-k', v); kd.textContent = x.r ? 'Personal best' : x.d ? (x.b.sk ? 'Christmas medal' : x.b.r === 'x' ? 'Holiday' : x.b.r === 'h' ? (/^(valentine|lunar|easter|halloween|stpat)$/.test(x.b.id) ? 'Holiday' : 'Secret') : BD_KIND[x.b.k].n) : x.b.k === 'month' ? 'This month' : 'Not yet earned';
+  var kd = $('.lf-cv-k', v); kd.textContent = x.r ? 'Personal best' : x.d ? (x.b.sk ? 'Christmas medal' : x.b.r === 'x' ? 'Holiday' : x.b.r === 'h' ? (/^(valentine|lunar|easter|halloween|stpat)$/.test(x.b.id) ? 'Holiday' : 'Secret') : BD_KIND[x.b.k].n) : x.b.k === 'month' ? 'This month' : x.b.r === 'd' ? (S.dr && S.dr.id === x.b.id ? 'You are on it' : 'Take it on') : 'Not yet earned';
   v.style.setProperty('--tn', 'var(--rt-' + bdTone(x.b) + ')');
   $('.lf-cv-n', v).textContent = x.b.n; if (x.d) v.dataset.r = bdTone(x.b); if (BD_TAG[x.b.id]) { var tg = el('<div class="lf-cv-tg"></div>'); tg.textContent = BD_TAG[x.b.id]; $('.lf-cv-n', v).after(tg); }
   /* THE PILL NAMES THE TIER, in its colour, and the level if the badge is one of a run */
@@ -25247,6 +25582,7 @@ function lfCoinView(x) {
   var sole = x.b.t === 5, own1 = sole || x.d && BD_SCENE[x.b.id];
   if (own1) { var dl = el('<div class="lf-cv-d"></div>'), dd = parseYmd(x.d || ymd(today())); dl.textContent = sole ? 'One of one' : 'Earned ' + dd.getDate() + ' ' + MON[dd.getMonth()] + ' ' + dd.getFullYear(); dl.style.setProperty('--dc', 'var(--tn)'); $('p', v).after(dl); }
   $('p', v).textContent = x.b.t === 5 ? '' : x.b.d + (own1 ? '' : x.d ? (x.r ? ' Set ' : ' Earned ') + fmtDay(x.d) + '.' : x.b.k === 'month' && x.p ? ' ' + x.p[0] + ' of ' + x.p[1] + ' weeks so far.' : x.p && x.p[1] > 1 ? ' ' + lfBadgeProg(x) + ' so far.' : '');
+  if (x.b.r === 'd' && !x.d && !x.fr) lfDareFoot(x, $('.lf-cv-cap', v), function () { close(true); });
   var vb = el('<div class="lf-cvb" aria-hidden="true"></div>'); document.body.appendChild(vb);
   document.body.appendChild(v); document.body.classList.add('lf-lock');
   requestAnimationFrame(function () { v.classList.add('is-up'); vb.classList.add('is-up'); });
@@ -25287,7 +25623,7 @@ function lfCoinView(x) {
   requestAnimationFrame(function () { var z = Math.min(stage.clientWidth || 300, stage.clientHeight || 300) * .89; ph.style.width = ph.style.height = z + 'px'; });
   /* a scene badge answers a tap in its own way, so it is not flipped */
   if (BD_SCENE[x.b.id]) $('.lf-cv-h', v).textContent = 'Drag to spin \u00b7 tap it';
-  var nxl = lfBdNextLine(x); if (nxl) $('.lf-cv-h', v).replaceWith(nxl);
+  var nxl = x.b.r === 'd' ? null : lfBdNextLine(x); if (nxl) $('.lf-cv-h', v).replaceWith(nxl);
   var built = bdBuildLive(x);
   bdThree().then(function (T) {
     if (done) return;
@@ -25644,7 +25980,9 @@ function lfBadgeCard() {
     var fvx = all.filter(function (x) { return x.b.r === 'x'; }); if (fvx.length) cols.push(['fest', BD_RT.x.n, BD_RT.x.c, fvx.sort(won)]);
     /* THE HIDDEN ONES SIT LAST, and until one is earned its slot says nothing: no name, no hint, no figure. */
     var hid = all.filter(function (x) { return x.b.r === 'h'; }); if (hid.length) cols.push(['hid', BD_RT.h.n, BD_RT.h.c, hid.sort(won)]);
-    var left = all.filter(function (x) { return RAR.indexOf(x.b.r) < 0 && x.b.r !== 'h' && x.b.r !== 'x'; }); if (left.length) cols.push(['more', 'More', '#94a3b8', left]);
+    var left = all.filter(function (x) { return RAR.indexOf(x.b.r) < 0 && x.b.r !== 'h' && x.b.r !== 'x' && x.b.r !== 'd'; }); if (left.length) cols.push(['more', 'More', '#94a3b8', left]);
+    /* DARES STAND FIRST: they are the only ones you choose. The one you are on, then the ones still to take, then the ones you have */
+    var drs = all.filter(function (x) { return x.b.r === 'd'; }).sort(function (a, b2) { var k = function (x) { return S.dr && S.dr.id === x.b.id ? 0 : x.d ? 2 : 1; }; return k(a) - k(b2); }); cols.unshift(['dare', 'Dares', BD_RT.d.c, drs]);
     var shutMap = lfBcolShut(), only = lfOnlyGet();
     cols.forEach(function (c) {
       var xs = only ? c[3].filter(function (x) { return x.d; }) : c[3];
@@ -25682,7 +26020,7 @@ function lfCodeSheet() {
 /* a medal's New mark is kept under the name it had as a sticker */
 function lfNkOf(x) { return x.b.sk ? 'sk:' + x.b.sk : 'b:' + x.b.id; }
 /* WHAT IT IS FOR, UNDER IT, on request: in the colour of its rarity and with that colour's own light ("Have it in it's glow colour rarity"), and quiet grey until it is won. bdSay has the words */
-function lfBdSaid(it, x) { var w = bdSay(x.b)[1]; if (!w) return; var s = el('<div class="lf-bds"></div>'); s.textContent = w; if (x.d) { s.classList.add('is-w'); s.style.setProperty('--tn', 'var(--rt-' + bdTone(x.b) + ')'); } it.appendChild(s); }
+function lfBdSaid(it, x) { var ww = bdSay(x.b), w = ww[1]; if (x.b.r === 'd') { it.classList.add('is-dr'); w = ww[0] + ' ' + w.charAt(0).toLowerCase() + w.slice(1); } /* a dare is picked off the shelf, so it says the whole of itself there */ if (!w) return; var s = el('<div class="lf-bds"></div>'); s.textContent = w; if (x.d) { s.classList.add('is-w'); s.style.setProperty('--tn', 'var(--rt-' + bdTone(x.b) + ')'); } it.appendChild(s); }
 function lfBadgeItem(x) {
   if (!x.d && !x.b.sk && (x.b.r === 'h' || x.b.r === 'x')) {
     var fst = x.b.r === 'x';
@@ -25693,8 +26031,9 @@ function lfBadgeItem(x) {
   }
   {
       var it = el('<div class="lf-bdi"><b></b><span></span></div>'), btn = lfCoinBtn(x, 76); if (x.d && x.b.r) it.dataset.r = bdTone(x.b);
-      if (!x.d && x.p && x.p[1] > 1) {
-        var f = Math.min(1, x.p[0] / x.p[1]), C = 2 * Math.PI * 45;
+      var drOn = !x.d && S.dr && S.dr.id === x.b.id, drA = drOn && lfDareAt(S.dr); if (drOn) it.classList.add('is-dron');
+      if (drOn || !x.d && x.p && x.p[1] > 1) {
+        var f = drOn ? Math.min(1, drA[0] / drA[1]) : Math.min(1, x.p[0] / x.p[1]), C = 2 * Math.PI * 45;
         btn.insertAdjacentHTML('beforeend', '<svg class="lf-bdr" viewBox="0 0 94 94" aria-hidden="true"><circle class="bg" cx="47" cy="47" r="45"/><circle class="fg" cx="47" cy="47" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - f)) + '"/></svg>');
       }
       it.insertBefore(btn, it.firstChild);
@@ -26097,7 +26436,8 @@ function lfDayTurn() {
 setInterval(lfDayTurn, 20000);
 /* the graphics chip is readied while nothing is happening, so the first page of ash does not wait for it */
 setTimeout(function () { if (!lfReduced()) { lfSand.warm(); } }, 1600);
-document.addEventListener('visibilitychange', function () { if (!document.hidden) lfDayTurn(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) lfDayTurn(); if (!document.hidden && !act && lfDareTick()) lfRender(); });
+if (!act) setTimeout(function () { if (!act && lfDareTick()) lfRender(); }, 1200);
 window.addEventListener('pageshow', function (ev) { if (ev.persisted) lfDayTurn(); });
 function lfRender() {
   var dt = ymd(today()); if (lfDayOn && lfDayOn !== dt && calCy === lfDayOn) calCy = dt; lfDayOn = dt;

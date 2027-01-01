@@ -30,6 +30,19 @@ A new medal is done when it can be put in this picture and nobody would pick it 
 
 What was first called the standard, in December 2026, was how these things were shaped ("those are some of the best medals I've ever seen"), and that still holds: it is the same models that are cut.
 
+## The Dares
+
+The Dares (1 January 2027) are characters in the same five looks: a robot doing the same set again, a witch stirring with a kettlebell, a pharaoh on a pyramid of sets. The owner's words: **"I love this one"**. Two sets before it were sent back, and that is the guide for the next:
+
+- **No animals.** "I'm kind of sick of animals. Let's do something else."
+- **Not just things.** A rocket, a treasure chest, a clock and a train were "No I don't like them". Somebody has to be doing the work.
+- **Every one has its own colours.** "Like, why are we using the same colors?" So each has a colour scheme and a stand metal nobody else in its set has (`DMET`), and at most one or two are gold.
+- **The goal can be done.** "Some of them are really unrealistic." One good workout, or two or three ordinary ones in a week, for somebody who trains three times a week.
+- **The character does the lift the dare asks for**, and its tap is a few reps of it.
+- **Nothing hangs between the legs**, and nothing glows below the belt.
+
+To add one: a row in `DARES` (id of `dr` and letters only, name, the two halves of its line, one plain sentence, look, days), what counts in `DR_DO`, its scene in `LG_SCENE` built on `dpKit`, its metal in `DMET`. Then its pictures, a row in the Dare test in `tests/liftfit.js` with a log that wins it and one that just doesn't, and the owner's yes to a picture of the whole batch before any of it goes in.
+
 ## The crystals
 
 The crystals are every other badge and the monthly medals, made on 30 December 2026: "I absolutely love this design". Dark crystal with its light inside, on a black stand with the number lit on it. The thing says how it is won and the colour is the rarity, with a second colour near it coming down from the top of the light and smoke curling in it ("1 and 10 and smoke in the light", 31 December 2026). Four things make one look right, and a new one is held to all four: the light glows at its foot in its own colour, the glass is cut like a gem, flat faces with a clean line between them and a few of them alight, the stand is polished black and shows the light again in its top, and the shape is known at a glance (a fan of feathers read as a leaf, so the wings are wings):
