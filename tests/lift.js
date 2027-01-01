@@ -3100,7 +3100,7 @@ const freeze = (at) => `(() => {
     });
     ok('not one badge is a flat coin any more, and the crystals are in five tiers, each with a colour of its own', !r3.flat.length && Object.keys(r3.tiers).sort().join('') === 'celru' && new Set(r3.cols).size === r3.cols.length, [r3.flat, Object.keys(r3.tiers)]);
     { const wh = Object.values(r3.tiers).flat(), noFig = wh.filter((q) => !q.split('|')[1]), kinds = new Set(wh.map((q) => q.split('|')[0])).size; ok('each has a figure on its stand, and there are more than thirty things among them', !noFig.length && kinds > 30, [noFig, kinds]); }
-    ok('and the only things of their own among them are the first squat and the Legendaries rebuilt so far', r3.fig === 'atlas,climb,dawn,dontmiss,drakefire,hr1000,mo24,night,plate200,plate4,rp100k,sets20k,sq2,st12,st26,stormc,v1m,vein,wo365,wo500', r3.fig);
+    ok('and the only things of their own among them are the first squat, the Legendaries rebuilt so far and the Dares', r3.fig === 'atlas,climb,dawn,dontmiss,drakefire,drastro,drball,drdrop,drfrank,drjest,drking,drknight,drninja,drphar,drpirate,drreap,drrobot,drsarge,drsumo,drwitch,hr1000,mo24,night,plate200,plate4,rp100k,sets20k,sq2,st12,st26,stormc,v1m,vein,wo365,wo500', r3.fig);
     ok('no two hidden badges look alike, and no two Mythics', r3.own.h === r3.n.h && r3.own.m === r3.n.m, [r3.own, r3.n]);
     ok('the day streaks kept are thirty, a hundred and two hundred, a tier up each time', r3.days === 'd30c,d100u,d200r', r3.days);
     await c3.close();
