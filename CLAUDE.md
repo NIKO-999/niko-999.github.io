@@ -374,7 +374,8 @@ Single-file apps that share a design system:
   THE HEAVY WORK WAITS (`lfQuiet`), on report ("a delay to open up the friends part"): the 3D engine started a twelfth of a second after Friends was pressed, before the page was
   in. It waits for nothing pressed, scrolled or opening, is made a piece at a time, never in the countdown and in a workout only in a long rest. THE MEDALS ON THE FRIENDS LIST ARE
   STILL PICTURES (36 points wide; the light behind each stays): turning them took half the phone the whole time the tab was open. They move on a friend's page and the shelf.
-  ON A FRIEND'S PAGE THE REAL MEDALS TURN, on request ("I don't like how it like hovers like that and it looks like a stale picture"), picked off four (standing still, taking
+  A FRIEND'S PAGE OPENS WITH ITS MEDALS ALREADY TURNING, on request ("a split second where they stale images"): `bdReady` builds them while
+  the Friends list is looked at, and one not ready comes up in its light, never as its picture first. ON A FRIEND'S PAGE THE REAL MEDALS TURN, on request ("I don't like how it like hovers like that and it looks like a stale picture"), picked off four (standing still, taking
   turns, the best one large in front): all three together, eight seconds there and back (`x.turn`), a crystal with its glow made by the graphics chip (`crLive`). On the shelf crystals stay pictures.
   `lfBadges` is counted once a record (`lfBgMemo`), and the plans are measured all together (`plFillAll`).
   NOTHING MAY LAG, on report with a recording. The sand is one job for the graphics chip on one canvas that moves to the number on screen (`lfSand`),
@@ -455,6 +456,7 @@ Single-file apps that share a design system:
   ANY NEW MEDAL OR BADGE is held to the gold standard, which since 1 January 2027 is THE FIVE LOOKS, on
   request ("change the golden standard into this now, because these are the best"): READ
   `docs/MEDALS-GOLD-STANDARD.md` FIRST, and judge it beside them with `tools/badge-compare.js`.
+  Five more looks, 6 to 10, were drawn on request and are NOT in the app: `tools/crystal/looks/five-more.py`.
   ALL 75 MEDALS THAT ARE THINGS ARE CUT LIKE GEMS AND DRAWN IN ONE OF FIVE LOOKS, on request ("Just build all of
   them ... randomized in one of these looks out of the 5"), picked off five shown: 1 crystal in gold, 2 every colour,
   3 black armour, 4 a galaxy inside, 5 broken free. `MX` has which, drawn from a hat once and never again (twelve changed by hand, where the draw hid what the thing was). `mxLook` builds

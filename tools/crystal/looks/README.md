@@ -17,3 +17,5 @@ Drawn on 1 January 2027, after "how can we make mythics look with the new badges
     TH=1 python3 myth.py ms 540 20 3:kb 3:planet 3:flame 3:snake
     TH=1 python3 myth.py mh 900 30 3:kb
     python3 mpage.py    # the pages, into mout
+
+Five more looks for the same medals, 6 to 10, are in `five-more.py` (see its first lines) and `five-more.webp`: frozen, made of sand, liquid metal, lightning inside, marble and gold. Shown on 1 January 2027 and not in the app.
