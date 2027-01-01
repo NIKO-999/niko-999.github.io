@@ -182,6 +182,8 @@ On the same test, a shelf of all eight went from 4 frames a second to 40 standin
    MERGE=1 python3 tools/make-badge-stills.py /tmp/stills
    ```
 
+   Then its glow, which is a picture too (`lift/bd/g/`): `ONLY='^YOUR_ID$' node tools/badge-glow.js`. If you changed one that people have, raise `BD_GLV`.
+
    If you changed one that people already have, also raise its `s1` or `s2` in both `bdKey` and `bdStaticUrl`. Never raise `BD_VER` for this: it makes every phone fetch every badge again.
 7. **Test it.** `tests/liftfit.js` checks that the festive ones and the medals are solid, move, answer a tap and settle. Add the new one there. Raise the cache number in `lift/sw.js`.
 8. **Show the owner a picture beside the snow globe** before it goes live, and say plainly if it hasn't been tried on a real iPhone.

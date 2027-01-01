@@ -572,11 +572,12 @@ Single-file apps that share a design system:
   Apple's own boxes. TestFlight builds use today's tools until the `newest` box is ticked, since GitHub has few of the newer Macs.
   NO BIG BADGE STANDS AT THE TOP OF BADGES, on request: the rarest one won was there whatever was equipped, and a badge taken off a profile looked stuck. The page opens on its
   name, then Equipped.
-  THE GLOW BEHIND A MEDAL ON THE BADGES PAGE IS STRONG, on request ("I want the glow on the badges to be stronger"): brightest at
-  the medal's edge and gone before the next one's. As strong as the colour itself, or wide enough to meet its neighbour, it ran
-  together into one flat colour and the medals were lost in it. One plain patch each, never a blur, all of them behind all the
-  medals; `lfDrawer` cuts a shelf by a shape that lets the light out, and `.lf-bfade` fades it out under the way back.
-  FRIENDS HAS IT TOO, on request (`--bgl`, one light for both): softer on the list, where a medal is 36 points wide and was lost in it.
+  THE MEDAL ITSELF GLOWS, THE SAME ON EVERY ONE AND EVERYWHERE, on request ("Make them all even everywhere", then "Do 8 and that should
+  be across the app"), picked off eight on the real Friends list (`tools/badge-glow.js`): a bright edge cut to its own shape and a softer light round it, in its tier's
+  colour. There were a dozen patches of light of different strengths, and a crystal's could hardly be seen. IT IS A PICTURE, NEVER A
+  FILTER: `lift/bd/g/` has one for every picture, and what the phone draws itself (a month) gets one there (`bdAura`). A shelf of
+  `drop-shadow`s was "super laggy". Medals added or redrawn: run the tool, and `BD_GLV` goes up. No kind of medal gets a light of
+  its own again. The card a medal opens on keeps the light of its room. `lfDrawer` cuts a shelf by a shape that lets the light out.
   THE UPDATE SCREEN (`lfForceUpdate`, `.lf-upd`, for an app below `min.json`) is a dark glass card
   with the ember light running round its edge, picked by the owner off nine and then three: the
   website's colours whatever the app wears, no picture to load, one slim Update. It is built into
