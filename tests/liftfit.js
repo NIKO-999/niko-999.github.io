@@ -2192,7 +2192,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const st = () => p.evaluate(() => [...[...document.querySelectorAll('.lf-sheet')].pop().querySelectorAll('.lf-bcol')].map((h) => ({ k: h.dataset.col, open: h.querySelector('.lf-bcol-b').getAttribute('aria-expanded') === 'true', shown: !document.getElementById('lfBg' + h.dataset.col).hidden })));
     const a0 = await st();
     ok('every collection on the badge shelf is open when you first see it, and its badges are showing', a0.length >= 6 && a0.every((x) => x.open && x.shown), a0.filter((x) => !x.open || !x.shown));
-    ok('the shelf is sorted by rarity, the best first, one section for each', a0.slice(0, 6).map((x) => x.k).join() === 'm,l,e,r,u,c', a0.map((x) => x.k));
+    ok('the shelf is sorted by rarity, the Dares and then the best first, one section for each', a0.slice(0, 7).map((x) => x.k).join() === 'dare,m,l,e,r,u,c', a0.map((x) => x.k));
     await p.evaluate(() => [...document.querySelectorAll('.lf-sheet')].pop().querySelector('.lf-bcol[data-col="e"] .lf-bcol-b').click()); await p.waitForTimeout(200);
     const a1 = await st();
     ok('putting one away shuts just that one', a1.filter((x) => !x.open).map((x) => x.k).join() === 'e' && a1.filter((x) => x.open).length === a0.length - 1, a1.filter((x) => !x.open));
@@ -3776,12 +3776,12 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await pt.goto(`${BASE}/lift/`); await pt.waitForTimeout(700);
     const tiers = await pt.evaluate(() => {
       const l = window.__nb.lfBadges(), L = l.list || l, t = {}, bad = [], ret = [];
-      L.forEach((x) => { t[x.b.id] = x.b.r; if (['c', 'u', 'r', 'e', 'l', 'm', 'h', 'x'].indexOf(x.b.r) < 0) bad.push(x.b.id); if (window.__nb.BD_RET[x.b.id]) ret.push(x.b.id); });
+      L.forEach((x) => { t[x.b.id] = x.b.r; if (['c', 'u', 'r', 'e', 'l', 'm', 'h', 'x', 'd'].indexOf(x.b.r) < 0) bad.push(x.b.id); if (window.__nb.BD_RET[x.b.id]) ret.push(x.b.id); });
       const anim = L.filter((x) => x.b.r !== 'm' && x.b.r).map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('is-fx') >= 0 || b.className.indexOf('is-t') >= 0; });
       const my = L.filter((x) => x.b.r === 'm').map((x) => { const b = window.__nb.lfCoinBtn(Object.assign({}, x, { d: '2026-12-01' }), 76); return b.className.indexOf('rar-m') >= 0; });
       return { t: t, bad: bad, ret: ret, n: L.length, anim: anim.some(Boolean), animN: anim.length, mythN: my.length, mythOk: my.every(Boolean), counts: ['c', 'u', 'r', 'e', 'l', 'm'].map((k) => L.filter((x) => x.b.r === k).length) };
     });
-    ok('every badge on the shelf is one of the six tiers, Festive or Hidden', tiers.bad.length === 0 && tiers.n > 150, tiers.bad.slice(0, 5));
+    ok('every badge on the shelf is one of the six tiers, a Dare, Festive or Hidden', tiers.bad.length === 0 && tiers.n > 150, tiers.bad.slice(0, 5));
     ok('a 4-week streak is epic, a 12-week one legendary, and a million kg moved is legendary', tiers.t.st4 === 'e' && tiers.t.st12 === 'l' && tiers.t.v1m === 'l', [tiers.t.st4, tiers.t.st12, tiers.t.v1m]);
     ok('the first workout is common, and ten workouts are nowhere near legendary', tiers.t.first === 'c' && tiers.t.wo10 !== 'l' && tiers.t.wo10 !== 'm', [tiers.t.first, tiers.t.wo10]);
     ok('the new four are rare, epic, legendary and epic', tiers.t.bestwk === 'r' && tiers.t.plateau === 'e' && tiers.t.climb === 'l' && tiers.t.formback === 'e', [tiers.t.bestwk, tiers.t.plateau, tiers.t.climb, tiers.t.formback]);
