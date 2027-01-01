@@ -9,3 +9,11 @@ Drawn in Blender on 31 December 2026, after "variations that are very similar th
     python3 pages.py 3                             # its page, into ten/out
 
 Needs `bpy`, `shapely`, `scipy`, `opencv` and `OpenEXR`. These are pictures: the app draws its own in three.js (`crKit`).
+
+## Five for the Mythics
+
+Drawn on 1 January 2027, after "how can we make mythics look with the new badges idea ... I want them to look better than every other one". Each on the same four: 5M kg, 10M kg, 52 weeks and 2 years. 1 crystal in gold, 2 every colour, 3 black armour, 4 galaxy inside, 5 broken free. 0 is a Mythic drawn just as the other crystals are. Not picked yet, and nothing in the app is changed.
+
+    TH=1 python3 myth.py ms 540 20 3:kb 3:planet 3:flame 3:snake
+    TH=1 python3 myth.py mh 900 30 3:kb
+    python3 mpage.py    # the pages, into mout
