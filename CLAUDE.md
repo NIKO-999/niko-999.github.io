@@ -145,10 +145,9 @@ Single-file apps that share a design system:
   the first said Not used yet. `lfExKey` reads a name without spaces, dashes and plurals;
   `lfMachJoin` runs whenever a record is read and moves the sets to one. It joins marked
   machines only, never two exercises of your own.
-  NO PILES OF PILLS, on request ("make sure that we don't have like 11 pills like this, and just to clean it all up"), agreed
-  off a picture of Your split first: more choices than fit on two lines are THE ONE YOU PICKED, in the app colour, and a press
-  opens the rest as plain lines under it (`lfPkd`, `.lf-spc`, `.lf-spl`): your splits, and a muscle for a new exercise or a
-  target. A page of short rows (Pick from a list, cardio on a past workout) is plain words with the light behind the picked one. Icon grids are kept.
+  THE TOP OF YOUR SPLIT IS ONE LINE, on request ("I don't like how messy it is"), agreed off a picture: the split you are on, in
+  the app colour, and a press opens the others as plain lines under it (`lfPkd`, `.lf-spc`, `.lf-spl`). ONLY THERE, on request: the
+  muscle pills, Pick from a list and cardio on a past workout were done the same way for a day and put back as they were.
   Manage (Your splits, `lfProgManage`) is a line a split, on request ("cleaner"):
   a press opens the exercise menu's card of icons (`lfMenuPop`) with Use (on request,
   the split goes on from here; not offered on the one you are on), Share, Rename

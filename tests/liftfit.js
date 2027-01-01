@@ -1227,13 +1227,6 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await p.evaluate(() => document.querySelector('.lf-toast button').click()); await p.waitForTimeout(900); const d = await look();
     ok('and Undo puts the other back', d.now === a.now, d);
     await p.keyboard.press('Escape'); await settle(p);
-    await p.click('#lfLibOpen').catch(() => {}); await settle(p);
-    if (await p.locator('#lfNewEx').count()) {
-      await p.click('#lfNewEx'); await settle(p); await p.fill('#lfExN', 'Incline chest press'); const m0 = await p.evaluate(() => [document.querySelector('#lfExMNow b').textContent, document.querySelector('#lfExMNow em').textContent, document.querySelector('#lfExM').offsetHeight]);
-      await p.click('#lfExMNow'); await p.waitForTimeout(700); await p.click('#lfExM [data-m="Rear delts"]'); await p.waitForTimeout(200);
-      const m1 = await p.evaluate(() => ({ s: document.querySelector('#lfExMNow em').textContent, open: document.querySelector('#lfExM').offsetHeight > 300, on: [...document.querySelectorAll('#lfExM [aria-pressed="true"]')].map((q) => q.dataset.m).sort().join(), cut: [...document.querySelectorAll('#lfExM b')].filter((q) => q.scrollWidth > q.clientWidth).length }));
-      ok('a new exercise says its muscles in one line, and the list stays open while more are added', m0[0] === 'Chest' && /^with /.test(m0[1]) && m0[2] === 0 && /Rear delts/.test(m1.s) && m1.open && /Chest/.test(m1.on) && /Rear delts/.test(m1.on) && !m1.cut, { m0, m1 });
-    } else ok('the library has a way to make an exercise', false);
     await o.c.close();
   }
 
