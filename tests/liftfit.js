@@ -291,7 +291,7 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     const rdy = await all.page.evaluate(async () => { const E = __fv, wait = (n) => new Promise((r) => setTimeout(r, n)), M = E('bdLiveMap'), was = E('view'), s = { wk: 2, goal: 4, last: '2026-12-24', bg: [['run30', '2026-12-01'], ['drakefire', '2026-12-02'], ['sq5', '2026-12-03']] }, see = () => [...document.querySelectorAll('.fr-prof #frBadges .lf-coin')].map((x) => { const g = getComputedStyle(x.querySelector('img')); return (g.visibility !== 'hidden' && +g.opacity > .05 ? 'P' : '-') + (x.querySelector('.lf-bdlive') ? 'L' : '-'); }).join(' '), shut = async () => { for (let i = 0; i < 80 && document.querySelector('.lf-sheet'); i++) { if (i % 20 === 0) document.querySelectorAll('.lf-sheet').forEach((q) => { const x = q.querySelector('.lf-x, .lf-sh-x, [aria-label="Close"], [aria-label="Back"]'); if (x) x.click(); }); await wait(50); } };
       await shut();
       Array.from(M.keys()).forEach((c) => E('bdLiveOff')(c)); E("view = 'fr'"); E('frSheet')({ n: 'Alex', c: 'COLDTEST', s }); const cold = see(); await shut(); E('bdReadySoon')(E('frBadges')(s)); for (let i = 0; i < 600 && E('bdReady.size') < 3; i++) await wait(50); const n = E('bdReady.size');
-      E('frSheet')({ n: 'Alex', c: 'WARMTEST', s }); const warm = see(), turned = [...M.values()].map((q) => Math.abs(q.g.rotation.y + .1)); await wait(400); const on = see(); await shut(); const kept = E('bdReady.size'); E('view = ' + JSON.stringify(was)); E('bdReadyNext()'); const gone = E('bdReady.size'); return { cold, n, warm, on, turned, kept, gone }; });
+      E('frSheet')({ n: 'Alex', c: 'WARMTEST', s }); const warm = see(), turned = [...M.values()].map((q) => Math.abs(q.g.rotation.y + .1)); await wait(400); const on = see(); await shut(); /* they go back a beat after the page has gone */ for (let i = 0; i < 80 && E('bdReady.size') < 3; i++) await wait(50); const kept = E('bdReady.size'); E('view = ' + JSON.stringify(was)); E('bdReadyNext()'); const gone = E('bdReady.size'); return { cold, n, warm, on, turned, kept, gone }; });
     ok('a friend’s medals are the real ones in the first frame of their page, and never their pictures first', rdy.cold === '-- -- --' && rdy.n >= 3 && rdy.warm === '-L -L -L' && rdy.on === '-L -L -L', rdy);
     ok('they are kept while Friends is open and given back when it is left', rdy.kept >= 3 && rdy.gone === 0, rdy);
     /* THE DAY IT WAS WON is a line of its own under the name on the special ones, lit in the tier's colour, and is on none of them; every other badge says it in its sentence as before */
@@ -1212,6 +1212,29 @@ const CHEST = ['Incline dumbbell press', 'Cable chest flyes', 'Dumbbell bench pr
     await tg.page.locator('#lfRowFocus').click(); await tg.page.waitForTimeout(700);
     ok('the muscle targets have no switch to fit your workouts to them', await tg.page.evaluate(() => !/Fit my workouts/.test([...document.querySelectorAll('.lf-sheet')].pop().textContent) && !document.querySelector('button[aria-label^="Fit my workouts"]')));
     await tg.c.close();
+  }
+
+  /* ── THE ONE YOU PICKED, AND A PRESS FOR THE REST ── on request ("I don't like how messy it is", of eleven pills in four rows) */
+  {
+    const o = await open({}), p = o.page;
+    await p.click('.lf-bar [data-v="lib"]'); await settle(p); await p.click('#lfSplitOpen'); await settle(p);
+    const look = () => p.evaluate(() => ({ now: document.querySelector('#lfProgNow b').textContent, days: document.querySelector('#lfProgNow em').textContent, open: document.querySelector('#lfProgNow').getAttribute('aria-expanded'), list: [...document.querySelectorAll('#lfProg button')].filter((b) => b.offsetHeight).map((b) => b.querySelector('b').textContent), x: [...document.querySelectorAll('#lfProg button')].filter((b) => b.offsetHeight).map((b) => b.getBoundingClientRect()).map((r) => [Math.round(r.left), Math.round(r.height)]), day: Math.round(document.querySelector('.lf-sheet .lf-sd .lf-li b').getBoundingClientRect().left) }));
+    const a = await look(); await p.click('#lfProgNow'); await p.waitForTimeout(700); const b = await look();
+    ok('your split is one line with its days a week, and the others wait behind it', a.open === 'false' && !a.list.length && /^\d days? a week$/.test(a.days) && !!a.now, a);
+    ok('a press opens them, a full line each, in line with the days and without the one you are on', b.open === 'true' && b.list.length >= 3 && !b.list.includes(a.now) && b.x.every((q) => q[0] === b.day && q[1] >= 44) && new Set(b.list).size === b.list.length, b);
+    await p.locator('#lfProg button', { hasText: b.list[1] }).first().click(); await p.waitForTimeout(900); const c = await look();
+    ok('picking one puts it on and shuts the list', c.now === b.list[1] && c.open === 'false' && !c.list.length, c);
+    await p.evaluate(() => document.querySelector('.lf-toast button').click()); await p.waitForTimeout(900); const d = await look();
+    ok('and Undo puts the other back', d.now === a.now, d);
+    await p.keyboard.press('Escape'); await settle(p);
+    await p.click('#lfLibOpen').catch(() => {}); await settle(p);
+    if (await p.locator('#lfNewEx').count()) {
+      await p.click('#lfNewEx'); await settle(p); await p.fill('#lfExN', 'Incline chest press'); const m0 = await p.evaluate(() => [document.querySelector('#lfExMNow b').textContent, document.querySelector('#lfExMNow em').textContent, document.querySelector('#lfExM').offsetHeight]);
+      await p.click('#lfExMNow'); await p.waitForTimeout(700); await p.click('#lfExM [data-m="Rear delts"]'); await p.waitForTimeout(200);
+      const m1 = await p.evaluate(() => ({ s: document.querySelector('#lfExMNow em').textContent, open: document.querySelector('#lfExM').offsetHeight > 300, on: [...document.querySelectorAll('#lfExM [aria-pressed="true"]')].map((q) => q.dataset.m).sort().join(), cut: [...document.querySelectorAll('#lfExM b')].filter((q) => q.scrollWidth > q.clientWidth).length }));
+      ok('a new exercise says its muscles in one line, and the list stays open while more are added', m0[0] === 'Chest' && /^with /.test(m0[1]) && m0[2] === 0 && /Rear delts/.test(m1.s) && m1.open && /Chest/.test(m1.on) && /Rear delts/.test(m1.on) && !m1.cut, { m0, m1 });
+    } else ok('the library has a way to make an exercise', false);
+    await o.c.close();
   }
 
   /* ── A SWAP IS YOUR OWN CHOICE ── */

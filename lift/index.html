@@ -287,9 +287,8 @@ svg { display: block; }
 .lf-today { padding: 16px; }
 .lf-seg.ai-seg { margin: 0 0 14px; background: var(--card2); }
 .lf-field.ai-ta { resize: none; font-family: inherit; min-height: 132px; line-height: 1.4; margin: 0 0 12px; padding: 16px; border-radius: 18px; }
-.ai-ch { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
-.ai-ch button { min-width: 0; min-height: 44px; padding: 0 4px; border-radius: 999px; background: var(--card2); color: var(--dim); font-weight: 500; font-size: 13px; line-height: 1.15; }
-.ai-ch button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.ai-ch { /* plain words and a light behind the picked one, as Your goal has: eighteen pills stood on this one page */ display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 2px 0; }
+.ai-ch button { min-width: 0; min-height: 44px; padding: 0 2px; border-radius: 22px; background: none; color: var(--dim); font-weight: 500; font-size: 14px; line-height: 1.15; }
 @media (max-width: 359px) { .ai-ch.is-w { grid-template-columns: 1fr 1fr; } }
 .ai-tx { min-height: 44px; padding: 0 4px; color: var(--dim); font-weight: 600; font-size: 13px; }
 .ai-ln { display: flex; justify-content: space-between; margin-top: 4px; }
@@ -3295,10 +3294,16 @@ b:has(> .lf-nw) { padding: 5px 3px; margin: -5px -3px; }
 .lf-sd .lf-li .lf-chev { display: none; }
 .lf-sd .lf-li .lf-li-t b { font-size: 16px; }
 .lf-sd .lf-li .lf-li-t span { font-size: 13px; line-height: 1.35; margin-top: 2px; white-space: normal; }
-.lf-sp { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.lf-sp button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--dim); font: inherit; font-size: 13px; font-weight: 600; }
-.lf-sp button { position: relative; } #lfProg.lf-sp button { overflow: visible; } .lf-sp button::after { content: ''; position: absolute; inset: -4px; }
-.lf-sp button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+/* the one you picked, and the rest behind a press (lfPkd) */
+.lf-spc { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 48px; padding: 0; margin: 0 0 8px; text-align: left; background: none; color: var(--ink); font: inherit; }
+.lf-spc > span { min-width: 0; } .lf-spc b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; color: var(--log-i); text-shadow: 0 0 22px color-mix(in srgb, var(--log) 55%, transparent); } .lf-spc em { display: block; font-style: normal; font-size: 13px; color: var(--dim); margin-top: 4px; } .lf-spc em[hidden] { display: none; }
+.lf-spc.is-none b { color: var(--ink); text-shadow: none; }
+.lf-spc.is-big { min-height: 56px; margin: 2px 0 18px; } .lf-spc.is-big b { font-size: 21px; font-weight: 650; letter-spacing: -.02em; }
+.lf-spc > i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); transition: transform .36s cubic-bezier(.32, .72, .1, 1); } .lf-spc > i svg { width: 18px; height: 18px; } .lf-spc[aria-expanded="true"] > i { transform: rotate(180deg); }
+.lf-spl { margin: 0 0 16px; } .lf-spl[hidden], .lf-spl button[hidden] { display: none; }
+.lf-spl button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 46px; padding: 0; border-radius: 0; box-shadow: none; text-align: left; background: none; color: var(--ink); font: inherit; } .lf-spl b { min-width: 0; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; } .lf-spl em { flex: none; font-style: normal; font-size: 13px; color: var(--dim); }
+.lf-spl.is-two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; } .lf-spl.is-two[hidden] { display: none; } .lf-spl .lf-pkt { flex: none; width: 18px; height: 18px; color: var(--log-i); opacity: 0; transform: scale(.7); transition: opacity .2s ease, transform .2s ease; } .lf-spl button[aria-pressed="true"] .lf-pkt { opacity: 1; transform: none; } .lf-spl button[aria-pressed="true"] b { color: var(--log-i); font-weight: 600; text-shadow: 0 0 18px color-mix(in srgb, var(--log) 50%, transparent); }
+#lfProg.lf-spl { border-radius: 0; margin: -8px 0 20px; } #lfProg.lf-spl button { padding: 0; } .lf-spc + #lfProg + .lf-sd { transition: opacity .36s ease; } .lf-spc[aria-expanded="true"] + #lfProg + .lf-sd { opacity: .38; }
 .lf-pvc .lf-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .lf-pvc .lf-hd .lf-ic { width: 16px; height: 16px; color: var(--dim); flex: none; }
 .lf-pvc-s { margin: 10px 0 0; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--dim); text-align: left; }
@@ -3918,9 +3923,9 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 #lfWkS .is-on:not(.is-fz) i { height: calc(26px + var(--h, 0) * 38px); background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--log) 55%, transparent) 22%, color-mix(in srgb, var(--log) 95%, #fff) 82%, color-mix(in srgb, var(--log) 20%, #fff) 97%, transparent) 50% 0 / 2px 100% no-repeat, radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 44%, transparent), transparent); }
 #lfWkS .is-now:not(.is-on):not(.is-fz) i { height: 18px; background: linear-gradient(0deg, transparent, #fff 80%, transparent) 50% 0 / 2px 100% no-repeat; }
 /* a choice */
-:is(.lf-seg, .cl-seg, #lfGoal, #lfCal > .lf-seg, .lf-sheet .lf-seg, .lf-sheet .cl-seg) button[aria-pressed="true"] { box-shadow: none; color: var(--ink); background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 56%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 52%, transparent); }
+:is(.lf-seg, .ai-ch, .cl-seg, #lfGoal, #lfCal > .lf-seg, .lf-sheet .lf-seg, .lf-sheet .cl-seg) button[aria-pressed="true"] { box-shadow: none; color: var(--ink); background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--log) 56%, transparent), color-mix(in srgb, var(--log) 20%, transparent) 52%, transparent); }
 /* pills to pick from: a faint one, and the one you are on lit from behind */
-:is(.lf-pill, .pl-fl button, .ai-ch button, .lf-rq-b, .lf-cyon-w button, .lf-cdk-b, .lf-sp button)[aria-pressed="true"]:not(.is-hi), .lf-ac-m .lf-pill[aria-pressed="true"] { box-shadow: none; color: var(--ink); background: radial-gradient(56% 88% at 50% 50%, color-mix(in srgb, var(--log) 62%, transparent), transparent), color-mix(in srgb, var(--ink) 9%, transparent); }
+:is(.lf-pill, .pl-fl button, .lf-rq-b, .lf-cyon-w button, .lf-cdk-b)[aria-pressed="true"]:not(.is-hi), .lf-ac-m .lf-pill[aria-pressed="true"] { box-shadow: none; color: var(--ink); background: radial-gradient(56% 88% at 50% 50%, color-mix(in srgb, var(--log) 62%, transparent), transparent), color-mix(in srgb, var(--ink) 9%, transparent); }
 .lf-rq-b[aria-pressed="true"] span { color: var(--ink); opacity: .7; }
 /* the week in review: the ring is one thin line of light, and its halo stands still */
 .lf-ws-tr { stroke-width: 1; stroke: color-mix(in srgb, var(--ink) 13%, transparent); } .lf-ws-arc { stroke: url(#lfWsG); stroke-width: 2; }
@@ -11177,7 +11182,7 @@ function lfPicker(onPick, title, orig, like) {
 
 function lfExForm(ex, onDone, seed) {
   var sel = ex ? [ex.m].concat(ex.m2 || []) : (lfMuscleGuessAll(seed).length ? lfMuscleGuessAll(seed) : ['Other']), t = ex ? ex.t : (LF_BW.test(seed || '') ? 'bw' : 'w');
-  var b = el('<div><label class="lf-flab" for="lfExN">Name</label><input class="lf-field" id="lfExN" maxlength="60" autocomplete="off" /><span class="lf-flab">Muscles it works</span><div class="lf-pills" id="lfExM" role="group" aria-label="Muscles it works"></div><span class="lf-flab">Logged as</span><div class="lf-pills" id="lfExT"></div><span class="lf-flab">Type</span><div class="lf-pills" id="lfExC"></div></div>');
+  var b = el('<div><label class="lf-flab" for="lfExN">Name</label><input class="lf-field" id="lfExN" maxlength="60" autocomplete="off" /><span class="lf-flab">Muscles it works</span><div class="lf-spl is-two" id="lfExM" role="group" aria-label="Muscles it works"></div><span class="lf-flab">Logged as</span><div class="lf-pills" id="lfExT"></div><span class="lf-flab">Type</span><div class="lf-pills" id="lfExC"></div></div>');
   $('#lfExN', b).value = ex ? ex.n : (seed || '');
   var cp = ex ? (ex.c ? 1 : 0) : (COMPOUND_RE.test(seed || '') ? 1 : 0), cTouched = !!ex;
   function pills(box, opts, cur, set) {
@@ -11190,19 +11195,16 @@ function lfExForm(ex, onDone, seed) {
   }
   var mTouched = false;
   /* MORE THAN ONE MUSCLE: tap each it works. The first tapped is the main one and counts in full; the rest count at half, the way the library's own exercises do. 'Other' is only for when none fits, so it steps aside the moment a real muscle is picked. */
-  function mpills() {
-    var box = $('#lfExM', b); box.textContent = '';
-    MUSCLES.forEach(function (x) {
-      var p = el('<button type="button" class="lf-pill"></button>'); p.textContent = x; p.dataset.m = x;
-      var on = sel.indexOf(x) >= 0; p.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on && sel[0] === x && sel.length > 1) p.classList.add('is-main');
-      p.addEventListener('click', function () {
+  var mBox = $('#lfExM', b), mHd = lfPkd({ id: 'lfExMNow', n: '', list: mBox }); mBox.parentNode.insertBefore(mHd, mBox);
+  MUSCLES.forEach(function (x) { var p = el('<button type="button"><b></b>' + LF_PKT + '</button>'); $('b', p).textContent = x; p.dataset.m = x; p.addEventListener('click', function () {
         mTouched = true;
         if (sel.indexOf(x) >= 0) { if (sel.length > 1) sel.splice(sel.indexOf(x), 1); }
         else { sel = sel.filter(function (q) { return q !== 'Other'; }); if (x === 'Other') sel = ['Other']; else if (sel.length < 4) sel.push(x); }
         mpills();
-      });
-      box.appendChild(p);
-    });
+      }); mBox.appendChild(p); });
+  function mpills() {
+    mHd.say(sel[0], sel.length > 1 ? 'with ' + sel.slice(1).join(', ') : 'Tap to add more');
+    $$('button', mBox).forEach(function (p) { var x = p.dataset.m, on = sel.indexOf(x) >= 0; p.setAttribute('aria-pressed', on ? 'true' : 'false'); p.classList.toggle('is-main', on && sel[0] === x && sel.length > 1); });
   }
   mpills();
   pills($('#lfExT', b), [['w', 'Weight × reps'], ['bw', 'Bodyweight']], t, function (v) { t = v; });
@@ -13196,9 +13198,27 @@ function lfSplitBuild(root, again) {
     li.addEventListener('click', function () { lfDaySpec(r); });
     $('.lf-list', pc).appendChild(li);
   });
-  /* IN THE SHEET THE PROGRAMMES ARE PILLS THAT WRAP, not a grid of equal cells with a star alone on a third row */
-  if (!window.__lfInline) { pg.className = 'lf-sp'; pg.removeAttribute('style'); var mine = pg.querySelector('[data-p="nk"]'); if (mine) pg.insertBefore(mine, pg.firstChild); pc.className = 'lf-sd'; pc.removeAttribute('style'); }
+  if (!window.__lfInline) { pg.className = 'lf-spl'; pg.removeAttribute('style'); var mine = pg.querySelector('[data-p="nk"]'); if (mine) pg.insertBefore(mine, pg.firstChild); pc.className = 'lf-sd'; pc.removeAttribute('style'); }
+  if (!window.__lfInline && !newU) {
+    /* ONE LINE, AND THE REST BEHIND IT, on request ("I don't like how messy it is", of eleven pills in four rows), seen as a picture first and agreed: the split you are on, large, and a press opens the others as a list, drawn as its days are */
+    var cur = lfProg(), nd = function (p) { var n = p.days.filter(function (x) { return !x.choice; }).length; return n + ' day' + (n === 1 ? '' : 's'); };
+    $$('button', pg).forEach(function (b) { var q = PROGRAMS[b.dataset.p]; b.removeAttribute('style'); b.removeAttribute('aria-label'); b.innerHTML = '<b></b><em></em>'; $('b', b).textContent = q.n; $('em', b).textContent = nd(q); if (S.prog === b.dataset.p) b.hidden = true; });
+    root.appendChild(lfPkd({ id: 'lfProgNow', n: cur.n, s: nd(cur) + ' a week', list: pg, big: 1, none: !$('button:not([hidden])', pg) }));
+  }
   root.appendChild(pg); root.appendChild(pc);
+}
+/* THE ONE YOU PICKED, AND A PRESS FOR THE REST, wherever there were more choices than fit on two lines. `list` is the drawer under it, shut to start with */
+var LF_PKT = '<svg class="lf-ic lf-pkt" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.300 4.300 8.700-9.300"/></svg>';
+function lfPkd(o) {
+  var hd = el('<button type="button" class="lf-spc" aria-expanded="false"><span><b></b><em></em></span><i><svg class="lf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 9.500l5.500 5.500 5.500-5.500"/></svg></i></button>');
+  if (o.id) hd.id = o.id;
+  if (o.big) hd.classList.add('is-big');
+  if (o.list.id) hd.setAttribute('aria-controls', o.list.id);
+  hd.say = function (n, s, none) { /* nothing picked yet is not in the app's colour */ hd.classList.toggle('is-none', !!none); $('b', hd).textContent = n; $('em', hd).textContent = s || ''; $('em', hd).hidden = !s; };
+  hd.turn = function (open) { lfDrawer(o.list, open); hd.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  hd.say(o.n, o.s, o.ask); o.list.hidden = true;
+  if (o.none) { hd.disabled = true; $('i', hd).remove(); } else hd.addEventListener('click', function () { hd.turn(hd.getAttribute('aria-expanded') !== 'true'); });
+  return hd;
 }
 function lfSplitSheet() {
   var host = el('<div></div>');
@@ -15933,17 +15953,17 @@ function lfFocusBody() {
 function lfFocusSheet(m) {
   var f = m ? S.focus.filter(function (x) { return x.m === m; })[0] : null;
   var cur = f ? f.m : null, pri = f ? f.p : 0;
-  var b = el('<div><div id="lfFoM"><span class="lf-flab" style="margin-top:0">Muscle</span><div class="lf-pills"></div></div>'
+  var b = el('<div><div id="lfFoM"><span class="lf-flab" style="margin-top:0">Muscle</span><div class="lf-spl is-two" id="lfFoL" role="group" aria-label="Muscle"></div></div>'
     + '<div class="lf-row" id="lfFoRow" style="--n:2;gap:10px"><label><span class="lf-flab">Sets a week, from</span><input class="lf-field lf-num" id="lfFoLo" inputmode="numeric" autocomplete="off" /></label>'
     + '<label><span class="lf-flab">to</span><input class="lf-field lf-num" id="lfFoHi" inputmode="numeric" autocomplete="off" /></label></div>'
     + '<div class="lf-setrow"><button type="button" class="lf-pill lf-setpill" id="lfFoSet">Set targets</button></div></div>');
   if (f) { $('#lfFoM', b).remove(); $('#lfFoRow', b).remove(); }
   else {
     var taken = {}; S.focus.forEach(function (x) { taken[x.m] = 1; });
-    var box = $('#lfFoM .lf-pills', b);
+    var box = $('#lfFoL', b), fHd = lfPkd({ id: 'lfFoNow', n: 'Pick a muscle', ask: 1, list: box }); box.parentNode.insertBefore(fHd, box);
     MUSCLES.filter(function (x) { return !taken[x]; }).forEach(function (x) {
-      var p = el('<button type="button" class="lf-pill" aria-pressed="false"></button>'); p.textContent = x;
-      p.addEventListener('click', function () { cur = x; $$('.lf-pill', box).forEach(function (y) { y.setAttribute('aria-pressed', y === p ? 'true' : 'false'); }); });
+      var p = el('<button type="button" aria-pressed="false"><b></b>' + LF_PKT + '</button>'); $('b', p).textContent = x; p.dataset.m = x;
+      p.addEventListener('click', function () { cur = x; $$('button', box).forEach(function (y) { y.setAttribute('aria-pressed', y === p ? 'true' : 'false'); }); fHd.say(x); fHd.turn(false); });
       box.appendChild(p);
     });
   }
