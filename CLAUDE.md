@@ -389,6 +389,7 @@ Single-file apps that share a design system:
   the number last shown is `lift.stk.v1`, this phone's own. By transform and opacity alone.
   THE BIG NUMBERS STAY INSIDE THEIR OWN SMALL AREA: lines, liquid, glass, focus, gathering or rising lines, drops, a galaxy, a globe, a stream, lights,
   a sea of dots, and particles over the whole screen were each drawn and turned down before the sand.
+  NO WORKOUTS, SETS AND KG UNDER THE MEDALS ON A PROFILE, on request: three big figures stood between the medals and the week.
   A profile's workouts are a list like the rest of its page, on request: the last three and a line for the others, where they were a grey pill.
   THE SAND IS CHECKED AND STARTED AGAIN (`lfSand.ink`, `drop`), on report of a caption with no number over it on an iPhone: the first full frame is read back,
   waking the app starts the chip afresh, and a chip that draws nothing twice is given up for the plain way.

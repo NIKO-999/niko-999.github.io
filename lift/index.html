@@ -19052,7 +19052,7 @@ function frSheet(f) {
   if (frLive(st)) $('.fr-ban', b).classList.add('is-live');
   $('.fr-ago', b).textContent = f.gone ? 'This code has gone — they turned friends off.' : frAgo(st.last) + ' · ' + (st.pr30 || 0) + (st.pr30 === 1 ? ' PR' : ' PRs') + ' in 30 days';
   if (LV_ON && st.xl > 0 && !f.gone) { var lvr = el('<div class="fr-lvr"><span></span><div><b class="lf-num"></b><div class="fr-lvb"><i></i></div></div></div>'); $('span', lvr).innerHTML = lfEm(st.xl, 34); $('b', lvr).textContent = 'Level ' + st.xl; var lf2 = $('.fr-lvb i', lvr); lf2.style.width = Math.max(0, Math.min(100, st.xf || 0)) + '%'; lf2.style.setProperty('--lc', lfLvCol(st.xl)); $('.fr-ban-t b', b).after(lvr); }
-  var row = el('<div class="lf-row" style="--n:3"></div>');
+  /* NO WORKOUTS, SETS AND KG IN A ROW UNDER THE MEDALS, on request: three big figures between the medals and the week */
   /* EACH FIGURE OPENS ITS TREND, as yours do on home — once their phone
      has sent the weeks to draw it from */
   var frTap = function (node, k) {
@@ -19061,12 +19061,7 @@ function frSheet(f) {
     var go = function () { var ts = lfTrendSheet(k, frTrendSrc(st, k)); if (ts) lfAccOn(ts.el, frHue(st)); };
     node.addEventListener('click', go); node.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   };
-  [[IC.dumb, st.wo30 || 0, 'workouts', 'wo'], [IC.stack, st.sets30 || 0, 'sets', 'sets'], [IC.weight, toDisp(st.vol30 || 0), S.unit, 'vol']].forEach(function (k) {
-    var t = el('<div class="lf-card lf-stat"></div>'); t.innerHTML = k[0] + '<b class="lf-num"></b><span></span>';
-    $('b', t).textContent = fmtBig(k[1]); $('span', t).textContent = k[2]; frTap(t, k[3]); row.appendChild(t);
-  });
   var pgp = f.me ? null : frPgPanel(st); if (pgp) b.appendChild(pgp);
-  b.appendChild(row);
   /* their week, a dot a day */
   if (!f.gone) { var w7 = el('<div class="lf-wks" aria-hidden="true"></div>'); frWk7(st, f.me).split('').forEach(function (ch, i) { var x = el('<span><u></u><i></i></span>'); $('u', x).textContent = 'MTWTFSS'[i]; if (ch === '1') x.className = 'is-on'; w7.appendChild(x); }); b.appendChild(w7); }
   var fsk = frStickers(st);

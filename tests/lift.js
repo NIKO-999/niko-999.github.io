@@ -1477,16 +1477,13 @@ const freeze = (at) => `(() => {
     const T = top(A.page);
     const acc = await T.evaluate((e) => [e.style.getPropertyValue('--log'), getComputedStyle(document.documentElement).getPropertyValue('--log').trim()]);
     ok('a friend\'s page wears the colour they chose, and yours stays yours', !!acc[0] && !!acc[1] && acc[0].toLowerCase() !== acc[1].toLowerCase(), acc);
-    ok('a friend opens on a whole dashboard: when, and the three tiles', /18 days ago/.test(sh) && await T.locator('.lf-stat').count() === 3, sh.slice(0, 120));
+    ok('a friend opens on a whole dashboard: when, and no row of figures under the medals', /18 days ago/.test(sh) && await T.locator('.lf-stat').count() === 0, sh.slice(0, 120));
     ok('their ninety days in a row, in their own colour, today last', await T.evaluate((e) => { const g = e.querySelector('#frGrid'), q = [...g.querySelectorAll('.lf-day')], on = q.filter((x) => x.classList.contains('is-on')); return q.length === 90 && /Last 90 days/.test(g.textContent) && q[89].classList.contains('is-now') && q.filter((x) => x.classList.contains('is-now')).length === 1 && g.querySelector('.lf-hd .lf-num').textContent === on.length + (on.length === 1 ? ' day' : ' days') + ' trained'; }), await T.locator('#frGrid').textContent());
     ok('their week, reps by day against goal', await T.locator('#frWeek .lf-bars > div').count() === 7 && /0\/3/.test(await T.locator('#frWeek').textContent()));
     ok('their volume over eight weeks', await T.locator('#frVol .lf-area svg').count() === 1 && /8 wk/.test(await T.locator('#frVol').textContent()));
     ok('and their sets by muscle', await T.locator('#frMus .lf-vr').count() > 0);
     /* their figures open the same trend sheets as yours */
-    ok('their tiles open trends', await T.locator('[data-tr]').count() === 5);
-    await T.locator('.lf-stat[data-tr="wo"]').click(); await settle(A.page);
-    ok('their workouts over eight weeks', await top(A.page).locator('#lfWoTrend .lf-vs-dot').count() === 8 && /workouts/.test(await top(A.page).textContent()));
-    await A.page.keyboard.press('Escape'); await settle(A.page);
+    ok('their two charts open trends', await T.locator('[data-tr]').count() === 2);
     await T.locator('#frVol').click(); await settle(A.page);
     ok('and their volume', await top(A.page).locator('#lfVolTrend').count() === 1 && /600/.test(await top(A.page).textContent()));
     await A.page.keyboard.press('Escape'); await settle(A.page);
