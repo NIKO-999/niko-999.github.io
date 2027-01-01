@@ -41,9 +41,20 @@ The Dares (1 January 2027) are characters in the same five looks: a robot doing 
 - **The character does the lift the dare asks for**, and its tap is a few reps of it.
 - **Nothing hangs between the legs**, and nothing glows below the belt.
 
-**Gym machines** came next (six, 1 January 2027), after more people, tiny places, planets and weapons were drawn and not picked: "No more characters", "What about actual gym machines", "I want it in maybe the galaxy effect", "Push it". All of them are look 4, and since a whole set in one violet would all look the same, **each has a galaxy of its own colours** (`MX_GAL`: near its heart, the arms, the edge, far off). Each **does its own exercise** as it is pressed, the stack rising or the seat sliding, and is won by using that machine, cardio ones too. `gmKit` has the square tube, the pad, the stack, the cable and the pulley they are built from.
+## The Machines
 
-To add one: a row in `DARES` (id of `dr` and letters only, name, the two halves of its line, one plain sentence, look, days), what counts in `DR_DO`, its scene in `LG_SCENE` built on `dpKit`, its metal in `DMET`. Then its pictures, a row in the Dare test in `tests/liftfit.js` with a log that wins it and one that just doesn't, and the owner's yes to a picture of the whole batch before any of it goes in.
+Fifty-one gym machines (1 January 2027), after more people, tiny places, planets and weapons were drawn and not picked: "No more characters", "What about actual gym machines", "I want it in maybe the galaxy effect". The first six were Dares for a day, then: **"I want the machines to be under not theirs, but its own thing."** So they have a section of their own, over the Dares.
+
+- **Won by using it.** Nothing to take on, no clock: so many reps, sets or exercises in one workout, minutes of cardio in a week, or a class. What is already in the log counts.
+- **Its own colours, never a rarity's.** One colour runs through the medal, its glow, its pill and its words.
+- **Six looks, for machines only:** the galaxy (4), hologram (11), northern lights (12), lava (13), deep sea (14), lines of light (15). Picked off ten; prism, oil, circuit, stained glass and opal were not. No two the same side by side.
+- **It does its own exercise** when it is pressed: the stack rises, the cable pulls, the sled goes up. A cable that is never pulled (`K.pull`) lifts the whole thing off its stand.
+- **Every piece is joined to another.** Seven came back with a pad or a bar in the air. `tools/medal-touch.js` finds them.
+- **The shape before the effect.** Lava and lines of light hid the machine until its faces were shaded and its edges drawn.
+
+To add one: a row in `MACH` (id of `mc` and letters only, name, the two halves of its line, one plain sentence, look, four colours, two words for the shelf, the number, the kind, what counts), its scene in `LG_SCENE` on `mcKit`, its pictures and glow. The test wins each one with a log made from its own row, and not with one less. The owner says yes to a picture of the batch first.
+
+To add a Dare: a row in `DARES` (id of `dr` and letters only, name, the two halves of its line, one plain sentence, look, days), what counts in `DR_DO`, its scene in `LG_SCENE` built on `dpKit`, its metal in `DMET`. Then its pictures, a row in the Dare test in `tests/liftfit.js` with a log that wins it and one that just doesn't, and the owner's yes to a picture of the whole batch before any of it goes in.
 
 ## The crystals
 

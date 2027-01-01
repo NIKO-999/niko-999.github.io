@@ -468,9 +468,22 @@ Single-file apps that share a design system:
   NO ANIMALS ("I'm kind of sick of animals"), no clocks or trains, and EVERY ONE HAS COLOURS AND A STAND METAL OF ITS OWN (`DMET`):
   a set that was all red, blue and gold was sent back. THE GOALS ARE REALISTIC: 300 swings and 5,000 kg squatted were "really
   unrealistic", so each is one good workout, or two or three ordinary ones, for somebody who trains three times a week.
-  THEN GYM MACHINES, on request ("No more characters", "actual gym machines", "in maybe the galaxy effect"), six so far: each
-  does its own exercise when it is pressed (`gmKit`), is won by using that machine, a run or a row included, and is the
-  galaxy look in colours of its own (`MX_GAL`). Tiny places, planets and weapons were drawn and not picked.
+  THE MACHINES ARE THEIR OWN THING, on request ("not theirs, but its own thing"), 51 of them: a section called Machines over
+  the Dares, tier `k`, one table (`MACH`). Nothing is taken on and there is no clock: USE THE MACHINE and hit its number in
+  one workout, or in one week (Monday to Sunday) for cardio. Read off the whole log, so a long record has some already, and the
+  update that brought them says nothing about those (`S.bseen.v18`). Each does its own exercise when it is pressed (`mcKit`,
+  `gmKit`) and has SIX LOOKS of its own, the galaxy and five picked off ten new ones (light lines, lava, northern lights, hologram,
+  deep sea: 11 to 15, in `mxMach`), no two the same side by side. ITS COLOUR IS ITS OWN and not a rarity's (`lfMcCol`, `lfMcTint`): the
+  medal, the glow, the pill, the words, the bar. One won by cardio or a class comes in as that page goes. Prism, oil, circuit, stained
+  glass, opal, tiny places, planets and weapons were drawn and not picked. The exercises a machine counts are in its own
+  pattern: try a new one on every name in the library, since T-bar took "Straight-bar dips".
+  AN EXERCISE SOMEBODY MADE WINS BY ITS NAME, on request ("as long as that has those names ... there needs to be a system where it
+  differentiates it"). The library's names are read as they are; theirs go through `exSay` first: short forms, words run together or
+  apart, one letter wrong, other names for a machine, its maker. Then the words turned round, and a bare name ("Curls", "Extensions")
+  goes by the muscle they gave it (`EX_FOR`). Cardio or a class made as an exercise counts too (`exCd`), its reps its minutes, and a
+  rower is not a row. The Dares and the barbell lifts read names the same way (`drHit`, `lfLiftHit`). A new way people say a machine
+  is a row in `EX_SHORT` or `EX_SAID` and one in the test's list, with one that only sounds like it. Never a lookbehind here: an
+  iPhone before iOS 16.4 cannot read the page at all, and one that had been in it is gone.
   ALL 75 MEDALS THAT ARE THINGS ARE CUT LIKE GEMS AND DRAWN IN ONE OF FIVE LOOKS, on request ("Just build all of
   them ... randomized in one of these looks out of the 5"), picked off five shown: 1 crystal in gold, 2 every colour,
   3 black armour, 4 a galaxy inside, 5 broken free. `MX` has which, drawn from a hat once and never again (twelve changed by hand, where the draw hid what the thing was). `mxLook` builds
