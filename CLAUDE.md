@@ -460,7 +460,8 @@ Single-file apps that share a design system:
   3 black armour, 4 a galaxy inside, 5 broken free. `MX` has which, drawn from a hat once and never again (twelve changed by hand, where the draw hid what the thing was). `mxLook` builds
   the same model its scene always did (what is said of each below still holds: what it is, how it is won, its move), cuts
   it (`mxCut`) and puts it on its look's stand with the whole line round it, in place of the stands, plates and plaques
-  the kits make (`A.mx`). EACH HAS A MOVE OF ITS OWN AND NONE ONLY JUMPS, on request, and its look answers a tap too. THE
+  the kits make (`A.mx`). THEY STAND ON THE STAND, on request ("actually
+  connected to the stand"; a stocking, a snowflake and two watches may float: `MX_FLOAT`), held by the suite and `tools/medal-touch.js`. EACH HAS A MOVE OF ITS OWN AND NONE ONLY JUMPS, on request, and its look answers a tap too. THE
   ONE OF ONES ARE NEVER TOUCHED, on request ("don't ever change those"), nor the Eye in Giant Slayer. The crystals are as they
   were: there the colour is the rarity. A word is drawn whole (`userData.word`) so it can be
   read, but for the 365 calendar, whose letters are cut with the rest, on request ("I prefer that").
