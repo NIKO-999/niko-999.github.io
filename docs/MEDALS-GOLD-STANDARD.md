@@ -121,6 +121,26 @@ Fifteen more (2 January 2027), on the same words as the Free Weights ("keep buil
 
 To add one: a row in `MACH` ending in `'card'` (id of `cc` and letters only), its scene in `LG_SCENE` on `fwKit`, its pictures and glow. The machines' test wins each one from its own row, a class as a class and cardio as cardio.
 
+## Inside Jokes
+
+The owner's own list (2 January 2027), in one section, in the machines' looks. Rows of `MACH` ending in `'joke'`; each has a rule of its own in `lfJokes`. Ask only for what the app really lets somebody log. Eyes are solid, there are no eyebrows, and a word is made of the medal's own light (`userData.face` in `mxLook`).
+
+| Medal | Look | Won by |
+| --- | --- | --- |
+| Sweat Is Just Fat Crying | deep sea | Forty-five minutes of cardio or a class in one session. |
+| I Regret Everything | northern lights | Squats and lunges in the same workout. |
+| Gym Math | hologram | Three sets in one workout with a rep more than the same set last time. |
+| Domino Effect | lava | Five workouts in a row with never more than two days off between them. |
+| The Liar | deep sea | Use a streak freeze on a day you skipped. Owning up counts. |
+| Gym Crush | lava | Five workouts in a row that start within the same hour. |
+| Forgot My Headphones | hologram | Finish a workout and mark it as hard. |
+| The Negotiation | deep sea | Finish a workout and mark it as weak or fatigued. |
+| Parking Lot Regret | northern lights | Call a rest day, then train within the next two days. |
+| Bench Press Philosopher | galaxy | A workout with a bench press in it that took three minutes or more for every set. |
+| Beast Unlocked | lava | Set a new PR on any lift. |
+| Flex Friday | northern lights | Train on a Friday four weeks in a row. |
+| Gym Rat Royalty | lava | Fifty workouts in all. |
+
 ## The PR badge
 
 One medal (2 January 2027), asked for as "PR bases which should just say PR on it and then what it was on". Three sheets were shown. Of the second, eleven with the letters built of bars, on steps, on fire, crowned and winged: "I don't like them show better ones". Of the first clean redraw: "They're cleaner but even more cleaner I want them perfect". Of the third, 20 to 29: **"I like all of them 20-29 but I want u to be able to choose the style and what PR display"**, then **"Depending on what PR u got unlocks certain styles that then u can use on any pr."**

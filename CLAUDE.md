@@ -495,6 +495,15 @@ Single-file apps that share a design system:
   pattern, one CALLED that: climbing is read off a class you named or an exercise of your own, and never off what only sounds like it
   ("Mountain climbers", "Boulder shoulders") or off cardio. A card says Class, Cardio, Sport or Cardio and classes (`bdKindName`).
   Nothing floats at rest: heat grows from the mat and sinks back. Battle ropes, a step with risers and shoes were drawn and dropped.
+  INSIDE JOKES ARE THE OWNER'S OWN LIST, IN ONE SECTION, on request ("Have them all under the same section"), 2 January 2027:
+  thirteen rows of `MACH` (`'joke'`, kind `'j'`, ids `jk*`), under Cardio & Classes, each won by a rule of its own in `lfJokes`.
+  They went in the five cut-gem looks first and were sent back ("I want them to use the same as machines"): they wear the
+  machines' six. ONLY WHAT SOMEBODY CAN REALLY LOG IS EVER ASKED FOR ("So only add in things that we actually have"): a
+  weigh-in and a cooldown were taken out, since nothing in the app writes either, so look for what WRITES a thing and not for
+  what reads it. Where their list asked for something else not recorded, the nearest thing stands in and the medal says which.
+  Eyes are solid white (`jkKit`, `userData.face`), or a look's pattern hides them. NO EYEBROWS, on request. A WORD IS PART OF
+  THE MEDAL, on request ("make it so it looks like it's actually a part of the medal"): cut deep into a bright look with its
+  edges lit, the medal's own light in a dark one, never flat white or black.
   AN EXERCISE SOMEBODY MADE WINS BY ITS NAME, on request ("as long as that has those names ... there needs to be a system where it
   differentiates it"). The library's names are read as they are; theirs go through `exSay` first: short forms, words run together or
   apart, one letter wrong, other names for a machine, its maker. Then the words turned round, and a bare name ("Curls", "Extensions")
