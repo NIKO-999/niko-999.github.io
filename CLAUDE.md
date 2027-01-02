@@ -461,9 +461,11 @@ Single-file apps that share a design system:
   `docs/MEDALS-GOLD-STANDARD.md` FIRST, and judge it beside them with `tools/badge-compare.js`.
   Five more looks, 6 to 10, were drawn on request and are NOT in the app: `tools/crystal/looks/five-more.py`.
   THE DARES ARE A RARITY OF THEIR OWN, WON ANOTHER WAY, on request ("a different type of rarity and a different way to obtain
-  it"), 1 January 2027: fifteen characters so far (`DARES`, tier `d`), of about a hundred to come in batches of fifteen, EACH
-  BATCH SHOWN AND SAID YES TO BEFORE IT GOES IN. Nothing already done wins one: you take one from its page, it runs 7 days
-  (30 for Worthy), and only a workout started after that counts (`S.dr`, `lfDareAt`, `DR_DO`). One at a time; out of time it
+  it"), 1 January 2027: characters (`DARES`, tier `d`), EACH BATCH SHOWN AND SAID YES TO BEFORE IT GOES IN. FOUR ARE LEFT OF THE
+  FIRST FIFTEEN, on request ("Remove all of them except sumo, the 6 superset clown one and the reaper and the army push up
+  one", 2 January 2027): the other eleven went whole, rules, drawings and pictures, and whoever was on one or had won one has it
+  cleaned away like a name that never was. Nothing already done wins one: you take one from its page, it runs 7 days, and only
+  a workout started after that counts (`S.dr`, `lfDareAt`, `DR_DO`). One at a time; out of time it
   goes back and nothing is held against you (`S.drw` is what was won, for good). A line on Home only while you are on one.
   NO ANIMALS ("I'm kind of sick of animals"), no clocks or trains, and EVERY ONE HAS COLOURS AND A STAND METAL OF ITS OWN (`DMET`):
   a set that was all red, blue and gold was sent back. THE GOALS ARE REALISTIC: 300 swings and 5,000 kg squatted were "really

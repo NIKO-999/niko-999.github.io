@@ -32,6 +32,8 @@ What was first called the standard, in December 2026, was how these things were 
 
 ## The Dares
 
+**Four are left** (2 January 2027). The owner sent back the picture of all fifteen: **"Remove all of them except sumo, the 6 superset clown one and the reaper and the army push up one"**. So Ground Shaker, Juggling Act, Dead Serious and Give Me Twenty stay, and the robot, king, witch, astronaut, Frankenstein's monster, pharaoh, ballerina, pirate, knight, parachutist and ninja are gone from the app whole. He did not say why. What follows is what was learned making them, and still holds for the four.
+
 The Dares (1 January 2027) are characters in the same five looks: a robot doing the same set again, a witch stirring with a kettlebell, a pharaoh on a pyramid of sets. The owner's words: **"I love this one"**. Two sets before it were sent back, and that is the guide for the next:
 
 - **No animals.** "I'm kind of sick of animals. Let's do something else."
