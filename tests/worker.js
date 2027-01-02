@@ -526,6 +526,8 @@ const kv = () => {
     ok('and when a workout in progress started', q.s.lv === 1800000000000, q.s.lv);
     ok('stickers come through as ids and dates, three at most, and a bad one is dropped', JSON.stringify(q.s.sk) === '[["tree","2026-12-01"],["star","2026-12-03"],["bell","2026-12-04"]]', JSON.stringify(q.s.sk));
     ok('badges come through as ids and dates, three at most', JSON.stringify(q.s.bg) === '[["wo10","2026-10-26"],["st4","2026-10-19"],["first","2026-10-05"]]', JSON.stringify(q.s.bg));
+    { const C2 = 'PBAD' + C.slice(4), put = await hit('PUT', '/v1/lift/' + C2, { key: KEY, body: { n: 'Pb', s: { bg: [['pb7', '2026-10-30', 'Barbell bench press', '100 kg', 'more'], ['wo10', '2026-10-26', 'a lift', '1 kg'], ['pb3', '2026-10-01', 'x'.repeat(90), 'y'.repeat(40)], ['pb2', '2026-10-02', 7, 8]] } } }), g = put.status === 200 ? (await (await hit('GET', '/v1/lift/' + C2)).json()).s.bg : put.status;
+      ok('a PR medal is passed on with its lift and its figure, cut short, and nothing may follow any other badge', JSON.stringify(g) === JSON.stringify([['pb7', '2026-10-30', 'Barbell bench press', '100 kg'], ['wo10', '2026-10-26'], ['pb3', '2026-10-01', 'x'.repeat(40), 'y'.repeat(14)]]), JSON.stringify(g)); }
     ok('and never a field this build does not know — no weights, no exercises', !('kg' in q.s) && !('ex' in q.s) && !('kh' in q), JSON.stringify(q));
     /* LIVE: the small read the app asks every few seconds */
     /* WHAT THEY WEAR: ids, clamped like everything else */

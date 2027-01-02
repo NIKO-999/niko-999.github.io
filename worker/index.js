@@ -833,7 +833,8 @@ function liftClean(b) {
   s.v8 = Array.isArray(b.s.v8) && b.s.v8.length === 8 ? b.s.v8.map(big) : [0, 0, 0, 0, 0, 0, 0, 0];
   s.r7 = Array.isArray(b.s.r7) && b.s.r7.length === 7 ? b.s.r7.map((v) => { v = Math.round(+v); return isFinite(v) ? Math.max(0, Math.min(100000, v)) : 0; }) : [0, 0, 0, 0, 0, 0, 0];
   /* the three latest badges: an id the app knows the shape of, and a date */
-  s.bg = Array.isArray(b.s.bg) ? b.s.bg.filter((x) => Array.isArray(x) && /^[a-z0-9]{2,16}$/.test(x[0]) && /^\d{4}-\d\d-\d\d$/.test(x[1])).slice(0, 3).map((x) => [x[0], x[1]]) : [];
+  /* a PR medal (pb0 to pb9) says what it is for: the lift and the figure, two short strings, and nothing else may follow an id */
+  s.bg = Array.isArray(b.s.bg) ? b.s.bg.filter((x) => Array.isArray(x) && /^[a-z0-9]{2,16}$/.test(x[0]) && /^\d{4}-\d\d-\d\d$/.test(x[1])).slice(0, 3).map((x) => /^pb\d$/.test(x[0]) && typeof x[2] === 'string' && typeof x[3] === 'string' && x[2] ? [x[0], x[1], x[2].slice(0, 40), x[3].slice(0, 14)] : [x[0], x[1]]) : [];
   /* the stickers they put on their profile in place of medals: an id and the day it was earned, three at most */
   s.sk = Array.isArray(b.s.sk) ? b.s.sk.filter((x) => Array.isArray(x) && /^[a-z]{3,12}$/.test(x[0]) && /^\d{4}-\d\d-\d\d$/.test(x[1])).slice(0, 3).map((x) => [x[0], x[1]]) : [];
   /* the creator's own record says so, which is what a week against them is measured from */

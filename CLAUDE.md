@@ -484,6 +484,25 @@ Single-file apps that share a design system:
   rower is not a row. The Dares and the barbell lifts read names the same way (`drHit`, `lfLiftHit`). A new way people say a machine
   is a row in `EX_SHORT` or `EX_SAID` and one in the test's list, with one that only sounds like it. Never a lookbehind here: an
   iPhone before iOS 16.4 cannot read the page at all, and one that had been in it is gone.
+  THE PR BADGE IS ONE MEDAL YOU DRESS, on request ("PR bases which should just say PR on it and then what it was on", then
+  "I want u to be able to choose the style and what PR display" and "Depending on what PR u got unlocks certain styles that
+  then u can use on any pr"), 2 January 2027. Its own section, Your PR, over the Machines. It says PR, the lift and your best
+  on it (`lfPbList`: the heaviest weight for a rep, or the most reps where there is no weight; an assisted lift, a hold and
+  cardio made as an exercise have none). WHICH PR is yours to pick (`S.pb.e`, the newest until you do) and so is the STYLE
+  (`S.pb.s`): ten, picked off three sheets (`PB_ST`, ids `pb0` to `pb9`, in `BADGE` and never in `BADGES`, so nothing counts
+  them as ten medals). A STYLE IS OPENED BY A KIND OF PR AND THEN WORN ON ANY (`lfPbOpen`): Letters from the start, Electric
+  your first PR, Barbell one on a barbell lift, Going up one lift beaten three times, Speed two in one workout, Sparkle three
+  different lifts, Striped one on a machine (a barbell on a bench is the barbell's), Orbit three different months, Number
+  100 kg or more (220 lb to somebody in pounds), Laurel ten in all. A locked one is grey in the card and says what opens it
+  when it is pressed; one no longer open falls back to Letters. THE LETTERS ARE THE APP'S OWN TYPEFACE, CUT CLEAN, on report
+  ("even more cleaner I want them perfect"): `PB_G` is made by `tools/pr-letters/make.py`, its outlines already drawn in by
+  the chamfer (three's own bevel folded the faces over and left lines on them), its curves in steps of 4.5 degrees, and
+  `mxCut` leaves them whole (`userData.min`) and shades a curve as one face (`calm`). Eleven before them (letters built of
+  bars, on steps, on fire, crowned, winged) were "I don't like them". The Number style is drawn on the phone (`bdStaticUrl`
+  gives it no picture), since the figure is yours. Friends are sent the lift and the figure with the medal (`bg` carries four
+  for a `pb` id, and the worker passes them on for those alone); the privacy page says so. A newly opened style is marked New
+  once (`b:pb`). THE MEDAL ITSELF NEVER MAKES AN ENTRANCE (`lfBSeen`): it is yours from the first set, and left to be news it took
+  the first workout's confetti and came up as a second card behind every other medal.
   ALL 75 MEDALS THAT ARE THINGS ARE CUT LIKE GEMS AND DRAWN IN ONE OF FIVE LOOKS, on request ("Just build all of
   them ... randomized in one of these looks out of the 5"), picked off five shown: 1 crystal in gold, 2 every colour,
   3 black armour, 4 a galaxy inside, 5 broken free. `MX` has which, drawn from a hat once and never again (twelve changed by hand, where the draw hid what the thing was). `mxLook` builds

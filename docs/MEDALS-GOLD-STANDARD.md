@@ -56,6 +56,35 @@ To add one: a row in `MACH` (id of `mc` and letters only, name, the two halves o
 
 To add a Dare: a row in `DARES` (id of `dr` and letters only, name, the two halves of its line, one plain sentence, look, days), what counts in `DR_DO`, its scene in `LG_SCENE` built on `dpKit`, its metal in `DMET`. Then its pictures, a row in the Dare test in `tests/liftfit.js` with a log that wins it and one that just doesn't, and the owner's yes to a picture of the whole batch before any of it goes in.
 
+## The PR badge
+
+One medal (2 January 2027), asked for as "PR bases which should just say PR on it and then what it was on". Three sheets were shown. Of the second, eleven with the letters built of bars, on steps, on fire, crowned and winged: "I don't like them show better ones". Of the first clean redraw: "They're cleaner but even more cleaner I want them perfect". Of the third, 20 to 29: **"I like all of them 20-29 but I want u to be able to choose the style and what PR display"**, then **"Depending on what PR u got unlocks certain styles that then u can use on any pr."**
+
+- **The two letters are the medal.** Big, sharp, in the app's own typeface, with flat clean faces and smooth curves. One idea beside them at most: a bar, an arrow, a star on its ring.
+- **It says PR, the lift and your best on it.** The heaviest weight for a rep, or the most reps where there is no weight. An assisted lift, a hold and cardio made as an exercise have no PR.
+- **You choose which PR it shows** (the newest until you do) **and which style it wears.**
+- **A style is opened by a kind of PR, and then worn on any PR.** A locked one is grey and says what opens it.
+
+| Style | Look | Opened by |
+| --- | --- | --- |
+| Letters | galaxy | yours from the start |
+| Electric | lava | your first PR |
+| Barbell | galaxy | a PR on a barbell lift |
+| Going up | lava | one lift beaten three times |
+| Speed | deep sea | two PRs in one workout |
+| Sparkle | galaxy | PRs on three different lifts |
+| Striped | deep sea | a PR on a machine |
+| Orbit | northern lights | a PR in three different months |
+| Number | every colour | a PR of 100 kg or more (220 lb) |
+| Laurel | crystal in gold | ten PRs in all |
+
+- **Each has its own move:** the bar is pressed, the arrow stretches up, the streaks run long, the gleams turn, the branches open, the stripes slide apart, the star goes round, a ripple runs through the figures, the letters lean back, a jolt.
+- **Its own section, Your PR, over the Machines.** One medal, never ten: the ten styles are in `BADGE` and not in `BADGES`.
+- **It never pops up as won.** It is yours from the first set. What is new is a style, and the Style button says how many.
+- **Striped is slices on purpose.** `tools/medal-touch.js` reports its stripes as loose pieces; that is the look that was picked.
+
+To add a style: a row in `PB_ST` (id of `pb` and a figure, name, look, four colours, one plain sentence saying what opens it), its rule in `lfPbOpen`, its place in `PB_ORD`, its scene `LG_SCENE.pbN` built on `pbKit`, its pictures and glow. Letters and figures come from `tools/pr-letters/make.py`, which draws the outline in by the chamfer before the app bevels it. Never let `mxCut` thin a letter (`userData.min`) or shade its curve as bricks (`userData.calm`). The Number style has no earned picture: its figure is the person's own, so the phone draws it.
+
 ## The crystals
 
 The crystals are every other badge and the monthly medals, made on 30 December 2026: "I absolutely love this design". Dark crystal with its light inside, on a black stand with the number lit on it. The thing says how it is won and the colour is the rarity, with a second colour near it coming down from the top of the light and smoke curling in it ("1 and 10 and smoke in the light", 31 December 2026). Four things make one look right, and a new one is held to all four: the light glows at its foot in its own colour, the glass is cut like a gem, flat faces with a clean line between them and a few of them alight, the stand is polished black and shows the light again in its top, and the shape is known at a glance (a fan of feathers read as a leaf, so the wings are wings):

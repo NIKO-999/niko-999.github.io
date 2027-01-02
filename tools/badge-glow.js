@@ -18,7 +18,7 @@ const OUT = path.join(__dirname, '../lift/bd/g'), only = process.env.ONLY && new
     if (!/index\.html$/.test(f)) return r.fulfill({ path: f }); const h = fs.readFileSync(f, 'utf8'), i = h.lastIndexOf('})();'); r.fulfill({ contentType: 'text/html', body: h.slice(0, i) + 'window.__fv=function(s){return eval(s)};' + h.slice(i) }); });
   await p.goto('http://glow.test/lift/index.html'); await p.waitForTimeout(1500);
   const list = await p.evaluate(() => { const o = [], f = window.__fv, add = (x) => { const u = f('bdStaticUrl')(x); if (!u) return; const b = f('lfCoinBtn')(x, 60); document.body.appendChild(b); o.push([u.replace(/^bd\/|\.webp.*$/g, ''), getComputedStyle(b).getPropertyValue('--gc').trim()]); b.remove(); };
-    for (const unit of ['kg', 'lb']) { f('S').unit = unit; f('BADGES').forEach((b) => add({ b, d: '2026-11-01' })); f('lfXmAll')().forEach((x) => add(Object.assign({}, x, { d: '2026-12-24' }))); } return [...new Map(o).entries()]; });
+    for (const unit of ['kg', 'lb']) { f('S').unit = unit; f('BADGES').forEach((b) => add({ b, d: '2026-11-01' })); f('PB_ST').forEach((r) => add({ b: f('BADGE')[r[0]], d: '2026-11-01' })); f('lfXmAll')().forEach((x) => add(Object.assign({}, x, { d: '2026-12-24' }))); } return [...new Map(o).entries()]; });
   await b.close(); const todo = list.filter((x) => !only || only.test(x[0])); fs.mkdirSync(OUT, { recursive: true });
   execFileSync('python3', ['-c', `
 import sys, json, os, numpy as np

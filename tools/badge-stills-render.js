@@ -15,14 +15,16 @@ const mode = process.argv[2] || 'earned'; // earned | locked
     /* BIG=1 draws each at twice the size, to be brought down again: a fine bright edge is stepped otherwise */
     if (process.env.BIG) t = t.replace('bdRenderer(420, 420, true)', 'bdRenderer(840, 840, true)');
     const i = t.lastIndexOf('})();');
-    t = t.slice(0, i) + 'window.__t={};["lfBadges","BADGES","bdStill","bdStills","bdKey","bdQ","bdSpec","ymd","today","LF_STK","lfXmX"].forEach(function(k){try{window.__t[k]=eval(k)}catch(e){window.__t[k]=null}});window.__t.bdQlen=function(){return bdQ.length};window.__t.bdBusy=function(){return bdBusy};' + t.slice(i);
+    t = t.slice(0, i) + 'window.__t={};["lfBadges","BADGES","BADGE","PB_ST","bdStill","bdStills","bdKey","bdQ","bdSpec","ymd","today","LF_STK","lfXmX"].forEach(function(k){try{window.__t[k]=eval(k)}catch(e){window.__t[k]=null}});window.__t.bdQlen=function(){return bdQ.length};window.__t.bdBusy=function(){return bdBusy};' + t.slice(i);
     r.fulfill({ body: t, contentType: 'text/html' });
   });
   await p.goto('http://localhost:8977/lift/index.html'); await p.waitForTimeout(1500);
   const ids = await p.evaluate(([mode, ONLY]) => {
     /* the maker's own two, and the one for beating them and the koi, are on nobody's shelf until they are won, so they are asked for by name; and never not yet won */
     const mine = mode === 'earned' ? __t.BADGES.filter((q) => q.id === 'owner' || q.id === 'creator' || q.id === 'slayer' || q.id === 'koi').map((q) => ({ b: q, d: '', p: null })) : [];
-    const all = __t.lfBadges().filter((x) => !mine.some((m) => m.b.id === x.b.id)).concat(mine, __t.LF_STK.map((x) => __t.lfXmX(x[0], ''))).filter((x) => !ONLY || new RegExp(ONLY).test(x.b.id));
+    /* THE PR MEDAL'S TEN STYLES are one medal on a shelf, so each is asked for by name. The one with the number in it says 100 KG in its picture, which is only ever the small picture you choose a style by: won, that style is drawn on the phone with your own figure */
+    const pb = __t.PB_ST.map((r) => ({ b: r[0] === 'pb7' && mode === 'earned' ? Object.assign({}, __t.BADGE[r[0]], { prn: 'Your best', prv: '100 kg' }) : __t.BADGE[r[0]], d: '', p: null }));
+    const all = __t.lfBadges().filter((x) => x.b.k !== 'prb' && !mine.some((m) => m.b.id === x.b.id)).concat(mine, pb, __t.LF_STK.map((x) => __t.lfXmX(x[0], ''))).filter((x) => !ONLY || new RegExp(ONLY).test(x.b.id));
     window.__imgs = {};
     all.forEach((x) => { if (mode === 'earned') x.d = __t.ymd(__t.today()); else x.d = ''; const im = new Image(); im.alt = x.b.id; window.__imgs[x.b.id] = { im, x }; __t.bdStill(x, im); });
     return all.map((x) => x.b.id);
