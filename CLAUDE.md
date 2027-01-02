@@ -477,6 +477,14 @@ Single-file apps that share a design system:
   medal, the glow, the pill, the words, the bar. One won by cardio or a class comes in as that page goes. Prism, oil, circuit, stained
   glass, opal, tiny places, planets and weapons were drawn and not picked. The exercises a machine counts are in its own
   pattern: try a new one on every name in the library, since T-bar took "Straight-bar dips".
+  THE FREE WEIGHTS ARE A SECTION OF THEIR OWN AS WELL, on request ("keep building badges", "Be creative", "Don't ask me"), 2 January
+  2027: fifteen, under the Machines, chosen and built without a batch being shown first, which those words allowed. They are fifteen
+  more rows of `MACH` (the twelfth thing in a row, `'free'`, is what says so: `b.k` is `free` where a machine's is `mach`), in the
+  machines' six looks, each in colours of its own and doing its own lift with nobody there: the rack is run heaviest first, the bar
+  bends before the plates leave the floor, the hammer comes down on an anvil. ONE IS WON A NEW WAY (`'w'`, `lfMcWts`): Run the Rack is
+  four different weights on one dumbbell lift in a workout, a drop set's counted, never added up over two lifts. What moves further
+  than it stands has room made for it (`MX_BACK`), or it leaves the picture. On a card it says Free weight where a machine says
+  Machine (`bdKindName`). Nothing is said about the ones a long record has already (`S.bseen.v19`).
   AN EXERCISE SOMEBODY MADE WINS BY ITS NAME, on request ("as long as that has those names ... there needs to be a system where it
   differentiates it"). The library's names are read as they are; theirs go through `exSay` first: short forms, words run together or
   apart, one letter wrong, other names for a machine, its maker. Then the words turned round, and a bare name ("Curls", "Extensions")

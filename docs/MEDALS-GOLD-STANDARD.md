@@ -56,6 +56,37 @@ To add one: a row in `MACH` (id of `mc` and letters only, name, the two halves o
 
 To add a Dare: a row in `DARES` (id of `dr` and letters only, name, the two halves of its line, one plain sentence, look, days), what counts in `DR_DO`, its scene in `LG_SCENE` built on `dpKit`, its metal in `DMET`. Then its pictures, a row in the Dare test in `tests/liftfit.js` with a log that wins it and one that just doesn't, and the owner's yes to a picture of the whole batch before any of it goes in.
 
+## The Free Weights
+
+Fifteen (2 January 2027), after the PR badge went out: **"I want you to keep building badges. Be creative"** and **"Don't ask me"**. So this set was chosen and built without a batch being shown first. Gym kit again, because that is what was liked: what you lift with nothing to guide it, where a machine is what guides it. A section of their own, under the Machines.
+
+- **The same table and the same six looks as the machines.** A row of `MACH` whose twelfth thing is `'free'`. Its own colours, its own glow, no two of one look side by side.
+- **It does its own lift with nobody there.** The rack is run heaviest first. The deadlift bar bends before its plates leave the floor and is dropped. The hammer curl comes down on an anvil and throws sparks. The goblet squat is a dumbbell stood on end, which is a cup. The plate is held out and turned like a wheel.
+- **One new way to win: so many different weights on one lift** (`'w'`). Run the Rack is four weights on one dumbbell exercise in a workout. A drop set's weights count. Two lifts are never added together.
+- **Room for the move.** Free weights travel further than they stand, and the picture is fitted to how one stands. Anything that leaves the frame gets a number in `MX_BACK` (the medal draws back while it moves). Look at it pressed, at three moments, before calling it done.
+- **No slab under a single thing.** A rubber tile under a kettlebell glowed as loud as the kettlebell. A platform stays where it is part of the lift (the deadlift, the clean, the lane for lunges).
+- **On the stand, in one piece.** `tools/medal-touch.js`: the dumbbell first stood a hair above its anvil.
+
+| Medal | What it is | Won by |
+| --- | --- | --- |
+| Run the Rack | a rack of eight dumbbells | 4 weights on one dumbbell lift |
+| In Full Swing | a kettlebell | 40 kettlebell swings |
+| Crushing It | an EZ bar over a bench | 40 skull crushers |
+| Dead Serious | a loaded bar, a platform, chalk | 20 deadlifts |
+| Holy Grail | a dumbbell on end | 30 goblet squats |
+| Walk the Line | two dumbbells on a strip of turf | 40 lunges |
+| Side Effects | two dumbbells on a stand | 40 dumbbell lateral raises |
+| Hammer Time | a dumbbell on an anvil | 40 hammer curls |
+| Carry On | two farmer's handles | 4 sets of carries |
+| Take the Wheel | one big plate | 30 plate raises or presses |
+| On a Roll | a wrist roller | 40 wrist curls |
+| Clean Sweep | a bar with bumper plates | 20 cleans or snatches |
+| Raise the Bar | a rack of fixed barbells | 40 front raises or upright rows |
+| Pressing Matters | a bench and two dumbbells | 40 dumbbell presses |
+| Plot Twist | a ball on a mat | 40 Russian twists |
+
+To add one: a row in `MACH` ending in `'free'` (id of `fw` and letters only), its scene in `LG_SCENE` on `fwKit`, its pictures and glow. The machines' test wins each one from its own row.
+
 ## The PR badge
 
 One medal (2 January 2027), asked for as "PR bases which should just say PR on it and then what it was on". Three sheets were shown. Of the second, eleven with the letters built of bars, on steps, on fire, crowned and winged: "I don't like them show better ones". Of the first clean redraw: "They're cleaner but even more cleaner I want them perfect". Of the third, 20 to 29: **"I like all of them 20-29 but I want u to be able to choose the style and what PR display"**, then **"Depending on what PR u got unlocks certain styles that then u can use on any pr."**
