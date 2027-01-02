@@ -647,6 +647,8 @@ Single-file apps that share a design system:
   Apple's own boxes. TestFlight builds use today's tools until the `newest` box is ticked, since GitHub has few of the newer Macs.
   NO BIG BADGE STANDS AT THE TOP OF BADGES, on request: the rarest one won was there whatever was equipped, and a badge taken off a profile looked stuck. The page opens on its
   name, then Equipped.
+  ITS SWITCHES ARE AT THE TOP AND ITS FOOT IS THE CODE ALONE, on request ("the tick sliders that we have at the bottom ... put at the top. And just have code at the bottom",
+  2 January 2027): Clear new, Unlocked only and Show badges stood under every medal there is, some 360 of them down.
   THE MEDAL ITSELF GLOWS, THE SAME ON EVERY ONE AND EVERYWHERE, on request ("Make them all even everywhere", then "Do 8 and that should
   be across the app"), picked off eight on the real Friends list (`tools/badge-glow.js`): a bright edge cut to its own shape and a softer light round it, in its tier's
   colour. There were a dozen patches of light of different strengths, and a crystal's could hardly be seen. IT IS A PICTURE, NEVER A

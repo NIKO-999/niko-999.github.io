@@ -3836,6 +3836,8 @@ body:has(> .lf-sheet.is-page.is-up) #lfMain, body:has(> .lf-sheet.is-page.is-up)
 /* and it fades out under the way back, where it was cut off in a straight line. It comes in as the page's own light leaves (lfBadgeCard) */
 .lf-bfade { display: block; position: sticky; top: 0; z-index: 3; height: 0; opacity: 0; pointer-events: none; } .lf-bfade::before { content: ''; position: absolute; left: -26px; right: -26px; top: -14px; height: 50px; background: linear-gradient(var(--bg) 14px, transparent); }
 .lf-sheet.is-page .lf-bopts { margin: 40px 0 0; padding: 0; background: none; }
+/* on Badges they are the first thing on the page */
+.lf-sheet.is-page #lfBadgesBody > .lf-bopts { position: relative; z-index: 1; margin: 2px 0 6px; }
 /* your profile, from Friends */
 .fr-hd-b { display: flex; gap: 2px; } #lfFr .fr-hd-b .fr-plus { margin-top: 6px; } #frMeEd { position: relative; margin-right: 0; } #frMeEd .lf-ic { width: 22px; height: 22px; } #frMeEd.is-nk::after { content: ''; position: absolute; right: 7px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--log); }
 #lfMe { display: grid; gap: 34px; } #lfMe .lf-nmb, #lfMe .lf-cu-r { margin: 0; } #lfMe .lf-cu-pv { padding: 0 2px 6px; } #lfMe .lf-cu-pv b { font-size: 23px; letter-spacing: -.032em; }
@@ -26662,6 +26664,8 @@ function lfBadgeCard() {
     var opts = el('<div class="lf-bopts is-one"></div>');
     var nkc = lfNkClearBtn(function () { return all.filter(function (x) { return x.d && !lfNk(lfNkOf(x)); }).map(lfNkOf); }, function () { $$('.lf-bdi > .lf-nkp', bd).forEach(function (n) { n.hidden = true; }); });
     var lft = el('<div class="lf-bl"></div>'); if (nkc) lft.appendChild(nkc); lft.appendChild(lfOnlyBtn()); opts.appendChild(lft); opts.appendChild(lfShowBtn());
+    /* THE SWITCHES ARE AT THE TOP, on request ("the tick sliders that we have at the bottom ... put at the top. And just have code at the bottom"): they stood under every medal there is, some 360 of them down, and the foot of the page is the code alone */
+    bd.appendChild(opts);
     var byId = {}, used = {}; all.forEach(function (x) { byId[x.b.id] = x; });
     /* EQUIPPED: the badges your friends see, at the very top, each with a button that takes it off */
     var eq = lfShow().map(function (id) { return byId[id]; }).filter(Boolean); if (!eq.length) eq = lfShowSk().map(function (id) { return byId['xm' + id]; }).filter(Boolean);
@@ -26711,7 +26715,6 @@ function lfBadgeCard() {
       xs.forEach(function (x) { g.appendChild(lfBadgeItem(x)); });
     });
     if (only && !got) bd.appendChild(el('<p class="lf-bnone">Nothing unlocked yet.</p>'));
-    bd.appendChild(opts);
     if (!S.koi) { var cd = el('<div class="lf-code"><button type="button" id="lfCode">Have a code?</button></div>'); $('button', cd).addEventListener('click', lfCodeSheet); bd.appendChild(cd); }
   });
 }
