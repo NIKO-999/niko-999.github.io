@@ -485,6 +485,14 @@ Single-file apps that share a design system:
   four different weights on one dumbbell lift in a workout, a drop set's counted, never added up over two lifts. What moves further
   than it stands has room made for it (`MX_BACK`), or it leaves the picture. On a card it says Free weight where a machine says
   Machine (`bdKindName`). Nothing is said about the ones a long record has already (`S.bseen.v19`).
+  CARDIO & CLASSES ARE A THIRD SECTION, on the same words ("keep building badges", "Be creative", "Don't ask me"), 2 January 2027:
+  fifteen more rows of `MACH` (`'card'`, ids `cc*`), under the Free Weights, the place or the kit and never a person: a mat that
+  rolls itself up, a jump box turned onto its three heights, a mirror ball over a lit floor, a pool, a climbing wall. A CLASS IS
+  MINUTES TOO: a week of minutes (`'m'`), of sessions (`'n'`) or of different kinds (`'v'`, new: Shake It Up is three) counts cardio
+  and classes alike, so a Spin class is also the bike's. One class (`'a'`) may be any of a list (hot yoga or hot Pilates) or, a
+  pattern, one CALLED that: climbing is read off a class you named or an exercise of your own, and never off what only sounds like it
+  ("Mountain climbers", "Boulder shoulders") or off cardio. A card says Class, Cardio, Sport or Cardio and classes (`bdKindName`).
+  Nothing floats at rest: heat grows from the mat and sinks back. Battle ropes, a step with risers and shoes were drawn and dropped.
   AN EXERCISE SOMEBODY MADE WINS BY ITS NAME, on request ("as long as that has those names ... there needs to be a system where it
   differentiates it"). The library's names are read as they are; theirs go through `exSay` first: short forms, words run together or
   apart, one letter wrong, other names for a machine, its maker. Then the words turned round, and a bare name ("Curls", "Extensions")

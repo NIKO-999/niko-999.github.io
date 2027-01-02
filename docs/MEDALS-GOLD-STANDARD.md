@@ -87,6 +87,38 @@ Fifteen (2 January 2027), after the PR badge went out: **"I want you to keep bui
 
 To add one: a row in `MACH` ending in `'free'` (id of `fw` and letters only), its scene in `LG_SCENE` on `fwKit`, its pictures and glow. The machines' test wins each one from its own row.
 
+## Cardio & Classes
+
+Fifteen more (2 January 2027), on the same words as the Free Weights ("keep building badges", "Be creative", "Don't ask me"), so again chosen and built without a batch shown first. What is done without a bar in your hand: a class, a swim, a walk outside, a week of minutes. A section of their own, under the Free Weights.
+
+- **The same table again.** A row of `MACH` whose twelfth thing is `'card'`. Its own colours and glow, no two of one look side by side.
+- **A class is minutes too.** What is won by a week of minutes (`'m'`), of sessions (`'n'`) or of kinds counts cardio and classes alike, each by its own key. So a Spin class is also 45 minutes on a bike.
+- **One class can be one of several kinds** (`'a'` with a list: hot yoga or hot Pilates), **or one called that** (`'a'` with a pattern, read off the name of a class you named or of an exercise of your own). Climbing is the only one, since the app has no climbing to pick: "Mountain climbers", "Stair climbing", "Rope climbing" and "Boulder shoulders" do not win it, and cardio named that does not either.
+- **One new way to win: so many different kinds in a week** (`'v'`). Shake It Up is three. The same kind twice is one.
+- **The thing is the place or the kit, never a person.** A mat that rolls itself up. A thermometer that climbs over a mat giving off heat. A ring that is squeezed. A barre. A jump box turned onto each of its three heights. A mirror ball over a floor that lights a square at a time. A goal, and the ball goes in. A pool. A lamp post and footprints. A signpost and a cairn. A rope that turns. A shaker. A ring the light goes all the way round. A climbing wall.
+- **What was drawn and dropped:** battle ropes (two tries, never read as ropes), a step with risers (a heap), a heater panel (read as a signpost), shoes (lumps).
+- **Nothing floats at rest.** Heat that rises off the mat grows from it and sinks back, it never lifts off. The shaker's ball sits on the stand.
+
+| Medal | What it is | Won by |
+| --- | --- | --- |
+| Go With the Flow | a yoga mat, a block, a bolster | 2 yoga classes in a week |
+| Hot Stuff | a thermometer over a mat | 1 hot class, yoga or Pilates |
+| Core Values | a Pilates ring and a ball | 2 Pilates classes in a week |
+| Barre None | a barre and two small weights | 1 barre class |
+| All Out | a jump box | 30 minutes of HIIT in a week |
+| Floor Filler | a mirror ball over a lit floor | 1 dance class |
+| Back of the Net | a goal and a ball | 60 minutes of sport in a week |
+| Class Act | three rolled mats on a rack | 3 classes in a week |
+| In at the Deep End | a pool with a ladder | 20 minutes of swimming in a week |
+| Walk in the Park | a lamp post and footprints | 90 minutes of outdoor walks in a week |
+| Take a Hike | a signpost and a cairn | 60 minutes of hiking in a week |
+| Skip It | a rope between two posts | 10 minutes of jump rope in a week |
+| Shake It Up | a shaker | 3 kinds of cardio or class in a week |
+| Full Circle | a ring of light | 150 minutes of cardio and classes in a week |
+| Get a Grip | a climbing wall | 1 class or own exercise named climbing or bouldering |
+
+To add one: a row in `MACH` ending in `'card'` (id of `cc` and letters only), its scene in `LG_SCENE` on `fwKit`, its pictures and glow. The machines' test wins each one from its own row, a class as a class and cardio as cardio.
+
 ## The PR badge
 
 One medal (2 January 2027), asked for as "PR bases which should just say PR on it and then what it was on". Three sheets were shown. Of the second, eleven with the letters built of bars, on steps, on fire, crowned and winged: "I don't like them show better ones". Of the first clean redraw: "They're cleaner but even more cleaner I want them perfect". Of the third, 20 to 29: **"I like all of them 20-29 but I want u to be able to choose the style and what PR display"**, then **"Depending on what PR u got unlocks certain styles that then u can use on any pr."**
