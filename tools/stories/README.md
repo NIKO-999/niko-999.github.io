@@ -44,6 +44,12 @@ Two phones turned in to each other, on request, laid out like an ad the owner se
     for i in 0 1 2 3; do DIR=work node tools/stories/versus-film.js app 4 $i & done; DIR=work node tools/stories/versus-film.js notes & wait
     for i in 0 1 2 3; do DIR=work node tools/stories/versus-film.js 4 $i & done; wait        # work/film/vs
 
+**The one with a voice, in the newest app**, on request ("Do Solva vs notes again but with our new version and also with voice"), is `versus-voice.js`, 24 seconds. The same story told by the talking adverts' own made voice: "Your workouts are in Notes, so is your squat even going up?" at the start and "your squat is going up" at the end. Every move waits for its word. The line is drawn as the app draws one now, and at the end it breaks into Solva's sand and is the icon. Run it from a checkout that has the new app in it and `tools/advert` (the voice and the sounds come from there): copy `versus.js`, `versus-voice.js`, `cycle-takes.js`, `open.js` and `voice/` in beside each other.
+
+1. `voice/words.txt` is what is said, in one go (`tools/advert/talk/take.py`, seed 32, with its limit raised to 620 or the end is cut off). `voice/take.flac` is the take that was kept. Have the words read back: one take said "Solve the" for Solva.
+2. `python breathe.py take.wav` puts a short breath in before each thing that has to be seen, and writes when each word is said (`t.json`). The film's seconds at the top of `versus-voice.js` and of `voice/music.py` are read off it.
+3. Film it as the one above, with `versus-voice.js`. Then `python music.py WORK`: a tick a key, a step higher for each note that lands, a bell as high as each weight, sand, the icon. Join at -15 LUFS.
+
 ## Train with your cycle, as a page that is scrolled
 
 `solva/cycle/` is a test page, on request ("instead of creating it in video form, create it in a website form"). Nothing links to it and it is not on the live site. Its screens are cut from the same takes: `cycle-takes.js`, then
