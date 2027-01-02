@@ -123,7 +123,7 @@ To add one: a row in `MACH` ending in `'card'` (id of `cc` and letters only), it
 
 ## Inside Jokes
 
-The owner's own list (2 January 2027), in one section, in the machines' looks. Rows of `MACH` ending in `'joke'`; each has a rule of its own in `lfJokes`. Ask only for what the app really lets somebody log. Eyes are solid, there are no eyebrows, and a word is made of the medal's own light (`userData.face` in `mxLook`).
+The owner's own list (2 January 2027), in one section, in the machines' looks. Rows of `MACH` ending in `'joke'`; each has a rule of its own in `lfJokes`. Ask only for what the app really lets somebody log. Eyes are glass in the medal's own colour, there are no eyebrows, and a word is made of the medal's own light (`userData.face` in `mxLook`).
 
 | Medal | Look | Won by |
 | --- | --- | --- |

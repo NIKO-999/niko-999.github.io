@@ -501,7 +501,8 @@ Single-file apps that share a design system:
   machines' six. ONLY WHAT SOMEBODY CAN REALLY LOG IS EVER ASKED FOR ("So only add in things that we actually have"): a
   weigh-in and a cooldown were taken out, since nothing in the app writes either, so look for what WRITES a thing and not for
   what reads it. Where their list asked for something else not recorded, the nearest thing stands in and the medal says which.
-  Eyes are solid white (`jkKit`, `userData.face`), or a look's pattern hides them. NO EYEBROWS, on request. A WORD IS PART OF
+  Eyes are glass in the medal's own colour (`K.eye` in `jkKit`, `userData.face`), on request: flat white with a black hole was sent
+  back ("Fix the eyes"). NO EYEBROWS, on request, nor a ridge that reads as one. A WORD IS PART OF
   THE MEDAL, on request ("make it so it looks like it's actually a part of the medal"): cut deep into a bright look with its
   edges lit, the medal's own light in a dark one, never flat white or black.
   AN EXERCISE SOMEBODY MADE WINS BY ITS NAME, on request ("as long as that has those names ... there needs to be a system where it
