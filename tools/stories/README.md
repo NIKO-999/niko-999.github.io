@@ -50,6 +50,8 @@ Two phones turned in to each other, on request, laid out like an ad the owner se
 2. `python breathe.py take.wav` puts a short breath in before each thing that has to be seen, and writes when each word is said (`t.json`). The film's seconds at the top of `versus-voice.js` and of `voice/music.py` are read off it.
 3. Film it as the one above, with `versus-voice.js`. Then `python music.py WORK`: a tick a key, a step higher for each note that lands, a bell as high as each weight, sand, the icon. Join at -15 LUFS.
 
+**The one on a reel's beat**, on request, is `versus-flow.js`, 25 seconds. The voice above "sounds fake", and then, with a talking reel by another maker: "copy that exact flow to a T". So the voice says twelve short phrases in that reel's time and on its melody (how, and what is and is not copied, is in `voice/flow/README.md`; `voice/flow/take.flac` is the take that was kept), and the film is a phrase to a picture, with the words being said on the screen one phrase at a time: "Get it out of your Notes. Your workouts. Your weights. Your reps. Your sets. Your squat. Going up? Tap it once in Solva. Every single set." then three seconds for the line to climb, "Up twenty kilos. And you never opened your Notes. Download Solva." Film it as the others, with `versus-flow.js`; the sound is `python voice/flow/music.py WORK` (the bed is louder than before, steps back while the name is said, and no effect lands on the name).
+
 ## Train with your cycle, as a page that is scrolled
 
 `solva/cycle/` is a test page, on request ("instead of creating it in video form, create it in a website form"). Nothing links to it and it is not on the live site. Its screens are cut from the same takes: `cycle-takes.js`, then
