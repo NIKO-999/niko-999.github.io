@@ -496,7 +496,10 @@ Single-file apps that share a design system:
   ("Mountain climbers", "Boulder shoulders") or off cardio. A card says Class, Cardio, Sport or Cardio and classes (`bdKindName`).
   Nothing floats at rest: heat grows from the mat and sinks back. Battle ropes, a step with risers and shoes were drawn and dropped.
   INSIDE JOKES ARE THE OWNER'S OWN LIST, IN ONE SECTION, on request ("Have them all under the same section"), 2 January 2027:
-  thirteen rows of `MACH` (`'joke'`, kind `'j'`, ids `jk*`), under Cardio & Classes, each won by a rule of its own in `lfJokes`.
+  twenty-five rows of `MACH` (`'joke'`, kind `'j'`, ids `jk*`), under Cardio & Classes, each won by a rule of its own in `lfJokes`.
+  The last twelve were ours, asked for ("what other fun & humor ones can we make") and said yes to as a list: each is one joke you see
+  at rest and a second in how it moves. EYES ARE FOR PEOPLE ("Why do they all have eyes"): a thing has none. NOTHING ABOUT THE HOUR OR THE LENGTH IS WON BY A WORKOUT PASTED IN (`made`): `rdLog` puts
+  those at noon, three minutes a set, which gave Lunch Break, Drive-Thru, Gym Crush and Bench Press Philosopher away.
   They went in the five cut-gem looks first and were sent back ("I want them to use the same as machines"): they wear the
   machines' six. ONLY WHAT SOMEBODY CAN REALLY LOG IS EVER ASKED FOR ("So only add in things that we actually have"): a
   weigh-in and a cooldown were taken out, since nothing in the app writes either, so look for what WRITES a thing and not for

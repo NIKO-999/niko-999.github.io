@@ -74,7 +74,7 @@ Fifteen (2 January 2027), after the PR badge went out: **"I want you to keep bui
 | Run the Rack | a rack of eight dumbbells | 4 weights on one dumbbell lift |
 | In Full Swing | a kettlebell | 40 kettlebell swings |
 | Crushing It | an EZ bar over a bench | 40 skull crushers |
-| Dead Serious | a loaded bar, a platform, chalk | 20 deadlifts |
+| Dead Weight | a loaded bar, a platform, chalk | 20 deadlifts |
 | Holy Grail | a dumbbell on end | 30 goblet squats |
 | Walk the Line | two dumbbells on a strip of turf | 40 lunges |
 | Side Effects | two dumbbells on a stand | 40 dumbbell lateral raises |
@@ -140,6 +140,20 @@ The owner's own list (2 January 2027), in one section, in the machines' looks. R
 | Beast Unlocked | lava | Set a new PR on any lift. |
 | Flex Friday | northern lights | Train on a Friday four weeks in a row. |
 | Gym Rat Royalty | lava | Fifty workouts in all. |
+| Stairs Are Cancelled | lines of light | Train legs, then call a rest day the very next day. |
+| International Chest Day | deep sea | Bench press on a Monday three weeks in a row. |
+| Chicken Legs | northern lights | Train legs four weeks in a row, so this is not you. |
+| Sun’s Out, Guns Out | lava | A workout of six sets or more that is only biceps and triceps. |
+| Noodle Arms | galaxy | Three drop sets in one workout. |
+| Are You Using This? | deep sea | Eight sets on one machine in one workout. |
+| Ego Check | northern lights | Go lighter than last time on a lift and get more reps. |
+| Copy and Paste | deep sea | Match last time exactly on a lift: every set, weight and rep. |
+| No Plans Tonight | galaxy | Start a workout after 7pm on a Saturday. |
+| Sunday Scaries | northern lights | Start a workout after 5pm on a Sunday. |
+| Lunch Break | deep sea | Start a workout between 12 and 2 on a weekday. |
+| Drive-Thru | northern lights | Finish a workout of six sets or more in under thirty minutes. |
+
+The last twelve (2 January 2027) were put to the owner as a list, each with its joke and how it is won, and answered "Yes". All twelve were drawn with eyes first, and the owner asked "Why do they all have eyes": only a person has them now (and the one peeking over the covers), and a thing is funny by what it is and how it moves. A workout pasted in has a made up time (noon, three minutes a set), so nothing about the hour or the length is won by one.
 
 ## The PR badge
 
